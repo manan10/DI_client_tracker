@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Repeat, Sparkles } from "lucide-react";
+import { Repeat, Lightbulb, TrendingUp, Wallet } from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -9,164 +9,205 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { formatINR, formatINRCompact } from "./mathUtils";
+import { computeEquityMfPostTax, formatINR, formatINRCompact } from "./mathUtils";
 import { TactileSliderInput } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
+  TaxTreatmentSwitch,
+  AdvisoryInsightsGrid,
   HeroResultBanner,
   ScheduleViewerCard,
+  FloatingLiveSummaryPill,
+  useFloatingHeroPill,
 } from "./CalculatorShared";
 
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
-    sectionTitle: "1. Compare Regular STP vs. Step-Up STP",
-    sectionSub:
-      "See how increasing your monthly systematic transfer amount (STP) every year builds significantly more equity units during market cycles.",
-    lumpsumLabel: "Initial Lumpsum Parked (Source Debt Fund)",
-    lumpsumDesc: "Upfront capital parked in liquid/debt scheme.",
+    lumpsumLabel: "Initial Lumpsum (Source Fund)",
+    lumpsumTip: "Upfront capital parked in a low-volatility Liquid/Debt scheme.",
     transferLabel: "Starting Monthly Transfer (STP)",
-    transferDesc: "Initial amount moved monthly into equity target fund.",
-    stepUpLabel: "Yearly Step-Up on STP (%)",
-    stepUpDesc: "Annual percentage increase in transfer amount (0% for Regular STP).",
-    tenureLabel: "STP Duration (Years)",
-    tenureDesc: "Time horizon over which capital shifts into equity.",
-    sourceReturnLabel: "Source Fund Return (%)",
-    targetReturnLabel: "Target Equity Fund Return (%)",
-    resultHeader: "2. Regular STP vs. Step-Up STP Comparison",
-    heroTitle: "Step-Up STP Final Value",
-    regularFinalLabel: "Regular STP Final Value (0% Step-Up)",
+    transferTip: "Initial monthly transfer amount shifted into Target Equity.",
+    stepUpLabel: "Annual STP Step-Up (%)",
+    stepUpTip: "Yearly percentage increase in monthly transfer (0% = Regular STP).",
+    stepUpLiveHint: (start, end, yrs, extra) =>
+      `Scales ${start} → ${end}/mo by Yr ${yrs} (+${extra} extra equity)`,
+    stepUpZeroHint: "Constant monthly transfer (0% step-up)",
+    tenureLabel: "STP Duration",
+    tenureTip: "Time horizon over which capital transfers into equity.",
+    sourceReturnLabel: "Source Return (% p.a.)",
+    sourceReturnTip: "Conservative annual return on the Liquid/Debt source fund.",
+    targetReturnLabel: "Target Equity Return (% p.a.)",
+    targetReturnTip: "Expected annual return on the Target Equity mutual fund.",
+    resultHeader: "Regular vs. Step-Up STP Comparison",
+    heroTitlePre: "Step-Up STP Equity Value",
+    heroTitlePost: "Post-Tax Step-Up Equity Value",
     regularShortLabel: "Regular STP",
-    stepUpFinalLabel: (pct) => `Step-Up STP Final Value (${pct}% Step-Up)`,
-    extraGainLabel: "Extra Wealth Created by Step-Up",
-    extraShortLabel: "Extra Gain",
-    takeawaySentence: (regularVal, stepUpVal, extra, stepUpPct, yrs) =>
-      extra > 0
-        ? `By stepping up your monthly STP by ${stepUpPct}% every year over ${yrs} years, you generate ${stepUpVal} in target equity value — outperforming a regular fixed STP by an extra ${extra}.`
+    extraShortLabel: "Step-Up Edge",
+    finalSipLabel: "Final Monthly STP",
+    takeawaySentence: (regularVal, stepUpVal, extra, stepUpPct, yrs, isPost) =>
+      extra !== "₹0"
+        ? `Stepping up your monthly STP by ${stepUpPct}%/yr over ${yrs} years builds ${stepUpVal}${isPost ? " (post-tax)" : ""} in equity — outperforming fixed STP (${regularVal}) by +${extra}.`
         : `At 0% step-up, both Regular and Step-Up STP yield the same target equity value of ${regularVal}.`,
-    chartTitle: "Regular STP vs. Step-Up STP Growth Comparison",
-    chartSub: "Visual comparison of target equity accumulation between fixed and growing transfers",
-    legendRegular: "Regular STP (Fixed)",
-    legendStepUp: "Step-Up STP (Growing)",
+    insightPaceTitle: "Escalation Pace",
+    insightPaceBody: (start, end, yrs, pct) =>
+      pct > 0
+        ? `Monthly equity transfer scales from ${start}/mo to ${end}/mo by Year ${yrs}.`
+        : "Currently 0% step-up. A 10% step-up deploys cash faster during early market dips.",
+    insightEdgeTitle: "Step-Up Advantage",
+    insightEdgeBody: (extra, boostPct) =>
+      `Step-Up STP delivers +${extra} (${boostPct}% higher) equity value vs. a flat regular STP.`,
+    insightDeployTitle: "Capital Shifted",
+    insightDeployBody: (shifted, lumpsum) =>
+      `${shifted} of your ${lumpsum} source capital systematically deployed into equity.`,
+    chartTitle: "Regular STP vs. Step-Up STP Growth",
+    chartSub: "Target equity accumulation between fixed and growing transfers",
+    legendRegular: "Regular STP (0%)",
+    legendStepUp: "Step-Up STP",
     viewChart: "Comparison Chart",
     colRegStp: "Regular STP",
     colStepStp: "Step-Up STP",
-    colRegBal: "Regular Equity Val.",
-    colStepBal: "Step-Up Equity Val.",
+    colRegBal: "Regular Equity",
+    colStepBal: "Step-Up Equity",
+    colEdge: "Step-Up Edge",
+    tableInsightBanner: (extra, pct) =>
+      pct > 0
+        ? `Step-Up Advantage: +${extra} additional equity wealth created with ${pct}% annual escalation.`
+        : "Tip: Increase Annual STP Step-Up above 0% to compare escalating vs. fixed transfers.",
     waIntro:
       "Here is your personalized *Step-Up STP vs. Regular STP Comparison* prepared by *Dalal Investments*:",
-    waPlanHeader: "1️⃣ *STP Comparison Parameters*",
     waLumpsum: "Initial Lumpsum Parked",
     waRegTransfer: "Regular Monthly Transfer",
-    waStepTransfer: "Step-Up Transfer (Starting)",
     waStepUpPct: "Annual Step-Up Rate",
     waDuration: "Transfer Horizon",
-    waOutcomeHeader: "2️⃣ *Projected Equity Outcomes*",
     waRegVal: "Regular STP Final Value",
     waStepVal: "Step-Up STP Final Value",
     waExtraGain: "Extra Wealth with Step-Up",
     pdfTitle: "Regular STP vs. Step-Up STP Comparison Report",
-    pdfSubtitle: "Systematic transfer optimization & equity accumulation analysis",
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
-    sectionTitle: "1. रेगुलर STP बनाम स्टेप-अप STP की तुलना करें",
-    sectionSub:
-      "देखें कि हर साल मासिक ट्रांसफर राशि (STP) बढ़ाने से इक्विटी फंड में कितनी अधिक यूनिट्स जमा होती हैं।",
-    lumpsumLabel: "शुरुआती एकमुश्त राशि (Source Debt Fund)",
-    lumpsumDesc: "लिक्विड/डेट फंड में जमा शुरुआती पूंजी।",
+    lumpsumLabel: "शुरुआती एकमुश्त राशि (Source)",
+    lumpsumTip: "लिक्विड/डेट फंड में जमा शुरुआती पूंजी।",
     transferLabel: "शुरुआती मासिक ट्रांसफर (STP)",
-    transferDesc: "इक्विटी फंड में जाने वाली शुरुआती मासिक राशि।",
-    stepUpLabel: "सालाना STP बढ़ोतरी (%)",
-    stepUpDesc: "हर साल ट्रांसफर राशि में प्रतिशत वृद्धि (Regular STP के लिए 0%)।",
-    tenureLabel: "STP अवधि (साल)",
-    tenureDesc: "कितने सालों तक पैसा इक्विटी में शिफ्ट होगा।",
-    sourceReturnLabel: "सोर्स फंड रिटर्न (%)",
-    targetReturnLabel: "टारगेट इक्विटी फंड रिटर्न (%)",
-    resultHeader: "2. रेगुलर STP बनाम स्टेप-अप STP तुलना रिपोर्ट",
-    heroTitle: "स्टेप-अप STP अंतिम वैल्यू",
-    regularFinalLabel: "रेगुलर STP अंतिम वैल्यू (0% Step-Up)",
+    transferTip: "इक्विटी फंड में जाने वाली शुरुआती मासिक राशि।",
+    stepUpLabel: "सालाना STP स्टेप-अप (%)",
+    stepUpTip: "हर साल ट्रांसफर राशि में प्रतिशत वृद्धि (0% = रेगुलर STP)।",
+    stepUpLiveHint: (start, end, yrs, extra) =>
+      `वर्ष ${yrs} तक ${start} → ${end}/माह (+${extra} अतिरिक्त इक्विटी)`,
+    stepUpZeroHint: "समान मासिक ट्रांसफर (0% बढ़ोतरी)",
+    tenureLabel: "STP अवधि",
+    tenureTip: "कितने वर्षों तक पूंजी इक्विटी में शिफ्ट होगी।",
+    sourceReturnLabel: "सोर्स रिटर्न (% p.a.)",
+    sourceReturnTip: "लिक्विड/डेट फंड पर अपेक्षित रिटर्न।",
+    targetReturnLabel: "टारगेट इक्विटी रिटर्न (% p.a.)",
+    targetReturnTip: "इक्विटी म्यूचुअल फंड पर अनुमानित रिटर्न।",
+    resultHeader: "रेगुलर बनाम स्टेप-अप STP तुलना",
+    heroTitlePre: "स्टेप-अप STP इक्विटी वैल्यू",
+    heroTitlePost: "पोस्ट-टैक्स स्टेप-अप इक्विटी",
     regularShortLabel: "रेगुलर STP",
-    stepUpFinalLabel: (pct) => `स्टेप-अप STP अंतिम वैल्यू (${pct}% Step-Up)`,
-    extraGainLabel: "स्टेप-अप द्वारा बनाया गया अतिरिक्त मुनाफा",
-    extraShortLabel: "अतिरिक्त लाभ",
-    takeawaySentence: (regularVal, stepUpVal, extra, stepUpPct, yrs) =>
-      extra > 0
-        ? `${yrs} साल तक हर साल ${stepUpPct}% STP बढ़ाकर आप ${stepUpVal} का इक्विटी फंड बनाते हैं — जो रेगुलर फिक्स STP से ${extra} अधिक है।`
+    extraShortLabel: "स्टेप-अप बढ़त",
+    finalSipLabel: "अंतिम मासिक STP",
+    takeawaySentence: (regularVal, stepUpVal, extra, stepUpPct, yrs, isPost) =>
+      extra !== "₹0"
+        ? `${yrs} साल तक हर साल ${stepUpPct}% STP बढ़ाकर आप ${stepUpVal}${isPost ? " (पोस्ट-टैक्स)" : ""} इक्विटी बनाते हैं — जो फिक्स STP (${regularVal}) से +${extra} अधिक है।`
         : `0% स्टेप-अप पर रेगुलर और स्टेप-अप STP दोनों की वैल्यू ${regularVal} है।`,
-    chartTitle: "रेगुलर STP बनाम स्टेप-अप STP ग्रोथ तुलना",
-    chartSub: "निश्चित और बढ़ती हुई ट्रांसफर राशि के बीच इक्विटी संचय की तुलना",
-    legendRegular: "रेगुलर STP (फिक्स)",
-    legendStepUp: "स्टेप-अप STP (बढ़ती हुई)",
+    insightPaceTitle: "ट्रांसफर बढ़ोतरी गति",
+    insightPaceBody: (start, end, yrs, pct) =>
+      pct > 0
+        ? `मासिक इक्विटी ट्रांसफर वर्ष ${yrs} तक ${start}/माह से बढ़कर ${end}/माह हो जाता है।`
+        : "अभी 0% स्टेप-अप है। 10% बढ़ोतरी से बाजार में तेजी से निवेश होता है।",
+    insightEdgeTitle: "स्टेप-अप का लाभ",
+    insightEdgeBody: (extra, boostPct) =>
+      `स्टेप-अप STP सामान्य फिक्स STP से +${extra} (${boostPct}% अधिक) इक्विटी फंड बनाता है।`,
+    insightDeployTitle: "शिफ्ट की गई पूंजी",
+    insightDeployBody: (shifted, lumpsum) =>
+      `आपकी ${lumpsum} पूंजी में से ${shifted} क्रमबद्ध रूप से इक्विटी में निवेश हो गया।`,
+    chartTitle: "रेगुलर STP बनाम स्टेप-अप STP ग्रोथ",
+    chartSub: "निश्चित और बढ़ती ट्रांसफर राशि के बीच इक्विटी संचय की तुलना",
+    legendRegular: "रेगुलर STP (0%)",
+    legendStepUp: "स्टेप-अप STP",
     viewChart: "तुलना चार्ट",
     colRegStp: "रेगुलर STP",
     colStepStp: "स्टेप-अप STP",
     colRegBal: "रेगुलर इक्विटी",
     colStepBal: "स्टेप-अप इक्विटी",
-    waIntro:
-      "*Dalal Investments* की ओर से आपकी *स्टेप-अप STP बनाम रेगुलर STP तुलना* नीचे प्रस्तुत है:",
-    waPlanHeader: "1️⃣ *STP तुलना विवरण*",
+    colEdge: "अतिरिक्त लाभ",
+    tableInsightBanner: (extra, pct) =>
+      pct > 0
+        ? `स्टेप-अप बढ़त: ${pct}% वार्षिक बढ़ोतरी से +${extra} अतिरिक्त इक्विटी वेल्थ बनी।`
+        : "सुझाव: तुलना देखने के लिए सालाना स्टेप-अप को 0% से ऊपर चुनें।",
+    waIntro: "*Dalal Investments* की ओर से आपकी *स्टेप-अप STP बनाम रेगुलर STP तुलना* नीचे प्रस्तुत है:",
     waLumpsum: "शुरुआती एकमुश्त राशि",
     waRegTransfer: "रेगुलर मासिक ट्रांसफर",
-    waStepTransfer: "स्टेप-अप ट्रांसफर (शुरुआती)",
     waStepUpPct: "वार्षिक बढ़ोतरी दर",
     waDuration: "ट्रांसफर अवधि",
-    waOutcomeHeader: "2️⃣ *अनुमानित परिणाम*",
     waRegVal: "रेगुलर STP अंतिम वैल्यू",
     waStepVal: "स्टेप-अप STP अंतिम वैल्यू",
     waExtraGain: "स्टेप-अप से अतिरिक्त लाभ",
     pdfTitle: "रेगुलर STP बनाम स्टेप-अप STP तुलना रिपोर्ट",
-    pdfSubtitle: "सिस्टमैटिक ट्रांसफर ऑप्टिमाइज़ेशन विश्लेषण (Dalal Investments)",
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
-    sectionTitle: "1. રેગ્યુલર STP વિ. સ્ટેપ-અપ STP ની સરખામણી કરો",
-    sectionSub:
-      "જુઓ કે દર વર્ષે માસિક ટ્રાન્સફર રકમ (STP) વધારવાથી ઇક્વિટી ફંડમાં કેટલી વધુ યુનિટ્સ જમા થાય છે.",
-    lumpsumLabel: "શરૂઆતની એકસાથે રકમ (Source Debt Fund)",
-    lumpsumDesc: "લિક્વિડ/ડેટ ફંડમાં જમા શરૂઆતની મૂડી.",
+    lumpsumLabel: "શરૂઆતની એકસાથે રકમ (Source)",
+    lumpsumTip: "લિક્વિડ/ડેટ ફંડમાં જમા શરૂઆતની મૂડી.",
     transferLabel: "શરૂઆતનું માસિક ટ્રાન્સફર (STP)",
-    transferDesc: "ઇક્વિટી ફંડમાં જતી શરૂઆતની માસિક રકમ.",
-    stepUpLabel: "વાર્ષિક STP વધારો (%)",
-    stepUpDesc: "દર વર્ષે ટ્રાન્સફર રકમમાં ટકાવારી વધારો (Regular STP માટે 0%).",
-    tenureLabel: "STP સમયગાળો (વર્ષ)",
-    tenureDesc: "કેટલા વર્ષ સુધી પૈસા ઇક્વિટીમાં શિફ્ટ થશે.",
-    sourceReturnLabel: "સોર્સ ફંડ વળતર (%)",
-    targetReturnLabel: "ટાર્ગેટ ઇક્વિટી ફંડ વળતર (%)",
-    resultHeader: "2. રેગ્યુલર STP વિ. સ્ટેપ-અપ STP સરખામણી રિપોર્ટ",
-    heroTitle: "સ્ટેપ-અપ STP અંતિમ મૂલ્ય",
-    regularFinalLabel: "રેગ્યુલર STP અંતિમ મૂલ્ય (0% Step-Up)",
+    transferTip: "ઇક્વિટી ફંડમાં જતી શરૂઆતની માસિક રકમ.",
+    stepUpLabel: "વાર્ષિક STP સ્ટેપ-અપ (%)",
+    stepUpTip: "દર વર્ષે ટ્રાન્સફર રકમમાં ટકાવારી વધારો (0% = રેગ્યુલર STP).",
+    stepUpLiveHint: (start, end, yrs, extra) =>
+      `વર્ષ ${yrs} સુધીમાં ${start} → ${end}/માસ (+${extra} વધારાની ઇક્વિટી)`,
+    stepUpZeroHint: "એકસરખું માસિક ટ્રાન્સફર (0% વધારો)",
+    tenureLabel: "STP સમયગાળો",
+    tenureTip: "કેટલા વર્ષ સુધી મૂડી ઇક્વિટીમાં શિફ્ટ થશે.",
+    sourceReturnLabel: "સોર્સ વળતર (% p.a.)",
+    sourceReturnTip: "લિક્વિડ/ડેટ ફંડ પર અપેક્ષિત વળતર.",
+    targetReturnLabel: "ટાર્ગેટ ઇક્વિટી વળતર (% p.a.)",
+    targetReturnTip: "ઇક્વિટી મ્યુચ્યુઅલ ફંડ પર અંદાજિત વળતર.",
+    resultHeader: "રેગ્યુલર વિ. સ્ટેપ-અપ STP સરખામણી",
+    heroTitlePre: "સ્ટેપ-અપ STP ઇક્વિટી મૂલ્ય",
+    heroTitlePost: "પોસ્ટ-ટેક્સ સ્ટેપ-અપ ઇક્વિટી",
     regularShortLabel: "રેગ્યુલર STP",
-    stepUpFinalLabel: (pct) => `સ્ટેપ-અપ STP અંતિમ મૂલ્ય (${pct}% Step-Up)`,
-    extraGainLabel: "સ્ટેપ-અપ દ્વારા બનેલો વધારાનો નફો",
-    extraShortLabel: "વધારાનો ફાયદો",
-    takeawaySentence: (regularVal, stepUpVal, extra, stepUpPct, yrs) =>
-      extra > 0
-        ? `${yrs} વર્ષ સુધી દર વર્ષે ${stepUpPct}% STP વધારીને તમે ${stepUpVal} નું ઇક્વિટી ફંડ બનાવો છો — જે રેગ્યુલર ફિક્સ STP કરતાં ${extra} વધુ છે.`
+    extraShortLabel: "સ્ટેપ-અપ ફાયદો",
+    finalSipLabel: "અંતિમ માસિક STP",
+    takeawaySentence: (regularVal, stepUpVal, extra, stepUpPct, yrs, isPost) =>
+      extra !== "₹0"
+        ? `${yrs} વર્ષ સુધી દર વર્ષે ${stepUpPct}% STP વધારીને તમે ${stepUpVal}${isPost ? " (પોસ્ટ-ટેક્સ)" : ""} ઇક્વિટી બનાવો છો — જે ફિક્સ STP (${regularVal}) કરતાં +${extra} વધુ છે.`
         : `0% સ્ટેપ-અપ પર રેગ્યુલર અને સ્ટેપ-અપ STP બંનેનું મૂલ્ય ${regularVal} છે.`,
-    chartTitle: "રેગ્યુલર STP વિ. સ્ટેપ-અપ STP વૃદ્ધિ સરખામણી",
-    chartSub: "નિશ્ચિત અને વધતી જતી ટ્રાન્સફર રકમ વચ્ચે ઇક્વિટી સંચયની સરખામણી",
-    legendRegular: "રેગ્યુલર STP (ફિક્સ)",
-    legendStepUp: "સ્ટેપ-અપ STP (વધતી)",
+    insightPaceTitle: "ટ્રાન્સફર વધારાની ગતિ",
+    insightPaceBody: (start, end, yrs, pct) =>
+      pct > 0
+        ? `માસિક ઇક્વિટી ટ્રાન્સફર વર્ષ ${yrs} સુધીમાં ${start}/માસ થી વધીને ${end}/માસ થાય છે.`
+        : "હાલમાં 0% સ્ટેપ-અપ છે. 10% વધારો ઝડપથી ઇક્વિટી ફાળવે છે.",
+    insightEdgeTitle: "સ્ટેપ-અપ નો ફાયદો",
+    insightEdgeBody: (extra, boostPct) =>
+      `સ્ટેપ-અપ STP સામાન્ય ફિક્સ STP કરતાં +${extra} (${boostPct}% વધુ) ઇક્વિટી મૂલ્ય આપે છે.`,
+    insightDeployTitle: "શિફ્ટ કરેલી મૂડી",
+    insightDeployBody: (shifted, lumpsum) =>
+      `તમારી ${lumpsum} મૂડીમાંથી ${shifted} ક્રમશઃ ઇક્વિટીમાં રોકાઈ ગઈ.`,
+    chartTitle: "રેગ્યુલર STP વિ. સ્ટેપ-અપ STP ગ્રોથ",
+    chartSub: "નિશ્ચિત અને વધતી ટ્રાન્સફર રકમ વચ્ચે ઇક્વિટી સંચયની સરખામણી",
+    legendRegular: "રેગ્યુલર STP (0%)",
+    legendStepUp: "સ્ટેપ-અપ STP",
     viewChart: "સરખામણી ચાર્ટ",
     colRegStp: "રેગ્યુલર STP",
     colStepStp: "સ્ટેપ-અપ STP",
     colRegBal: "રેગ્યુલર ઇક્વિટી",
     colStepBal: "સ્ટેપ-અપ ઇક્વિટી",
-    waIntro:
-      "*Dalal Investments* તરફથી તમારી *સ્ટેપ-અપ STP વિ. રેગ્યુલર STP સરખામણી* નીચે મુજબ છે:",
-    waPlanHeader: "1️⃣ *STP સરખામણી વિગત*",
+    colEdge: "વધારાનો ફાયદો",
+    tableInsightBanner: (extra, pct) =>
+      pct > 0
+        ? `સ્ટેપ-અપ ફાયદો: ${pct}% વાર્ષિક વધારાથી +${extra} વધારાની ઇક્વિટી વેલ્થ બની.`
+        : "ટિપ: સરખામણી જોવા વાર્ષિક સ્ટેપ-અપ 0% થી વધુ પસંદ કરો.",
+    waIntro: "*Dalal Investments* તરફથી તમારી *સ્ટેપ-અપ STP વિ. રેગ્યુલર STP સરખામણી* નીચે મુજબ છે:",
     waLumpsum: "શરૂઆતની એકસાથે રકમ",
     waRegTransfer: "રેગ્યુલર માસિક ટ્રાન્સફર",
-    waStepTransfer: "સ્ટેપ-અપ ટ્રાન્સફર (શરૂઆતની)",
     waStepUpPct: "વાર્ષિક વધારા દર",
     waDuration: "ટ્રાન્સફર સમયગાળો",
-    waOutcomeHeader: "2️⃣ *અંદાજિત પરિણામ*",
     waRegVal: "રેગ્યુલર STP અંતિમ મૂલ્ય",
     waStepVal: "સ્ટેપ-અપ STP અંતિમ મૂલ્ય",
     waExtraGain: "સ્ટેપ-અપથી વધારાનો ફાયદો",
     pdfTitle: "રેગ્યુલર STP વિ. સ્ટેપ-અપ STP સરખામણી રિપોર્ટ",
-    pdfSubtitle: "સિસ્ટમેટિક ટ્રાન્સફર ઓપ્ટિમાઇઝેશન વિશ્લેષણ (Dalal Investments)",
   },
 };
 
@@ -176,22 +217,21 @@ const CustomStepUpStpTooltip = ({ active, payload, t }) => {
   if (!row) return null;
 
   return (
-    <div className="bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-white/15 rounded-xl p-3 shadow-xl space-y-1.5 min-w-[210px] sm:min-w-[230px] font-sans text-xs z-50">
-      <div className="font-bold text-slate-900 dark:text-white border-b border-slate-200 dark:border-white/15 pb-1.5">
-        {t.yrShort} {row.year}
+    <div className="bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-white/15 rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[190px] sm:min-w-[225px] font-sans text-xs z-50">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/15 pb-1.5">
+        <span className="font-bold text-slate-900 dark:text-white">{t.yrShort} {row.year}</span>
+        <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
+          {formatINR(row.stepUpStpMonthly)}/mo
+        </span>
       </div>
       <div className="space-y-1.5 tabular-nums">
         <div className="flex justify-between gap-3">
-          <span className="text-slate-500 dark:text-slate-400">{t.legendRegular}:</span>
-          <span className="font-bold text-slate-700 dark:text-slate-300">
-            {formatINRCompact(row.regularEquity)}
-          </span>
+          <span className="text-slate-500">{t.legendRegular}:</span>
+          <span className="font-bold text-slate-700 dark:text-slate-300">{formatINRCompact(row.displayRegular)}</span>
         </div>
-        <div className="flex justify-between gap-3 pt-1.5 border-t border-slate-200 dark:border-white/15">
-          <span className="font-bold text-emerald-600 dark:text-emerald-400">{t.legendStepUp}:</span>
-          <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
-            {formatINRCompact(row.stepUpEquity)}
-          </span>
+        <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/15">
+          <span className="font-bold text-sky-600 dark:text-sky-400">{t.legendStepUp}:</span>
+          <span className="font-extrabold text-sky-600 dark:text-sky-400">{formatINRCompact(row.displayStepUp)}</span>
         </div>
       </div>
     </div>
@@ -207,6 +247,9 @@ const StepUpStpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const [years, setYears] = useState(4);
   const [sourceReturn, setSourceReturn] = useState(6.5);
   const [targetReturn, setTargetReturn] = useState(12);
+  const [taxView, setTaxView] = useState("pre");
+
+  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
   const result = useMemo(() => {
     const startCap = Math.max(0, Number(initialLumpsum) || 0);
@@ -218,90 +261,149 @@ const StepUpStpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
     let srcReg = startCap;
     let tgtReg = 0;
+    let regTransferred = 0;
 
     let srcStep = startCap;
     let tgtStep = 0;
     let stepTransferred = 0;
     let curStepStp = startStp;
-
     const yearlySchedule = [];
 
     for (let yr = 1; yr <= yrs; yr++) {
       for (let m = 1; m <= 12; m++) {
-        srcReg = srcReg * (1 + rSource);
+        srcReg *= 1 + rSource;
         const drawReg = Math.min(srcReg, startStp);
         srcReg -= drawReg;
+        regTransferred += drawReg;
         tgtReg = (tgtReg + drawReg) * (1 + rTarget);
 
-        srcStep = srcStep * (1 + rSource);
+        srcStep *= 1 + rSource;
         const drawStep = Math.min(srcStep, curStepStp);
         srcStep -= drawStep;
         stepTransferred += drawStep;
         tgtStep = (tgtStep + drawStep) * (1 + rTarget);
       }
 
+      const regGross = Math.round(tgtReg);
+      const stepGross = Math.round(tgtStep);
+      const regTax = computeEquityMfPostTax(regGross, regTransferred, yr);
+      const stepTax = computeEquityMfPostTax(stepGross, stepTransferred, yr);
+      const displayRegular = taxView === "post" ? regTax.postTaxValue : regGross;
+      const displayStepUp = taxView === "post" ? stepTax.postTaxValue : stepGross;
+
       yearlySchedule.push({
         year: yr,
         regularStpMonthly: startStp,
         stepUpStpMonthly: Math.round(curStepStp),
-        regularEquity: Math.round(tgtReg),
-        stepUpEquity: Math.round(tgtStep),
+        regularEquity: regGross,
+        stepUpEquity: stepGross,
+        displayRegular,
+        displayStepUp,
+        edge: Math.max(0, displayStepUp - displayRegular),
       });
 
-      curStepStp = curStepStp * (1 + step / 100);
+      curStepStp *= 1 + step / 100;
     }
 
-    const regFinal = Math.round(srcReg + tgtReg);
-    const stepFinal = Math.round(srcStep + tgtStep);
-    const extraWealth = Math.max(0, stepFinal - regFinal);
+    const finalRow = yearlySchedule[yearlySchedule.length - 1];
+    const regularFinal = finalRow.displayRegular;
+    const stepUpFinal = finalRow.displayStepUp;
+    const extraWealth = Math.max(0, stepUpFinal - regularFinal);
+    const boostPct = regularFinal > 0 ? ((extraWealth / regularFinal) * 100).toFixed(1) : "0.0";
+    const finalMonthlyStp = Math.round(startStp * Math.pow(1 + step / 100, Math.max(0, yrs - 1)));
 
     return {
       initialLumpsum: Math.round(startCap),
-      regularFinal: Math.round(tgtReg),
-      stepUpFinal: Math.round(tgtStep),
+      regularFinal,
+      stepUpFinal,
       extraWealth,
+      boostPct,
+      finalMonthlyStp,
       totalShifted: Math.round(stepTransferred),
       yearlySchedule,
     };
-  }, [initialLumpsum, monthlyTransfer, stepUpPct, years, sourceReturn, targetReturn]);
+  }, [initialLumpsum, monthlyTransfer, stepUpPct, years, sourceReturn, targetReturn, taxView]);
+
+  const regularSharePct =
+    result.stepUpFinal > 0 ? Math.min(100, Math.round((result.regularFinal / result.stepUpFinal) * 100)) : 100;
+  const edgeSharePct = 100 - regularSharePct;
+
+  const advisoryInsights = useMemo(
+    () => [
+      {
+        icon: TrendingUp,
+        title: t.insightPaceTitle,
+        body: t.insightPaceBody(formatINR(monthlyTransfer), formatINR(result.finalMonthlyStp), years, stepUpPct),
+      },
+      {
+        icon: Lightbulb,
+        title: t.insightEdgeTitle,
+        body: t.insightEdgeBody(formatINRCompact(result.extraWealth), result.boostPct),
+      },
+      {
+        icon: Wallet,
+        title: t.insightDeployTitle,
+        body: t.insightDeployBody(formatINRCompact(result.totalShifted), formatINRCompact(result.initialLumpsum)),
+      },
+    ],
+    [t, monthlyTransfer, result, years, stepUpPct]
+  );
+
+  const takeawaySentence = useMemo(
+    () =>
+      t.takeawaySentence(
+        formatINRCompact(result.regularFinal),
+        formatINRCompact(result.stepUpFinal),
+        formatINRCompact(result.extraWealth),
+        stepUpPct,
+        years,
+        taxView === "post"
+      ),
+    [t, result, stepUpPct, years, taxView]
+  );
 
   useEffect(() => {
-    const takeaway = t.takeawaySentence(
-      formatINRCompact(result.regularFinal),
-      formatINRCompact(result.stepUpFinal),
-      formatINRCompact(result.extraWealth),
-      stepUpPct,
-      years
-    );
-
+    const isPost = taxView === "post";
     const text =
-      `${t.waGreeting(clientName?.trim())}\n\n` +
-      `${t.waIntro}\n\n` +
-      `${t.waPlanHeader}\n` +
+      `${t.waGreeting(clientName?.trim())}\n\n${t.waIntro}\n\n` +
       `• ${t.waLumpsum}: *${formatINRCompact(result.initialLumpsum)}*\n` +
-      `• ${t.waRegTransfer}: *${formatINR(monthlyTransfer)}/mo*\n` +
-      `• ${t.waStepTransfer}: *${formatINR(monthlyTransfer)}/mo* (${t.waStepUpPct}: *+${stepUpPct}%/yr*)\n` +
+      `• ${t.waRegTransfer}: *${formatINR(monthlyTransfer)}/mo* (+${stepUpPct}%/yr)\n` +
       `• ${t.waDuration}: *${years} ${t.yearsUnit}*\n\n` +
-      `${t.waOutcomeHeader}\n` +
+      `📊 *Projected Outcome (${isPost ? t.taxPostLabel : t.taxPreLabel})*\n` +
       `• ${t.waRegVal}: *${formatINRCompact(result.regularFinal)}*\n` +
       `• ${t.waStepVal}: *${formatINRCompact(result.stepUpFinal)}*\n` +
       `• *${t.waExtraGain}: +${formatINRCompact(result.extraWealth)}*\n\n` +
-      `${t.waTakeawayHeader}\n${takeaway}\n\n` +
-      `_${t.waDisclaimer}_\n` +
-      `— *Dalal Investments | Private Wealth Desk*`;
+      `${t.waTakeawayHeader}\n${takeawaySentence}\n\n` +
+      `_${t.waDisclaimer}_\n— *Dalal Investments | Private Wealth Desk*`;
 
     const milestones = result.yearlySchedule.map((r) => ({
       year: r.year,
       sip: `${formatINR(r.stepUpStpMonthly)}/mo`,
-      invested: formatINRCompact(r.regularEquity),
-      profit: `+${formatINRCompact(r.stepUpEquity - r.regularEquity)}`,
-      total: formatINRCompact(r.stepUpEquity),
+      invested: formatINRCompact(r.displayRegular),
+      profit: `+${formatINRCompact(r.edge)}`,
+      total: formatINRCompact(r.displayStepUp),
     }));
+
+    const fullTable = {
+      title: `${t.viewTable} (${isPost ? t.taxPostLabel : t.taxPreLabel})`,
+      headers: [t.colYear, t.colRegStp, t.colStepStp, t.colRegBal, t.colStepBal, t.colEdge],
+      rows: result.yearlySchedule.map((row) => ({
+        highlight: row.year === years,
+        cells: [
+          `${t.yrShort} ${row.year}`,
+          `${formatINR(row.regularStpMonthly)}/mo`,
+          `${formatINR(row.stepUpStpMonthly)}/mo`,
+          formatINRCompact(row.displayRegular),
+          formatINRCompact(row.displayStepUp),
+          `+${formatINRCompact(row.edge)}`,
+        ],
+      })),
+    };
 
     onSummaryChange({
       title: t.pdfTitle,
-      subtitle: t.pdfSubtitle,
-      takeaway,
+      subtitle: `${isPost ? t.taxPostLabel : t.taxPreLabel} • ${stepUpPct}%/yr Step-Up over ${years} ${t.yearsUnit}`,
+      takeaway: takeawaySentence,
       whatsappText: text,
       assumptions: [
         { label: t.waLumpsum, value: formatINRCompact(result.initialLumpsum) },
@@ -310,292 +412,300 @@ const StepUpStpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         { label: t.waDuration, value: `${years} ${t.yearsUnit}` },
       ],
       highlights: [
-        {
-          label: t.regularFinalLabel,
-          sub: "Fixed monthly transfer amount over entire tenure",
-          value: formatINRCompact(result.regularFinal),
-        },
-        {
-          label: t.stepUpFinalLabel(stepUpPct),
-          sub: `Transfer amount increases by ${stepUpPct}% annually`,
-          value: formatINRCompact(result.stepUpFinal),
-        },
-        {
-          label: t.extraGainLabel,
-          sub: "Additional equity compounding benefit from Step-Up STP",
-          value: `+${formatINRCompact(result.extraWealth)}`,
-          isHero: true,
-        },
+        { label: t.regularShortLabel, sub: "Fixed monthly transfer (0%)", value: formatINRCompact(result.regularFinal) },
+        { label: t.extraShortLabel, sub: `+${result.boostPct}% higher equity`, value: `+${formatINRCompact(result.extraWealth)}` },
+        { label: isPost ? t.heroTitlePost : t.heroTitlePre, sub: `${formatINR(monthlyTransfer)} → ${formatINR(result.finalMonthlyStp)}/mo`, value: formatINRCompact(result.stepUpFinal), isHero: true },
       ],
+      insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
+      fullTable,
+      printChart: {
+        mode: "standard",
+        data: result.yearlySchedule.map((r) => ({
+          ...r,
+          endBalance: r.displayStepUp,
+          totalInvested: r.displayRegular,
+        })),
+        showFd: false,
+        labels: {
+          chartTitle: t.chartTitle,
+          total: t.legendStepUp,
+          invested: t.legendRegular,
+        },
+      },
       milestones,
       disclaimer: t.waDisclaimer,
     });
-  }, [clientName, monthlyTransfer, stepUpPct, years, result, t, onSummaryChange]);
+  }, [
+    clientName, monthlyTransfer, stepUpPct, years, taxView, result,
+    advisoryInsights, takeawaySentence, t, onSummaryChange,
+  ]);
 
   const chartLegends = [
-    { label: t.legendStepUp, textClass: "text-emerald-700 dark:text-emerald-300", dotClass: "bg-emerald-500" },
-    { label: t.legendRegular, textClass: "text-slate-600 dark:text-slate-300", dotClass: "bg-slate-500" },
+    { label: t.legendStepUp, textClass: "text-sky-700 dark:text-sky-300", dotClass: "bg-sky-600" },
+    { label: t.legendRegular, textClass: "text-slate-600 dark:text-slate-300", dotClass: "bg-slate-400" },
   ];
 
   return (
-    <div className="space-y-5 sm:space-y-7 w-full font-sans">
-      {/* SECTION 1: BORDERLESS INPUT GRID */}
-      <section className="space-y-3.5 sm:space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 px-0.5">
-          <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
-            {t.sectionTitle}
-          </h3>
-          <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-            {t.sectionSub}
-          </p>
-        </div>
+    <div className="w-full font-sans">
+      <FloatingLiveSummaryPill
+        show={showFloatingPill}
+        onClick={scrollToHero}
+        title={`${taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${years} ${t.yearsUnit})`}
+        heroValue={formatINRCompact(result.stepUpFinal)}
+        kpis={[
+          { label: t.regularShortLabel, value: formatINRCompact(result.regularFinal) },
+          {
+            label: t.extraShortLabel,
+            value: `+${formatINRCompact(result.extraWealth)}`,
+            labelClass: "text-emerald-600 dark:text-emerald-400",
+            valueClass: "text-emerald-600 dark:text-emerald-400 font-extrabold",
+          },
+        ]}
+      />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-          <TactileSliderInput
-            label={t.lumpsumLabel}
-            description={t.lumpsumDesc}
-            value={initialLumpsum}
-            onChange={setInitialLumpsum}
-            min={100000}
-            max={50000000}
-            sliderMax={10000000}
-            step={50000}
-            prefix="₹"
-            accent="amber"
-            presets={[
-              { label: "₹10 L", value: 1000000 },
-              { label: "₹15 L", value: 1500000 },
-              { label: "₹25 L", value: 2500000 },
-              { label: "₹50 L", value: 5000000 },
-            ]}
-          />
-
-          <TactileSliderInput
-            label={t.transferLabel}
-            description={t.transferDesc}
-            value={monthlyTransfer}
-            onChange={setMonthlyTransfer}
-            min={5000}
-            max={500000}
-            sliderMax={150000}
-            step={2500}
-            prefix="₹"
-            presets={[
-              { label: "₹20,000", value: 20000 },
-              { label: "₹30,000", value: 30000 },
-              { label: "₹50,000", value: 50000 },
-              { label: "₹1,00,000", value: 100000 },
-            ]}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
-          <TactileSliderInput
-            label={t.stepUpLabel}
-            description={t.stepUpDesc}
-            value={stepUpPct}
-            onChange={setStepUpPct}
-            min={0}
-            max={20}
-            step={1}
-            suffix="%"
-            presets={[
-              { label: "0% (Regular)", value: 0 },
-              { label: "5% / yr", value: 5 },
-              { label: "10% / yr", value: 10 },
-              { label: "15% / yr", value: 15 },
-            ]}
-          />
-
-          <TactileSliderInput
-            label={t.tenureLabel}
-            description={t.tenureDesc}
-            value={years}
-            onChange={setYears}
-            min={1}
-            max={15}
-            step={1}
-            suffix={t.yearsUnit}
-            accent="indigo"
-            presets={[
-              { label: `3 ${t.yearsUnit}`, value: 3 },
-              { label: `4 ${t.yearsUnit}`, value: 4 },
-              { label: `5 ${t.yearsUnit}`, value: 5 },
-              { label: `7 ${t.yearsUnit}`, value: 7 },
-            ]}
-          />
-
-          <TactileSliderInput
-            label={t.sourceReturnLabel}
-            value={sourceReturn}
-            onChange={setSourceReturn}
-            min={4}
-            max={9}
-            step={0.5}
-            suffix="%"
-            accent="amber"
-            presets={[
-              { label: "6%", value: 6 },
-              { label: "6.5%", value: 6.5 },
-            ]}
-          />
-
-          <TactileSliderInput
-            label={t.targetReturnLabel}
-            value={targetReturn}
-            onChange={setTargetReturn}
-            min={8}
-            max={18}
-            step={0.5}
-            suffix="%"
-            presets={[
-              { label: "11%", value: 11 },
-              { label: "12%", value: 12 },
-              { label: "14%", value: 14 },
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* SECTION 2: COMPARISON RESULTS & CHART */}
-      <section className="space-y-4 sm:space-y-5">
-        <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white px-0.5">
-          {t.resultHeader}
-        </h3>
-
-        <HeroResultBanner
-          badgeIcon={Repeat}
-          badgeText={`${t.heroTitle} (${years} ${t.yearsUnit})`}
-          futureValue={result.stepUpFinal}
-          kpis={[
-            {
-              label: t.regularShortLabel,
-              labelColor: "text-slate-300",
-              value: formatINRCompact(result.regularFinal),
-              valueColor: "text-white",
-              sub: "Fixed transfer",
-            },
-            {
-              label: t.extraShortLabel,
-              labelColor: "text-emerald-300",
-              value: `+${formatINRCompact(result.extraWealth)}`,
-              valueColor: "text-emerald-400",
-              sub: "Step-Up edge",
-              highlight: true,
-            },
-            {
-              label: t.waStepUpPct,
-              labelColor: "text-amber-300",
-              value: `+${stepUpPct}%/yr`,
-              valueColor: "text-amber-400",
-              sub: `${years} ${t.yearsUnit} horizon`,
-            },
-          ]}
-        />
-
-        {/* Plain-Language Summary Callout */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-white/15 shadow-xs flex items-start gap-3 text-xs sm:text-sm text-slate-800 dark:text-slate-200">
-          <Sparkles size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-          <p className="font-medium leading-relaxed">
-            {t.takeawaySentence(
-              formatINRCompact(result.regularFinal),
-              formatINRCompact(result.stepUpFinal),
-              formatINRCompact(result.extraWealth),
-              stepUpPct,
-              years
-            )}
-          </p>
-        </div>
-
-        <ScheduleViewerCard
-          chartTitle={t.chartTitle}
-          tableTitle={t.viewTable}
-          subtitle={t.chartSub}
-          viewChartLabel={t.viewChart}
-          viewTableLabel={t.viewTable}
-          legends={chartLegends}
-          renderChart={() => (
-            <div className="w-full h-[230px] sm:h-[280px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={result.yearlySchedule} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="stepUpEquityGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.32} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.25)" />
-                  <XAxis
-                    dataKey="year"
-                    tickFormatter={(v) => `${t.yrShort} ${v}`}
-                    tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tickFormatter={(v) => formatINRCompact(v)}
-                    tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={68}
-                  />
-                  <Tooltip content={<CustomStepUpStpTooltip t={t} />} />
-                  <Area
-                    type="monotone"
-                    dataKey="stepUpEquity"
-                    name={t.legendStepUp}
-                    stroke="#10b981"
-                    strokeWidth={2.5}
-                    fill="url(#stepUpEquityGrad)"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="regularEquity"
-                    name={t.legendRegular}
-                    stroke="#64748b"
-                    strokeWidth={2}
-                    fillOpacity={0}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+      <div className="bg-white dark:bg-[#1B2230] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3.5 sm:p-5 shadow-2xs xl:bg-transparent xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none">
+        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
+          {/* 1. HERO SUMMARY STAGE */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {t.resultHeader}
+              </h3>
+              <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
             </div>
-          )}
-          renderTable={() => (
-            <table className="w-full text-left border-collapse text-[11px] sm:text-sm tabular-nums">
-              <thead className="sticky top-0 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 text-[11px] sm:text-xs font-extrabold text-slate-800 dark:text-slate-200">
-                <tr>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap">{t.colYear}</th>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap">{t.colRegStp}</th>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap">{t.colStepStp}</th>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap">{t.colRegBal}</th>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 text-right whitespace-nowrap">{t.colStepBal}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-white/10">
-                {result.yearlySchedule.map((row) => (
-                  <tr key={row.year} className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors">
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
-                      {t.yrShort} {row.year}
-                    </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                      {formatINR(row.regularStpMonthly)}/mo
-                    </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                      {formatINR(row.stepUpStpMonthly)}/mo
-                    </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                      {formatINRCompact(row.regularEquity)}
-                    </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                      {formatINRCompact(row.stepUpEquity)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        />
-      </section>
+
+            <HeroResultBanner
+              badgeIcon={Repeat}
+              badgeText={`${taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${years} ${t.yearsUnit})`}
+              futureValue={result.stepUpFinal}
+              subtitleNote={takeawaySentence}
+              kpis={[
+                { label: t.regularShortLabel, value: formatINRCompact(result.regularFinal), sub: "0% fixed transfer" },
+                { label: t.extraShortLabel, value: `+${formatINRCompact(result.extraWealth)}`, sub: `+${result.boostPct}% edge` },
+                { label: t.finalSipLabel, value: `${formatINR(result.finalMonthlyStp)}/mo`, sub: `From ${formatINR(monthlyTransfer)}` },
+              ]}
+              splitBar={{
+                leftPct: regularSharePct,
+                rightPct: edgeSharePct,
+                leftLabel: t.regularShortLabel,
+                leftValue: formatINRCompact(result.regularFinal),
+                rightLabel: t.extraShortLabel,
+                rightValue: `+${formatINRCompact(result.extraWealth)}`,
+              }}
+            />
+          </div>
+
+          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-slate-700/80 space-y-2.5">
+            <div className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+              <TactileSliderInput
+                compact
+                label={t.lumpsumLabel}
+                tooltip={t.lumpsumTip}
+                value={initialLumpsum}
+                onChange={setInitialLumpsum}
+                min={100000}
+                max={50000000}
+                sliderMax={10000000}
+                step={50000}
+                prefix="₹"
+                quickChips={[
+                  { label: "₹10L", value: 1000000 },
+                  { label: "₹15L", value: 1500000 },
+                  { label: "₹25L", value: 2500000 },
+                  { label: "₹50L", value: 5000000 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.transferLabel}
+                tooltip={t.transferTip}
+                value={monthlyTransfer}
+                onChange={setMonthlyTransfer}
+                min={5000}
+                max={500000}
+                sliderMax={150000}
+                step={2500}
+                prefix="₹"
+                quickChips={[
+                  { label: "₹20k", value: 20000 },
+                  { label: "₹30k", value: 30000 },
+                  { label: "₹50k", value: 50000 },
+                  { label: "₹1L", value: 100000 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.stepUpLabel}
+                tooltip={t.stepUpTip}
+                value={stepUpPct}
+                onChange={setStepUpPct}
+                min={0}
+                max={25}
+                step={1}
+                suffix="%"
+                quickChips={[
+                  { label: "0%", value: 0 },
+                  { label: "5%", value: 5 },
+                  { label: "10%", value: 10 },
+                  { label: "15%", value: 15 },
+                ]}
+                footerNote={
+                  stepUpPct > 0
+                    ? t.stepUpLiveHint(formatINR(monthlyTransfer), formatINR(result.finalMonthlyStp), years, formatINRCompact(result.extraWealth))
+                    : t.stepUpZeroHint
+                }
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.tenureLabel}
+                tooltip={t.tenureTip}
+                value={years}
+                onChange={setYears}
+                min={1}
+                max={15}
+                step={1}
+                suffix={t.yearsUnit}
+                quickChips={[
+                  { label: "3Y", value: 3 },
+                  { label: "4Y", value: 4 },
+                  { label: "5Y", value: 5 },
+                  { label: "7Y", value: 7 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.sourceReturnLabel}
+                tooltip={t.sourceReturnTip}
+                value={sourceReturn}
+                onChange={setSourceReturn}
+                min={4}
+                max={9}
+                step={0.5}
+                suffix="%"
+                quickChips={[
+                  { label: "6%", value: 6 },
+                  { label: "6.5%", value: 6.5 },
+                  { label: "7.5%", value: 7.5 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.targetReturnLabel}
+                tooltip={t.targetReturnTip}
+                value={targetReturn}
+                onChange={setTargetReturn}
+                min={8}
+                max={18}
+                step={0.5}
+                suffix="%"
+                quickChips={[
+                  { label: "11%", value: 11 },
+                  { label: "12%", value: 12 },
+                  { label: "14%", value: 14 },
+                ]}
+              />
+            </div>
+          </aside>
+
+          {/* 3. CHART, TABLE & INSIGHTS */}
+          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0">
+            <ScheduleViewerCard
+              chartTitle={t.chartTitle}
+              tableTitle={t.viewTable}
+              subtitle={t.chartSub}
+              viewChartLabel={t.viewChart}
+              viewTableLabel={t.viewTable}
+              legends={chartLegends}
+              renderChart={() => (
+                <div className="w-full h-[210px] sm:h-[260px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={result.yearlySchedule} margin={{ top: 18, right: 8, left: -12, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="stepUpEquityGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#0284c7" stopOpacity={0.22} />
+                          <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
+                      <XAxis dataKey="year" tickFormatter={(v) => `${t.yrShort} ${v}`} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} />
+                      <YAxis tickFormatter={(v) => formatINRCompact(v)} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} width={54} tickCount={5} />
+                      <Tooltip cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }} content={<CustomStepUpStpTooltip t={t} />} />
+                      <Area type="monotone" dataKey="displayStepUp" stroke="#0284c7" strokeWidth={2.5} fill="url(#stepUpEquityGrad)" />
+                      <Area type="monotone" dataKey="displayRegular" stroke="#64748b" strokeWidth={1.8} strokeDasharray="5 3" fill="#64748b" fillOpacity={0.05} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+              renderTable={() => (
+                <div className="space-y-0">
+                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-500/15 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                    {t.tableInsightBanner(formatINRCompact(result.extraWealth), stepUpPct)}
+                  </div>
+
+                  {/* Mobile (< sm) */}
+                  <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
+                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                      <tr>
+                        <th className="py-2 px-2">{t.colYear}</th>
+                        <th className="py-2 px-1.5">{t.colRegBal}</th>
+                        <th className="py-2 px-1.5">{t.colEdge}</th>
+                        <th className="py-2 px-2 text-right">{t.colStepBal}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                      {result.yearlySchedule.map((row) => (
+                        <tr key={row.year}>
+                          <td className="py-2 px-2">
+                            <span className="font-bold text-slate-900 dark:text-white block">{t.yrShort} {row.year}</span>
+                            <span className="text-[10px] text-slate-500 block">{formatINRCompact(row.stepUpStpMonthly)}/mo</span>
+                          </td>
+                          <td className="py-2 px-1.5 text-slate-600 dark:text-slate-300">{formatINRCompact(row.displayRegular)}</td>
+                          <td className="py-2 px-1.5 font-semibold text-emerald-600">+{formatINRCompact(row.edge)}</td>
+                          <td className="py-2 px-2 text-right font-extrabold text-sky-700 dark:text-sky-300">{formatINRCompact(row.displayStepUp)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  {/* Desktop (>= sm) */}
+                  <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
+                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                      <tr>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colRegStp}</th>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colStepStp}</th>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colRegBal}</th>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colEdge}</th>
+                        <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colStepBal}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                      {result.yearlySchedule.map((row) => (
+                        <tr key={row.year} className="hover:bg-slate-50 dark:hover:bg-white/[0.04]">
+                          <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}</td>
+                          <td className="py-2 px-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatINR(row.regularStpMonthly)}/mo</td>
+                          <td className="py-2 px-2.5 font-semibold text-sky-700 dark:text-sky-300 whitespace-nowrap">{formatINR(row.stepUpStpMonthly)}/mo</td>
+                          <td className="py-2 px-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatINRCompact(row.displayRegular)}</td>
+                          <td className="py-2 px-2.5 font-semibold text-emerald-600 whitespace-nowrap">+{formatINRCompact(row.edge)}</td>
+                          <td className="py-2 px-2.5 text-right font-extrabold text-sky-700 dark:text-sky-300 whitespace-nowrap">{formatINRCompact(row.displayStepUp)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            />
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

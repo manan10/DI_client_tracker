@@ -1,5 +1,13 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Target, Sparkles, CheckCircle2 } from "lucide-react";
+import {
+  Target,
+  CheckCircle2,
+  Scale,
+  X,
+  Lightbulb,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -10,242 +18,420 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from "recharts";
-import { calculateStepUpSip, formatINR, formatINRCompact } from "./mathUtils";
+import {
+  calculateStepUpSip,
+  computeEquityMfPostTax,
+  formatINR,
+  formatINRCompact,
+} from "./mathUtils";
 import { TactileSliderInput } from "./CalculatorControls";
-import { COMMON_TRANSLATIONS, ScheduleViewerCard } from "./CalculatorShared";
+import {
+  COMMON_TRANSLATIONS,
+  TaxTreatmentSwitch,
+  TwoPlanSelectorDrawer,
+  TwoPlanScorecard,
+  AdvisoryInsightsGrid,
+  HeroResultBanner,
+  ScheduleViewerCard,
+  FloatingLiveSummaryPill,
+  useFloatingHeroPill,
+} from "./CalculatorShared";
 
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
-    sectionTitle: "1. Define Your Target Corpus & Current Head-Start",
-    sectionSub:
-      "Set the final fund amount you want to achieve, any existing savings you can allocate today, and your timeline.",
-    targetLabel: "Target Wealth Goal (Future Value)",
-    targetDesc: "The exact corpus you want ready at the end of your horizon.",
-    existingLabel: "Existing Savings Allocated Today (Optional)",
-    existingDesc:
-      "Any existing mutual fund balance or lumpsum you are dedicating toward this goal.",
+    targetLabel: "Target Wealth Goal",
+    targetTip: "The exact final corpus you want ready at the end of your horizon.",
+    existingLabel: "Existing Savings Allocated",
+    existingTip: "Current mutual fund balance or lumpsum earmarked for this goal today.",
     yearsLabel: "Time to Reach Goal",
-    yearsDesc: "More years significantly lowers the monthly SIP needed.",
-    returnLabel: "Expected Annual Return (p.a.)",
-    returnDesc: "Equity mutual funds historically average 11%–13% over long periods.",
-    stepUpLabel: "Yearly SIP Step-Up (%)",
-    stepUpDesc:
-      "Start with a smaller, comfortable SIP today and increase it annually as income rises (0% = fixed).",
-    resultHeader: "2. Reverse-Calculated Action Plan",
-    heroTitle: "Required Starting Monthly SIP",
-    heroSubFixed: "Fixed monthly investment needed to reach your goal",
-    heroSubStepUp: (pct, finalSip) =>
-      `Starts here in Year 1 and steps up ${pct}%/yr (reaching ${finalSip}/mo in the final year)`,
-    goalAchievedTitle: "Your Existing Savings Already Cover This Goal!",
+    yearsTip: "Longer horizons dramatically reduce the monthly SIP needed.",
+    returnLabel: "Expected Return (% p.a.)",
+    returnTip: "Equity mutual funds have averaged 11%–13% p.a. over 10+ years.",
+    stepUpLabel: "Annual SIP Step-Up (%)",
+    stepUpTip: "Start with a lower SIP today and increase yearly as income rises (0% = fixed).",
+    stepUpLiveHint: (startSip, endSip, yrs, flatSip) =>
+      `Grows ${startSip} → ${endSip}/mo by Yr ${yrs} (saves ${flatSip}/mo vs. flat SIP initially)`,
+    stepUpZeroHint: "Constant monthly SIP (0% annual step-up)",
+    resultHeader: "Action Plan & Roadmap",
+    heroTitlePre: "Required Starting Monthly SIP",
+    heroTitlePost: "Required SIP (Net Post-Tax Goal)",
+    goalAchievedTitle: "Existing Savings Already Cover This Goal!",
     goalAchievedDesc: (fv) =>
       `Your existing lumpsum alone is projected to grow to ${fv} — no additional monthly SIP is required.`,
-    existingGrowthLabel: "Existing Savings Will Grow To",
     existingShortLabel: "Existing Growth",
-    sipOutflowLabel: "Total New SIP Money Put In",
-    sipShortLabel: "New SIP In",
-    profitShareLabel: "Total Wealth Gained (Profit)",
-    profitShortLabel: "Total Profit",
-    takeawaySentence: (target, yrs, startSip, stepUp, totalOutflow, existing) =>
+    sipShortLabel: "New SIP Put In",
+    profitShortLabel: "Compounding Gain",
+    takeawaySentence: (target, yrs, startSip, stepUp, totalOutflow, existing, isPostTax) =>
       existing > 0
-        ? `With ${formatINRCompact(existing)} already invested today, you only need a monthly SIP of ${startSip}${stepUp > 0 ? ` (increasing ${stepUp}% yearly)` : ""} for ${yrs} years to reach your ${target} target.`
-        : `To build a target fund of ${target} in ${yrs} years, start with a monthly SIP of ${startSip}${stepUp > 0 ? ` (increasing ${stepUp}% yearly)` : ""} — investing ${totalOutflow} from your pocket while compounding generates the rest.`,
+        ? `With ${formatINRCompact(existing)} already allocated today, you need ${startSip}/mo${stepUp > 0 ? ` (+${stepUp}%/yr)` : ""} for ${yrs} years to achieve ${target}${isPostTax ? " net post-tax" : ""}.`
+        : `To build ${target}${isPostTax ? " net after LTCG tax" : ""} in ${yrs} years, start with ${startSip}/mo${stepUp > 0 ? ` (+${stepUp}%/yr)` : ""} — contributing ${totalOutflow} while compounding builds the rest.`,
+    insightLeverageTitle: "Compounding Leverage",
+    insightLeverageBody: (profitPct, profitVal) =>
+      `${profitPct}% of your final goal (${profitVal}) comes purely from market compounding rather than your pocket.`,
+    insightStepUpTitle: "Step-Up Relief",
+    insightStepUpBody: (stepPct, flatSip, reqSip) =>
+      stepPct > 0
+        ? `A ${stepPct}% step-up lowers your Year-1 SIP from ${flatSip} to ${reqSip}/mo.`
+        : `Adding a 10% annual step-up would cut your starting SIP down to ${flatSip}/mo.`,
+    insightRealTitle: "Purchasing Power",
+    insightRealBody: (realVal) =>
+      `At 6% annual inflation, ${realVal} reflects this goal's purchasing power in today's terms.`,
     chartTitle: "Path to Your Target Corpus",
-    chartSub: "See how your existing savings and monthly SIPs combine to cross the target line",
-    legendTotal: "Total Projected Fund",
-    legendInvested: "Total Money Put In",
+    chartSub: "Synced with your tax & step-up settings",
+    legendTotal: "Projected Fund",
+    legendInvested: "Total Put In",
     targetLineLabel: "Target Goal",
+    halfwayMarkerLabel: (yr) => `Yr ${yr}: 50% Milestone`,
     viewChart: "Progress Chart",
     colSip: "Monthly SIP",
-    colTotalIn: "Total Put In",
-    colProfit: "Wealth Gained",
-    colBalance: "Year-End Fund",
+    colTotalIn: "Put In",
+    colProfit: "Wealth Gain",
+    colBalance: "Fund Value",
     colProgress: "Goal %",
+    tableInsightBanner: (yr) =>
+      yr
+        ? `Highlighted Row (Year ${yr}): Portfolio crosses 50% of your target goal and accelerates.`
+        : "Tip: Compounding momentum builds rapidly in the second half of your timeline.",
+    metricReqSip: "Starting Monthly SIP",
+    metricFinalSip: "Final Year Monthly SIP",
+    metricTotalOutflow: "Total New SIP Outflow",
+    metricFinalCorpus: "Projected Final Corpus",
+    verdictTargetBetter: (planName, sipDiff) =>
+      `${planName} lowers your starting monthly commitment by ${sipDiff}/mo to reach the target goal.`,
     waIntro: (targetStr) =>
       `Here is your personalized *Target Corpus Action Plan (${targetStr})* prepared by *Dalal Investments*:`,
-    waGoalHeader: "1️⃣ *Goal Parameters*",
     waTarget: "Target Wealth Goal",
     waExisting: "Existing Savings Allocated",
     waDuration: "Time Horizon",
-    waReturn: "Assumed Return Rate",
-    waStepUp: "Yearly SIP Step-Up",
-    waActionHeader: "2️⃣ *Required Investment Plan*",
+    waReturn: "Expected Return",
+    waStepUp: "Annual SIP Step-Up",
     waReqSip: "Required Starting Monthly SIP",
     waFinalSip: "Final Year Monthly SIP",
     waTotalOutflow: "Total New SIP Outflow",
-    waExistingGrowth: "Growth from Existing Savings",
     waProjectedFinal: "Projected Final Corpus",
     pdfTitle: "Target Corpus Action Plan",
-    pdfSubtitle: "Reverse-engineered SIP roadmap to achieve your financial milestone",
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
-    sectionTitle: "1. अपना लक्ष्य (Target Corpus) और शुरुआती बचत दर्ज करें",
-    sectionSub:
-      "तय करें कि आपको कुल कितना फंड चाहिए, आज कितनी बचत उपलब्ध है, और आपके पास कितने साल हैं।",
-    targetLabel: "लक्ष्य राशि (Target Wealth Goal)",
-    targetDesc: "अवधि पूरी होने पर आपको कुल कितना फंड चाहिए।",
-    existingLabel: "आज उपलब्ध मौजूदा बचत (वैकल्पिक)",
-    existingDesc:
-      "कोई पुरानी म्यूचुअल फंड बचत या एकमुश्त राशि जो आप इस लक्ष्य के लिए रख रहे हैं।",
+    targetLabel: "लक्ष्य राशि (Target Goal)",
+    targetTip: "निवेश अवधि के अंत में आप कितना कुल फंड तैयार करना चाहते हैं।",
+    existingLabel: "आज उपलब्ध मौजूदा बचत",
+    existingTip: "इस लक्ष्य के लिए आज उपलब्ध कोई एकमुश्त बचत या मौजूदा म्यूचुअल फंड।",
     yearsLabel: "लक्ष्य पूरा करने का समय",
-    yearsDesc: "ज्यादा समय होने से मासिक SIP की राशि काफी कम हो जाती है।",
-    returnLabel: "अनुमानित सालाना रिटर्न (%)",
-    returnDesc: "लंबे समय में इक्विटी फंड औसतन 11%–13% रिटर्न देते हैं।",
-    stepUpLabel: "सालाना SIP बढ़ोतरी (%)",
-    stepUpDesc:
-      "आज कम SIP से शुरुआत करें और आय बढ़ने के साथ हर साल थोड़ा बढ़ाएं (0% = समान)।",
-    resultHeader: "2. लक्ष्य प्राप्त करने की कार्ययोजना (Action Plan)",
-    heroTitle: "आवश्यक शुरुआती मासिक SIP",
-    heroSubFixed: "लक्ष्य तक पहुँचने के लिए हर महीने आवश्यक निश्चित निवेश",
-    heroSubStepUp: (pct, finalSip) =>
-      `पहले साल इस राशि से शुरू करें और हर साल ${pct}% बढ़ाएं (अंतिम वर्ष में ${finalSip}/माह)`,
-    goalAchievedTitle: "आपकी मौजूदा बचत ही इस लक्ष्य के लिए पर्याप्त है!",
+    yearsTip: "अधिक समय मिलने से आवश्यक मासिक SIP काफी कम हो जाती है।",
+    returnLabel: "अनुमानित रिटर्न (% p.a.)",
+    returnTip: "10+ वर्षों में इक्विटी फंड औसतन 11%–13% p.a. रिटर्न देते हैं।",
+    stepUpLabel: "सालाना SIP स्टेप-अप (%)",
+    stepUpTip: "आज कम SIP से शुरू करें और आय बढ़ने पर हर साल बढ़ाएं (0% = समान)।",
+    stepUpLiveHint: (startSip, endSip, yrs, flatSip) =>
+      `वर्ष ${yrs} तक ${startSip} → ${endSip}/माह (समान SIP के मुकाबले ${flatSip}/माह की बचत)`,
+    stepUpZeroHint: "समान मासिक SIP (0% सालाना बढ़ोतरी)",
+    resultHeader: "लक्ष्य कार्ययोजना और रोडमैप",
+    heroTitlePre: "आवश्यक शुरुआती मासिक SIP",
+    heroTitlePost: "आवश्यक SIP (पोस्ट-टैक्स लक्ष्य)",
+    goalAchievedTitle: "मौजूदा बचत ही लक्ष्य के लिए पर्याप्त है!",
     goalAchievedDesc: (fv) =>
-      `आपकी मौजूदा एकमुश्त राशि ही बढ़कर ${fv} हो जाएगी — किसी अतिरिक्त मासिक SIP की आवश्यकता नहीं है।`,
-    existingGrowthLabel: "मौजूदा बचत की भविष्य की वैल्यू",
+      `आपकी मौजूदा एकमुश्त राशि ही बढ़कर ${fv} हो जाएगी — किसी अतिरिक्त SIP की जरूरत नहीं।`,
     existingShortLabel: "मौजूदा ग्रोथ",
-    sipOutflowLabel: "कुल नया SIP निवेश",
-    sipShortLabel: "नया SIP",
-    profitShareLabel: "कुल अर्जित मुनाफा (लाभ)",
-    profitShortLabel: "कुल लाभ",
-    takeawaySentence: (target, yrs, startSip, stepUp, totalOutflow, existing) =>
+    sipShortLabel: "नया SIP निवेश",
+    profitShortLabel: "कंपाउंडिंग लाभ",
+    takeawaySentence: (target, yrs, startSip, stepUp, totalOutflow, existing, isPostTax) =>
       existing > 0
-        ? `आज ${formatINRCompact(existing)} के शुरुआती निवेश के साथ, ${yrs} साल में ${target} का लक्ष्य पाने के लिए आपको केवल ${startSip}/माह की SIP${stepUp > 0 ? ` (हर साल ${stepUp}% बढ़ोतरी के साथ)` : ""} करनी होगी।`
-        : `${yrs} साल में ${target} का लक्ष्य हासिल करने के लिए ${startSip}/माह की SIP${stepUp > 0 ? ` (हर साल ${stepUp}% बढ़ोतरी के साथ)` : ""} शुरू करें — जिसमें आप अपनी जेब से ${totalOutflow} जमा करेंगे और बाकी मुनाफा कंपाउंडिंग से बनेगा।`,
+        ? `आज ${formatINRCompact(existing)} के निवेश के साथ, ${yrs} साल में ${target}${isPostTax ? " (टैक्स के बाद)" : ""} पाने के लिए ${startSip}/माह${stepUp > 0 ? ` (+${stepUp}%/वर्ष)` : ""} की SIP करें।`
+        : `${yrs} साल में ${target}${isPostTax ? " (LTCG टैक्स के बाद)" : ""} बनाने के लिए ${startSip}/माह${stepUp > 0 ? ` (+${stepUp}%/वर्ष)` : ""} से शुरू करें — कुल निवेश ${totalOutflow} होगा और बाकी कंपाउंडिंग से बनेगा।`,
+    insightLeverageTitle: "कंपाउंडिंग योगदान",
+    insightLeverageBody: (profitPct, profitVal) =>
+      `आपके अंतिम लक्ष्य का ${profitPct}% (${profitVal}) हिस्सा बाजार कंपाउंडिंग से बनता है।`,
+    insightStepUpTitle: "स्टेप-अप राहत",
+    insightStepUpBody: (stepPct, flatSip, reqSip) =>
+      stepPct > 0
+        ? `${stepPct}% स्टेप-अप से पहले साल की SIP ${flatSip} से घटकर ${reqSip}/माह रह जाती है।`
+        : `10% सालाना स्टेप-अप जोड़ने से आपकी शुरुआती SIP घटकर ${flatSip}/माह हो जाएगी।`,
+    insightRealTitle: "आज की क्रय शक्ति",
+    insightRealBody: (realVal) =>
+      `6% सालाना महंगाई के बाद, ${realVal} आज की कीमत में इस लक्ष्य के बराबर है।`,
     chartTitle: "लक्ष्य तक पहुँचने का सफर",
-    chartSub: "देखें कि आपकी बचत और SIP मिलकर कैसे लक्ष्य रेखा को पार करते हैं",
-    legendTotal: "कुल अनुमानित फंड",
+    chartSub: "टैक्स और स्टेप-अप सेटिंग्स के साथ लाइव रोडमैप",
+    legendTotal: "अनुमानित फंड",
     legendInvested: "कुल जमा पूंजी",
     targetLineLabel: "लक्ष्य राशि",
+    halfwayMarkerLabel: (yr) => `वर्ष ${yr}: 50% लक्ष्य`,
     viewChart: "प्रोग्रेस चार्ट",
     colSip: "मासिक SIP",
     colTotalIn: "कुल जमा",
-    colProfit: "मुनाफा",
-    colBalance: "वर्ष-अंत फंड",
+    colProfit: "कुल लाभ",
+    colBalance: "फंड वैल्यू",
     colProgress: "लक्ष्य %",
+    tableInsightBanner: (yr) =>
+      yr
+        ? `हाइलाइटेड पंक्ति (वर्ष ${yr}): पोर्टफोलियो आपके लक्ष्य का 50% पार कर लेता है।`
+        : "सुझाव: अवधि के दूसरे भाग में कंपाउंडिंग तेजी से काम करती है।",
+    metricReqSip: "शुरुआती मासिक SIP",
+    metricFinalSip: "अंतिम वर्ष मासिक SIP",
+    metricTotalOutflow: "कुल नया SIP निवेश",
+    metricFinalCorpus: "अनुमानित अंतिम फंड",
+    verdictTargetBetter: (planName, sipDiff) =>
+      `${planName} लक्ष्य पाने के लिए आपकी शुरुआती मासिक SIP को ${sipDiff}/माह कम करता है।`,
     waIntro: (targetStr) =>
       `*Dalal Investments* की ओर से आपकी *लक्ष्य फंड कार्ययोजना (${targetStr})* नीचे प्रस्तुत है:`,
-    waGoalHeader: "1️⃣ *लक्ष्य का विवरण*",
-    waTarget: "लक्ष्य राशि (Target)",
+    waTarget: "लक्ष्य राशि",
     waExisting: "मौजूदा शुरुआती बचत",
     waDuration: "समय अवधि",
-    waReturn: "अनुमानित सालाना रिटर्न",
-    waStepUp: "सालाना SIP बढ़ोतरी",
-    waActionHeader: "2️⃣ *आवश्यक निवेश योजना*",
+    waReturn: "अनुमानित रिटर्न",
+    waStepUp: "सालाना SIP स्टेप-अप",
     waReqSip: "आवश्यक शुरुआती मासिक SIP",
     waFinalSip: "अंतिम वर्ष की मासिक SIP",
     waTotalOutflow: "कुल नया SIP निवेश",
-    waExistingGrowth: "मौजूदा बचत की ग्रोथ",
     waProjectedFinal: "अनुमानित अंतिम फंड",
     pdfTitle: "लक्ष्य फंड कार्ययोजना (Target Corpus Plan)",
-    pdfSubtitle: "आपके वित्तीय लक्ष्य को प्राप्त करने के लिए रिवर्स-SIP रोडमैप",
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
-    sectionTitle: "1. તમારું લક્ષ્ય (Target Corpus) અને શરૂઆતની બચત દાખલ કરો",
-    sectionSub:
-      "નક્કી કરો કે તમારે કુલ કેટલું ફંડ જોઈએ છે, આજે કેટલી બચત ઉપલબ્ધ છે, અને તમારી પાસે કેટલા વર્ષ છે.",
-    targetLabel: "લક્ષ્ય રકમ (Target Wealth Goal)",
-    targetDesc: "સમયગાળો પૂરો થયે તમારે કુલ કેટલું ફંડ જોઈએ છે.",
-    existingLabel: "આજે ઉપલબ્ધ હાલની બચત (વૈકल्पિક)",
-    existingDesc:
-      "કોઈ જૂનું મ્યુચ્યુઅલ ફંડ રોકાણ અથવા એકસાથે રકમ જે તમે આ લક્ષ્ય માટે ફાળવો છો.",
+    targetLabel: "લક્ષ્ય રકમ (Target Goal)",
+    targetTip: "રોકાણ સમયગાળાના અંતે તમે કેટલું કુલ ફંડ બનાવવા માંગો છો.",
+    existingLabel: "આજે ઉપલબ્ધ હાલની બચત",
+    existingTip: "આ લક્ષ્ય માટે આજે ફાળવેલી કોઈ એકસાથે બચત અથવા મ્યુચ્યુઅલ ફંડ.",
     yearsLabel: "લક્ષ્ય પૂરું કરવાનો સમય",
-    yearsDesc: "વધુ વર્ષ હોવાથી માસિક SIP ની રકમ ઘણી ઓછી થઈ જાય છે.",
-    returnLabel: "અંદાજિત વાર્ષિક વળતર (%)",
-    returnDesc: "લાંબા ગાળે ઇક્વિટી ફંડ સરેરાશ 11%–13% વળતર આપે છે.",
-    stepUpLabel: "વાર્ષિક SIP વધારો (%)",
-    stepUpDesc:
-      "આજે ઓછી SIP થી શરૂઆત કરો અને આવક વધવાની સાથે દર વર્ષે થોડી વધારો (0% = એકસરખી).",
-    resultHeader: "2. લક્ષ્ય હાંસલ કરવાની કાર્યયોજના (Action Plan)",
-    heroTitle: "જરૂરી શરૂઆતની માસિક SIP",
-    heroSubFixed: "લક્ષ્ય સુધી પહોંચવા માટે દર મહિને જરૂરી નિશ્ચિત રોકાણ",
-    heroSubStepUp: (pct, finalSip) =>
-      `પ્રથમ વર્ષે આ રકમથી શરૂ કરો અને દર વર્ષે ${pct}% વધારો (અંતિમ વર્ષમાં ${finalSip}/માસ)`,
-    goalAchievedTitle: "તમારી હાલની બચત જ આ લક્ષ્ય માટે પૂરતી છે!",
+    yearsTip: "વધુ વર્ષ હોવાથી જરૂરી માસિક SIP ઘણી ઓછી થઈ જાય છે.",
+    returnLabel: "અંદાજિત વળતર (% p.a.)",
+    returnTip: "10+ વર્ષમાં ઇક્વિટી ફંડ્સ સરેરાશ 11%–13% p.a. વળતર આપે છે.",
+    stepUpLabel: "વાર્ષિક SIP સ્ટેપ-અપ (%)",
+    stepUpTip: "આજે ઓછી SIP થી શરૂ કરો અને આવક વધતા દર વર્ષે વધારો (0% = એકસરખી).",
+    stepUpLiveHint: (startSip, endSip, yrs, flatSip) =>
+      `વર્ષ ${yrs} સુધીમાં ${startSip} → ${endSip}/માસ (ફ્લેટ SIP કરતાં ${flatSip}/માસ ઓછું)`,
+    stepUpZeroHint: "એકસરખી માસિક SIP (0% વાર્ષિક વધારો)",
+    resultHeader: "લક્ષ્ય કાર્યયોજના અને રોડમેપ",
+    heroTitlePre: "જરૂરી શરૂઆતની માસિક SIP",
+    heroTitlePost: "જરૂરી SIP (પોસ્ટ-ટેક્સ લક્ષ્ય)",
+    goalAchievedTitle: "હાલની બચત જ લક્ષ્ય માટે પૂરતી છે!",
     goalAchievedDesc: (fv) =>
-      `તમારી હાલની એકસાથે રકમ જ વધીને ${fv} થઈ જશે — કોઈ વધારાની માસિક SIP ની જરૂર નથી.`,
-    existingGrowthLabel: "હાલની બચતનું ભવિષ્યનું મૂલ્ય",
+      `તમારી હાલની એકસાથે રકમ જ વધીને ${fv} થઈ જશે — કોઈ વધારાની SIP ની જરૂર નથી.`,
     existingShortLabel: "હાલની વૃદ્ધિ",
-    sipOutflowLabel: "કુલ નવું SIP રોકાણ",
-    sipShortLabel: "નવું SIP",
-    profitShareLabel: "કુલ મળેલો નફો (વળતર)",
-    profitShortLabel: "કુલ નફો",
-    takeawaySentence: (target, yrs, startSip, stepUp, totalOutflow, existing) =>
+    sipShortLabel: "નવું SIP રોકાણ",
+    profitShortLabel: "કમ્પાઉન્ડિંગ નફો",
+    takeawaySentence: (target, yrs, startSip, stepUp, totalOutflow, existing, isPostTax) =>
       existing > 0
-        ? `આજે ${formatINRCompact(existing)} ના શરૂઆતના રોકાણ સાથે, ${yrs} વર્ષમાં ${target} નું લક્ષ્ય મેળવવા માટે તમારે ફક્ત ${startSip}/માસ ની SIP${stepUp > 0 ? ` (દર વર્ષે ${stepUp}% વધારા સાથે)` : ""} કરવી પડશે.`
-        : `${yrs} વર્ષમાં ${target} નું લક્ષ્ય હાંસલ કરવા માટે ${startSip}/માસ ની SIP${stepUp > 0 ? ` (દર વર્ષે ${stepUp}% વધારા સાથે)` : ""} શરૂ કરો — જેમાં તમે તમારા ખિસ્સામાંથી ${totalOutflow} રોકશો અને બાકીનો નફો કમ્પાઉન્ડિંગથી બનશે.`,
+        ? `આજે ${formatINRCompact(existing)} ના રોકાણ સાથે, ${yrs} વર્ષમાં ${target}${isPostTax ? " (ટેક્સ પછી)" : ""} મેળવવા ${startSip}/માસ${stepUp > 0 ? ` (+${stepUp}%/વર્ષ)` : ""} ની SIP કરો.`
+        : `${yrs} વર્ષમાં ${target}${isPostTax ? " (LTCG ટેક્સ પછી)" : ""} બનાવવા ${startSip}/માસ${stepUp > 0 ? ` (+${stepUp}%/વર્ષ)` : ""} થી શરૂ કરો — કુલ રોકાણ ${totalOutflow} થશે અને બાકી કમ્પાઉન્ડિંગથી બનશે.`,
+    insightLeverageTitle: "કમ્પાઉન્ડિંગ ફાળો",
+    insightLeverageBody: (profitPct, profitVal) =>
+      `તમારા અંતિમ લક્ષ્યનો ${profitPct}% (${profitVal}) હિસ્સો બજાર કમ્પાઉન્ડિંગમાંથી આવે છે.`,
+    insightStepUpTitle: "સ્ટેપ-અપ રાહત",
+    insightStepUpBody: (stepPct, flatSip, reqSip) =>
+      stepPct > 0
+        ? `${stepPct}% સ્ટેપ-અપ થી વર્ષ-1 ની SIP ${flatSip} થી ઘટીને ${reqSip}/માસ થઈ જાય છે.`
+        : `10% વાર્ષિક સ્ટેપ-અપ ઉમેરવાથી તમારી શરૂઆતની SIP ઘટીને ${flatSip}/માસ થઈ જશે.`,
+    insightRealTitle: "આજની ખરીદશક્તિ",
+    insightRealBody: (realVal) =>
+      `6% વાર્ષિક મોંઘવારી પછી, ${realVal} આજના ભાવમાં આ લક્ષ્યની બરાબર છે.`,
     chartTitle: "લક્ષ્ય સુધી પહોંચવાની સફર",
-    chartSub: "જુઓ કે તમારી બચત અને SIP મળીને કેવી રીતે લક્ષ્ય રેખાને પાર કરે છે",
-    legendTotal: "કુલ અંદાજિત ફંડ",
+    chartSub: "ટેક્સ અને સ્ટેપ-અપ સેટિંગ્સ સાથે લાઇવ રોડમેપ",
+    legendTotal: "અંદાજિત ફંડ",
     legendInvested: "કુલ જમા મૂડી",
     targetLineLabel: "લક્ષ્ય રકમ",
+    halfwayMarkerLabel: (yr) => `વર્ષ ${yr}: 50% લક્ષ્ય`,
     viewChart: "પ્રોગ્રેસ ચાર્ટ",
     colSip: "માસિક SIP",
     colTotalIn: "કુલ જમા",
-    colProfit: "નફો",
-    colBalance: "વર્ષ-અંત ફંડ",
+    colProfit: "કુલ નફો",
+    colBalance: "ફંડ મૂલ્ય",
     colProgress: "લક્ષ્ય %",
+    tableInsightBanner: (yr) =>
+      yr
+        ? `હાઇલાઇટ કરેલ હરોળ (વર્ષ ${yr}): પોર્ટફોલિયો તમારા લક્ષ્યના 50% પાર કરી લે છે.`
+        : "ટિપ: સમયગાળાના બીજા ભાગમાં કમ્પાઉન્ડિંગ ઝડપથી કામ કરે છે.",
+    metricReqSip: "શરૂઆતની માસિક SIP",
+    metricFinalSip: "અંતિમ વર્ષ માસિક SIP",
+    metricTotalOutflow: "કુલ નવું SIP રોકાણ",
+    metricFinalCorpus: "અંદાજિત અંતિમ ફંડ",
+    verdictTargetBetter: (planName, sipDiff) =>
+      `${planName} લક્ષ્ય હાંસલ કરવા તમારી શરૂઆતની માસિક SIP ${sipDiff}/માસ ઘટાડે છે.`,
     waIntro: (targetStr) =>
       `*Dalal Investments* તરફથી તમારી *લક્ષ્ય ફંડ કાર્યયોજના (${targetStr})* નીચે મુજબ છે:`,
-    waGoalHeader: "1️⃣ *લક્ષ્યની વિગતો*",
-    waTarget: "લક્ષ્ય રકમ (Target)",
+    waTarget: "લક્ષ્ય રકમ",
     waExisting: "હાલની શરૂઆતની બચત",
     waDuration: "સમયગાળો",
-    waReturn: "અંદાજિત વાર્ષિક વળતર",
-    waStepUp: "વાર્ષિક SIP વધારો",
-    waActionHeader: "2️⃣ *જરૂરી રોકાણ યોજના*",
+    waReturn: "અંદાજિત વળતર",
+    waStepUp: "વાર્ષિક SIP સ્ટેપ-અપ",
     waReqSip: "જરૂરી શરૂઆતની માસિક SIP",
     waFinalSip: "અંતિમ વર્ષની માસિક SIP",
     waTotalOutflow: "કુલ નવું SIP રોકાણ",
-    waExistingGrowth: "હાલની બચતની વૃદ્ધિ",
     waProjectedFinal: "અંદાજિત અંતિમ ફંડ",
     pdfTitle: "લક્ષ્ય ફંડ કાર્યયોજના (Target Corpus Plan)",
-    pdfSubtitle: "તમારા નાણાકીય લક્ષ્યને હાંસલ કરવા માટે રિવર્સ-SIP રોડમેપ",
   },
 };
 
-const CustomTargetTooltip = ({ active, payload, t }) => {
+const DEFAULT_PLAN_1 = {
+  targetCorpus: 10000000,
+  existingSavings: 0,
+  years: 15,
+  annualReturn: 12,
+  stepUpPct: 0,
+};
+
+const DEFAULT_PLAN_2 = { ...DEFAULT_PLAN_1, stepUpPct: 10 };
+
+function evaluateTargetPlan(plan, taxView) {
+  const goal = Math.max(100000, Number(plan.targetCorpus) || 10000000);
+  const existing = Math.max(0, Number(plan.existingSavings) || 0);
+  const yrs = Math.max(1, Number(plan.years) || 15);
+  const rate = Number(plan.annualReturn) || 12;
+  const step = Number(plan.stepUpPct) || 0;
+
+  const evalSipOutcome = (monthlySipVal) => {
+    const sim = calculateStepUpSip({
+      monthlySip: monthlySipVal,
+      annualReturnPct: rate,
+      years: yrs,
+      stepUpPct: step,
+    });
+    const fvExisting = existing * Math.pow(1 + rate / 100, yrs);
+    const grossTotal = fvExisting + sim.futureValue;
+    const totalIn = existing + sim.totalInvested;
+    const taxRes = computeEquityMfPostTax(grossTotal, totalIn, yrs);
+    return {
+      grossTotal,
+      postTaxTotal: taxRes.postTaxValue,
+    };
+  };
+
+  let low = 0;
+  let high = goal * 2;
+  for (let i = 0; i < 65; i++) {
+    const mid = (low + high) / 2;
+    const out = evalSipOutcome(mid);
+    const achieved = taxView === "post" ? out.postTaxTotal : out.grossTotal;
+    if (achieved < goal) low = mid;
+    else high = mid;
+  }
+
+  const requiredMonthlySip = high <= 10 ? 0 : Math.ceil(high / 100) * 100;
+
+  // Also compute counterfactual (0% if step>0, or 10% if step===0) for live hint/insight
+  const altStep = step > 0 ? 0 : 10;
+  let altLow = 0;
+  let altHigh = goal * 2;
+  for (let i = 0; i < 55; i++) {
+    const mid = (altLow + altHigh) / 2;
+    const sim = calculateStepUpSip({ monthlySip: mid, annualReturnPct: rate, years: yrs, stepUpPct: altStep });
+    const fvEx = existing * Math.pow(1 + rate / 100, yrs);
+    const gross = fvEx + sim.futureValue;
+    const totalIn = existing + sim.totalInvested;
+    const achieved = taxView === "post" ? computeEquityMfPostTax(gross, totalIn, yrs).postTaxValue : gross;
+    if (achieved < goal) altLow = mid;
+    else altHigh = mid;
+  }
+  const altMonthlySip = altHigh <= 10 ? 0 : Math.ceil(altHigh / 100) * 100;
+
+  const monthlyRate = rate / 100 / 12;
+  let corpus = existing;
+  let totalSipInvested = 0;
+  let currentSip = requiredMonthlySip;
+  let halfwayYear = null;
+  const yearlySchedule = [];
+
+  for (let yr = 1; yr <= yrs; yr++) {
+    for (let m = 1; m <= 12; m++) {
+      totalSipInvested += currentSip;
+      corpus = (corpus + currentSip) * (1 + monthlyRate);
+    }
+
+    const totalPrincipalIn = existing + totalSipInvested;
+    const taxRow = computeEquityMfPostTax(corpus, totalPrincipalIn, yr);
+    const displayEnd = taxView === "post" ? taxRow.postTaxValue : Math.round(corpus);
+    const displayGain = taxView === "post" ? taxRow.postTaxGain : Math.round(Math.max(0, corpus - totalPrincipalIn));
+    const progressPct = Math.min(100, Math.round((displayEnd / goal) * 100));
+
+    if (halfwayYear === null && progressPct >= 50) {
+      halfwayYear = yr;
+    }
+
+    yearlySchedule.push({
+      year: yr,
+      monthlySip: Math.round(currentSip),
+      totalSipInvested: Math.round(totalSipInvested),
+      totalPrincipalIn: Math.round(totalPrincipalIn),
+      wealthGained: Math.round(Math.max(0, corpus - totalPrincipalIn)),
+      endBalance: Math.round(corpus),
+      displayEnd,
+      displayGain,
+      progressPct,
+    });
+
+    currentSip *= 1 + step / 100;
+  }
+
+  const finalRow = yearlySchedule[yearlySchedule.length - 1];
+  const futureValueOfExisting = Math.round(existing * Math.pow(1 + rate / 100, yrs));
+  const finalMonthlySip =
+    requiredMonthlySip > 0
+      ? Math.round(requiredMonthlySip * Math.pow(1 + step / 100, Math.max(0, yrs - 1)))
+      : 0;
+  const totalPrincipalIn = Math.round(existing + totalSipInvested);
+  const realGoalValue = Math.round(goal / Math.pow(1.06, yrs));
+
+  return {
+    goal,
+    existing,
+    requiredMonthlySip,
+    altMonthlySip,
+    finalMonthlySip,
+    futureValueOfExisting,
+    totalSipInvested: Math.round(totalSipInvested),
+    totalPrincipalIn,
+    projectedFinalCorpus: finalRow.displayEnd,
+    grossFinalCorpus: finalRow.endBalance,
+    totalWealthGained: finalRow.displayGain,
+    halfwayYear,
+    realGoalValue,
+    yearlySchedule,
+  };
+}
+
+const CustomTargetTooltip = ({ active, payload, t, isCompareMode }) => {
   if (!active || !payload?.length) return null;
   const row = payload[0]?.payload;
   if (!row) return null;
 
   return (
-    <div className="bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-white/15 rounded-xl p-3 shadow-xl space-y-1.5 min-w-[210px] sm:min-w-[225px] font-sans text-xs z-50">
+    <div className="bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-white/15 rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[190px] sm:min-w-[220px] font-sans text-xs z-50">
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/15 pb-1.5">
-        <span className="font-bold text-slate-900 dark:text-white">
-          {t.yrShort} {row.year}
-        </span>
-        <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
-          {row.progressPct}% {t.targetLineLabel}
-        </span>
+        <span className="font-bold text-slate-900 dark:text-white">{t.yrShort} {row.year}</span>
+        {!isCompareMode && (
+          <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[10px] font-bold">
+            {row.progressPct}%
+          </span>
+        )}
       </div>
       <div className="space-y-1.5 tabular-nums">
-        <div className="flex justify-between gap-3">
-          <span className="text-slate-500 dark:text-slate-400">{t.colSip}:</span>
-          <span className="font-bold text-indigo-600 dark:text-indigo-400">
-            {formatINR(row.monthlySip)}/mo
-          </span>
-        </div>
-        <div className="flex justify-between gap-3">
-          <span className="text-slate-500 dark:text-slate-400">{t.colTotalIn}:</span>
-          <span className="font-bold text-slate-800 dark:text-slate-200">
-            {formatINRCompact(row.totalPrincipalIn)}
-          </span>
-        </div>
-        <div className="flex justify-between gap-3">
-          <span className="text-emerald-600 dark:text-emerald-400">{t.colProfit}:</span>
-          <span className="font-bold text-emerald-600 dark:text-emerald-400">
-            +{formatINRCompact(row.wealthGained)}
-          </span>
-        </div>
-        <div className="flex justify-between gap-3 pt-1.5 border-t border-slate-200 dark:border-white/15">
-          <span className="font-bold text-slate-900 dark:text-white">{t.colBalance}:</span>
-          <span className="font-extrabold text-slate-900 dark:text-white">
-            {formatINRCompact(row.endBalance)}
-          </span>
-        </div>
+        {isCompareMode ? (
+          <>
+            <div className="flex justify-between gap-3">
+              <span className="text-indigo-600 font-semibold">{t.plan1Label}:</span>
+              <span className="font-extrabold text-indigo-600">{formatINRCompact(row.plan1Corpus)}</span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span className="text-sky-600 font-semibold">{t.plan2Label}:</span>
+              <span className="font-extrabold text-sky-600">{formatINRCompact(row.plan2Corpus)}</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex justify-between gap-3">
+              <span className="text-slate-500">{t.colSip}:</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400">{formatINR(row.monthlySip)}/mo</span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span className="text-slate-500">{t.colTotalIn}:</span>
+              <span className="font-bold text-slate-800 dark:text-slate-200">{formatINRCompact(row.totalPrincipalIn)}</span>
+            </div>
+            <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/15">
+              <span className="font-bold text-slate-900 dark:text-white">{t.colBalance}:</span>
+              <span className="font-extrabold text-sky-600 dark:text-sky-400">{formatINRCompact(row.displayEnd)}</span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -254,144 +440,113 @@ const CustomTargetTooltip = ({ active, payload, t }) => {
 const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
-  const [targetCorpus, setTargetCorpus] = useState(10000000);
-  const [existingSavings, setExistingSavings] = useState(0);
-  const [years, setYears] = useState(15);
-  const [annualReturn, setAnnualReturn] = useState(12);
-  const [stepUpPct, setStepUpPct] = useState(0);
+  const [isCompareMode, setIsCompareMode] = useState(false);
+  const [activePlanSlot, setActivePlanSlot] = useState(1);
+  const [plan1, setPlan1] = useState(DEFAULT_PLAN_1);
+  const [plan2, setPlan2] = useState(DEFAULT_PLAN_2);
+  const [taxView, setTaxView] = useState("pre");
 
-  const result = useMemo(() => {
-    const goal = Math.max(100000, Number(targetCorpus) || 10000000);
-    const existing = Math.max(0, Number(existingSavings) || 0);
-    const yrs = Math.max(1, Number(years) || 15);
-    const rate = Number(annualReturn) || 12;
-    const step = Number(stepUpPct) || 0;
+  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
-    const futureValueOfExisting = existing * Math.pow(1 + rate / 100, yrs);
-    const remainingTarget = Math.max(0, goal - futureValueOfExisting);
+  const updateCurrentPlan = (patch) => {
+    if (isCompareMode && activePlanSlot === 2) setPlan2((prev) => ({ ...prev, ...patch }));
+    else setPlan1((prev) => ({ ...prev, ...patch }));
+  };
 
-    let requiredMonthlySip = 0;
+  const result1 = useMemo(() => evaluateTargetPlan(plan1, taxView), [plan1, taxView]);
+  const result2 = useMemo(() => evaluateTargetPlan(plan2, taxView), [plan2, taxView]);
 
-    if (remainingTarget > 0) {
-      let low = 0;
-      let high = remainingTarget;
-      for (let i = 0; i < 65; i++) {
-        const mid = (low + high) / 2;
-        const sim = calculateStepUpSip({
-          monthlySip: mid,
-          annualReturnPct: rate,
-          years: yrs,
-          stepUpPct: step,
-        });
-        if (sim.futureValue < remainingTarget) {
-          low = mid;
-        } else {
-          high = mid;
-        }
-      }
-      requiredMonthlySip = Math.ceil(high / 100) * 100;
-    }
+  const result = isCompareMode && activePlanSlot === 2 ? result2 : result1;
+  const activePlanObj = isCompareMode && activePlanSlot === 2 ? plan2 : plan1;
+  const { targetCorpus, existingSavings, years, annualReturn, stepUpPct } = activePlanObj;
 
-    const monthlyRate = rate / 100 / 12;
-    let corpus = existing;
-    let totalSipInvested = 0;
-    let currentSip = requiredMonthlySip;
-    const yearlySchedule = [];
-
-    for (let yr = 1; yr <= yrs; yr++) {
-      for (let m = 1; m <= 12; m++) {
-        totalSipInvested += currentSip;
-        corpus = (corpus + currentSip) * (1 + monthlyRate);
-      }
-
-      const totalPrincipalIn = existing + totalSipInvested;
-      yearlySchedule.push({
-        year: yr,
-        monthlySip: Math.round(currentSip),
-        totalSipInvested: Math.round(totalSipInvested),
-        totalPrincipalIn: Math.round(totalPrincipalIn),
-        wealthGained: Math.round(Math.max(0, corpus - totalPrincipalIn)),
-        endBalance: Math.round(corpus),
-        progressPct: Math.min(100, Math.round((corpus / goal) * 100)),
-      });
-
-      currentSip = currentSip * (1 + step / 100);
-    }
-
-    const finalMonthlySip =
-      requiredMonthlySip > 0
-        ? Math.round(requiredMonthlySip * Math.pow(1 + step / 100, Math.max(0, yrs - 1)))
-        : 0;
-
-    const totalPrincipalIn = existing + totalSipInvested;
-
-    return {
-      goal,
-      existing,
-      requiredMonthlySip,
-      finalMonthlySip,
-      futureValueOfExisting: Math.round(futureValueOfExisting),
-      totalSipInvested: Math.round(totalSipInvested),
-      totalPrincipalIn: Math.round(totalPrincipalIn),
-      projectedFinalCorpus: Math.round(corpus),
-      totalWealthGained: Math.round(Math.max(0, corpus - totalPrincipalIn)),
-      yearlySchedule,
-    };
-  }, [targetCorpus, existingSavings, years, annualReturn, stepUpPct]);
-
-  const existingSharePct =
+  const investedRatio =
     result.projectedFinalCorpus > 0
-      ? Math.min(
-          100,
-          Math.round((result.futureValueOfExisting / result.projectedFinalCorpus) * 100)
-        )
+      ? Math.min(100, Math.round((result.totalPrincipalIn / result.projectedFinalCorpus) * 100))
       : 0;
-  const sipPrincipalPct =
-    result.projectedFinalCorpus > 0
-      ? Math.min(
-          100 - existingSharePct,
-          Math.round((result.totalSipInvested / result.projectedFinalCorpus) * 100)
-        )
-      : 0;
-  const sipProfitPct = Math.max(0, 100 - existingSharePct - sipPrincipalPct);
+  const profitRatio = 100 - investedRatio;
+
+  const twoPlanChartData = useMemo(() => {
+    if (!isCompareMode) return [];
+    const maxLen = Math.max(result1.yearlySchedule.length, result2.yearlySchedule.length);
+    return Array.from({ length: maxLen }, (_, idx) => ({
+      year: idx + 1,
+      plan1Corpus: result1.yearlySchedule[idx]?.displayEnd ?? null,
+      plan2Corpus: result2.yearlySchedule[idx]?.displayEnd ?? null,
+    }));
+  }, [isCompareMode, result1, result2]);
+
+  const advisoryInsights = useMemo(
+    () => [
+      {
+        icon: Lightbulb,
+        title: t.insightLeverageTitle,
+        body: t.insightLeverageBody(profitRatio, formatINRCompact(result.totalWealthGained)),
+      },
+      {
+        icon: TrendingUp,
+        title: t.insightStepUpTitle,
+        body: t.insightStepUpBody(
+          stepUpPct,
+          formatINR(result.altMonthlySip),
+          formatINR(result.requiredMonthlySip)
+        ),
+      },
+      {
+        icon: Wallet,
+        title: t.insightRealTitle,
+        body: t.insightRealBody(formatINRCompact(result.realGoalValue)),
+      },
+    ],
+    [t, profitRatio, result, stepUpPct]
+  );
+
+  const takeawaySentence = useMemo(
+    () =>
+      t.takeawaySentence(
+        formatINRCompact(result.goal),
+        years,
+        formatINR(result.requiredMonthlySip),
+        stepUpPct,
+        formatINRCompact(result.totalSipInvested),
+        result.existing,
+        taxView === "post"
+      ),
+    [t, result, years, stepUpPct, taxView]
+  );
 
   useEffect(() => {
     const targetCompact = formatINRCompact(result.goal);
-    const takeaway = t.takeawaySentence(
-      targetCompact,
-      years,
-      formatINR(result.requiredMonthlySip),
-      stepUpPct,
-      formatINRCompact(result.totalSipInvested),
-      result.existing
-    );
+    const isPost = taxView === "post";
 
     const stepUpLine =
       stepUpPct > 0 && result.requiredMonthlySip > 0
         ? `• ${t.waStepUp}: *${stepUpPct}%* (${t.waFinalSip}: ${formatINR(result.finalMonthlySip)}/mo)\n`
         : "";
-
     const existingLine =
       result.existing > 0
         ? `• ${t.waExisting}: *${formatINRCompact(result.existing)}* (Grows to *${formatINRCompact(result.futureValueOfExisting)}*)\n`
         : "";
 
+    const twoPlanBlock = isCompareMode
+      ? `\n⚖️ *Side-by-Side Plan Comparison*\n` +
+        `• *Plan 1:* ${formatINR(result1.requiredMonthlySip)}/mo (${plan1.stepUpPct}% step-up, ${plan1.years}y) → *${formatINRCompact(result1.projectedFinalCorpus)}*\n` +
+        `• *Plan 2:* ${formatINR(result2.requiredMonthlySip)}/mo (${plan2.stepUpPct}% step-up, ${plan2.years}y) → *${formatINRCompact(result2.projectedFinalCorpus)}*\n`
+      : "";
+
     const text =
-      `${t.waGreeting(clientName?.trim())}\n\n` +
-      `${t.waIntro(targetCompact)}\n\n` +
-      `${t.waGoalHeader}\n` +
-      `• ${t.waTarget}: *${targetCompact}* (${formatINR(result.goal)})\n` +
+      `${t.waGreeting(clientName?.trim())}\n\n${t.waIntro(targetCompact)}\n\n` +
+      `• ${t.waTarget}: *${targetCompact}* (${isPost ? t.taxPostLabel : t.taxPreLabel})\n` +
       existingLine +
       `• ${t.waDuration}: *${years} ${t.yearsUnit}*\n` +
       `• ${t.waReturn}: *${annualReturn}% p.a.*\n\n` +
-      `${t.waActionHeader}\n` +
-      `• *${t.waReqSip}: ${formatINR(result.requiredMonthlySip)}/month*\n` +
+      `📊 *Required Action Plan*\n` +
+      `• *${t.waReqSip}: ${formatINR(result.requiredMonthlySip)}/mo*\n` +
       stepUpLine +
       `• ${t.waTotalOutflow}: *${formatINRCompact(result.totalSipInvested)}*\n` +
-      `• ${t.waProjectedFinal}: *${formatINRCompact(result.projectedFinalCorpus)}*\n\n` +
-      `${t.waTakeawayHeader}\n${takeaway}\n\n` +
-      `_${t.waDisclaimer}_\n` +
-      `— *Dalal Investments | Private Wealth Desk*`;
+      `• ${t.waProjectedFinal}: *${formatINRCompact(result.projectedFinalCorpus)}*\n` +
+      `${twoPlanBlock}\n${t.waTakeawayHeader}\n${takeawaySentence}\n\n` +
+      `_${t.waDisclaimer}_\n— *Dalal Investments | Private Wealth Desk*`;
 
     const milestoneStep = years <= 5 ? 1 : years <= 15 ? 3 : 5;
     const milestones = result.yearlySchedule
@@ -400,14 +555,30 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
         year: r.year,
         sip: `${formatINR(r.monthlySip)}/mo`,
         invested: formatINRCompact(r.totalPrincipalIn),
-        profit: `+${formatINRCompact(r.wealthGained)}`,
-        total: `${formatINRCompact(r.endBalance)} (${r.progressPct}%)`,
+        profit: `+${formatINRCompact(r.displayGain)}`,
+        total: `${formatINRCompact(r.displayEnd)} (${r.progressPct}%)`,
       }));
+
+    const fullTable = {
+      title: `${t.viewTable} — ${targetCompact}`,
+      headers: [t.colYear, t.colSip, t.colTotalIn, t.colProfit, t.colProgress, t.colBalance],
+      rows: result.yearlySchedule.map((row) => ({
+        highlight: row.year === result.halfwayYear,
+        cells: [
+          `${t.yrShort} ${row.year}${row.year === result.halfwayYear ? " ★" : ""}`,
+          `${formatINR(row.monthlySip)}/mo`,
+          formatINRCompact(row.totalPrincipalIn),
+          `+${formatINRCompact(row.displayGain)}`,
+          `${row.progressPct}%`,
+          formatINRCompact(row.displayEnd),
+        ],
+      })),
+    };
 
     onSummaryChange({
       title: `${t.pdfTitle} (${targetCompact})`,
-      subtitle: t.pdfSubtitle,
-      takeaway,
+      subtitle: `${isPost ? t.taxPostLabel : t.taxPreLabel} • ${years} ${t.yearsUnit} @ ${annualReturn}% p.a.`,
+      takeaway: takeawaySentence,
       whatsappText: text,
       assumptions: [
         { label: t.waTarget, value: targetCompact },
@@ -416,437 +587,470 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
         { label: t.waReturn, value: `${annualReturn}% (${stepUpPct}% Step-Up)` },
       ],
       highlights: [
-        ...(result.existing > 0
-          ? [
-              {
-                label: t.existingGrowthLabel,
-                sub: `From ${formatINRCompact(result.existing)} allocated today`,
-                value: formatINRCompact(result.futureValueOfExisting),
-              },
-            ]
-          : []),
+        { label: t.sipShortLabel, sub: `${investedRatio}% of target funded`, value: formatINRCompact(result.totalPrincipalIn) },
+        { label: t.profitShortLabel, sub: `${profitRatio}% compounding share`, value: `+${formatINRCompact(result.totalWealthGained)}` },
         {
-          label: t.sipOutflowLabel,
-          sub: `Total monthly SIP contributions over ${years} ${t.yearsUnit}`,
-          value: formatINRCompact(result.totalSipInvested),
-        },
-        {
-          label: t.profitShareLabel,
-          sub: "Total wealth created via compounding",
-          value: `+${formatINRCompact(result.totalWealthGained)}`,
-        },
-        {
-          label: t.waProjectedFinal,
-          sub: `Achieves 100% of your ${targetCompact} target goal`,
-          value: formatINRCompact(result.projectedFinalCorpus),
-        },
-        {
-          label: t.waReqSip,
-          sub:
-            stepUpPct > 0
-              ? `Starting Year 1 SIP (grows ${stepUpPct}%/yr to ${formatINR(result.finalMonthlySip)}/mo)`
-              : `Fixed monthly SIP required for ${years} ${t.yearsUnit}`,
-          value: `${formatINR(result.requiredMonthlySip)} / month`,
+          label: isPost ? t.heroTitlePost : t.heroTitlePre,
+          sub: stepUpPct > 0 ? `Starts ${formatINR(result.requiredMonthlySip)} → ${formatINR(result.finalMonthlySip)}/mo` : `Fixed for ${years} ${t.yearsUnit}`,
+          value: `${formatINR(result.requiredMonthlySip)} / mo`,
           isHero: true,
         },
       ],
+      insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
+      fullTable,
+      printChart: {
+        mode: "standard",
+        data: result.yearlySchedule.map((r) => ({
+          ...r,
+          endBalance: r.displayEnd,
+          totalInvested: r.totalPrincipalIn,
+        })),
+        showFd: false,
+        crossoverYear: result.halfwayYear,
+        labels: {
+          chartTitle: t.chartTitle,
+          total: t.legendTotal,
+          invested: t.legendInvested,
+        },
+      },
       milestones,
       disclaimer: t.waDisclaimer,
     });
-  }, [clientName, years, annualReturn, stepUpPct, result, t, onSummaryChange]);
+  }, [
+    clientName, years, annualReturn, stepUpPct, taxView, result, result1, result2,
+    plan1, plan2, isCompareMode, investedRatio, profitRatio, advisoryInsights,
+    takeawaySentence, t, onSummaryChange,
+  ]);
 
-  const chartLegends = [
-    { label: t.legendTotal, textClass: "text-emerald-700 dark:text-emerald-300", dotClass: "bg-emerald-500" },
-    { label: t.legendInvested, textClass: "text-indigo-700 dark:text-indigo-300", dotClass: "bg-indigo-500" },
+  const chartLegends = isCompareMode
+    ? [
+        { label: t.plan1Label, textClass: "text-indigo-600", dotClass: "bg-indigo-600" },
+        { label: t.plan2Label, textClass: "text-sky-600", dotClass: "bg-sky-600" },
+      ]
+    : [
+        { label: t.legendTotal, textClass: "text-sky-700 dark:text-sky-300", dotClass: "bg-sky-600" },
+        { label: t.legendInvested, textClass: "text-slate-600 dark:text-slate-300", dotClass: "bg-slate-400" },
+        { label: `${t.targetLineLabel} (${formatINRCompact(result.goal)})`, textClass: "text-amber-700 dark:text-amber-300", dotClass: "bg-amber-500" },
+      ];
+
+  const plan1Summary = `${formatINRCompact(plan1.targetCorpus)} • ${plan1.stepUpPct}% • ${plan1.years}y → ${formatINR(result1.requiredMonthlySip)}/mo`;
+  const plan2Summary = `${formatINRCompact(plan2.targetCorpus)} • ${plan2.stepUpPct}% • ${plan2.years}y → ${formatINR(result2.requiredMonthlySip)}/mo`;
+
+  const sipDiff = result2.requiredMonthlySip - result1.requiredMonthlySip;
+  const compareRows = [
     {
-      label: `${t.targetLineLabel} (${formatINRCompact(result.goal)})`,
-      textClass: "text-amber-700 dark:text-amber-300",
-      dotClass: "bg-amber-500",
+      label: t.metricReqSip,
+      v1: `${formatINR(result1.requiredMonthlySip)}/mo`,
+      v2: `${formatINR(result2.requiredMonthlySip)}/mo`,
+      diff: sipDiff === 0 ? "—" : `${sipDiff > 0 ? "+" : "-"}${formatINR(Math.abs(sipDiff))}/mo`,
+      diffClass: sipDiff <= 0 ? "text-emerald-700 dark:text-emerald-300 font-extrabold" : "text-amber-600 font-bold",
+      highlight: true,
+    },
+    {
+      label: t.metricFinalSip,
+      v1: `${formatINR(result1.finalMonthlySip)}/mo`,
+      v2: `${formatINR(result2.finalMonthlySip)}/mo`,
+      diff: null,
+    },
+    {
+      label: t.metricTotalOutflow,
+      v1: formatINRCompact(result1.totalSipInvested),
+      v2: formatINRCompact(result2.totalSipInvested),
+      diff: result2.totalSipInvested === result1.totalSipInvested
+        ? "—"
+        : `${result2.totalSipInvested > result1.totalSipInvested ? "+" : "-"}${formatINRCompact(Math.abs(result2.totalSipInvested - result1.totalSipInvested))}`,
+    },
+    {
+      label: t.metricFinalCorpus,
+      v1: formatINRCompact(result1.projectedFinalCorpus),
+      v2: formatINRCompact(result2.projectedFinalCorpus),
+      diff: null,
     },
   ];
 
+  const renderCompareBtn = () => (
+    <div className="flex items-center justify-end pb-2.5 border-b border-slate-200 dark:border-slate-700">
+      <button
+        type="button"
+        onClick={() => {
+          setIsCompareMode((prev) => !prev);
+          setActivePlanSlot(1);
+        }}
+        className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+          isCompareMode
+            ? "bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900"
+            : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-500/15"
+        }`}
+      >
+        {isCompareMode ? <X size={12} /> : <Scale size={12} />}
+        <span>{isCompareMode ? t.exitCompareBtn : t.compareTwoPlansBtn}</span>
+      </button>
+    </div>
+  );
+
   return (
-    <div className="space-y-5 sm:space-y-7 w-full font-sans">
-      {/* SECTION 1: BORDERLESS INPUT GRID */}
-      <section className="space-y-3.5 sm:space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 px-0.5">
-          <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
-            {t.sectionTitle}
-          </h3>
-          <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-            {t.sectionSub}
-          </p>
-        </div>
+    <div className="w-full font-sans">
+      <FloatingLiveSummaryPill
+        show={showFloatingPill}
+        onClick={scrollToHero}
+        isCompareMode={isCompareMode}
+        compareLeft={{ label: "Plan 1", value: `${formatINR(result1.requiredMonthlySip)}/mo` }}
+        compareRight={{ label: "Plan 2", value: `${formatINR(result2.requiredMonthlySip)}/mo` }}
+        title={`${taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${years} ${t.yearsUnit})`}
+        heroValue={`${formatINR(result.requiredMonthlySip)}/mo`}
+        kpis={[
+          { label: t.sipShortLabel, value: formatINRCompact(result.totalPrincipalIn) },
+          {
+            label: t.profitShortLabel,
+            value: `+${formatINRCompact(result.totalWealthGained)}`,
+            labelClass: "text-emerald-600 dark:text-emerald-400",
+            valueClass: "text-emerald-600 dark:text-emerald-400 font-extrabold",
+          },
+        ]}
+      />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-          <TactileSliderInput
-            label={t.targetLabel}
-            description={t.targetDesc}
-            value={targetCorpus}
-            onChange={setTargetCorpus}
-            min={500000}
-            max={250000000}
-            sliderMax={100000000}
-            step={500000}
-            prefix="₹"
-            presets={[
-              { label: "₹50 L", value: 5000000 },
-              { label: "₹1 Cr", value: 10000000 },
-              { label: "₹2 Cr", value: 20000000 },
-              { label: "₹5 Cr", value: 50000000 },
-              { label: "₹10 Cr", value: 100000000 },
-            ]}
-          />
+      <div className="bg-white dark:bg-[#1B2230] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3.5 sm:p-5 shadow-2xs xl:bg-transparent xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none">
+        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
+          {/* 1. HERO SUMMARY STAGE */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
+            <div className="xl:hidden">{renderCompareBtn()}</div>
 
-          <TactileSliderInput
-            label={t.existingLabel}
-            description={t.existingDesc}
-            value={existingSavings}
-            onChange={setExistingSavings}
-            min={0}
-            max={50000000}
-            sliderMax={10000000}
-            step={50000}
-            prefix="₹"
-            accent="indigo"
-            presets={[
-              { label: "₹0 (Fresh)", value: 0 },
-              { label: "₹2 L", value: 200000 },
-              { label: "₹5 L", value: 500000 },
-              { label: "₹15 L", value: 1500000 },
-              { label: "₹25 L", value: 2500000 },
-            ]}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
-          <TactileSliderInput
-            label={t.yearsLabel}
-            description={t.yearsDesc}
-            value={years}
-            onChange={setYears}
-            min={1}
-            max={35}
-            step={1}
-            suffix={t.yearsUnit}
-            accent="indigo"
-            presets={[
-              { label: `7 ${t.yearsUnit}`, value: 7 },
-              { label: `10 ${t.yearsUnit}`, value: 10 },
-              { label: `15 ${t.yearsUnit}`, value: 15 },
-              { label: `20 ${t.yearsUnit}`, value: 20 },
-            ]}
-          />
-
-          <TactileSliderInput
-            label={t.returnLabel}
-            description={t.returnDesc}
-            value={annualReturn}
-            onChange={setAnnualReturn}
-            min={6}
-            max={20}
-            step={0.5}
-            suffix="%"
-            presets={[
-              { label: "10%", value: 10 },
-              { label: "12%", value: 12 },
-              { label: "14%", value: 14 },
-            ]}
-          />
-
-          <TactileSliderInput
-            label={t.stepUpLabel}
-            description={t.stepUpDesc}
-            value={stepUpPct}
-            onChange={setStepUpPct}
-            min={0}
-            max={20}
-            step={1}
-            suffix="%"
-            presets={[
-              { label: "0% (Fixed)", value: 0 },
-              { label: "5% / yr", value: 5 },
-              { label: "10% / yr", value: 10 },
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* SECTION 2: REVERSE-CALCULATED ACTION PLAN & VISUALS */}
-      <section className="space-y-4 sm:space-y-5">
-        <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white px-0.5">
-          {t.resultHeader}
-        </h3>
-
-        {/* High-Contrast Hero Action Banner */}
-        <div className="rounded-2xl bg-slate-900 dark:bg-[#0F172A] border border-slate-800 dark:border-white/15 text-white p-4 sm:p-6 shadow-md space-y-4 sm:space-y-5">
-          {result.requiredMonthlySip === 0 ? (
-            <div className="flex items-start gap-3.5 sm:gap-4">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center shrink-0">
-                <CheckCircle2 size={22} />
-              </div>
-              <div className="space-y-1">
-                <h4 className="text-base sm:text-xl font-black text-emerald-300">
-                  {t.goalAchievedTitle}
-                </h4>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {t.goalAchievedDesc(formatINRCompact(result.futureValueOfExisting))}
-                </p>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {t.resultHeader}
+              </h3>
+              <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
             </div>
-          ) : (
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
-              <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
-                  <Target size={13} />
-                  <span>
-                    {t.heroTitle} • {formatINRCompact(result.goal)} in {years} {t.yearsUnit}
-                  </span>
-                </div>
 
-                <div className="mt-2 sm:mt-2.5 flex flex-wrap items-baseline gap-2 sm:gap-2.5">
-                  <span className="text-2xl sm:text-5xl font-black tracking-tight text-white tabular-nums">
-                    {formatINR(result.requiredMonthlySip)}
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold text-emerald-300">/ month</span>
+            {isCompareMode ? (
+              <TwoPlanScorecard
+                t={t}
+                plan1Summary={plan1Summary}
+                plan2Summary={plan2Summary}
+                customRows={compareRows}
+                verdictText={
+                  sipDiff === 0
+                    ? t.compareVerdictEqual
+                    : sipDiff < 0
+                    ? t.verdictTargetBetter(t.plan2Label, formatINR(Math.abs(sipDiff)))
+                    : t.verdictTargetBetter(t.plan1Label, formatINR(sipDiff))
+                }
+              />
+            ) : result.requiredMonthlySip === 0 ? (
+              <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-700/60 p-4 sm:p-5 flex items-start gap-3">
+                <CheckCircle2 size={20} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                    {t.goalAchievedTitle}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {t.goalAchievedDesc(formatINRCompact(result.futureValueOfExisting))}
+                  </p>
                 </div>
-
-                <p className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs text-slate-300">
-                  {stepUpPct > 0
-                    ? t.heroSubStepUp(stepUpPct, formatINR(result.finalMonthlySip))
-                    : t.heroSubFixed}
-                </p>
               </div>
+            ) : (
+              <HeroResultBanner
+                badgeIcon={Target}
+                badgeText={`${taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${years} ${t.yearsUnit})`}
+                futureValue={result.requiredMonthlySip}
+                subtitleNote={takeawaySentence}
+                kpis={[
+                  {
+                    label: result.existing > 0 ? t.existingShortLabel : t.waTarget,
+                    value: result.existing > 0 ? formatINRCompact(result.futureValueOfExisting) : formatINRCompact(result.goal),
+                    sub: result.existing > 0 ? `From ${formatINRCompact(result.existing)}` : `${years} ${t.yearsUnit} goal`,
+                  },
+                  { label: t.sipShortLabel, value: formatINRCompact(result.totalSipInvested), sub: `${investedRatio}% share` },
+                  { label: t.profitShortLabel, value: `+${formatINRCompact(result.totalWealthGained)}`, sub: `${profitRatio}% compounding` },
+                ]}
+                splitBar={{
+                  leftPct: investedRatio,
+                  rightPct: profitRatio,
+                  leftLabel: t.sipShortLabel,
+                  leftValue: formatINRCompact(result.totalPrincipalIn),
+                  rightLabel: t.profitShortLabel,
+                  rightValue: `+${formatINRCompact(result.totalWealthGained)}`,
+                }}
+              />
+            )}
+          </div>
 
-              {/* Contribution Breakdown inside Banner */}
-              <div
-                className={`grid ${
-                  result.existing > 0 ? "grid-cols-3" : "grid-cols-2"
-                } gap-2 sm:gap-3 shrink-0`}
-              >
-                {result.existing > 0 && (
-                  <div className="bg-slate-800/95 border border-slate-700 rounded-xl px-2.5 py-2 sm:px-4 sm:py-3 min-w-0">
-                    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-purple-300 block truncate">
-                      {t.existingShortLabel}
-                    </span>
-                    <span className="text-sm sm:text-lg font-black text-white tabular-nums mt-0.5 block truncate">
-                      {formatINRCompact(result.futureValueOfExisting)}
-                    </span>
-                    <span className="text-[10px] sm:text-[11px] text-slate-400 block truncate">
-                      {existingSharePct}% of goal
-                    </span>
+          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-slate-700/80 space-y-2.5">
+            <div className="hidden xl:block">{renderCompareBtn()}</div>
+
+            {isCompareMode && (
+              <TwoPlanSelectorDrawer
+                t={t}
+                activePlanSlot={activePlanSlot}
+                setActivePlanSlot={setActivePlanSlot}
+                onCopyPlan1To2={() => {
+                  setPlan2({ ...plan1 });
+                  setActivePlanSlot(2);
+                }}
+                plan1Summary={plan1Summary}
+                plan2Summary={plan2Summary}
+                corpus1={result1.requiredMonthlySip}
+                corpus2={result2.requiredMonthlySip}
+              />
+            )}
+
+            <div className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+              <TactileSliderInput
+                compact
+                label={t.targetLabel}
+                tooltip={t.targetTip}
+                value={targetCorpus}
+                onChange={(val) => updateCurrentPlan({ targetCorpus: val })}
+                min={500000}
+                max={250000000}
+                sliderMax={100000000}
+                step={500000}
+                prefix="₹"
+                quickChips={[
+                  { label: "₹50L", value: 5000000 },
+                  { label: "₹1Cr", value: 10000000 },
+                  { label: "₹2Cr", value: 20000000 },
+                  { label: "₹5Cr", value: 50000000 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.existingLabel}
+                tooltip={t.existingTip}
+                value={existingSavings}
+                onChange={(val) => updateCurrentPlan({ existingSavings: val })}
+                min={0}
+                max={50000000}
+                sliderMax={10000000}
+                step={50000}
+                prefix="₹"
+                quickChips={[
+                  { label: "₹0", value: 0 },
+                  { label: "₹2L", value: 200000 },
+                  { label: "₹5L", value: 500000 },
+                  { label: "₹15L", value: 1500000 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.stepUpLabel}
+                tooltip={t.stepUpTip}
+                value={stepUpPct}
+                onChange={(val) => updateCurrentPlan({ stepUpPct: val })}
+                min={0}
+                max={25}
+                step={1}
+                suffix="%"
+                quickChips={[
+                  { label: "0%", value: 0 },
+                  { label: "5%", value: 5 },
+                  { label: "10%", value: 10 },
+                  { label: "15%", value: 15 },
+                ]}
+                footerNote={
+                  stepUpPct > 0
+                    ? t.stepUpLiveHint(
+                        formatINR(result.requiredMonthlySip),
+                        formatINR(result.finalMonthlySip),
+                        years,
+                        formatINR(Math.max(0, result.altMonthlySip - result.requiredMonthlySip))
+                      )
+                    : t.stepUpZeroHint
+                }
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.yearsLabel}
+                tooltip={t.yearsTip}
+                value={years}
+                onChange={(val) => updateCurrentPlan({ years: val })}
+                min={1}
+                max={35}
+                step={1}
+                suffix={t.yearsUnit}
+                quickChips={[
+                  { label: "5Y", value: 5 },
+                  { label: "10Y", value: 10 },
+                  { label: "15Y", value: 15 },
+                  { label: "20Y", value: 20 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.returnLabel}
+                tooltip={t.returnTip}
+                value={annualReturn}
+                onChange={(val) => updateCurrentPlan({ annualReturn: val })}
+                min={6}
+                max={20}
+                step={0.5}
+                suffix="%"
+                quickChips={[
+                  { label: "10%", value: 10 },
+                  { label: "12%", value: 12 },
+                  { label: "14%", value: 14 },
+                  { label: "15%", value: 15 },
+                ]}
+              />
+            </div>
+          </aside>
+
+          {/* 3. CHART, TABLE & INSIGHTS */}
+          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0">
+            <ScheduleViewerCard
+              chartTitle={t.chartTitle}
+              tableTitle={t.viewTable}
+              subtitle={t.chartSub}
+              viewChartLabel={t.viewChart}
+              viewTableLabel={t.viewTable}
+              legends={chartLegends}
+              renderChart={() => (
+                <div className="w-full h-[210px] sm:h-[260px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={isCompareMode ? twoPlanChartData : result.yearlySchedule}
+                      margin={{ top: 22, right: 8, left: -12, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient id="targetTotalGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#0284c7" stopOpacity={0.22} />
+                          <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
+                      <XAxis
+                        dataKey="year"
+                        tickFormatter={(v) => `${t.yrShort} ${v}`}
+                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+                        axisLine={false}
+                        tickLine={false}
+                        minTickGap={24}
+                        interval="preserveStartEnd"
+                      />
+                      <YAxis
+                        tickFormatter={(v) => formatINRCompact(v)}
+                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+                        axisLine={false}
+                        tickLine={false}
+                        width={54}
+                        tickCount={5}
+                      />
+                      <Tooltip
+                        cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }}
+                        content={<CustomTargetTooltip t={t} isCompareMode={isCompareMode} />}
+                      />
+                      {!isCompareMode && (
+                        <ReferenceLine y={result.goal} stroke="#d97706" strokeDasharray="5 3" strokeWidth={1.8} />
+                      )}
+                      {!isCompareMode && result.halfwayYear && (
+                        <ReferenceLine
+                          x={result.halfwayYear}
+                          stroke="#0284c7"
+                          strokeDasharray="4 4"
+                          label={{ value: t.halfwayMarkerLabel(result.halfwayYear), position: "top", fill: "#0284c7", fontSize: 10, fontWeight: 700 }}
+                        />
+                      )}
+                      {isCompareMode ? (
+                        <>
+                          <Area type="monotone" dataKey="plan1Corpus" stroke="#4f46e5" strokeWidth={2.2} fill="#4f46e5" fillOpacity={0.12} />
+                          <Area type="monotone" dataKey="plan2Corpus" stroke="#0284c7" strokeWidth={2.5} fill="url(#targetTotalGrad)" />
+                        </>
+                      ) : (
+                        <>
+                          <Area type="monotone" dataKey="displayEnd" stroke="#0284c7" strokeWidth={2.5} fill="url(#targetTotalGrad)" />
+                          <Area type="monotone" dataKey="totalPrincipalIn" stroke="#64748b" strokeWidth={1.6} fill="#64748b" fillOpacity={0.06} />
+                        </>
+                      )}
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+              renderTable={() => (
+                <div className="space-y-0">
+                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-500/15 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                    {t.tableInsightBanner(result.halfwayYear)}
                   </div>
-                )}
 
-                <div className="bg-slate-800/95 border border-slate-700 rounded-xl px-2.5 py-2 sm:px-4 sm:py-3 min-w-0">
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-indigo-300 block truncate">
-                    {t.sipShortLabel}
-                  </span>
-                  <span className="text-sm sm:text-lg font-black text-white tabular-nums mt-0.5 block truncate">
-                    {formatINRCompact(result.totalSipInvested)}
-                  </span>
-                  <span className="text-[10px] sm:text-[11px] text-slate-400 block truncate">
-                    {sipPrincipalPct}% of goal
-                  </span>
+                  {/* Mobile (< sm) */}
+                  <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
+                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                      <tr>
+                        <th className="py-2 px-2">{t.colYear}</th>
+                        <th className="py-2 px-1.5">{t.colTotalIn}</th>
+                        <th className="py-2 px-1.5">{t.colProfit}</th>
+                        <th className="py-2 px-2 text-right">{t.colBalance}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                      {result.yearlySchedule.map((row) => {
+                        const isHalf = row.year === result.halfwayYear;
+                        return (
+                          <tr key={row.year} className={isHalf ? "bg-sky-50/90 dark:bg-sky-500/15" : ""}>
+                            <td className="py-2 px-2">
+                              <span className="font-bold text-slate-900 dark:text-white block">
+                                {t.yrShort} {row.year}{isHalf ? " ★" : ""}
+                              </span>
+                              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
+                                {formatINRCompact(row.monthlySip)}/mo
+                              </span>
+                            </td>
+                            <td className="py-2 px-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                              {formatINRCompact(row.totalPrincipalIn)}
+                            </td>
+                            <td className="py-2 px-1.5 font-semibold text-emerald-600">
+                              +{formatINRCompact(row.displayGain)}
+                            </td>
+                            <td className="py-2 px-2 text-right">
+                              <span className="font-extrabold text-slate-900 dark:text-white block">{formatINRCompact(row.displayEnd)}</span>
+                              <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 block">{row.progressPct}%</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+
+                  {/* Desktop (>= sm) */}
+                  <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
+                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                      <tr>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colSip}</th>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colTotalIn}</th>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colProfit}</th>
+                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colProgress}</th>
+                        <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colBalance}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                      {result.yearlySchedule.map((row) => {
+                        const isHalf = row.year === result.halfwayYear;
+                        return (
+                          <tr key={row.year} className={isHalf ? "bg-sky-50/90 dark:bg-sky-500/15" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
+                            <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}{isHalf ? " ★" : ""}</td>
+                            <td className="py-2 px-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatINR(row.monthlySip)}/mo</td>
+                            <td className="py-2 px-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatINRCompact(row.totalPrincipalIn)}</td>
+                            <td className="py-2 px-2.5 font-semibold text-emerald-600 whitespace-nowrap">+{formatINRCompact(row.displayGain)}</td>
+                            <td className="py-2 px-2.5 font-bold text-sky-700 dark:text-sky-300 whitespace-nowrap">{row.progressPct}%</td>
+                            <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">{formatINRCompact(row.displayEnd)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-
-                <div className="bg-slate-800/95 border border-slate-700 rounded-xl px-2.5 py-2 sm:px-4 sm:py-3 min-w-0">
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-300 block truncate">
-                    {t.profitShortLabel}
-                  </span>
-                  <span className="text-sm sm:text-lg font-black text-emerald-400 tabular-nums mt-0.5 block truncate">
-                    +{formatINRCompact(result.totalWealthGained)}
-                  </span>
-                  <span className="text-[10px] sm:text-[11px] text-slate-400 block truncate">
-                    {sipProfitPct}% gain
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Stacked Funding Composition Bar */}
-          <div className="space-y-2 pt-2.5 border-t border-slate-800">
-            <div className="w-full h-2.5 sm:h-3 rounded-full bg-slate-800 border border-slate-700 overflow-hidden flex p-0.5 gap-0.5">
-              {existingSharePct > 0 && (
-                <div
-                  style={{ width: `${existingSharePct}%` }}
-                  className="h-full rounded-l-full bg-purple-400 transition-all duration-300"
-                />
               )}
-              <div
-                style={{ width: `${sipPrincipalPct}%` }}
-                className={`h-full bg-indigo-400 transition-all duration-300 ${
-                  existingSharePct === 0 ? "rounded-l-full" : ""
-                }`}
-              />
-              <div
-                style={{ width: `${sipProfitPct}%` }}
-                className="h-full rounded-r-full bg-emerald-400 transition-all duration-300"
-              />
-            </div>
+            />
 
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] sm:text-xs">
-              {existingSharePct > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-slate-200 font-semibold">
-                  <span className="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0" />
-                  {t.existingShortLabel}:{" "}
-                  <strong className="text-purple-300">
-                    {formatINRCompact(result.futureValueOfExisting)}
-                  </strong>{" "}
-                  ({existingSharePct}%)
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1.5 text-slate-200 font-semibold">
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0" />
-                {t.sipShortLabel}:{" "}
-                <strong className="text-white">
-                  {formatINRCompact(result.totalSipInvested)}
-                </strong>{" "}
-                ({sipPrincipalPct}%)
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-200 font-semibold">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
-                {t.profitShortLabel}:{" "}
-                <strong className="text-emerald-400">
-                  +{formatINRCompact(result.totalWealthGained)}
-                </strong>{" "}
-                ({sipProfitPct}%)
-              </span>
-            </div>
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
           </div>
         </div>
-
-        {/* Plain-Language Summary Callout */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-white/15 shadow-xs flex items-start gap-3 text-xs sm:text-sm text-slate-800 dark:text-slate-200">
-          <Sparkles size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-          <p className="font-medium leading-relaxed">
-            {t.takeawaySentence(
-              formatINRCompact(result.goal),
-              years,
-              formatINR(result.requiredMonthlySip),
-              stepUpPct,
-              formatINRCompact(result.totalSipInvested),
-              result.existing
-            )}
-          </p>
-        </div>
-
-        <ScheduleViewerCard
-          chartTitle={t.chartTitle}
-          tableTitle={t.viewTable}
-          subtitle={t.chartSub}
-          viewChartLabel={t.viewChart}
-          viewTableLabel={t.viewTable}
-          legends={chartLegends}
-          renderChart={() => (
-            <div className="w-full h-[230px] sm:h-[280px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={result.yearlySchedule}
-                  margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
-                >
-                  <defs>
-                    <linearGradient id="targetTotalGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.32} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
-                    </linearGradient>
-                    <linearGradient id="targetPrinGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366f1" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#6366f1" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="rgba(148, 163, 184, 0.25)"
-                  />
-                  <XAxis
-                    dataKey="year"
-                    tickFormatter={(v) => `${t.yrShort} ${v}`}
-                    tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tickFormatter={(v) => formatINRCompact(v)}
-                    tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={68}
-                  />
-                  <Tooltip content={<CustomTargetTooltip t={t} />} />
-                  <ReferenceLine
-                    y={result.goal}
-                    stroke="#f59e0b"
-                    strokeDasharray="5 5"
-                    strokeWidth={2}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="endBalance"
-                    name={t.legendTotal}
-                    stroke="#10b981"
-                    strokeWidth={2.5}
-                    fill="url(#targetTotalGrad)"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="totalPrincipalIn"
-                    name={t.legendInvested}
-                    stroke="#6366f1"
-                    strokeWidth={2}
-                    fill="url(#targetPrinGrad)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-          renderTable={() => (
-            <table className="w-full text-left border-collapse text-[11px] sm:text-sm tabular-nums">
-              <thead className="sticky top-0 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 text-[11px] sm:text-xs font-extrabold text-slate-800 dark:text-slate-200">
-                <tr>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap">{t.colYear}</th>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap">{t.colSip}</th>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap">{t.colTotalIn}</th>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap">{t.colProfit}</th>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 whitespace-nowrap">{t.colProgress}</th>
-                  <th className="py-2.5 px-2.5 sm:py-3 sm:px-4 text-right whitespace-nowrap">{t.colBalance}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-white/10">
-                {result.yearlySchedule.map((row) => (
-                  <tr
-                    key={row.year}
-                    className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors"
-                  >
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
-                      {t.yrShort} {row.year}
-                    </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-indigo-600 dark:text-indigo-400 font-semibold whitespace-nowrap">
-                      {formatINR(row.monthlySip)}
-                    </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                      {formatINRCompact(row.totalPrincipalIn)}
-                    </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                      +{formatINRCompact(row.wealthGained)}
-                    </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                        {row.progressPct}%
-                      </span>
-                    </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right font-extrabold text-slate-900 dark:text-white whitespace-nowrap">
-                      {formatINRCompact(row.endBalance)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        />
-      </section>
+      </div>
     </div>
   );
 };

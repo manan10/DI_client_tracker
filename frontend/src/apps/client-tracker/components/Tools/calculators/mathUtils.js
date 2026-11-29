@@ -24,7 +24,60 @@ export const formatINRCompact = (amount) => {
 };
 
 /**
- * 1. SIP & Step-Up SIP Engine (Month-by-month compounding)
+ * Helper: Equity Mutual Fund Post-Tax Corpus (Indian LTCG / STCG Rules)
+ * > 1 Yr: 12.5% LTCG above ₹1.25 Lakh annual exemption | <= 1 Yr: 20% STCG
+ */
+export const computeEquityMfPostTax = (grossCorpus, totalInvested, years) => {
+  const grossGain = Math.max(0, grossCorpus - totalInvested);
+  if (grossGain <= 0) {
+    return {
+      taxAmount: 0,
+      postTaxValue: Math.round(grossCorpus),
+      postTaxGain: 0,
+    };
+  }
+  const taxableGain = years > 1 ? Math.max(0, grossGain - 125000) : grossGain;
+  const taxRate = years > 1 ? 0.125 : 0.2;
+  const taxAmount = Math.round(taxableGain * taxRate);
+  const postTaxValue = Math.round(grossCorpus - taxAmount);
+  return {
+    taxAmount,
+    postTaxValue,
+    postTaxGain: Math.max(0, postTaxValue - Math.round(totalInvested)),
+  };
+};
+
+/**
+ * Helper: Solve Implied Annualized Return (XIRR / CAGR approx) for a Step-Up SIP
+ */
+export const solveImpliedAnnualReturn = ({
+  monthlySip,
+  stepUpPct,
+  years,
+  targetCorpus,
+}) => {
+  if (!targetCorpus || targetCorpus <= 0 || !monthlySip || monthlySip <= 0) return 0;
+  let low = -0.5;
+  let high = 1.0;
+  for (let i = 0; i < 45; i++) {
+    const mid = (low + high) / 2;
+    const mRate = mid / 12;
+    let bal = 0;
+    let curSip = monthlySip;
+    for (let yr = 1; yr <= years; yr++) {
+      for (let m = 1; m <= 12; m++) {
+        bal = (bal + curSip) * (1 + mRate);
+      }
+      curSip *= 1 + stepUpPct / 100;
+    }
+    if (bal < targetCorpus) low = mid;
+    else high = mid;
+  }
+  return Number((((low + high) / 2) * 100).toFixed(1));
+};
+
+/**
+ * 1. SIP & Step-Up SIP Engine (Month-by-month compounding + Crossover & Tax Insights)
  */
 export const calculateStepUpSip = ({
   monthlySip = 10000,
@@ -36,6 +89,8 @@ export const calculateStepUpSip = ({
   let currentSip = monthlySip;
   let corpus = 0;
   let totalInvested = 0;
+  let prevBalance = 0;
+  let crossoverYear = null;
   const yearlySchedule = [];
 
   for (let yr = 1; yr <= years; yr++) {
@@ -46,22 +101,36 @@ export const calculateStepUpSip = ({
       corpus = (corpus + currentSip) * (1 + monthlyRate);
     }
 
+    const annualGain = Math.round(corpus - prevBalance - yearInvested);
+    if (crossoverYear === null && annualGain > yearInvested && yr > 1) {
+      crossoverYear = yr;
+    }
+
     yearlySchedule.push({
       year: yr,
       monthlySip: Math.round(currentSip),
       yearInvested: Math.round(yearInvested),
+      annualGain,
       totalInvested: Math.round(totalInvested),
       wealthGained: Math.round(corpus - totalInvested),
       endBalance: Math.round(corpus),
+      returnMultiple: totalInvested > 0 ? Number((corpus / totalInvested).toFixed(2)) : 1,
     });
 
+    prevBalance = corpus;
     currentSip = currentSip * (1 + stepUpPct / 100);
   }
+
+  const taxInfo = computeEquityMfPostTax(corpus, totalInvested, years);
 
   return {
     totalInvested: Math.round(totalInvested),
     futureValue: Math.round(corpus),
     wealthGained: Math.round(corpus - totalInvested),
+    postTaxValue: taxInfo.postTaxValue,
+    postTaxGain: taxInfo.postTaxGain,
+    mfTaxAmount: taxInfo.taxAmount,
+    crossoverYear,
     finalMonthlySip: Math.round(
       monthlySip * Math.pow(1 + stepUpPct / 100, Math.max(0, years - 1))
     ),
@@ -87,17 +156,14 @@ export const calculateLumpsum = ({
   const mfFutureValue = cap * Math.pow(1 + rate / 100, yrs);
   const mfGrossGain = Math.max(0, mfFutureValue - cap);
 
-  // Equity MF LTCG: 12.5% above ₹1.25L annual exemption (for holding > 1 yr)
   const taxableMfGain = yrs > 1 ? Math.max(0, mfGrossGain - 125000) : mfGrossGain;
   const mfTaxRate = yrs > 1 ? 0.125 : 0.2;
   const mfTax = taxableMfGain * mfTaxRate;
   const mfPostTaxValue = mfFutureValue - mfTax;
 
-  // FD: Interest taxed annually at slab rate -> effective post-tax compounding rate
   const fdPostTaxRate = ((Number(fdReturnPct) || 0) / 100) * (1 - (Number(taxSlabPct) || 0) / 100);
   const fdPostTaxValue = cap * Math.pow(1 + fdPostTaxRate, yrs);
 
-  // Inflation-adjusted (Real Value in Today's Terms)
   const inflationFactor = Math.pow(1 + (Number(inflationPct) || 0) / 100, yrs);
   const mfRealValue = mfPostTaxValue / inflationFactor;
   const fdRealValue = fdPostTaxValue / inflationFactor;
@@ -191,7 +257,9 @@ export const calculateTargetSip = ({
 };
 
 /**
- * 4. Monte Carlo Volatility Simulation (Stochastic Return Paths)
+ * 4. True 1,000-Trial Stochastic Monte Carlo Volatility Simulation
+ * Uses seeded Mulberry32 PRNG + Box-Muller Normal Distribution so paths are
+ * statistically rigorous, reproducible, and auditable.
  */
 export const runMonteCarloSimulation = ({
   monthlySip = 15000,
@@ -199,29 +267,144 @@ export const runMonteCarloSimulation = ({
   volatilityPct = 15,
   years = 15,
   stepUpPct = 0,
+  trials = 1000,
 }) => {
-  const pessimisticRate = Math.max(4, meanReturnPct - volatilityPct * 0.75);
-  const expectedRate = meanReturnPct;
-  const optimisticRate = meanReturnPct + volatilityPct * 0.75;
+  const mu = (Number(meanReturnPct) || 12) / 100;
+  const sigma = (Number(volatilityPct) || 15) / 100;
+  const yrs = Math.max(1, Number(years) || 1);
 
-  const p25 = calculateStepUpSip({ monthlySip, annualReturnPct: pessimisticRate, years, stepUpPct });
-  const p50 = calculateStepUpSip({ monthlySip, annualReturnPct: expectedRate, years, stepUpPct });
-  const p75 = calculateStepUpSip({ monthlySip, annualReturnPct: optimisticRate, years, stepUpPct });
+  // Deterministic PRNG (Mulberry32) so results remain stable & auditable for given inputs
+  let seed = 42197;
+  const nextRand = () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 
-  const combinedSchedule = p50.yearlySchedule.map((row, idx) => ({
-    year: row.year,
-    monthlySip: row.monthlySip,
-    totalInvested: row.totalInvested,
-    pessimistic: p25.yearlySchedule[idx]?.endBalance || 0,
-    expected: row.endBalance,
-    optimistic: p75.yearlySchedule[idx]?.endBalance || 0,
-  }));
+  // Standard Normal Z ~ N(0,1) via Box-Muller transform
+  const nextNormal = () => {
+    const u1 = Math.max(1e-7, nextRand());
+    const u2 = nextRand();
+    return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+  };
+
+  // Precompute deterministic cashflow schedule per year
+  const cashflows = [];
+  let curSip = monthlySip;
+  let cumInvested = 0;
+  for (let yr = 1; yr <= yrs; yr++) {
+    const yearInvested = curSip * 12;
+    cumInvested += yearInvested;
+    cashflows.push({
+      year: yr,
+      monthlySip: Math.round(curSip),
+      yearInvested: Math.round(yearInvested),
+      totalInvested: Math.round(cumInvested),
+    });
+    curSip *= 1 + stepUpPct / 100;
+  }
+
+  // Matrix: yearBuckets[yrIdx] holds balances across all 1,000 simulated paths
+  const yearBuckets = Array.from({ length: yrs }, () => new Float64Array(trials));
+
+  for (let t = 0; t < trials; t++) {
+    let bal = 0;
+    for (let yrIdx = 0; yrIdx < yrs; yrIdx++) {
+      // Log-normal geometric Brownian motion annual return shock
+      const z = nextNormal();
+      const annualShockReturn = Math.exp(mu - 0.5 * sigma * sigma + sigma * z) - 1;
+      const clampedAnnualReturn = Math.max(-0.55, Math.min(0.85, annualShockReturn));
+      const monthlyRate = Math.pow(1 + clampedAnnualReturn, 1 / 12) - 1;
+
+      const sipThisYear = cashflows[yrIdx].monthlySip;
+      for (let m = 0; m < 12; m++) {
+        bal = (bal + sipThisYear) * (1 + monthlyRate);
+      }
+      yearBuckets[yrIdx][t] = bal;
+    }
+  }
+
+  let crossoverYear = null;
+  let prevP50 = 0;
+
+  const combinedSchedule = cashflows.map((cf, yrIdx) => {
+    const sorted = Array.from(yearBuckets[yrIdx]).sort((a, b) => a - b);
+    const p25 = Math.round(sorted[Math.floor(trials * 0.25)]);
+    const p50 = Math.round(sorted[Math.floor(trials * 0.5)]);
+    const p75 = Math.round(sorted[Math.floor(trials * 0.75)]);
+
+    const annualGain = Math.round(p50 - prevP50 - cf.yearInvested);
+    if (crossoverYear === null && annualGain > cf.yearInvested && cf.year > 1) {
+      crossoverYear = cf.year;
+    }
+    prevP50 = p50;
+
+    return {
+      year: cf.year,
+      monthlySip: cf.monthlySip,
+      yearInvested: cf.yearInvested,
+      annualGain,
+      totalInvested: cf.totalInvested,
+      wealthGained: Math.max(0, p50 - cf.totalInvested),
+      returnMultiple: cf.totalInvested > 0 ? Number((p50 / cf.totalInvested).toFixed(2)) : 1,
+      pessimistic: p25,
+      expected: p50,
+      optimistic: p75,
+      endBalance: p50,
+    };
+  });
+
+  const finalRow = combinedSchedule[combinedSchedule.length - 1];
+  const pessimisticFinal = finalRow.pessimistic;
+  const expectedFinal = finalRow.expected;
+  const optimisticFinal = finalRow.optimistic;
+
+  // Solve effective implied CAGR for each percentile so advisor & client have mathematical proof
+  const p25Cagr = solveImpliedAnnualReturn({
+    monthlySip,
+    stepUpPct,
+    years: yrs,
+    targetCorpus: pessimisticFinal,
+  });
+  const p50Cagr = solveImpliedAnnualReturn({
+    monthlySip,
+    stepUpPct,
+    years: yrs,
+    targetCorpus: expectedFinal,
+  });
+  const p75Cagr = solveImpliedAnnualReturn({
+    monthlySip,
+    stepUpPct,
+    years: yrs,
+    targetCorpus: optimisticFinal,
+  });
+
+  // Probability of ending above total capital invested
+  const finalSorted = Array.from(yearBuckets[yrs - 1]);
+  const profitableTrials = finalSorted.filter((v) => v > finalRow.totalInvested).length;
+  const profitProbabilityPct = Math.round((profitableTrials / trials) * 100);
+
+  const expectedTax = computeEquityMfPostTax(expectedFinal, finalRow.totalInvested, yrs);
+  const pessimisticTax = computeEquityMfPostTax(pessimisticFinal, finalRow.totalInvested, yrs);
+  const optimisticTax = computeEquityMfPostTax(optimisticFinal, finalRow.totalInvested, yrs);
 
   return {
-    totalInvested: p50.totalInvested,
-    pessimisticFinal: p25.futureValue,
-    expectedFinal: p50.futureValue,
-    optimisticFinal: p75.futureValue,
+    trials,
+    totalInvested: finalRow.totalInvested,
+    pessimisticFinal,
+    expectedFinal,
+    optimisticFinal,
+    pessimisticPostTax: pessimisticTax.postTaxValue,
+    expectedPostTax: expectedTax.postTaxValue,
+    optimisticPostTax: optimisticTax.postTaxValue,
+    p25Cagr,
+    p50Cagr,
+    p75Cagr,
+    profitProbabilityPct,
+    mfTaxAmount: expectedTax.taxAmount,
+    crossoverYear,
     yearlySchedule: combinedSchedule,
   };
 };
@@ -256,6 +439,8 @@ export const runHistoricalBacktest = ({
   let currentSip = monthlySip;
   let corpus = 0;
   let totalInvested = 0;
+  let prevBalance = 0;
+  let crossoverYear = null;
   const yearlySchedule = [];
 
   for (let yr = 1; yr <= yrs; yr++) {
@@ -269,24 +454,38 @@ export const runHistoricalBacktest = ({
       corpus = (corpus + currentSip) * (1 + monthlyRate);
     }
 
+    const annualGain = Math.round(corpus - prevBalance - yearInvested);
+    if (crossoverYear === null && annualGain > yearInvested && yr > 1) {
+      crossoverYear = yr;
+    }
+
     yearlySchedule.push({
       year: yr,
       monthlySip: Math.round(currentSip),
       annualReturnUsed: annualRet,
       yearInvested: Math.round(yearInvested),
+      annualGain,
       totalInvested: Math.round(totalInvested),
       wealthGained: Math.round(corpus - totalInvested),
       endBalance: Math.round(corpus),
+      returnMultiple: totalInvested > 0 ? Number((corpus / totalInvested).toFixed(2)) : 1,
     });
 
+    prevBalance = corpus;
     currentSip = currentSip * (1 + stepUpPct / 100);
   }
+
+  const taxInfo = computeEquityMfPostTax(corpus, totalInvested, yrs);
 
   return {
     cycleName: cycle.name,
     totalInvested: Math.round(totalInvested),
     futureValue: Math.round(corpus),
     wealthGained: Math.round(corpus - totalInvested),
+    postTaxValue: taxInfo.postTaxValue,
+    postTaxGain: taxInfo.postTaxGain,
+    mfTaxAmount: taxInfo.taxAmount,
+    crossoverYear,
     yearlySchedule,
   };
 };

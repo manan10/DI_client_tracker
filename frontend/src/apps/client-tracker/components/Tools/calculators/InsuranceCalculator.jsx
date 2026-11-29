@@ -1,5 +1,12 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Shield, Sparkles, CheckCircle2, AlertTriangle } from "lucide-react";
+import {
+  Shield,
+  CheckCircle2,
+  AlertTriangle,
+  Lightbulb,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -10,193 +17,202 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
-import { formatINR, formatINRCompact } from "./mathUtils";
+import { formatINRCompact } from "./mathUtils";
 import { TactileSliderInput } from "./CalculatorControls";
-import { COMMON_TRANSLATIONS, HeroResultBanner } from "./CalculatorShared";
+import {
+  COMMON_TRANSLATIONS,
+  AdvisoryInsightsGrid,
+  HeroResultBanner,
+  ScheduleViewerCard,
+  FloatingLiveSummaryPill,
+  useFloatingHeroPill,
+} from "./CalculatorShared";
 
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
-    sectionTitle: "1. Enter Family Income, Liabilities & Existing Cover",
-    sectionSub:
-      "Calculate the exact Term Life Insurance cover needed so your family's lifestyle and goals remain 100% protected.",
-    annualIncomeLabel: "Annual Income / Family Expenses to Replace",
-    annualIncomeDesc: "Yearly income your family relies on to maintain their lifestyle.",
-    yearsToCoverLabel: "Years of Income Protection Needed",
-    yearsToCoverDesc: "Typically years remaining until your planned retirement age.",
-    loansLabel: "Outstanding Loans & Liabilities",
-    loansDesc: "Total Home Loan, Car Loan, or Business Debt that must be cleared.",
-    futureGoalsLabel: "Future Family Goals (Education / Marriage)",
-    futureGoalsDesc: "Lumpsum needed for children's major milestones.",
-    existingCoverLabel: "Existing Term Life Insurance Cover",
-    existingCoverDesc: "Current pure term policy sum assured (excluding small endowment plans).",
-    existingAssetsLabel: "Existing Liquid Savings / Investments",
-    existingAssetsDesc: "Mutual funds, FDs, or PF available to support the family.",
-    resultHeader: "2. Human Life Value (HLV) & Protection Gap Report",
+    annualIncomeLabel: "Annual Income / Expenses",
+    annualIncomeTip: "Yearly income your family relies on to sustain their lifestyle.",
+    yearsToCoverLabel: "Income Protection Horizon",
+    yearsToCoverTip: "Typically years remaining until your planned retirement age.",
+    loansLabel: "Outstanding Loans & Debt",
+    loansTip: "Total Home, Car, or Business loans that must be cleared.",
+    futureGoalsLabel: "Future Family Goals",
+    futureGoalsTip: "Lumpsum needed for children's education or marriage.",
+    existingCoverLabel: "Existing Term Life Cover",
+    existingCoverTip: "Current pure term policy sum assured (excluding small endowment plans).",
+    existingAssetsLabel: "Existing Liquid Savings",
+    existingAssetsTip: "Mutual funds, FDs, or PF available to support the family.",
+    resultHeader: "Human Life Value & Protection Gap",
     heroTitle: "Additional Term Cover Needed",
-    totalNeedLabel: "Total Needed",
-    totalNeedSub: "Income + Loans + Goals",
+    totalNeedLabel: "Total Need",
     existingOffsetLabel: "Existing Net",
-    existingOffsetSub: "Cover + Assets",
     incomeMultiplierLabel: "Income Multiple",
-    coveredTitle: "Your Family is Fully Protected!",
-    gapAlert: (gap) =>
-      `Protection Shortfall of ${gap} detected — recommended to bridge via a pure Term Plan.`,
+    coveredTitle: "Fully Protected",
+    gapAlert: (gap) => `Shortfall: ${gap}`,
     takeawaySentence: (totalNeed, existingTotal, gap, yrs) =>
-      gap > 0
-        ? `To protect ${yrs} years of family income, clear all loans, and fund future goals, your family needs ${totalNeed} in total cover. After accounting for ${existingTotal} in existing cover and assets, you need an additional ${gap} pure Term Insurance policy.`
-        : `Your family's total protection requirement of ${totalNeed} is completely covered by your existing insurance and savings of ${existingTotal}.`,
-    chartTitle: "Protection Requirement vs. Current Safety Net",
-    chartSub: "Visual breakdown of total family need, existing cover, and shortfall",
-    tableTitle: "Step-by-Step HLV Calculation Breakdown",
+      gap !== "₹0"
+        ? `To protect ${yrs} yrs of income, clear loans, and fund goals, your family needs ${totalNeed}. With ${existingTotal} in existing cover/assets, add ${gap} pure Term Cover.`
+        : `Your total family protection need of ${totalNeed} is 100% covered by your existing insurance and savings of ${existingTotal}.`,
+    insightIncomeTitle: "Income Replacement Weight",
+    insightIncomeBody: (pvPct, pvVal) =>
+      `Income replacement accounts for ${pvPct}% (${pvVal}) of total HLV protection needed.`,
+    insightDebtTitle: "Debt & Goal Shield",
+    insightDebtBody: (debtGoals) =>
+      `${debtGoals} is required immediately to clear liabilities and lock in children's milestones.`,
+    insightBenchTitle: "Coverage Adequacy",
+    insightBenchBody: (coveredPct, mult) =>
+      `Existing cover meets ${coveredPct}% of total need (${mult}x annual income vs. 15x–20x ideal).`,
+    chartTitle: "Protection Need vs. Safety Net",
+    chartSub: "Total family requirement, existing cover, and net shortfall",
+    viewChart: "Protection Chart",
+    viewTable: "HLV Breakdown Ledger",
     colItem: "Protection Component",
     colAmount: "Amount",
-    rowIncomePv: "Present Value of Future Family Income (Inflation-Adjusted)",
+    rowIncomePv: "PV of Future Family Income (Inflation-Adj.)",
     rowLoans: "(+) Outstanding Loans & Liabilities",
-    rowGoals: "(+) Future Family Goals (Education / Marriage)",
+    rowGoals: "(+) Future Family Goals",
     rowGrossNeed: "Total Gross Protection Required",
-    rowLessCover: "(-) Existing Term Life Insurance Cover",
-    rowLessAssets: "(-) Existing Liquid Savings & Investments",
+    rowLessCover: "(-) Existing Term Life Cover",
+    rowLessAssets: "(-) Existing Liquid Savings",
     rowNetGap: "Net Additional Term Cover Recommended",
+    tableInsightBanner: (mult) =>
+      `Recommended Total Cover Multiple: ${mult}x annual income (real rate adjusted).`,
     waIntro:
       "Here is your personalized *Life Insurance (Human Life Value) Assessment* prepared by *Dalal Investments*:",
-    waNeedHeader: "1️⃣ *Family Protection Needs*",
     waIncome: "Annual Income Protected",
     waYears: "Protection Horizon",
     waIncomePv: "Income Replacement Corpus",
     waLoans: "Outstanding Loans",
     waGoals: "Future Family Goals",
     waTotalNeed: "Total Protection Needed",
-    waGapHeader: "2️⃣ *Current Cover & Shortfall*",
-    waExisting: "Existing Cover + Liquid Assets",
+    waExisting: "Existing Cover + Assets",
     waGap: "Recommended Additional Term Cover",
-    waTakeawayHeader: "💡 *Advisor Note:*",
     waDisclaimer:
-      "Disclaimer: Human Life Value is an advisory estimate based on 8% safe reinvestment yield and 6% inflation. Pure term insurance is recommended strictly for risk protection.",
+      "Disclaimer: HLV estimate assumes 8% safe reinvestment yield and 6% inflation. Pure term insurance is recommended strictly for risk protection.",
     pdfTitle: "Life Insurance & Human Life Value (HLV) Report",
-    pdfSubtitle: "Scientific family income replacement & liability protection assessment",
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
-    sectionTitle: "1. पारिवारिक आय, लोन और मौजूदा बीमा विवरण दर्ज करें",
-    sectionSub:
-      "जानें कि आपके परिवार की जीवनशैली और लक्ष्यों को 100% सुरक्षित रखने के लिए कितने टर्म इंश्योरेंस की आवश्यकता है।",
-    annualIncomeLabel: "सालाना आय / पारिवारिक खर्च",
-    annualIncomeDesc: "वह वार्षिक आय जिस पर आपका परिवार जीवनयापन के लिए निर्भर है।",
-    yearsToCoverLabel: "कितने सालों तक आय सुरक्षा चाहिए",
-    yearsToCoverDesc: "आमतौर पर रिटायरमेंट तक बचे हुए वर्ष।",
-    loansLabel: "बकाया लोन और देनदारियां",
-    loansDesc: "कुल होम लोन, कार लोन या व्यावसायिक कर्ज जो चुकाना जरूरी है।",
-    futureGoalsLabel: "भविष्य के पारिवारिक लक्ष्य (शिक्षा / विवाह)",
-    futureGoalsDesc: "बच्चों की उच्च शिक्षा और शादी के लिए आवश्यक एकमुश्त राशि।",
-    existingCoverLabel: "मौजूदा टर्म लाइफ इंश्योरेंस कवर",
-    existingCoverDesc: "वर्तमान शुद्ध टर्म पॉलिसी की बीमा राशि।",
-    existingAssetsLabel: "मौजूदा बचत और निवेश (MF / FD / PF)",
-    existingAssetsDesc: "परिवार के पास पहले से उपलब्ध वित्तीय संपत्ति।",
-    resultHeader: "2. ह्यूमन लाइफ वैल्यू (HLV) और बीमा सुरक्षा रिपोर्ट",
+    annualIncomeLabel: "सालाना पारिवारिक आय",
+    annualIncomeTip: "वह वार्षिक आय जिस पर आपका परिवार जीवनयापन के लिए निर्भर है।",
+    yearsToCoverLabel: "आय सुरक्षा अवधि (साल)",
+    yearsToCoverTip: "आमतौर पर रिटायरमेंट तक बचे हुए वर्ष।",
+    loansLabel: "बकाया लोन और कर्ज",
+    loansTip: "कुल होम, कार या बिजनेस लोन जो चुकाना जरूरी है।",
+    futureGoalsLabel: "भविष्य के पारिवारिक लक्ष्य",
+    futureGoalsTip: "बच्चों की उच्च शिक्षा और शादी के लिए आवश्यक एकमुश्त राशि।",
+    existingCoverLabel: "मौजूदा टर्म लाइफ कवर",
+    existingCoverTip: "वर्तमान शुद्ध टर्म पॉलिसी की बीमा राशि।",
+    existingAssetsLabel: "मौजूदा तरल बचत और निवेश",
+    existingAssetsTip: "म्यूचुअल फंड, FD या PF जो परिवार के पास उपलब्ध हैं।",
+    resultHeader: "ह्यूमन लाइफ वैल्यू और सुरक्षा अंतर",
     heroTitle: "अतिरिक्त आवश्यक टर्म कवर",
-    totalNeedLabel: "कुल आवश्यक",
-    totalNeedSub: "आय + लोन + लक्ष्य",
+    totalNeedLabel: "कुल आवश्यकता",
     existingOffsetLabel: "मौजूदा सुरक्षा",
-    existingOffsetSub: "बीमा + बचत",
     incomeMultiplierLabel: "आय गुणांक",
-    coveredTitle: "आपका परिवार पूरी तरह सुरक्षित है!",
-    gapAlert: (gap) =>
-      `${gap} की बीमा सुरक्षा कमी पाई गई है — इसे शुद्ध टर्म प्लान से पूरा करने की सलाह दी जाती है।`,
+    coveredTitle: "पूरी तरह सुरक्षित",
+    gapAlert: (gap) => `कमी: ${gap}`,
     takeawaySentence: (totalNeed, existingTotal, gap, yrs) =>
-      gap > 0
-        ? `${yrs} साल की पारिवारिक आय सुरक्षित रखने, सभी लोन चुकाने और भविष्य के लक्ष्यों के लिए कुल ${totalNeed} कवर की जरूरत है। आपकी मौजूदा बचत और बीमा (${existingTotal}) घटाने के बाद, आपको ${gap} का अतिरिक्त शुद्ध टर्म इंश्योरेंस लेना चाहिए।`
-        : `आपके परिवार की कुल ${totalNeed} की सुरक्षा आवश्यकता आपके मौजूदा बीमा और बचत (${existingTotal}) से पूरी तरह सुरक्षित है।`,
-    chartTitle: "आवश्यक सुरक्षा कवर बनाम मौजूदा सुरक्षा",
-    chartSub: "कुल पारिवारिक जरूरत, मौजूदा कवर और कमी का तुलनात्मक दृश्य",
-    tableTitle: "HLV गणना का पूरा विवरण",
+      gap !== "₹0"
+        ? `${yrs} साल की आय सुरक्षा, लोन चुकाने और लक्ष्यों के लिए कुल ${totalNeed} कवर चाहिए। मौजूदा ${existingTotal} के बाद ${gap} का अतिरिक्त शुद्ध टर्म कवर लें।`
+        : `आपके परिवार की कुल ${totalNeed} की सुरक्षा आवश्यकता मौजूदा बीमा और बचत (${existingTotal}) से 100% सुरक्षित है।`,
+    insightIncomeTitle: "आय प्रतिस्थापन हिस्सा",
+    insightIncomeBody: (pvPct, pvVal) =>
+      `कुल HLV सुरक्षा में से ${pvPct}% (${pvVal}) हिस्सा भविष्य की पारिवारिक आय सुरक्षित रखने के लिए है।`,
+    insightDebtTitle: "लोन और लक्ष्य सुरक्षा",
+    insightDebtBody: (debtGoals) =>
+      `तत्काल लोन चुकाने और बच्चों के लक्ष्यों को सुरक्षित करने के लिए ${debtGoals} की आवश्यकता है।`,
+    insightBenchTitle: "कवरेज पर्याप्तता",
+    insightBenchBody: (coveredPct, mult) =>
+      `मौजूदा सुरक्षा कुल जरूरत का ${coveredPct}% पूरा करती है (${mult}x आय बनाम 15x–20x आदर्श)।`,
+    chartTitle: "सुरक्षा आवश्यकता बनाम मौजूदा सुरक्षा",
+    chartSub: "कुल पारिवारिक जरूरत, मौजूदा कवर और शुद्ध कमी",
+    viewChart: "सुरक्षा चार्ट",
+    viewTable: "HLV गणना लेजर",
     colItem: "सुरक्षा घटक",
     colAmount: "राशि",
-    rowIncomePv: "भविष्य की पारिवारिक आय का वर्तमान मूल्य (महंगाई समायोजित)",
+    rowIncomePv: "भविष्य की आय का वर्तमान मूल्य (महंगाई समायोजित)",
     rowLoans: "(+) बकाया लोन और देनदारियां",
-    rowGoals: "(+) भविष्य के पारिवारिक लक्ष्य (शिक्षा / विवाह)",
+    rowGoals: "(+) भविष्य के पारिवारिक लक्ष्य",
     rowGrossNeed: "कुल आवश्यक सुरक्षा कवर",
-    rowLessCover: "(-) मौजूदा टर्म लाइफ इंश्योरेंस",
+    rowLessCover: "(-) मौजूदा टर्म लाइफ बीमा",
     rowLessAssets: "(-) मौजूदा बचत और निवेश",
     rowNetGap: "अनुशंसित अतिरिक्त टर्म कवर",
-    waIntro:
-      "*Dalal Investments* की ओर से आपका *लाइफ इंश्योरेंस (Human Life Value) आकलन* नीचे प्रस्तुत है:",
-    waNeedHeader: "1️⃣ *परिवार की सुरक्षा आवश्यकता*",
+    tableInsightBanner: (mult) =>
+      `कुल सुरक्षा गुणांक: सालाना आय का ${mult}x (वास्तविक दर समायोजित)।`,
+    waIntro: "*Dalal Investments* की ओर से आपका *लाइफ इंश्योरेंस (HLV) आकलन* नीचे प्रस्तुत है:",
     waIncome: "सालाना आय सुरक्षा",
     waYears: "सुरक्षा अवधि",
     waIncomePv: "आय प्रतिस्थापन फंड",
     waLoans: "बकाया लोन",
     waGoals: "भविष्य के लक्ष्य",
     waTotalNeed: "कुल आवश्यक सुरक्षा कवर",
-    waGapHeader: "2️⃣ *मौजूदा कवर और कमी*",
     waExisting: "मौजूदा बीमा + बचत",
     waGap: "आवश्यक अतिरिक्त टर्म कवर",
-    waTakeawayHeader: "💡 *सलाहकार नोट:*",
-    waDisclaimer:
-      "अस्वीकरण: यह गणना 8% सुरक्षित रिटर्न और 6% महंगाई दर के आधार पर एक सलाहकार आकलन है। शुद्ध टर्म बीमा केवल परिवार की सुरक्षा के लिए अनुशंसित है।",
+    waDisclaimer: "अस्वीकरण: HLV गणना 8% सुरक्षित रिटर्न और 6% महंगाई पर आधारित है। शुद्ध टर्म बीमा केवल परिवार सुरक्षा के लिए अनुशंसित है।",
     pdfTitle: "लाइफ इंश्योरेंस और ह्यूमन लाइफ वैल्यू (HLV) रिपोर्ट",
-    pdfSubtitle: "पारिवारिक आय सुरक्षा और देनदारी आकलन (Dalal Investments)",
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
-    sectionTitle: "1. પારિવારિક આવક, લોન અને હાલના વીમાની વિગતો દાખલ કરો",
-    sectionSub:
-      "જાણો કે તમારા પરિવારની જીવનશૈલી અને લક્ષ્યોને 100% સુરક્ષિત રાખવા માટે કેટલા ટર્મ ઇન્શ્યોરન્સની જરૂર છે.",
-    annualIncomeLabel: "વાર્ષિક આવક / પારિવારિક ખર્ચ",
-    annualIncomeDesc: "તે વાર્ષિક આવક જેના પર તમારો પરિવાર જીવનનિર્વાહ માટે નિર્ભર છે.",
-    yearsToCoverLabel: "કેટલા વર્ષ સુધી આવક સુરક્ષા જોઈએ",
-    yearsToCoverDesc: "સામાન્ય રીતે નિવૃત્તિ સુધી બાકી રહેલા વર્ષ.",
-    loansLabel: "બાકી લોન અને જવાબદારીઓ",
-    loansDesc: "કુલ હોમ લોન, કાર લોન અથવા વ્યવસાયિક દેવું જે ચૂકવવું જરૂરી છે.",
-    futureGoalsLabel: "ભવિષ્યના પારિવારિક લક્ષ્યો (શિક્ષણ / લગ્ન)",
-    futureGoalsDesc: "બાળકોના ઉચ્ચ શિક્ષણ અને લગ્ન માટે જરૂરી એકસાથે રકમ.",
-    existingCoverLabel: "હાલનું ટર્મ લાઇફ ઇન્શ્યોરન્સ કવર",
-    existingCoverDesc: "વર્તમાન શુદ્ધ ટર્મ પોલિસીની વીમા રકમ.",
-    existingAssetsLabel: "હાલની બચત અને રોકાણ (MF / FD / PF)",
-    existingAssetsDesc: "પરિવાર પાસે પહેલેથી ઉપલબ્ધ નાણાકીય સંપત્તિ.",
-    resultHeader: "2. હ્યુમન લાઇફ વેલ્યુ (HLV) અને વીમા સુરક્ષા રિપોર્ટ",
+    annualIncomeLabel: "વાર્ષિક પારિવારિક આવક",
+    annualIncomeTip: "તે વાર્ષિક આવક જેના પર તમારો પરિવાર જીવનનિર્વાહ માટે નિર્ભર છે.",
+    yearsToCoverLabel: "આવક સુરક્ષા સમયગાળો",
+    yearsToCoverTip: "સામાન્ય રીતે નિવૃત્તિ સુધી બાકી રહેલા વર્ષ.",
+    loansLabel: "બાકી લોન અને દેવું",
+    loansTip: "કુલ હોમ, કાર અથવા બિઝનેસ લોન જે ચૂકવવી જરૂરી છે.",
+    futureGoalsLabel: "ભવિષ્યના પારિવારિક લક્ષ્યો",
+    futureGoalsTip: "બાળકોના ઉચ્ચ શિક્ષણ અને લગ્ન માટે જરૂરી એકસાથે રકમ.",
+    existingCoverLabel: "હાલનું ટર્મ લાઇફ કવર",
+    existingCoverTip: "વર્તમાન શુદ્ધ ટર્મ પોલિસીની વીમા રકમ.",
+    existingAssetsLabel: "હાલની લિક્વિડ બચત અને રોકાણ",
+    existingAssetsTip: "મ્યુચ્યુઅલ ફંડ, FD અથવા PF જે પરિવાર માટે ઉપલબ્ધ છે.",
+    resultHeader: "હ્યુમન લાઇફ વેલ્યુ અને સુરક્ષા ઘટ",
     heroTitle: "વધારાનું જરૂરી ટર્મ કવર",
-    totalNeedLabel: "કુલ જરૂરી",
-    totalNeedSub: "આવક + લોન + લક્ષ્યો",
+    totalNeedLabel: "કુલ જરૂરિયાત",
     existingOffsetLabel: "હાલની સુરક્ષા",
-    existingOffsetSub: "વીમો + બચત",
     incomeMultiplierLabel: "આવક ગુણાંક",
-    coveredTitle: "તમારો પરિવાર સંપૂર્ણપણે સુરક્ષિત છે!",
-    gapAlert: (gap) =>
-      `${gap} ની વીમા સુરક્ષા ઘટ જોવા મળી છે — તેને શુદ્ધ ટર્મ પ્લાન દ્વારા પૂરી કરવાની ભલામણ છે.`,
+    coveredTitle: "સંપૂર્ણ સુરક્ષિત",
+    gapAlert: (gap) => `ઘટ: ${gap}`,
     takeawaySentence: (totalNeed, existingTotal, gap, yrs) =>
-      gap > 0
-        ? `${yrs} વર્ષની પારિવારિક આવક સુરક્ષિત રાખવા, તમામ લોન ચૂકવવા અને ભવિષ્યના લક્ષ્યો માટે કુલ ${totalNeed} કવરની જરૂર છે. તમારી હાલની બચત અને વીમો (${existingTotal}) બાદ કર્યા પછી, તમારે ${gap} નું વધારાનું શુદ્ધ ટર્મ ઇન્શ્યોરન્સ લેવું જોઈએ.`
-        : `તમારા પરિવારની કુલ ${totalNeed} ની સુરક્ષા જરૂરિયાત તમારા હાલના વીમા અને બચત (${existingTotal}) થી સંપૂર્ણપણે સુરક્ષિત છે.`,
-    chartTitle: "જરૂરી સુરક્ષા કવર વિ. હાલની સુરક્ષા",
-    chartSub: "કુલ પારિવારિક જરૂરિયાત, હાલનું કવર અને ઘટનું તુલનાત્મક દ્રશ્ય",
-    tableTitle: "HLV ગણતરીની સંપૂર્ણ વિગત",
+      gap !== "₹0"
+        ? `${yrs} વર્ષની આવક સુરક્ષા, લોન ચૂકવવા અને લક્ષ્યો માટે કુલ ${totalNeed} કવર જોઈએ. હાલની ${existingTotal} પછી ${gap} નું વધારાનું શુદ્ધ ટર્મ કવર લો.`
+        : `તમારા પરિવારની કુલ ${totalNeed} ની સુરક્ષા જરૂરિયાત હાલના વીમા અને બચત (${existingTotal}) થી 100% સુરક્ષિત છે.`,
+    insightIncomeTitle: "આવક રિપ્લેસમેન્ટ હિસ્સો",
+    insightIncomeBody: (pvPct, pvVal) =>
+      `કુલ HLV સુરક્ષામાંથી ${pvPct}% (${pvVal}) હિસ્સો ભવિષ્યની પારિવારિક આવક સુરક્ષિત રાખવા માટે છે.`,
+    insightDebtTitle: "લોન અને લક્ષ્ય સુરક્ષા",
+    insightDebtBody: (debtGoals) =>
+      `તાત્કાલિક લોન ચૂકવવા અને બાળકોના લક્ષ્યો સુરક્ષિત કરવા ${debtGoals} ની જરૂર છે.`,
+    insightBenchTitle: "કવરેજ પર્યાપ્તતા",
+    insightBenchBody: (coveredPct, mult) =>
+      `હાલની સુરક્ષા કુલ જરૂરિયાતના ${coveredPct}% પૂરી કરે છે (${mult}x આવક વિ. 15x–20x આદર્શ).`,
+    chartTitle: "સુરક્ષા જરૂરિયાત વિ. હાલની સુરક્ષા",
+    chartSub: "કુલ પારિવારિક જરૂરિયાત, હાલનું કવર અને ચોખ્ખી ઘટ",
+    viewChart: "સુરક્ષા ચાર્ટ",
+    viewTable: "HLV ગણતરી લેજર",
     colItem: "સુરક્ષા ઘટક",
     colAmount: "રકમ",
-    rowIncomePv: "ભવિષ્યની પારિવારિક આવકનું વર્તમાન મૂલ્ય (મોંઘવારી સમાયોજિત)",
+    rowIncomePv: "ભવિષ્યની આવકનું વર્તમાન મૂલ્ય (મોંઘવારી સમાયોજિત)",
     rowLoans: "(+) બાકી લોન અને જવાબદારીઓ",
-    rowGoals: "(+) ભવિષ્યના પારિવારિક લક્ષ્યો (શિક્ષણ / લગ્ન)",
+    rowGoals: "(+) ભવિષ્યના પારિવારિક લક્ષ્યો",
     rowGrossNeed: "કુલ જરૂરી સુરક્ષા કવર",
-    rowLessCover: "(-) હાલનું ટર્મ લાઇફ ઇન્શ્યોરન્સ",
+    rowLessCover: "(-) હાલનો ટર્મ લાઇફ વીમો",
     rowLessAssets: "(-) હાલની બચત અને રોકાણ",
     rowNetGap: "ભલામણ કરાયેલ વધારાનું ટર્મ કવર",
-    waIntro:
-      "*Dalal Investments* તરફથી તમારું *લાઇફ ઇન્શ્યોરન્સ (Human Life Value) આકલન* નીચે મુજબ છે:",
-    waNeedHeader: "1️⃣ *પરિવારની સુરક્ષા જરૂરિયાત*",
+    tableInsightBanner: (mult) =>
+      `કુલ સુરક્ષા ગુણાંક: વાર્ષિક આવકના ${mult}x (વાસ્તવિક દર સમાયોજિત).`,
+    waIntro: "*Dalal Investments* તરફથી તમારું *લાઇફ ઇન્શ્યોરન્સ (HLV) આકલન* નીચે મુજબ છે:",
     waIncome: "વાર્ષિક આવક સુરક્ષા",
     waYears: "સુરક્ષા સમયગાળો",
     waIncomePv: "આવક રિપ્લેસમેન્ટ ફંડ",
     waLoans: "બાકી લોન",
     waGoals: "ભવિષ્યના લક્ષ્યો",
     waTotalNeed: "કુલ જરૂરી સુરક્ષા કવર",
-    waGapHeader: "2️⃣ *હાલનું કવર અને ઘટ*",
     waExisting: "હાલનો વીમો + બચત",
     waGap: "જરૂરી વધારાનું ટર્મ કવર",
-    waTakeawayHeader: "💡 *સલાહકાર નોંધ:*",
-    waDisclaimer:
-      "સૂચના: આ ગણતરી 8% સુરક્ષિત વળતર અને 6% મોંઘવારી દરના આધારે એક સલાહકાર આકલન છે. શુદ્ધ ટર્મ વીમો ફક્ત પરિવારની સુરક્ષા માટે ભલામણ કરવામાં આવે છે.",
+    waDisclaimer: "સૂચના: HLV ગણતરી 8% સુરક્ષિત વળતર અને 6% મોંઘવારી પર આધારિત છે. શુદ્ધ ટર્મ વીમો ફક્ત પરિવાર સુરક્ષા માટે ભલામણ કરવામાં આવે છે.",
     pdfTitle: "લાઇફ ઇન્શ્યોરન્સ અને હ્યુમન લાઇફ વેલ્યુ (HLV) રિપોર્ટ",
-    pdfSubtitle: "પારિવારિક આવક સુરક્ષા અને જવાબદારી આકલન (Dalal Investments)",
   },
 };
 
@@ -210,6 +226,8 @@ const InsuranceCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const [existingCover, setExistingCover] = useState(2500000);
   const [existingAssets, setExistingAssets] = useState(1000000);
 
+  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
+
   const result = useMemo(() => {
     const inc = Math.max(0, Number(annualIncome) || 0);
     const yrs = Math.max(1, Number(yearsToCover) || 1);
@@ -220,19 +238,15 @@ const InsuranceCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
     const realRate = 1.08 / 1.06 - 1;
     const incomeReplacementPv =
-      realRate > 0
-        ? inc * ((1 - Math.pow(1 + realRate, -yrs)) / realRate)
-        : inc * yrs;
+      realRate > 0 ? inc * ((1 - Math.pow(1 + realRate, -yrs)) / realRate) : inc * yrs;
 
     const totalGrossNeed = Math.round(incomeReplacementPv + loans + goals);
     const existingOffset = Math.round(cover + assets);
     const protectionGap = Math.max(0, totalGrossNeed - existingOffset);
-
-    const recommendedNewCover =
-      protectionGap > 0 ? Math.ceil(protectionGap / 500000) * 500000 : 0;
-
-    const incomeMultiple =
-      inc > 0 ? (totalGrossNeed / inc).toFixed(1) : "0.0";
+    const recommendedNewCover = protectionGap > 0 ? Math.ceil(protectionGap / 500000) * 500000 : 0;
+    const incomeMultiple = inc > 0 ? (totalGrossNeed / inc).toFixed(1) : "0.0";
+    const pvPct = totalGrossNeed > 0 ? Math.round((incomeReplacementPv / totalGrossNeed) * 100) : 0;
+    const coveredPct = totalGrossNeed > 0 ? Math.min(100, Math.round((existingOffset / totalGrossNeed) * 100)) : 100;
 
     return {
       incomeReplacementPv: Math.round(incomeReplacementPv),
@@ -245,42 +259,80 @@ const InsuranceCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       protectionGap,
       recommendedNewCover,
       incomeMultiple,
+      pvPct,
+      coveredPct,
       chartData: [
-        { name: "Total Need", amount: totalGrossNeed, fill: "#6366f1" },
+        { name: "Total Need", amount: totalGrossNeed, fill: "#0284c7" },
         { name: "Existing Net", amount: existingOffset, fill: "#10b981" },
-        { name: "Extra Cover", amount: recommendedNewCover, fill: "#f59e0b" },
+        { name: "Extra Cover", amount: recommendedNewCover, fill: "#d97706" },
       ],
     };
   }, [annualIncome, yearsToCover, outstandingLoans, futureGoals, existingCover, existingAssets]);
 
-  useEffect(() => {
-    const takeaway = t.takeawaySentence(
-      formatINRCompact(result.totalGrossNeed),
-      formatINRCompact(result.existingOffset),
-      formatINRCompact(result.recommendedNewCover),
-      yearsToCover
-    );
+  const gapPct = 100 - result.coveredPct;
 
+  const advisoryInsights = useMemo(
+    () => [
+      {
+        icon: Lightbulb,
+        title: t.insightIncomeTitle,
+        body: t.insightIncomeBody(result.pvPct, formatINRCompact(result.incomeReplacementPv)),
+      },
+      {
+        icon: Wallet,
+        title: t.insightDebtTitle,
+        body: t.insightDebtBody(formatINRCompact(result.loans + result.goals)),
+      },
+      {
+        icon: TrendingUp,
+        title: t.insightBenchTitle,
+        body: t.insightBenchBody(result.coveredPct, result.incomeMultiple),
+      },
+    ],
+    [t, result]
+  );
+
+  const takeawaySentence = useMemo(
+    () =>
+      t.takeawaySentence(
+        formatINRCompact(result.totalGrossNeed),
+        formatINRCompact(result.existingOffset),
+        formatINRCompact(result.recommendedNewCover),
+        yearsToCover
+      ),
+    [t, result, yearsToCover]
+  );
+
+  useEffect(() => {
     const text =
-      `${t.waGreeting(clientName?.trim())}\n\n` +
-      `${t.waIntro}\n\n` +
-      `${t.waNeedHeader}\n` +
+      `${t.waGreeting(clientName?.trim())}\n\n${t.waIntro}\n\n` +
       `• ${t.waIncome}: *${formatINRCompact(annualIncome)}/yr* (${yearsToCover} ${t.yearsUnit})\n` +
       `• ${t.waIncomePv}: *${formatINRCompact(result.incomeReplacementPv)}*\n` +
-      `• ${t.waLoans}: *${formatINRCompact(result.loans)}*\n` +
-      `• ${t.waGoals}: *${formatINRCompact(result.goals)}*\n` +
-      `• *${t.waTotalNeed}: ${formatINRCompact(result.totalGrossNeed)}*\n\n` +
-      `${t.waGapHeader}\n` +
+      `• ${t.waLoans}: *${formatINRCompact(result.loans)}* | ${t.waGoals}: *${formatINRCompact(result.goals)}*\n` +
+      `• *${t.waTotalNeed}: ${formatINRCompact(result.totalGrossNeed)}* (${result.incomeMultiple}x)\n` +
       `• ${t.waExisting}: *${formatINRCompact(result.existingOffset)}*\n` +
       `• *${t.waGap}: ${formatINRCompact(result.recommendedNewCover)}*\n\n` +
-      `${t.waTakeawayHeader}\n${takeaway}\n\n` +
-      `_${t.waDisclaimer}_\n` +
-      `— *Dalal Investments | Private Wealth Desk*`;
+      `${t.waTakeawayHeader}\n${takeawaySentence}\n\n` +
+      `_${t.waDisclaimer}_\n— *Dalal Investments | Private Wealth Desk*`;
+
+    const fullTable = {
+      title: t.viewTable,
+      headers: [t.colItem, t.colAmount],
+      rows: [
+        { cells: [t.rowIncomePv, formatINRCompact(result.incomeReplacementPv)] },
+        { cells: [t.rowLoans, formatINRCompact(result.loans)] },
+        { cells: [t.rowGoals, formatINRCompact(result.goals)] },
+        { highlight: true, cells: [t.rowGrossNeed, formatINRCompact(result.totalGrossNeed)] },
+        { cells: [t.rowLessCover, `-${formatINRCompact(result.cover)}`] },
+        { cells: [t.rowLessAssets, `-${formatINRCompact(result.assets)}`] },
+        { highlight: true, cells: [t.rowNetGap, formatINRCompact(result.recommendedNewCover)] },
+      ],
+    };
 
     onSummaryChange({
       title: t.pdfTitle,
-      subtitle: t.pdfSubtitle,
-      takeaway,
+      subtitle: `${result.incomeMultiple}x Income Multiple • ${yearsToCover} ${t.yearsUnit} Protection`,
+      takeaway: takeawaySentence,
       whatsappText: text,
       assumptions: [
         { label: t.waIncome, value: `${formatINRCompact(annualIncome)}/yr` },
@@ -289,356 +341,276 @@ const InsuranceCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         { label: t.waGoals, value: formatINRCompact(result.goals) },
       ],
       highlights: [
-        {
-          label: t.rowIncomePv,
-          sub: `Protects ${formatINRCompact(annualIncome)}/yr family lifestyle for ${yearsToCover} ${t.yearsUnit}`,
-          value: formatINRCompact(result.incomeReplacementPv),
-        },
-        {
-          label: t.rowGrossNeed,
-          sub: `Income Replacement + Loans (${formatINRCompact(result.loans)}) + Goals (${formatINRCompact(result.goals)})`,
-          value: formatINRCompact(result.totalGrossNeed),
-        },
-        {
-          label: t.existingOffsetLabel,
-          sub: `Existing Term Cover (${formatINRCompact(result.cover)}) + Savings (${formatINRCompact(result.assets)})`,
-          value: `-${formatINRCompact(result.existingOffset)}`,
-        },
+        { label: t.totalNeedLabel, sub: `${result.incomeMultiple}x annual income`, value: formatINRCompact(result.totalGrossNeed) },
+        { label: t.existingOffsetLabel, sub: `${result.coveredPct}% of need covered`, value: formatINRCompact(result.existingOffset) },
         {
           label: t.heroTitle,
-          sub:
-            result.recommendedNewCover > 0
-              ? "Recommended pure Term Insurance sum assured to close the gap"
-              : "Family is already 100% protected",
-          value:
-            result.recommendedNewCover > 0
-              ? `${formatINRCompact(result.recommendedNewCover)} (${formatINR(result.recommendedNewCover)})`
-              : "₹0 (Fully Covered)",
+          sub: result.recommendedNewCover > 0 ? "Recommended pure Term Cover" : "Family 100% protected",
+          value: result.recommendedNewCover > 0 ? formatINRCompact(result.recommendedNewCover) : "₹0",
           isHero: true,
         },
       ],
+      insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
+      fullTable,
       milestones: [],
       disclaimer: t.waDisclaimer,
     });
-  }, [clientName, annualIncome, yearsToCover, result, t, onSummaryChange]);
+  }, [clientName, annualIncome, yearsToCover, result, advisoryInsights, takeawaySentence, t, onSummaryChange]);
 
   return (
-    <div className="space-y-5 sm:space-y-7 w-full font-sans">
-      {/* SECTION 1: BORDERLESS INPUT GRID */}
-      <section className="space-y-3.5 sm:space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 px-0.5">
-          <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
-            {t.sectionTitle}
-          </h3>
-          <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-            {t.sectionSub}
-          </p>
-        </div>
+    <div className="w-full font-sans">
+      <FloatingLiveSummaryPill
+        show={showFloatingPill}
+        onClick={scrollToHero}
+        title={t.heroTitle}
+        heroValue={formatINRCompact(result.recommendedNewCover)}
+        kpis={[
+          { label: t.totalNeedLabel, value: formatINRCompact(result.totalGrossNeed) },
+          {
+            label: t.existingOffsetLabel,
+            value: formatINRCompact(result.existingOffset),
+            labelClass: "text-emerald-600 dark:text-emerald-400",
+            valueClass: "text-emerald-600 dark:text-emerald-400 font-extrabold",
+          },
+        ]}
+      />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-          <TactileSliderInput
-            label={t.annualIncomeLabel}
-            description={t.annualIncomeDesc}
-            value={annualIncome}
-            onChange={setAnnualIncome}
-            min={300000}
-            max={20000000}
-            sliderMax={5000000}
-            step={100000}
-            prefix="₹"
-            accent="indigo"
-            presets={[
-              { label: "₹6 L", value: 600000 },
-              { label: "₹12 L", value: 1200000 },
-              { label: "₹20 L", value: 2000000 },
-              { label: "₹35 L", value: 3500000 },
-            ]}
-          />
-
-          <TactileSliderInput
-            label={t.yearsToCoverLabel}
-            description={t.yearsToCoverDesc}
-            value={yearsToCover}
-            onChange={setYearsToCover}
-            min={5}
-            max={35}
-            step={1}
-            suffix={t.yearsUnit}
-            accent="indigo"
-            presets={[
-              { label: `10 ${t.yearsUnit}`, value: 10 },
-              { label: `15 ${t.yearsUnit}`, value: 15 },
-              { label: `20 ${t.yearsUnit}`, value: 20 },
-              { label: `25 ${t.yearsUnit}`, value: 25 },
-            ]}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-          <TactileSliderInput
-            label={t.loansLabel}
-            description={t.loansDesc}
-            value={outstandingLoans}
-            onChange={setOutstandingLoans}
-            min={0}
-            max={50000000}
-            sliderMax={15000000}
-            step={100000}
-            prefix="₹"
-            accent="amber"
-            presets={[
-              { label: "₹0", value: 0 },
-              { label: "₹20 L", value: 2000000 },
-              { label: "₹35 L", value: 3500000 },
-              { label: "₹75 L", value: 7500000 },
-            ]}
-          />
-
-          <TactileSliderInput
-            label={t.futureGoalsLabel}
-            description={t.futureGoalsDesc}
-            value={futureGoals}
-            onChange={setFutureGoals}
-            min={0}
-            max={50000000}
-            sliderMax={15000000}
-            step={100000}
-            prefix="₹"
-            accent="amber"
-            presets={[
-              { label: "₹0", value: 0 },
-              { label: "₹25 L", value: 2500000 },
-              { label: "₹50 L", value: 5000000 },
-              { label: "₹1 Cr", value: 10000000 },
-            ]}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-          <TactileSliderInput
-            label={t.existingCoverLabel}
-            description={t.existingCoverDesc}
-            value={existingCover}
-            onChange={setExistingCover}
-            min={0}
-            max={50000000}
-            sliderMax={20000000}
-            step={250000}
-            prefix="₹"
-            presets={[
-              { label: "₹0", value: 0 },
-              { label: "₹25 L", value: 2500000 },
-              { label: "₹50 L", value: 5000000 },
-              { label: "₹1 Cr", value: 10000000 },
-            ]}
-          />
-
-          <TactileSliderInput
-            label={t.existingAssetsLabel}
-            description={t.existingAssetsDesc}
-            value={existingAssets}
-            onChange={setExistingAssets}
-            min={0}
-            max={50000000}
-            sliderMax={15000000}
-            step={100000}
-            prefix="₹"
-            presets={[
-              { label: "₹0", value: 0 },
-              { label: "₹10 L", value: 1000000 },
-              { label: "₹25 L", value: 2500000 },
-              { label: "₹50 L", value: 5000000 },
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* SECTION 2: HLV RESULTS, CHART & BREAKDOWN LEDGER */}
-      <section className="space-y-4 sm:space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 px-0.5">
-          <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
-            {t.resultHeader}
-          </h3>
-
-          {result.recommendedNewCover > 0 ? (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-slate-300 dark:border-white/15 text-amber-800 dark:text-amber-300 text-[11px] sm:text-xs font-extrabold">
-              <AlertTriangle size={14} className="shrink-0" />
-              <span>{t.gapAlert(formatINRCompact(result.recommendedNewCover))}</span>
-            </div>
-          ) : (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-slate-300 dark:border-white/15 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-xs font-extrabold">
-              <CheckCircle2 size={14} className="shrink-0" />
-              <span>{t.coveredTitle}</span>
-            </div>
-          )}
-        </div>
-
-        <HeroResultBanner
-          badgeIcon={Shield}
-          badgeText={t.heroTitle}
-          futureValue={result.recommendedNewCover}
-          kpis={[
-            {
-              label: t.totalNeedLabel,
-              labelColor: "text-indigo-300",
-              value: formatINRCompact(result.totalGrossNeed),
-              valueColor: "text-white",
-              sub: t.totalNeedSub,
-            },
-            {
-              label: t.existingOffsetLabel,
-              labelColor: "text-emerald-300",
-              value: formatINRCompact(result.existingOffset),
-              valueColor: "text-emerald-400",
-              sub: t.existingOffsetSub,
-              highlight: true,
-            },
-            {
-              label: t.incomeMultiplierLabel,
-              labelColor: "text-amber-300",
-              value: `${result.incomeMultiple}x`,
-              valueColor: "text-amber-400",
-              sub: "Annual income",
-            },
-          ]}
-        />
-
-        {/* Plain-Language Summary Callout */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-white/15 shadow-xs flex items-start gap-3 text-xs sm:text-sm text-slate-800 dark:text-slate-200">
-          <Sparkles size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-          <p className="font-medium leading-relaxed">
-            {t.takeawaySentence(
-              formatINRCompact(result.totalGrossNeed),
-              formatINRCompact(result.existingOffset),
-              formatINRCompact(result.recommendedNewCover),
-              yearsToCover
-            )}
-          </p>
-        </div>
-
-        {/* Chart + Breakdown Table */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-          <div className="lg:col-span-5 border border-slate-300 dark:border-white/15 rounded-2xl p-4 sm:p-5 bg-white dark:bg-[#111827] shadow-xs space-y-3">
-            <div>
-              <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
-                {t.chartTitle}
-              </h4>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {t.chartSub}
-              </p>
+      <div className="bg-white dark:bg-[#1B2230] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3.5 sm:p-5 shadow-2xs xl:bg-transparent xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none">
+        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
+          {/* 1. HERO SUMMARY STAGE */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {t.resultHeader}
+              </h3>
+              {result.recommendedNewCover > 0 ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold">
+                  <AlertTriangle size={12} />
+                  <span>{t.gapAlert(formatINRCompact(result.recommendedNewCover))}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                  <CheckCircle2 size={12} />
+                  <span>{t.coveredTitle}</span>
+                </span>
+              )}
             </div>
 
-            <div className="w-full h-[220px] sm:h-[240px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={result.chartData} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.25)" />
-                  <XAxis
-                    dataKey="name"
-                    tick={{ fontSize: 10, fill: "#64748b", fontWeight: 700 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tickFormatter={(v) => formatINRCompact(v)}
-                    tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={64}
-                  />
-                  <Tooltip
-                    formatter={(value) => formatINRCompact(value)}
-                    contentStyle={{
-                      borderRadius: "12px",
-                      fontSize: "12px",
-                      fontWeight: 700,
-                    }}
-                  />
-                  <Bar dataKey="amount" radius={[8, 8, 0, 0]} barSize={44}>
-                    {result.chartData.map((entry, idx) => (
-                      <Cell key={`cell-${idx}`} fill={entry.fill} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <HeroResultBanner
+              badgeIcon={Shield}
+              badgeText={`${t.heroTitle} (${yearsToCover} ${t.yearsUnit})`}
+              futureValue={result.recommendedNewCover}
+              subtitleNote={takeawaySentence}
+              kpis={[
+                { label: t.totalNeedLabel, value: formatINRCompact(result.totalGrossNeed), sub: "Income + Loans + Goals" },
+                { label: t.existingOffsetLabel, value: formatINRCompact(result.existingOffset), sub: `${result.coveredPct}% covered` },
+                { label: t.incomeMultiplierLabel, value: `${result.incomeMultiple}x`, sub: "Annual income" },
+              ]}
+              splitBar={{
+                leftPct: result.coveredPct,
+                rightPct: gapPct,
+                leftLabel: t.existingOffsetLabel,
+                leftValue: formatINRCompact(result.existingOffset),
+                rightLabel: t.heroTitle,
+                rightValue: formatINRCompact(result.recommendedNewCover),
+              }}
+            />
           </div>
 
-          <div className="lg:col-span-7 border border-slate-300 dark:border-white/15 rounded-2xl overflow-hidden bg-white dark:bg-[#111827] shadow-xs">
-            <div className="px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15">
-              <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
-                {t.tableTitle}
-              </h4>
-            </div>
+          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-slate-700/80 space-y-2.5">
+            <div className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+              <TactileSliderInput
+                compact
+                label={t.annualIncomeLabel}
+                tooltip={t.annualIncomeTip}
+                value={annualIncome}
+                onChange={setAnnualIncome}
+                min={300000}
+                max={20000000}
+                sliderMax={5000000}
+                step={100000}
+                prefix="₹"
+                quickChips={[
+                  { label: "₹6L", value: 600000 },
+                  { label: "₹12L", value: 1200000 },
+                  { label: "₹20L", value: 2000000 },
+                  { label: "₹35L", value: 3500000 },
+                ]}
+              />
 
-            <div className="overflow-x-auto no-scrollbar">
-              <table className="w-full text-left border-collapse text-[11px] sm:text-sm tabular-nums">
-                <thead>
-                  <tr className="border-b border-slate-300 dark:border-white/15 text-[11px] sm:text-xs font-extrabold text-slate-700 dark:text-slate-300">
-                    <th className="py-2.5 px-3 sm:py-3 sm:px-4">{t.colItem}</th>
-                    <th className="py-2.5 px-3 sm:py-3 sm:px-4 text-right whitespace-nowrap">{t.colAmount}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-white/10">
-                  <tr>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-slate-700 dark:text-slate-300">
-                      {t.rowIncomePv}
-                    </td>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-right font-bold whitespace-nowrap">
-                      {formatINRCompact(result.incomeReplacementPv)}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-slate-700 dark:text-slate-300">
-                      {t.rowLoans}
-                    </td>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-right font-semibold whitespace-nowrap">
-                      {formatINRCompact(result.loans)}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-slate-700 dark:text-slate-300">
-                      {t.rowGoals}
-                    </td>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-right font-semibold whitespace-nowrap">
-                      {formatINRCompact(result.goals)}
-                    </td>
-                  </tr>
-                  <tr className="bg-slate-50 dark:bg-white/[0.03] font-bold">
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-slate-900 dark:text-white">
-                      {t.rowGrossNeed}
-                    </td>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-right text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
-                      {formatINRCompact(result.totalGrossNeed)}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-slate-600 dark:text-slate-400">
-                      {t.rowLessCover}
-                    </td>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-right text-emerald-600 font-semibold whitespace-nowrap">
-                      -{formatINRCompact(result.cover)}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-slate-600 dark:text-slate-400">
-                      {t.rowLessAssets}
-                    </td>
-                    <td className="py-2 px-3 sm:py-2.5 sm:px-4 text-right text-emerald-600 font-semibold whitespace-nowrap">
-                      -{formatINRCompact(result.assets)}
-                    </td>
-                  </tr>
-                  <tr className="bg-slate-900 text-white font-extrabold">
-                    <td className="py-2.5 px-3 sm:py-3 sm:px-4">{t.rowNetGap}</td>
-                    <td className="py-2.5 px-3 sm:py-3 sm:px-4 text-right text-amber-400 whitespace-nowrap">
-                      {formatINRCompact(result.recommendedNewCover)}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <TactileSliderInput
+                compact
+                label={t.yearsToCoverLabel}
+                tooltip={t.yearsToCoverTip}
+                value={yearsToCover}
+                onChange={setYearsToCover}
+                min={5}
+                max={35}
+                step={1}
+                suffix={t.yearsUnit}
+                quickChips={[
+                  { label: "10Y", value: 10 },
+                  { label: "15Y", value: 15 },
+                  { label: "20Y", value: 20 },
+                  { label: "25Y", value: 25 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.loansLabel}
+                tooltip={t.loansTip}
+                value={outstandingLoans}
+                onChange={setOutstandingLoans}
+                min={0}
+                max={50000000}
+                sliderMax={15000000}
+                step={100000}
+                prefix="₹"
+                quickChips={[
+                  { label: "₹0", value: 0 },
+                  { label: "₹20L", value: 2000000 },
+                  { label: "₹35L", value: 3500000 },
+                  { label: "₹75L", value: 7500000 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.futureGoalsLabel}
+                tooltip={t.futureGoalsTip}
+                value={futureGoals}
+                onChange={setFutureGoals}
+                min={0}
+                max={50000000}
+                sliderMax={15000000}
+                step={100000}
+                prefix="₹"
+                quickChips={[
+                  { label: "₹0", value: 0 },
+                  { label: "₹25L", value: 2500000 },
+                  { label: "₹50L", value: 5000000 },
+                  { label: "₹1Cr", value: 10000000 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.existingCoverLabel}
+                tooltip={t.existingCoverTip}
+                value={existingCover}
+                onChange={setExistingCover}
+                min={0}
+                max={50000000}
+                sliderMax={20000000}
+                step={250000}
+                prefix="₹"
+                quickChips={[
+                  { label: "₹0", value: 0 },
+                  { label: "₹25L", value: 2500000 },
+                  { label: "₹50L", value: 5000000 },
+                  { label: "₹1Cr", value: 10000000 },
+                ]}
+              />
+
+              <TactileSliderInput
+                compact
+                label={t.existingAssetsLabel}
+                tooltip={t.existingAssetsTip}
+                value={existingAssets}
+                onChange={setExistingAssets}
+                min={0}
+                max={50000000}
+                sliderMax={15000000}
+                step={100000}
+                prefix="₹"
+                quickChips={[
+                  { label: "₹0", value: 0 },
+                  { label: "₹10L", value: 1000000 },
+                  { label: "₹25L", value: 2500000 },
+                  { label: "₹50L", value: 5000000 },
+                ]}
+              />
             </div>
+          </aside>
+
+          {/* 3. CHART, LEDGER & INSIGHTS */}
+          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0">
+            <ScheduleViewerCard
+              chartTitle={t.chartTitle}
+              tableTitle={t.viewTable}
+              subtitle={t.chartSub}
+              viewChartLabel={t.viewChart}
+              viewTableLabel={t.viewTable}
+              renderChart={() => (
+                <div className="w-full h-[210px] sm:h-[250px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={result.chartData} margin={{ top: 12, right: 8, left: -12, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
+                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b", fontWeight: 700 }} axisLine={false} tickLine={false} />
+                      <YAxis tickFormatter={(v) => formatINRCompact(v)} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} width={56} />
+                      <Tooltip formatter={(value) => formatINRCompact(value)} contentStyle={{ borderRadius: "10px", fontSize: "12px", fontWeight: 700 }} />
+                      <Bar dataKey="amount" radius={[6, 6, 0, 0]} barSize={48}>
+                        {result.chartData.map((entry, idx) => (
+                          <Cell key={`cell-${idx}`} fill={entry.fill} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+              renderTable={() => (
+                <div className="space-y-0">
+                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-500/15 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                    {t.tableInsightBanner(result.incomeMultiple)}
+                  </div>
+                  <table className="w-full text-left border-collapse text-xs tabular-nums">
+                    <thead className="bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                      <tr>
+                        <th className="py-2 px-3">{t.colItem}</th>
+                        <th className="py-2 px-3 text-right whitespace-nowrap">{t.colAmount}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                      <tr>
+                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowIncomePv}</td>
+                        <td className="py-2 px-3 text-right font-bold">{formatINRCompact(result.incomeReplacementPv)}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowLoans}</td>
+                        <td className="py-2 px-3 text-right font-semibold">{formatINRCompact(result.loans)}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowGoals}</td>
+                        <td className="py-2 px-3 text-right font-semibold">{formatINRCompact(result.goals)}</td>
+                      </tr>
+                      <tr className="bg-slate-50 dark:bg-white/[0.03] font-bold">
+                        <td className="py-2 px-3 text-slate-900 dark:text-white">{t.rowGrossNeed}</td>
+                        <td className="py-2 px-3 text-right text-sky-700 dark:text-sky-300">{formatINRCompact(result.totalGrossNeed)}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{t.rowLessCover}</td>
+                        <td className="py-2 px-3 text-right text-emerald-600 font-semibold">-{formatINRCompact(result.cover)}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{t.rowLessAssets}</td>
+                        <td className="py-2 px-3 text-right text-emerald-600 font-semibold">-{formatINRCompact(result.assets)}</td>
+                      </tr>
+                      <tr className="bg-amber-50/70 dark:bg-amber-500/15">
+                        <td className="py-2.5 px-3 font-extrabold text-slate-900 dark:text-white">{t.rowNetGap}</td>
+                        <td className="py-2.5 px-3 text-right font-extrabold text-amber-700 dark:text-amber-300">{formatINRCompact(result.recommendedNewCover)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            />
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 };

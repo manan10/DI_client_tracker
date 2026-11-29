@@ -1,12 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
-import { ChevronDown, Check } from "lucide-react";
+import { ChevronDown, Check, HelpCircle } from "lucide-react";
+
+const formatIndianNumber = (num) => {
+  if (num === "" || num === null || num === undefined || Number.isNaN(Number(num))) return "";
+  return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(num));
+};
 
 /**
- * Custom Tactile Slider + Numeric Input Component
+ * Custom Tactile Slider + Comma-Formatted Numeric Input Component
  */
 export const TactileSliderInput = ({
   label,
   description,
+  tooltip,
   value,
   onChange,
   min,
@@ -15,15 +21,22 @@ export const TactileSliderInput = ({
   sliderMax,
   prefix,
   suffix,
-  accent = "sky", // 'sky' | 'emerald' (mapped to sky) | 'indigo' | 'amber'
+  accent = "sky",
   presets,
+  quickChips,
   ticks,
+  footerNote,
+  compact = false,
 }) => {
-  const [draft, setDraft] = useState(String(value));
+  const [isFocused, setIsFocused] = useState(false);
+  const [showTip, setShowTip] = useState(false);
+  const [draft, setDraft] = useState(formatIndianNumber(value));
 
   useEffect(() => {
-    setDraft(String(value));
-  }, [value]);
+    if (!isFocused) {
+      setDraft(formatIndianNumber(value));
+    }
+  }, [value, isFocused]);
 
   const effectiveSliderMax = sliderMax ?? max;
   const clampedForBar = Math.min(effectiveSliderMax, Math.max(min, Number(value) || min));
@@ -33,132 +46,201 @@ export const TactileSliderInput = ({
       : 0;
 
   const commitDraft = () => {
-    const parsed = parseFloat(draft);
+    setIsFocused(false);
+    const cleaned = String(draft).replace(/,/g, "").trim();
+    const parsed = parseFloat(cleaned);
     if (Number.isNaN(parsed)) {
-      setDraft(String(value));
+      setDraft(formatIndianNumber(value));
       return;
     }
     const clamped = Math.min(max, Math.max(min, parsed));
     onChange(clamped);
-    setDraft(String(clamped));
+    setDraft(formatIndianNumber(clamped));
   };
 
-  const maxDigits = String(max ?? "").length;
+  const maxDigits = formatIndianNumber(max ?? "").length;
   const inputWidthClass =
-    maxDigits <= 3
+    maxDigits <= 4
       ? "w-11 sm:w-12"
-      : maxDigits <= 5
+      : maxDigits <= 7
         ? "w-16 sm:w-20"
-        : "w-20 sm:w-24";
+        : "w-22 sm:w-26";
 
   const skyTheme = {
     bar: "bg-sky-600 dark:bg-sky-500",
     thumb: "border-sky-600 dark:border-sky-400",
-    focus: "focus-within:border-sky-600 dark:focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-500/15",
-    presetActive: "bg-sky-600 dark:bg-sky-500 text-white border-sky-600 dark:border-sky-400 shadow-2xs",
+    focus:
+      "focus-within:border-sky-600 dark:focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-500/15",
+    presetActive:
+      "bg-sky-600 dark:bg-sky-500 text-white border-sky-600 dark:border-sky-400 shadow-2xs",
   };
 
-  const accentStyles = {
-    sky: skyTheme,
-    emerald: skyTheme,
-    indigo: {
-      bar: "bg-indigo-600 dark:bg-indigo-500",
-      thumb: "border-indigo-600 dark:border-indigo-400",
-      focus: "focus-within:border-indigo-600 dark:focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-500/15",
-      presetActive: "bg-indigo-600 dark:bg-indigo-500 text-white border-indigo-600 dark:border-indigo-400 shadow-2xs",
-    },
-    amber: {
-      bar: "bg-amber-600 dark:bg-amber-500",
-      thumb: "border-amber-600 dark:border-amber-400",
-      focus: "focus-within:border-amber-600 dark:focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-500/15",
-      presetActive: "bg-amber-600 dark:bg-amber-500 text-white border-amber-600 dark:border-amber-400 shadow-2xs",
-    },
-  }[accent] || skyTheme;
+  const accentStyles =
+    {
+      sky: skyTheme,
+      emerald: skyTheme,
+      indigo: {
+        bar: "bg-indigo-600 dark:bg-indigo-500",
+        thumb: "border-indigo-600 dark:border-indigo-400",
+        focus:
+          "focus-within:border-indigo-600 dark:focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-500/15",
+        presetActive:
+          "bg-indigo-600 dark:bg-indigo-500 text-white border-indigo-600 dark:border-indigo-400 shadow-2xs",
+      },
+      amber: {
+        bar: "bg-amber-600 dark:bg-amber-500",
+        thumb: "border-amber-600 dark:border-amber-400",
+        focus:
+          "focus-within:border-amber-600 dark:focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-500/15",
+        presetActive:
+          "bg-amber-600 dark:bg-amber-500 text-white border-amber-600 dark:border-amber-400 shadow-2xs",
+      },
+    }[accent] || skyTheme;
+
+  const containerClass = compact
+    ? "py-3 sm:py-3.5 px-0.5 space-y-2"
+    : "bg-white dark:bg-[#1B2230] border border-slate-300 dark:border-slate-700/80 rounded-lg p-3.5 sm:p-4.5 space-y-3 shadow-2xs flex flex-col justify-between";
 
   return (
-    <div className="bg-white dark:bg-[#1B2230] border border-slate-300 dark:border-slate-700/80 rounded-lg p-3.5 sm:p-4.5 space-y-3 shadow-2xs">
-      {/* Header + Clean Numeric Input */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex-1 min-w-[120px]">
-          <label className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white block leading-snug">
-            {label}
-          </label>
-          {description && (
-            <p className="text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-300/80 mt-0.5 leading-snug line-clamp-1 sm:line-clamp-none">
-              {description}
-            </p>
-          )}
-        </div>
+    <div className={containerClass}>
+      <div className={compact ? "space-y-2" : "space-y-3"}>
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5">
+              <label className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                {label}
+              </label>
+              {tooltip && (
+                <button
+                  type="button"
+                  title={tooltip}
+                  aria-label={tooltip}
+                  onClick={() => setShowTip((prev) => !prev)}
+                  className={`transition-colors cursor-pointer shrink-0 p-0.5 -m-0.5 rounded ${
+                    showTip
+                      ? "text-sky-600 dark:text-sky-400"
+                      : "text-slate-400 hover:text-sky-600"
+                  }`}
+                >
+                  <HelpCircle size={13} />
+                </button>
+              )}
+            </div>
+            {showTip && tooltip && (
+              <p className="text-[11px] text-slate-500 dark:text-slate-300 mt-1 leading-snug">
+                {tooltip}
+              </p>
+            )}
+            {!compact && description && (
+              <p className="text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-300/80 mt-0.5 leading-snug">
+                {description}
+              </p>
+            )}
+          </div>
 
-        <div
-          className={`inline-flex items-center px-2.5 py-1.5 bg-slate-50 dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 ${accentStyles.focus} rounded-md shadow-2xs transition-all shrink-0 ml-auto`}
-        >
-          {prefix && (
-            <span className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mr-1.5 select-none">
-              {prefix}
-            </span>
-          )}
-          <input
-            type="text"
-            inputMode="decimal"
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-              const parsed = parseFloat(e.target.value);
-              if (!Number.isNaN(parsed) && parsed >= min && parsed <= max) {
-                onChange(parsed);
-              }
-            }}
-            onBlur={commitDraft}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.currentTarget.blur();
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                const next = Math.min(max, Math.max(min, Number((value + step).toFixed(2))));
-                onChange(next);
-              } else if (e.key === "ArrowDown") {
-                e.preventDefault();
-                const next = Math.min(max, Math.max(min, Number((value - step).toFixed(2))));
-                onChange(next);
-              }
-            }}
-            className={`${inputWidthClass} text-right text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white bg-transparent outline-none tabular-nums`}
-          />
-          {suffix && (
-            <span className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 ml-1.5 select-none">
-              {suffix}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Slider Track & Thumb */}
-      <div className="relative h-6 flex items-center select-none group touch-pan-y">
-        <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700/80 border border-slate-300/70 dark:border-slate-600/80 overflow-hidden">
           <div
-            style={{ width: `${fillPct}%` }}
-            className={`h-full ${accentStyles.bar} transition-all duration-75`}
-          />
+            className={`inline-flex items-center px-2.5 py-1.5 bg-slate-50/80 sm:bg-white dark:bg-[#232B3D] border border-slate-300/90 dark:border-slate-600 ${accentStyles.focus} rounded-md transition-all shrink-0`}
+          >
+            {prefix && (
+              <span className="text-xs font-semibold text-slate-400 dark:text-slate-400 mr-1 select-none">
+                {prefix}
+              </span>
+            )}
+            <input
+              type="text"
+              inputMode="decimal"
+              value={draft}
+              onFocus={() => {
+                setIsFocused(true);
+                setDraft(String(value));
+              }}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                const cleaned = e.target.value.replace(/,/g, "");
+                const parsed = parseFloat(cleaned);
+                if (!Number.isNaN(parsed) && parsed >= min && parsed <= max) {
+                  onChange(parsed);
+                }
+              }}
+              onBlur={commitDraft}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.currentTarget.blur();
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  const next = Math.min(max, Math.max(min, Number((value + step).toFixed(2))));
+                  onChange(next);
+                  setDraft(String(next));
+                } else if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  const next = Math.min(max, Math.max(min, Number((value - step).toFixed(2))));
+                  onChange(next);
+                  setDraft(String(next));
+                }
+              }}
+              className={`${inputWidthClass} text-right text-[13px] font-bold text-slate-900 dark:text-white bg-transparent outline-none tabular-nums`}
+            />
+            {suffix && (
+              <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-400 ml-1 select-none">
+                {suffix}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div
-          style={{ left: `calc(${fillPct}% - 9px)` }}
-          className={`pointer-events-none absolute w-[18px] h-[18px] rounded-full bg-white dark:bg-slate-100 border-[3px] ${accentStyles.thumb} shadow-md transition-transform group-hover:scale-110`}
-        />
+        {/* Refined Hairline Slider Track & Thumb (Larger Hit Target on Touch) */}
+        <div className="relative h-7 sm:h-5 flex items-center select-none group touch-pan-y">
+          <div className="w-full h-2 sm:h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-700/80 overflow-hidden">
+            <div
+              style={{ width: `${fillPct}%` }}
+              className={`h-full ${accentStyles.bar} transition-all duration-75`}
+            />
+          </div>
 
-        <input
-          type="range"
-          min={min}
-          max={effectiveSliderMax}
-          step={step}
-          value={clampedForBar}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-        />
+          <div
+            style={{ left: `calc(${fillPct}% - 10px)` }}
+            className={`pointer-events-none absolute w-5 h-5 sm:w-4 sm:h-4 sm:translate-x-[2px] rounded-full bg-white dark:bg-slate-100 border-[3px] ${accentStyles.thumb} shadow-sm transition-transform group-hover:scale-110`}
+          />
+
+          <input
+            type="range"
+            min={min}
+            max={effectiveSliderMax}
+            step={step}
+            value={clampedForBar}
+            onChange={(e) => {
+              const nextVal = Number(e.target.value);
+              onChange(nextVal);
+              if (!isFocused) setDraft(formatIndianNumber(nextVal));
+            }}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          />
+        </div>
       </div>
 
-      {presets ? (
+      {quickChips && quickChips.length > 0 && (
+        <div className="flex items-center flex-wrap gap-1.5 pt-0.5">
+          {quickChips.map((chip) => {
+            const active = Number(value) === Number(chip.value);
+            return (
+              <button
+                key={chip.value}
+                type="button"
+                onClick={() => onChange(chip.value)}
+                className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer tabular-nums active:scale-95 ${
+                  active
+                    ? accentStyles.presetActive
+                    : "bg-slate-100/80 dark:bg-[#232B3D] text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-600/80 hover:bg-slate-200/70 dark:hover:bg-slate-700"
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {!compact && presets ? (
         <div className="flex items-center sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
           {presets.map((p) => (
             <button
@@ -176,6 +258,7 @@ export const TactileSliderInput = ({
           ))}
         </div>
       ) : (
+        !compact &&
         ticks && (
           <div className="flex justify-between text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums -mt-1">
             {ticks.map((tick) => (
@@ -183,6 +266,12 @@ export const TactileSliderInput = ({
             ))}
           </div>
         )
+      )}
+
+      {footerNote && (
+        <div className="text-[11px] font-medium text-sky-700 dark:text-sky-300 leading-snug">
+          {footerNote}
+        </div>
       )}
     </div>
   );
@@ -218,7 +307,7 @@ export const CustomDropdown = ({ value, options, onChange }) => {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-slate-50 dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 hover:border-sky-600 dark:hover:border-sky-400 text-xs font-bold text-slate-900 dark:text-white transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-white dark:bg-[#232B3D] border border-slate-300/90 dark:border-slate-600 hover:border-sky-600 dark:hover:border-sky-400 text-xs font-semibold text-slate-900 dark:text-white transition-colors cursor-pointer"
       >
         <span className="truncate">{selectedOption?.label}</span>
         <ChevronDown
