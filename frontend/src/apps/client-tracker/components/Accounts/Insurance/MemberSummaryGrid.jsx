@@ -5,15 +5,15 @@ import { formatCurrency, getNormalizedPersonName } from "./insuranceUtils";
 const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
   if (peopleList.length === 0) {
     return (
-      <div className="py-16 text-center bg-white dark:bg-[#161B26] rounded-lg border border-slate-200 dark:border-slate-800/80">
+      <div className="py-16 text-center bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
         <ShieldCheck
           size={30}
-          className="mx-auto text-slate-300 dark:text-slate-600 mb-2"
+          className="mx-auto text-slate-300 dark:text-zinc-600 mb-2"
         />
-        <p className="sora-font text-sm font-bold text-slate-800 dark:text-slate-200">
+        <p className="sora-font text-sm font-bold text-slate-800 dark:text-zinc-200">
           No family members found
         </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
           Click Add Policy above to record your first policy.
         </p>
       </div>
@@ -79,12 +79,12 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
   });
 
   return (
-    <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg overflow-hidden">
+    <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden">
       {/* DESKTOP TABLE */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[800px]">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/90 dark:bg-[#1C2230] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <tr className="border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.025] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               <th className="py-3.5 px-5">Member</th>
               <th className="py-3.5 px-4">Policy Types</th>
               <th className="py-3.5 px-4 text-right">Life & Health Cover</th>
@@ -94,12 +94,12 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
               <th className="py-3.5 px-5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs font-medium">
+          <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-medium">
             {memberSummaries.map((m) => (
               <tr
                 key={m.person}
                 onClick={() => onSelectPerson(m.person)}
-                className="hover:bg-sky-50/40 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
+                className="hover:bg-sky-50/40 dark:hover:bg-white/[0.04] transition-colors cursor-pointer group"
               >
                 {/* Member Name */}
                 <td className="py-3.5 px-5">
@@ -108,10 +108,10 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
                       <User size={15} />
                     </div>
                     <div>
-                      <p className="sora-font font-bold text-slate-900 dark:text-white capitalize group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">
+                      <p className="sora-font font-bold text-slate-900 dark:text-zinc-100 capitalize group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">
                         {m.person.toLowerCase()}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
                         {m.count} {m.count === 1 ? "policy" : "policies"}
                       </p>
                     </div>
@@ -145,7 +145,7 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
                 </td>
 
                 {/* Life & Health Cover */}
-                <td className="py-3.5 px-4 text-right font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
+                <td className="py-3.5 px-4 text-right font-mono font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
                   {formatCurrency(m.totalRiskCover)}
                 </td>
 
@@ -155,7 +155,7 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
                 </td>
 
                 {/* Yearly Premium */}
-                <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
                   {formatCurrency(m.totalAnnualPremium)}
                 </td>
 
@@ -175,7 +175,7 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
                         className={`font-mono text-xs font-semibold ${
                           m.earliestDue.isDueSoon
                             ? "text-amber-600 dark:text-amber-400"
-                            : "text-slate-700 dark:text-slate-300"
+                            : "text-slate-700 dark:text-zinc-300"
                         }`}
                       >
                         {new Date(m.earliestDue.nextDueDate).toLocaleDateString(
@@ -207,12 +207,12 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
       </div>
 
       {/* MOBILE LIST CARDS (< md) */}
-      <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/60">
+      <div className="md:hidden divide-y divide-slate-100 dark:divide-white/[0.06]">
         {memberSummaries.map((m) => (
           <div
             key={m.person}
             onClick={() => onSelectPerson(m.person)}
-            className="p-4 flex flex-col gap-3 hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors cursor-pointer"
+            className="p-4 flex flex-col gap-3 hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -220,10 +220,10 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
                   <User size={13} />
                 </div>
                 <div>
-                  <h4 className="sora-font text-xs font-bold capitalize text-slate-900 dark:text-white">
+                  <h4 className="sora-font text-xs font-bold capitalize text-slate-900 dark:text-zinc-100">
                     {m.person.toLowerCase()}
                   </h4>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] text-slate-500 dark:text-zinc-400">
                     {m.count} {m.count === 1 ? "policy" : "policies"}
                   </span>
                 </div>
@@ -235,17 +235,17 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 py-2.5 px-3 bg-slate-50 dark:bg-[#1C2230]/70 rounded-md border border-slate-200/60 dark:border-slate-800">
+            <div className="grid grid-cols-3 gap-2 py-2.5 px-3 bg-slate-50 dark:bg-[#111114] rounded-md border border-slate-200/60 dark:border-white/[0.08]">
               <div>
-                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block truncate">
+                <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400 block truncate">
                   Cover
                 </span>
-                <span className="text-xs font-bold font-mono text-slate-900 dark:text-white tabular-nums">
+                <span className="text-xs font-bold font-mono text-slate-900 dark:text-zinc-100 tabular-nums">
                   {formatCurrency(m.totalRiskCover)}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block truncate">
+                <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400 block truncate">
                   Fund Value
                 </span>
                 <span className="text-xs font-bold font-mono text-cyan-700 dark:text-cyan-300 tabular-nums">
@@ -253,17 +253,17 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block truncate">
+                <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400 block truncate">
                   Yearly
                 </span>
-                <span className="text-xs font-bold font-mono text-slate-900 dark:text-white tabular-nums">
+                <span className="text-xs font-bold font-mono text-slate-900 dark:text-zinc-100 tabular-nums">
                   {formatCurrency(m.totalAnnualPremium)}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-1.5 text-slate-500 dark:text-zinc-400">
                 <Clock
                   size={12}
                   className={
@@ -274,7 +274,7 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
                 />
                 <span>
                   Next due:{" "}
-                  <strong className="text-slate-800 dark:text-slate-200 font-mono">
+                  <strong className="text-slate-800 dark:text-zinc-200 font-mono">
                     {m.earliestDue
                       ? new Date(m.earliestDue.nextDueDate).toLocaleDateString(
                           "en-IN",

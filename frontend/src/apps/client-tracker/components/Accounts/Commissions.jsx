@@ -157,7 +157,7 @@ const Commissions = () => {
           className="animate-spin text-sky-600 dark:text-sky-400"
           size={26}
         />
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
           Loading commission ledger...
         </p>
       </div>
@@ -182,12 +182,12 @@ const Commissions = () => {
         actions={
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             {/* Fiscal Year Stepper */}
-            <div className="flex items-center bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg p-1">
+            <div className="flex items-center bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg p-1">
               <button
                 type="button"
                 onClick={handlePrevYear}
                 disabled={isFirstYear || refreshing}
-                className={`p-1.5 rounded-md text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1C2230] transition-colors cursor-pointer ${
+                className={`p-1.5 rounded-md text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer ${
                   isFirstYear ? "opacity-30 cursor-not-allowed" : ""
                 }`}
                 title="Previous Fiscal Year"
@@ -195,7 +195,7 @@ const Commissions = () => {
                 <ChevronLeft size={16} strokeWidth={2.2} />
               </button>
 
-              <div className="flex items-center gap-2 px-3 py-1 text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-mono select-none">
+              <div className="flex items-center gap-2 px-3 py-1 text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 font-mono select-none">
                 <Calendar
                   size={14}
                   className="text-sky-600 dark:text-sky-400"
@@ -207,7 +207,7 @@ const Commissions = () => {
                 type="button"
                 onClick={handleNextYear}
                 disabled={isLastYear || refreshing}
-                className={`p-1.5 rounded-md text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1C2230] transition-colors cursor-pointer ${
+                className={`p-1.5 rounded-md text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer ${
                   isLastYear ? "opacity-30 cursor-not-allowed" : ""
                 }`}
                 title="Next Fiscal Year"
@@ -221,7 +221,7 @@ const Commissions = () => {
               type="button"
               onClick={() => fetchMasterData(true)}
               disabled={refreshing}
-              className={`inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#161B26] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 hover:text-sky-600 dark:hover:text-sky-300 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#16161A] text-slate-800 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:border-sky-500/50 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] hover:text-sky-600 dark:hover:text-sky-300 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 refreshing ? "opacity-70 cursor-not-allowed" : ""
               }`}
               title="Refresh commission records"
@@ -231,7 +231,7 @@ const Commissions = () => {
                 className={
                   refreshing
                     ? "animate-spin text-sky-500"
-                    : "text-slate-500 dark:text-slate-400"
+                    : "text-slate-500 dark:text-zinc-400"
                 }
               />
               <span>{refreshing ? "Syncing..." : "Sync Feed"}</span>
@@ -241,7 +241,7 @@ const Commissions = () => {
       />
 
       {/* 2. SUB-VIEW TAB NAVIGATION STRIP */}
-      <div className="w-full border-b border-slate-200 dark:border-slate-800/80">
+      <div className="w-full border-b border-slate-200 dark:border-white/[0.08]">
         <nav className="flex items-center gap-7 -mb-px overflow-x-auto no-scrollbar">
           <button
             type="button"
@@ -249,7 +249,7 @@ const Commissions = () => {
             className={`flex items-center gap-2 pb-3 text-xs sm:text-sm font-semibold transition-colors relative outline-none cursor-pointer whitespace-nowrap border-b-2 ${
               viewMode === "overview"
                 ? "border-sky-600 dark:border-sky-400 text-sky-600 dark:text-sky-300"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
             }`}
           >
             <Layers size={16} />
@@ -262,7 +262,7 @@ const Commissions = () => {
             className={`flex items-center gap-2 pb-3 text-xs sm:text-sm font-semibold transition-colors relative outline-none cursor-pointer whitespace-nowrap border-b-2 ${
               viewMode === "workspaces"
                 ? "border-sky-600 dark:border-sky-400 text-sky-600 dark:text-sky-300"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
             }`}
           >
             <Building2 size={16} />
@@ -275,7 +275,7 @@ const Commissions = () => {
             className={`flex items-center gap-2 pb-3 text-xs sm:text-sm font-semibold transition-colors relative outline-none cursor-pointer whitespace-nowrap border-b-2 ${
               viewMode === "reconciliation"
                 ? "border-sky-600 dark:border-sky-400 text-sky-600 dark:text-sky-300"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
             }`}
           >
             <Scale size={16} />
@@ -307,7 +307,7 @@ const Commissions = () => {
                     size={15}
                     className="text-sky-600 dark:text-sky-400"
                   />
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                     Select ARN ({nonDummyArns.length} Active)
                   </h3>
                 </div>
@@ -328,22 +328,22 @@ const Commissions = () => {
             </div>
 
             {selectedARN ? (
-              <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg overflow-hidden">
-                <div className="p-5 bg-slate-50/70 dark:bg-[#1C2230]/60 border-b border-slate-200 dark:border-slate-800/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden">
+                <div className="p-5 bg-slate-50/70 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div className="w-11 h-11 rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                       <BookUser size={22} strokeWidth={2} />
                     </div>
                     <div className="min-w-0 flex flex-col">
                       <div className="flex items-center gap-2.5">
-                        <h3 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                        <h3 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight truncate">
                           {selectedARN.nickname}
                         </h3>
-                        <span className="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-white dark:bg-[#131720] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                        <span className="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-white dark:bg-[#09090B] text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.11]">
                           {selectedARN.name}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                         Performance summary and monthly payouts for FY{" "}
                         {selectedFY}
                       </p>
@@ -367,7 +367,7 @@ const Commissions = () => {
                     arnId={selectedARN.id}
                     fiscalYear={selectedFY}
                   />
-                  <div className="border-t border-slate-200 dark:border-slate-800/80" />
+                  <div className="border-t border-slate-200 dark:border-white/[0.08]" />
                   <WorkspaceHistory
                     key={`history-${selectedARN.id}-${selectedFY}`}
                     arnId={selectedARN.id}
@@ -376,15 +376,15 @@ const Commissions = () => {
                 </div>
               </div>
             ) : (
-              <div className="p-14 border border-dashed border-slate-200 dark:border-slate-800 rounded-lg text-center bg-white dark:bg-[#161B26]">
+              <div className="p-14 border border-dashed border-slate-200 dark:border-white/[0.11] rounded-lg text-center bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215]">
                 <LayoutDashboard
                   className="mx-auto text-slate-400 mb-2.5"
                   size={28}
                 />
-                <p className="sora-font text-sm font-bold text-slate-800 dark:text-slate-200">
+                <p className="sora-font text-sm font-bold text-slate-800 dark:text-zinc-200">
                   No ARN Selected
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
                   Select an ARN card above to view its commission records.
                 </p>
               </div>

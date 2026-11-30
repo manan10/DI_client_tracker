@@ -267,10 +267,10 @@ const FolioReconciler = () => {
             <Database className="w-6 h-6 text-emerald-500" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-zinc-100">
               Master Folio Reconciler
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-slate-500 dark:text-zinc-400">
               Identify missing folios by checking Combined WE exports against a
               targeted CAMS/KARVY sheet.
             </p>
@@ -279,7 +279,7 @@ const FolioReconciler = () => {
         {(camsFile || weFiles.length > 0 || stats) && (
           <button
             onClick={resetTool}
-            className="flex items-center space-x-1 text-slate-500 hover:text-rose-500 transition-colors"
+            className="flex items-center space-x-1 text-slate-500 dark:text-zinc-400 hover:text-rose-500 transition-colors"
           >
             <XCircle className="w-5 h-5" />
             <span className="text-sm font-medium">Reset</span>
@@ -288,8 +288,8 @@ const FolioReconciler = () => {
       </div>
 
       {/* Target AMC Input */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm">
-        <label className="block text-sm font-semibold text-slate-900 dark:text-white mb-2 items-center space-x-2">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-xl p-6 shadow-sm">
+        <label className="block text-sm font-semibold text-slate-900 dark:text-zinc-100 mb-2 items-center space-x-2">
           <KeySquare className="w-4 h-4 text-emerald-500" />
           <span>Target Target Sheet Name (AMC)</span>
         </label>
@@ -298,14 +298,14 @@ const FolioReconciler = () => {
           value={amcSheetName}
           onChange={(e) => setAmcSheetName(e.target.value)}
           placeholder="e.g. ICICI, HDFC, TATA..."
-          className="w-full md:w-1/2 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white"
+          className="w-full md:w-1/2 p-3 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-500"
         />
       </div>
 
       {/* Upload Zone */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div
-          className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${weFiles.length > 0 ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/10" : "border-slate-300 dark:border-slate-700 hover:border-emerald-400"}`}
+          className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${weFiles.length > 0 ? "border-emerald-500 bg-emerald-50 dark:border-emerald-400/35 dark:bg-emerald-400/[0.08]" : "border-slate-300 dark:border-white/[0.11] dark:bg-[#111114] hover:border-emerald-400 dark:hover:border-white/[0.22]"}`}
         >
           <input
             type="file"
@@ -318,13 +318,13 @@ const FolioReconciler = () => {
             {weFiles.length > 0 ? (
               <Files className="w-10 h-10 text-emerald-500" />
             ) : (
-              <Upload className="w-10 h-10 text-slate-400" />
+              <Upload className="w-10 h-10 text-slate-400 dark:text-zinc-500" />
             )}
             <div>
-              <h3 className="font-semibold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-zinc-100">
                 Combined Wealth Elite Data
               </h3>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
                 {weFiles.length > 0
                   ? `${weFiles.length} file(s) selected`
                   : "Upload WE exports"}
@@ -334,7 +334,7 @@ const FolioReconciler = () => {
         </div>
 
         <div
-          className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${camsFile ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/10" : "border-slate-300 dark:border-slate-700 hover:border-emerald-400"}`}
+          className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${camsFile ? "border-emerald-500 bg-emerald-50 dark:border-emerald-400/35 dark:bg-emerald-400/[0.08]" : "border-slate-300 dark:border-white/[0.11] dark:bg-[#111114] hover:border-emerald-400 dark:hover:border-white/[0.22]"}`}
         >
           <input
             type="file"
@@ -346,13 +346,13 @@ const FolioReconciler = () => {
             {camsFile ? (
               <CheckCircle2 className="w-10 h-10 text-emerald-500" />
             ) : (
-              <Upload className="w-10 h-10 text-slate-400" />
+              <Upload className="w-10 h-10 text-slate-400 dark:text-zinc-500" />
             )}
             <div>
-              <h3 className="font-semibold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-zinc-100">
                 CAMS/KARVY Master Report
               </h3>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
                 {camsFile ? camsFile.name : "Upload Master Report"}
               </p>
             </div>
@@ -361,8 +361,8 @@ const FolioReconciler = () => {
       </div>
 
       {/* Run Button Layout */}
-      <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div className="flex items-center space-x-2 text-sm text-slate-500">
+      <div className="bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="flex items-center space-x-2 text-sm text-slate-500 dark:text-zinc-400">
           <Activity className="w-4 h-4 text-emerald-500" />
           <span>
             Automatically maps matched PANs to your Client CRM Database to
@@ -374,7 +374,7 @@ const FolioReconciler = () => {
           disabled={
             !camsFile || weFiles.length === 0 || !amcSheetName.trim() || loading
           }
-          className="flex items-center space-x-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-2.5 rounded-lg font-medium hover:bg-slate-800 dark:hover:bg-slate-100 disabled:opacity-50 transition-all justify-center w-full sm:w-auto"
+          className="flex items-center space-x-2 bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-950 px-6 py-2.5 rounded-lg font-medium hover:bg-slate-800 dark:hover:bg-white disabled:opacity-50 transition-all justify-center w-full sm:w-auto"
         >
           {loading ? (
             <>
@@ -394,27 +394,27 @@ const FolioReconciler = () => {
       {stats && (
         <div className="mt-8 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-              <h3 className="text-xs font-bold uppercase text-slate-500 mb-4">
+            <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-xl p-5">
+              <h3 className="text-xs font-bold uppercase text-slate-500 dark:text-zinc-400 mb-4">
                 Wealth Elite Configuration Pool
               </h3>
               <div className="space-y-3 max-h-32 overflow-y-auto pr-2">
                 {stats.wealthElite.map((f, i) => (
                   <div
                     key={i}
-                    className="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-lg text-sm"
+                    className="flex justify-between items-center bg-slate-50 dark:bg-[#111114] border border-transparent dark:border-white/[0.08] p-2.5 rounded-lg text-sm"
                   >
-                    <span className="font-medium text-slate-700 dark:text-slate-300 truncate pr-4">
+                    <span className="font-medium text-slate-700 dark:text-zinc-300 truncate pr-4">
                       {f.fileName}
                     </span>
-                    <span className="text-xs font-semibold text-slate-500 bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-zinc-300 bg-slate-200 dark:bg-white/[0.04] px-2 py-0.5 rounded">
                       {f.rawRowsParsed} Rows
                     </span>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between text-sm">
-                <span className="font-bold text-slate-700 dark:text-slate-300">
+              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-white/[0.08] flex justify-between text-sm">
+                <span className="font-bold text-slate-700 dark:text-zinc-300">
                   Unified WE Unique Count
                 </span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
@@ -423,21 +423,21 @@ const FolioReconciler = () => {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+            <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-xl p-5 flex flex-col justify-between">
               <div>
-                <h3 className="text-xs font-bold uppercase text-slate-500 mb-4">
+                <h3 className="text-xs font-bold uppercase text-slate-500 dark:text-zinc-400 mb-4">
                   CAMS/KARVY Target Filter
                 </h3>
-                <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg text-sm flex justify-between items-center">
+                <div className="bg-slate-50 dark:bg-[#111114] border border-transparent dark:border-white/[0.08] p-3 rounded-lg text-sm flex justify-between items-center">
                   <div>
-                    <p className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-xs">
+                    <p className="font-medium text-slate-700 dark:text-zinc-300 truncate max-w-xs">
                       {stats.cams.fileName}
                     </p>
                     <p className="text-xs text-rose-500 font-semibold mt-1">
                       Target Sheet: {stats.cams.sheetTargeted}
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-500/10 px-2.5 py-1 rounded">
+                  <span className="text-xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-500/10 dark:text-rose-300 px-2.5 py-1 rounded">
                     → {stats.cams.uniqueFolios} Unique
                   </span>
                 </div>
@@ -446,16 +446,16 @@ const FolioReconciler = () => {
           </div>
 
           {/* Interactive Data Table Shell Component */}
-          <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
+          <div className="border border-slate-200 dark:border-white/[0.11] rounded-xl overflow-hidden bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
             {/* Tab Headers and Search Toolbar Control Section */}
-            <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 p-2 gap-2">
-              <div className="flex bg-slate-200/60 dark:bg-slate-900 rounded-lg p-1 space-x-1">
+            <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center bg-slate-50 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] p-2 gap-2">
+              <div className="flex bg-slate-200/60 dark:bg-[#09090B] rounded-lg p-1 space-x-1">
                 <button
                   onClick={() => {
                     setActiveTab("missing");
                     setSearchTerm("");
                   }}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-md font-medium text-xs transition-all ${activeTab === "missing" ? "bg-white dark:bg-slate-800 shadow text-rose-600 dark:text-rose-400" : "text-slate-500 hover:text-slate-700"}`}
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-md font-medium text-xs transition-all ${activeTab === "missing" ? "bg-white dark:bg-[#16161A] shadow text-rose-600 dark:text-rose-400" : "text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-zinc-100"}`}
                 >
                   <XSquare className="w-3.5 h-3.5" />
                   <span>Missing from Target ({missingData.length})</span>
@@ -465,7 +465,7 @@ const FolioReconciler = () => {
                     setActiveTab("matched");
                     setSearchTerm("");
                   }}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-md font-medium text-xs transition-all ${activeTab === "matched" ? "bg-white dark:bg-slate-800 shadow text-emerald-600 dark:text-emerald-400" : "text-slate-500 hover:text-slate-700"}`}
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-md font-medium text-xs transition-all ${activeTab === "matched" ? "bg-white dark:bg-[#16161A] shadow text-emerald-600 dark:text-emerald-400" : "text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-zinc-100"}`}
                 >
                   <CheckSquare className="w-3.5 h-3.5" />
                   <span>Matched ({matchedData.length})</span>
@@ -474,13 +474,13 @@ const FolioReconciler = () => {
 
               <div className="flex items-center space-x-2">
                 <div className="relative flex-1 lg:max-w-xs">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search..."
-                    className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:text-white"
+                    className="w-full pl-9 pr-4 py-2 bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   />
                 </div>
 
@@ -502,11 +502,11 @@ const FolioReconciler = () => {
             {processedTableData.length > 0 ? (
               <div className="overflow-x-auto max-h-112.5">
                 <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-slate-500 bg-slate-100 dark:bg-slate-800 dark:text-slate-400 sticky top-0 shadow-sm z-10">
+                  <thead className="text-xs text-slate-500 bg-slate-100 dark:bg-[#111114] dark:text-zinc-400 sticky top-0 shadow-sm z-10 border-b border-slate-200 dark:border-white/[0.08]">
                     <tr>
                       <th
                         onClick={() => requestSort("folio")}
-                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="flex items-center">
                           Folio No. {renderSortIcon("folio")}
@@ -514,7 +514,7 @@ const FolioReconciler = () => {
                       </th>
                       <th
                         onClick={() => requestSort("name")}
-                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="flex items-center">
                           Client Name {renderSortIcon("name")}
@@ -522,7 +522,7 @@ const FolioReconciler = () => {
                       </th>
                       <th
                         onClick={() => requestSort("pan")}
-                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="flex items-center">
                           PAN {renderSortIcon("pan")}
@@ -530,7 +530,7 @@ const FolioReconciler = () => {
                       </th>
                       <th
                         onClick={() => requestSort("email")}
-                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="flex items-center">
                           Email Address {renderSortIcon("email")}
@@ -538,7 +538,7 @@ const FolioReconciler = () => {
                       </th>
                       <th
                         onClick={() => requestSort("mobile")}
-                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                        className="px-6 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="flex items-center">
                           Mobile No. {renderSortIcon("mobile")}
@@ -546,25 +546,25 @@ const FolioReconciler = () => {
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                     {processedTableData.map((row, rowIndex) => (
                       <tr
                         key={rowIndex}
-                        className="bg-white dark:bg-slate-900 border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                        className="bg-white dark:bg-transparent hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors"
                       >
-                        <td className="px-6 py-3.5 whitespace-nowrap font-medium text-slate-900 dark:text-white">
+                        <td className="px-6 py-3.5 whitespace-nowrap font-medium text-slate-900 dark:text-zinc-100">
                           {row.folio}
                         </td>
-                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-700 dark:text-slate-300">
+                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-700 dark:text-zinc-300">
                           {row.name}
                         </td>
-                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-700 dark:text-slate-300 tracking-wider uppercase font-mono text-xs">
+                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-700 dark:text-zinc-300 tracking-wider uppercase font-mono text-xs">
                           {row.pan}
                         </td>
-                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-600 dark:text-slate-400 text-xs">
+                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-600 dark:text-zinc-400 text-xs">
                           {row.email}
                         </td>
-                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-600 dark:text-slate-400 font-mono text-xs">
+                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-600 dark:text-zinc-400 font-mono text-xs">
                           {row.mobile}
                         </td>
                       </tr>

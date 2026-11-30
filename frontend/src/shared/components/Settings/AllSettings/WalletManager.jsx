@@ -38,7 +38,7 @@ const ConfirmationModal = ({
         className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-xs"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-sm bg-white dark:bg-[#161B26] rounded-lg p-5 shadow-xl border border-slate-200 dark:border-slate-800/80">
+      <div className="relative w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg p-5 shadow-xl border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
         <div className="flex items-start gap-3">
           <div
             className={`p-2 rounded-md border shrink-0 ${
@@ -50,20 +50,20 @@ const ConfirmationModal = ({
             {isDanger ? <ShieldAlert size={18} /> : <AlertTriangle size={18} />}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="sora-font text-base font-bold tracking-tight text-slate-900 dark:text-white">
+            <h3 className="sora-font text-base font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               {title}
             </h3>
-            <p className="text-xs font-sans text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            <p className="text-xs font-sans text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
               {message}
             </p>
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/60">
+        <div className="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-100 dark:border-white/[0.08]">
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-md text-xs font-sans font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-md text-xs font-sans font-medium text-slate-600 dark:text-zinc-300 dark:bg-[#16161A] dark:border dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -221,8 +221,8 @@ const WalletManager = ({ wallets, onUpdate }) => {
     }
     return {
       label: "Cash",
-      badge: "bg-slate-100 dark:bg-[#1C2230] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/80",
-      icon: <WalletIcon size={14} className="text-slate-600 dark:text-slate-400" />,
+      badge: "bg-slate-100 dark:bg-white/[0.04] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/[0.08]",
+      icon: <WalletIcon size={14} className="text-slate-600 dark:text-zinc-400" />,
     };
   };
 
@@ -231,12 +231,12 @@ const WalletManager = ({ wallets, onUpdate }) => {
   return (
     <div className="space-y-5">
       {/* SECTION TOP BAR */}
-      <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-200 dark:border-slate-800/80">
+      <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
         <div>
-          <h2 className="sora-font text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+          <h2 className="sora-font text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 leading-tight">
             Wallet <span className="font-normal text-sky-600 dark:text-sky-300">List</span>
           </h2>
-          <p className="text-xs font-sans text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs font-sans text-slate-500 dark:text-zinc-400 mt-0.5">
             Overview and controls for cash allocations, master pools, and digital accounts.
           </p>
         </div>
@@ -263,10 +263,10 @@ const WalletManager = ({ wallets, onUpdate }) => {
       </div>
 
       {/* COMPACT WALLET TABLE (DESKTOP) */}
-      <div className="hidden md:block w-full overflow-x-auto bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg">
+      <div className="hidden md:block w-full overflow-x-auto bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1C2230] text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <tr className="border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.025] text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               <th className="py-2.5 px-4">Account</th>
               <th className="py-2.5 px-3">Type</th>
               <th className="py-2.5 px-3">Custodian</th>
@@ -275,7 +275,7 @@ const WalletManager = ({ wallets, onUpdate }) => {
               <th className="py-2.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs font-sans">
+          <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-sans">
             {sortedWallets.map((w) => {
               const meta = getTypeMeta(w);
               const custodianName = w.user?.name || (w.isGeneralPool ? "Master Pool" : "Unassigned");
@@ -283,12 +283,12 @@ const WalletManager = ({ wallets, onUpdate }) => {
               return (
                 <tr
                   key={w._id}
-                  className="hover:bg-slate-50/70 dark:hover:bg-[#1C2230]/50 transition-colors"
+                  className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors"
                 >
                   {/* Account Name */}
-                  <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                  <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-zinc-100 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-md bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80">
+                      <div className="p-1.5 rounded-md bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
                         {meta.icon}
                       </div>
                       <span>{w.walletName}</span>
@@ -305,21 +305,21 @@ const WalletManager = ({ wallets, onUpdate }) => {
                   </td>
 
                   {/* Custodian */}
-                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-slate-600 dark:text-zinc-400 whitespace-nowrap">
                     {custodianName}
                   </td>
 
                   {/* Monthly Target */}
-                  <td className="py-2.5 px-3 text-right font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 whitespace-nowrap">
                     {!w.isVirtual ? (
                       `₹${Number(w.targetAllowance || 0).toLocaleString("en-IN")}`
                     ) : (
-                      <span className="text-slate-300 dark:text-slate-600">—</span>
+                      <span className="text-slate-300 dark:text-zinc-600">—</span>
                     )}
                   </td>
 
                   {/* Balance */}
-                  <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-zinc-100 whitespace-nowrap">
                     {w.isVirtual ? (
                       <span className="text-xs font-sans font-medium text-sky-600 dark:text-sky-400">
                         Linked
@@ -370,7 +370,7 @@ const WalletManager = ({ wallets, onUpdate }) => {
       </div>
 
       {/* MOBILE COMPACT LIST VIEW */}
-      <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/60">
+      <div className="md:hidden divide-y divide-slate-100 dark:divide-white/[0.06]">
         {sortedWallets.map((w) => {
           const meta = getTypeMeta(w);
           const custodianName = w.user?.name || (w.isGeneralPool ? "Master Pool" : "Unassigned");
@@ -378,19 +378,19 @@ const WalletManager = ({ wallets, onUpdate }) => {
           return (
             <div key={w._id} className="py-2.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="p-1.5 rounded-md bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 shrink-0">
+                <div className="p-1.5 rounded-md bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] shrink-0">
                   {meta.icon}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-sans font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <span className="text-xs font-sans font-semibold text-slate-900 dark:text-zinc-100 truncate">
                       {w.walletName}
                     </span>
                     <span className={`text-[9px] font-sans px-1.5 py-0.2 rounded-md border shrink-0 ${meta.badge}`}>
                       {meta.label}
                     </span>
                   </div>
-                  <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400 truncate block">
+                  <span className="text-[11px] font-sans text-slate-500 dark:text-zinc-400 truncate block">
                     {custodianName}
                   </span>
                 </div>
@@ -398,7 +398,7 @@ const WalletManager = ({ wallets, onUpdate }) => {
 
               <div className="flex items-center gap-3 shrink-0">
                 <div className="text-right">
-                  <span className="font-mono font-bold text-xs text-slate-900 dark:text-white block">
+                  <span className="font-mono font-bold text-xs text-slate-900 dark:text-zinc-100 block">
                     {w.isVirtual ? "Linked" : `₹${Number(w.balance || 0).toLocaleString("en-IN")}`}
                   </span>
                   {!w.isVirtual && (
@@ -461,10 +461,10 @@ const WalletManager = ({ wallets, onUpdate }) => {
           />
           <form
             onSubmit={handleSave}
-            className="relative w-full max-w-sm bg-white dark:bg-[#161B26] rounded-lg p-5 shadow-xl border border-slate-200 dark:border-slate-800/80"
+            className="relative w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg p-5 shadow-xl border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]"
           >
-            <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800/60 mb-4">
-              <h3 className="sora-font text-base font-bold tracking-tight text-slate-900 dark:text-white">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/[0.08] mb-4">
+              <h3 className="sora-font text-base font-bold tracking-tight text-slate-900 dark:text-zinc-100">
                 {editingId ? "Edit" : "New"}{" "}
                 <span className="font-normal text-sky-600 dark:text-sky-300">
                   Wallet
@@ -473,7 +473,7 @@ const WalletManager = ({ wallets, onUpdate }) => {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-md cursor-pointer"
+                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-100 rounded-md cursor-pointer"
               >
                 <X size={15} />
               </button>
@@ -482,10 +482,10 @@ const WalletManager = ({ wallets, onUpdate }) => {
             <div className="space-y-3.5">
               {/* Type Switcher */}
               <div className="space-y-1">
-                <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Account Type
                 </label>
-                <div className="grid grid-cols-3 gap-1 p-0.5 bg-slate-50 dark:bg-[#1C2230] rounded-lg border border-slate-200 dark:border-slate-700/80">
+                <div className="grid grid-cols-3 gap-1 p-0.5 bg-slate-50 dark:bg-[#111114] rounded-lg border border-slate-200 dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() =>
@@ -493,8 +493,8 @@ const WalletManager = ({ wallets, onUpdate }) => {
                     }
                     className={`py-1 text-xs font-sans font-medium rounded-md transition-all cursor-pointer ${
                       !formData.isGeneralPool && !formData.isVirtual
-                        ? "bg-white dark:bg-[#161B26] text-sky-600 dark:text-sky-400 font-semibold shadow-2xs"
-                        : "text-slate-600 dark:text-slate-400"
+                        ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 font-semibold shadow-2xs"
+                        : "text-slate-600 dark:text-zinc-400"
                     }`}
                   >
                     Cash
@@ -506,8 +506,8 @@ const WalletManager = ({ wallets, onUpdate }) => {
                     }
                     className={`py-1 text-xs font-sans font-medium rounded-md transition-all cursor-pointer ${
                       formData.isVirtual
-                        ? "bg-white dark:bg-[#161B26] text-sky-600 dark:text-sky-400 font-semibold shadow-2xs"
-                        : "text-slate-600 dark:text-slate-400"
+                        ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 font-semibold shadow-2xs"
+                        : "text-slate-600 dark:text-zinc-400"
                     }`}
                   >
                     Digital
@@ -526,8 +526,8 @@ const WalletManager = ({ wallets, onUpdate }) => {
                     }
                     className={`py-1 text-xs font-sans font-medium rounded-md transition-all cursor-pointer ${
                       formData.isGeneralPool
-                        ? "bg-white dark:bg-[#161B26] text-sky-600 dark:text-sky-400 font-semibold shadow-2xs"
-                        : "text-slate-600 dark:text-slate-400 disabled:opacity-30"
+                        ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 font-semibold shadow-2xs"
+                        : "text-slate-600 dark:text-zinc-400 disabled:opacity-30"
                     }`}
                   >
                     Master
@@ -537,7 +537,7 @@ const WalletManager = ({ wallets, onUpdate }) => {
 
               {!formData.isGeneralPool && (
                 <div className="space-y-1">
-                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                     Wallet Name
                   </label>
                   <input
@@ -547,7 +547,7 @@ const WalletManager = ({ wallets, onUpdate }) => {
                     onChange={(e) =>
                       setFormData({ ...formData, walletName: e.target.value })
                     }
-                    className="w-full bg-slate-50 dark:bg-[#1C2230] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700/80 text-xs font-sans text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                    className="w-full bg-slate-50 dark:bg-[#09090B] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-xs font-sans text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-sky-500"
                     placeholder="e.g. Daily Pocket"
                   />
                 </div>
@@ -555,22 +555,22 @@ const WalletManager = ({ wallets, onUpdate }) => {
 
               {!formData.isGeneralPool && (
                 <div className="space-y-1 relative">
-                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                     Custodian
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowUserDropdown(!showUserDropdown)}
-                    className="w-full bg-slate-50 dark:bg-[#1C2230] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700/80 text-left text-xs font-sans flex justify-between items-center cursor-pointer"
+                    className="w-full bg-slate-50 dark:bg-[#09090B] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-left text-xs font-sans flex justify-between items-center cursor-pointer"
                   >
-                    <span className={selectedUser ? "text-slate-900 dark:text-white font-medium" : "text-slate-400"}>
+                    <span className={selectedUser ? "text-slate-900 dark:text-zinc-100 font-medium" : "text-slate-400 dark:text-zinc-500"}>
                       {selectedUser ? selectedUser.name : "Unassigned / Shared"}
                     </span>
                     <ChevronDown size={14} className="text-slate-400" />
                   </button>
 
                   {showUserDropdown && (
-                    <div className="absolute top-full left-0 w-full mt-1 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg shadow-lg z-50 py-1 max-h-40 overflow-y-auto no-scrollbar">
+                    <div className="absolute top-full left-0 w-full mt-1 bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-lg z-50 py-1 max-h-40 overflow-y-auto no-scrollbar">
                       {users.map((u) => (
                         <button
                           key={u._id}
@@ -579,9 +579,9 @@ const WalletManager = ({ wallets, onUpdate }) => {
                             setFormData({ ...formData, user: u._id });
                             setShowUserDropdown(false);
                           }}
-                          className="w-full px-3 py-1.5 text-left text-xs font-sans hover:bg-slate-50 dark:hover:bg-[#1C2230] flex items-center justify-between cursor-pointer"
+                          className="w-full px-3 py-1.5 text-left text-xs font-sans hover:bg-slate-50 dark:hover:bg-white/[0.04] flex items-center justify-between cursor-pointer"
                         >
-                          <span className="text-slate-800 dark:text-slate-200">{u.name}</span>
+                          <span className="text-slate-800 dark:text-zinc-200">{u.name}</span>
                           {formData.user === u._id && <Check size={12} className="text-sky-600 dark:text-sky-400" />}
                         </button>
                       ))}
@@ -591,7 +591,7 @@ const WalletManager = ({ wallets, onUpdate }) => {
                           setFormData({ ...formData, user: "" });
                           setShowUserDropdown(false);
                         }}
-                        className="w-full px-3 py-1.5 text-left text-xs font-sans text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border-t border-slate-100 dark:border-slate-800/60 cursor-pointer"
+                        className="w-full px-3 py-1.5 text-left text-xs font-sans text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border-t border-slate-100 dark:border-white/[0.06] cursor-pointer"
                       >
                         Clear Custodian
                       </button>
@@ -602,7 +602,7 @@ const WalletManager = ({ wallets, onUpdate }) => {
 
               {!formData.isVirtual ? (
                 <div className="space-y-1">
-                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                     Monthly Target (₹)
                   </label>
                   <input
@@ -612,7 +612,7 @@ const WalletManager = ({ wallets, onUpdate }) => {
                     onChange={(e) =>
                       setFormData({ ...formData, targetAllowance: e.target.value })
                     }
-                    className="w-full bg-slate-50 dark:bg-[#1C2230] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700/80 text-xs font-mono font-semibold text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                    className="w-full bg-slate-50 dark:bg-[#09090B] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-xs font-mono font-semibold text-slate-900 dark:text-zinc-100 outline-none focus:border-sky-500"
                   />
                 </div>
               ) : (

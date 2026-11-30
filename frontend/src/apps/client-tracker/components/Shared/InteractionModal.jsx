@@ -260,9 +260,9 @@ const InteractionModal = ({
               leaveFrom="translate-x-0"
               leaveTo="translate-x-full"
             >
-              <Dialog.Panel className="pointer-events-auto w-screen lg:w-[940px] xl:w-[1020px] max-w-full transform text-left align-middle transition-all bg-white dark:bg-[#161B26] shadow-2xl border-l border-slate-200 dark:border-slate-800/80 flex flex-col h-dvh">
+              <Dialog.Panel className="pointer-events-auto w-screen lg:w-[940px] xl:w-[1020px] max-w-full transform text-left align-middle transition-all bg-white dark:bg-[#09090B] shadow-2xl border-l border-slate-200 dark:border-white/[0.11] flex flex-col h-dvh">
                 {/* --- CLEAN ENTERPRISE HEADER --- */}
-                <div className="px-6 py-4.5 border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#161B26] flex justify-between items-center shrink-0">
+                <div className="px-6 py-4.5 border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114] flex justify-between items-center shrink-0">
                   <div className="flex items-center gap-3.5">
                     <div
                       className={`p-2.5 rounded-md shadow-xs border ${
@@ -275,7 +275,7 @@ const InteractionModal = ({
                     </div>
                     <div>
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <h2 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        <h2 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
                           {editingData
                             ? "Modify Interaction"
                             : "Log Interaction"}
@@ -290,7 +290,7 @@ const InteractionModal = ({
                           {editingData ? "Revision Mode" : "New Entry"}
                         </span>
                       </div>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 mt-0.5">
                         Client Intelligence & Action Mapping
                       </p>
                     </div>
@@ -298,14 +298,14 @@ const InteractionModal = ({
                   <button
                     type="button"
                     onClick={resetAndClose}
-                    className="group flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#1C2230] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sky-500 cursor-pointer"
+                    className="group flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sky-500 cursor-pointer"
                   >
-                    <kbd className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 border border-slate-200 dark:border-slate-700 rounded-md text-[10px] font-mono font-semibold text-slate-400 bg-slate-50 dark:bg-[#131720]">
+                    <kbd className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 border border-slate-200 dark:border-white/[0.09] rounded-md text-[10px] font-mono font-semibold text-slate-400 dark:text-zinc-400 bg-slate-50 dark:bg-[#16161A]">
                       ESC
                     </kbd>
                     <X
                       size={20}
-                      className="text-slate-400 group-hover:text-slate-700 dark:group-hover:text-white transition-colors"
+                      className="text-slate-400 dark:text-zinc-400 group-hover:text-slate-700 dark:group-hover:text-zinc-100 transition-colors"
                     />
                   </button>
                 </div>
@@ -315,23 +315,23 @@ const InteractionModal = ({
                   onSubmit={handleSubmit}
                   className="flex flex-col flex-1 overflow-hidden"
                 >
-                  <div className="flex flex-col lg:flex-row flex-1 overflow-y-auto lg:overflow-hidden bg-[#F6F8FB] dark:bg-[#131720]">
+                  <div className="flex flex-col lg:flex-row flex-1 overflow-y-auto lg:overflow-hidden bg-[#F6F8FB] dark:bg-[#09090B]">
                     {/* LEFT COLUMN: Metadata & Configuration */}
-                    <div className="w-full lg:w-[400px] shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#161B26]/60 p-5 sm:p-6 flex flex-col gap-5 lg:overflow-y-auto custom-scrollbar relative">
+                    <div className="w-full lg:w-[400px] shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#111114] p-5 sm:p-6 flex flex-col gap-5 lg:overflow-y-auto custom-scrollbar relative">
                       {/* Client Search */}
                       <div className="relative" ref={dropdownRef}>
-                        <label className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                        <label className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
                           <span>
                             Client <span className="text-rose-500">*</span>
                           </span>
                           {isClientLocked && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 normal-case tracking-normal">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 dark:text-zinc-400 normal-case tracking-normal">
                               <Lock size={11} className="text-sky-500" /> Locked
                             </span>
                           )}
                         </label>
                         <div className="relative group">
-                          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-sky-500 transition-colors">
+                          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 group-focus-within:text-sky-500 transition-colors">
                             {isClientLocked ? (
                               <Lock size={15} />
                             ) : (
@@ -344,7 +344,7 @@ const InteractionModal = ({
                             onFocus={() => {
                               if (!isClientLocked) setIsDropdownOpen(true);
                             }}
-                            className="w-full h-11 pl-10 pr-9 bg-white dark:bg-[#131720] border border-slate-200 dark:border-slate-800 rounded-lg text-sm focus:border-sky-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 outline-none transition-all disabled:opacity-65 font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600"
+                            className="w-full h-11 pl-10 pr-9 bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-sm focus:border-sky-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 outline-none transition-all disabled:opacity-65 font-semibold text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                             placeholder="Search by name or PAN..."
                             value={searchTerm}
                             onChange={(e) => {
@@ -370,7 +370,7 @@ const InteractionModal = ({
                                 }));
                                 setIsDropdownOpen(true);
                               }}
-                              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-zinc-200 cursor-pointer"
                               title="Clear client"
                             >
                               <X size={14} />
@@ -380,7 +380,7 @@ const InteractionModal = ({
 
                         {/* Custom Dropdown List */}
                         {!isClientLocked && isDropdownOpen && (
-                          <div className="absolute z-50 w-full mt-1.5 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-800 rounded-lg shadow-2xl max-h-60 overflow-y-auto custom-scrollbar">
+                          <div className="absolute z-50 w-full mt-1.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] max-h-60 overflow-y-auto custom-scrollbar">
                             {filteredClients.length > 0 ? (
                               filteredClients.slice(0, 30).map((c) => (
                                 <div
@@ -394,17 +394,17 @@ const InteractionModal = ({
                                     setSearchTerm(c.name);
                                     setIsDropdownOpen(false);
                                   }}
-                                  className={`px-3.5 py-2.5 hover:bg-sky-50 dark:hover:bg-sky-500/10 cursor-pointer border-b border-slate-100 dark:border-slate-800/70 last:border-0 transition-colors flex items-center justify-between gap-2 ${
+                                  className={`px-3.5 py-2.5 hover:bg-sky-50 dark:hover:bg-white/[0.04] cursor-pointer border-b border-slate-100 dark:border-white/[0.06] last:border-0 transition-colors flex items-center justify-between gap-2 ${
                                     formData.client === c._id
-                                      ? "bg-sky-50/80 dark:bg-sky-500/10"
+                                      ? "bg-sky-50/80 dark:bg-sky-400/[0.08]"
                                       : ""
                                   }`}
                                 >
                                   <div className="min-w-0">
-                                    <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                    <p className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">
                                       {c.name}
                                     </p>
-                                    <p className="text-[10px] font-mono font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase mt-0.5">
+                                    <p className="text-[10px] font-mono font-semibold tracking-wider text-slate-400 dark:text-zinc-500 uppercase mt-0.5">
                                       {c.pan || "NO PAN"}
                                     </p>
                                   </div>
@@ -417,7 +417,7 @@ const InteractionModal = ({
                                 </div>
                               ))
                             ) : (
-                              <div className="px-4 py-5 text-center text-xs font-semibold text-slate-400">
+                              <div className="px-4 py-5 text-center text-xs font-semibold text-slate-400 dark:text-zinc-500">
                                 No matching clients found.
                               </div>
                             )}
@@ -427,7 +427,7 @@ const InteractionModal = ({
 
                       {/* Date & Time */}
                       <div className="relative">
-                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                        <label className="block text-[11px] font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
                           Interaction Time{" "}
                           <span className="text-rose-500">*</span>
                         </label>
@@ -441,7 +441,7 @@ const InteractionModal = ({
 
                       {/* Channel (1-Click Segmented Grid) */}
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                        <label className="block text-[11px] font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
                           Channel
                         </label>
                         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
@@ -457,7 +457,7 @@ const InteractionModal = ({
                                 className={`flex items-center justify-center gap-2 h-10 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
                                   isActive
                                     ? "bg-sky-600 text-white border-sky-600 shadow-sm"
-                                    : "bg-white dark:bg-[#131720] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-sky-400/60 hover:text-sky-600 dark:hover:text-sky-400"
+                                    : "bg-white dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:border-sky-400/60 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] hover:text-sky-600 dark:hover:text-sky-400"
                                 }`}
                               >
                                 <Icon size={14} />
@@ -470,7 +470,7 @@ const InteractionModal = ({
 
                       {/* Focus Topics (Pills) */}
                       <div>
-                        <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                        <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
                           <Sparkles size={13} className="text-sky-500" />
                           Topic Tags
                         </label>
@@ -486,7 +486,7 @@ const InteractionModal = ({
                                 className={`px-3 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-sky-500 cursor-pointer border ${
                                   isSelected
                                     ? "bg-sky-600 text-white shadow-sm border-sky-600"
-                                    : "bg-white dark:bg-[#131720] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-sky-400/60 hover:text-sky-600 dark:hover:text-sky-300"
+                                    : "bg-white dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 hover:border-sky-400/60 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] hover:text-sky-600 dark:hover:text-sky-300"
                                 }`}
                               >
                                 {point}
@@ -500,16 +500,16 @@ const InteractionModal = ({
                       <div
                         className={`p-3.5 rounded-lg border transition-all ${
                           formData.followUpRequired
-                            ? "bg-sky-500/[0.06] dark:bg-sky-500/[0.08] border-sky-500/30"
-                            : "bg-white dark:bg-[#131720] border-slate-200 dark:border-slate-800"
+                            ? "bg-sky-500/[0.06] dark:bg-sky-400/[0.08] border-sky-500/30 dark:border-sky-400/35"
+                            : "bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div>
-                            <span className="block text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                            <span className="block text-[11px] font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
                               Follow-Up Required
                             </span>
-                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <span className="text-[11px] text-slate-500 dark:text-zinc-400">
                               Schedule a reminder date
                             </span>
                           </div>
@@ -526,7 +526,7 @@ const InteractionModal = ({
                             className={`relative w-12 h-6.5 rounded-full transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500 shrink-0 cursor-pointer ${
                               formData.followUpRequired
                                 ? "bg-sky-600"
-                                : "bg-slate-200 dark:bg-slate-700"
+                                : "bg-slate-200 dark:bg-white/[0.12]"
                             }`}
                           >
                             <div
@@ -562,7 +562,7 @@ const InteractionModal = ({
                                   onClick={() =>
                                     setFollowUpPresetDays(preset.days)
                                   }
-                                  className="px-2 py-1 rounded-md text-[10px] font-mono font-semibold bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-sky-500 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
+                                  className="px-2 py-1 rounded-md text-[10px] font-mono font-semibold bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 hover:border-sky-500 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
                                 >
                                   {preset.label}
                                 </button>
@@ -574,23 +574,23 @@ const InteractionModal = ({
                     </div>
 
                     {/* RIGHT COLUMN: The Summary Engine */}
-                    <div className="flex-1 bg-white dark:bg-[#161B26] p-5 sm:p-6 flex flex-col">
+                    <div className="flex-1 bg-white dark:bg-[#09090B] p-5 sm:p-6 flex flex-col">
                       <div className="flex items-center justify-between mb-2">
-                        <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                        <label className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-2">
                           <Mic size={13} className="text-sky-500" />
                           Executive Summary & Notes{" "}
                           <span className="text-rose-500">*</span>
                         </label>
-                        <span className="text-[11px] font-mono text-slate-400">
+                        <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-500">
                           {formData.summary.length} chars
                         </span>
                       </div>
 
                       {/* Integrated Focus Textarea + Bottom Toolbar */}
-                      <div className="flex-1 flex flex-col rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#131720] focus-within:border-sky-500 dark:focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/15 focus-within:bg-white dark:focus-within:bg-[#131720] transition-all overflow-hidden">
+                      <div className="flex-1 flex flex-col rounded-lg border border-slate-200 dark:border-white/[0.12] bg-slate-50/70 dark:bg-[#09090B] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus-within:border-sky-500 dark:focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/15 focus-within:bg-white dark:focus-within:bg-[#09090B] transition-all overflow-hidden">
                         <textarea
                           required
-                          className="w-full flex-1 min-h-60 p-4 sm:p-5 bg-transparent text-sm text-slate-900 dark:text-white outline-none leading-relaxed placeholder:text-slate-400 dark:placeholder:text-slate-600 resize-none font-normal custom-scrollbar"
+                          className="w-full flex-1 min-h-60 p-4 sm:p-5 bg-transparent text-sm text-slate-900 dark:text-zinc-100 outline-none leading-relaxed placeholder:text-slate-400 dark:placeholder:text-zinc-500 resize-none font-normal custom-scrollbar"
                           placeholder="Detail the key takeaways, client sentiment, and required follow-up actions..."
                           value={formData.summary}
                           onChange={(e) =>
@@ -602,8 +602,8 @@ const InteractionModal = ({
                         />
 
                         {/* Integrated Bottom Command Bar */}
-                        <div className="px-3.5 py-2.5 border-t border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-[#1C2230]/70 flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] text-slate-400 hidden sm:inline">
+                        <div className="px-3.5 py-2.5 border-t border-slate-200/80 dark:border-white/[0.08] bg-white/80 dark:bg-[#111114] flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[11px] text-slate-400 dark:text-zinc-500 hidden sm:inline">
                             Use Voice Dictation or AI Polish to structure notes
                           </span>
                           <div className="flex items-center gap-2 ml-auto">
@@ -611,7 +611,7 @@ const InteractionModal = ({
                               <button
                                 type="button"
                                 onClick={handleUndoRefinement}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-200 dark:bg-[#16161A] dark:border dark:border-white/[0.09] text-slate-700 dark:text-zinc-200 hover:bg-slate-300 dark:hover:bg-[#1D1D23] transition-colors cursor-pointer"
                               >
                                 <RotateCcw size={13} /> Revert AI
                               </button>
@@ -641,7 +641,7 @@ const InteractionModal = ({
                               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border ${
                                 isListening
                                   ? "bg-rose-500 text-white border-rose-500 animate-pulse shadow-sm"
-                                  : "bg-slate-100 dark:bg-[#131720] border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800"
+                                  : "bg-slate-100 dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
                               }`}
                             >
                               <Mic size={13} />
@@ -654,8 +654,8 @@ const InteractionModal = ({
                   </div>
 
                   {/* --- STICKY FOOTER COMMAND BAR --- */}
-                  <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#161B26] shrink-0 flex flex-col sm:flex-row justify-between items-center gap-3 z-20">
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 hidden sm:block">
+                  <div className="px-6 py-4 border-t border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114] shrink-0 flex flex-col sm:flex-row justify-between items-center gap-3 z-20">
+                    <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 hidden sm:block">
                       Fields marked with <span className="text-rose-500">*</span>{" "}
                       are mandatory.
                     </p>
@@ -663,7 +663,7 @@ const InteractionModal = ({
                       <button
                         type="button"
                         onClick={resetAndClose}
-                        className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1C2230] transition-colors outline-none cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-slate-200 dark:border-white/[0.09] dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors outline-none cursor-pointer"
                       >
                         Cancel
                       </button>

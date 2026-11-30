@@ -67,7 +67,7 @@ const Accounts = () => {
 
   if (user && !user.isAdmin) {
     return (
-      <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#131720] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300">
         <Navbar />
         <AccessDenied />
       </div>

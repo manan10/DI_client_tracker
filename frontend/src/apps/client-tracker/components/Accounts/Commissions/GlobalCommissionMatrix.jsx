@@ -90,14 +90,14 @@ const GlobalCommissionMatrix = ({ data }) => {
 
   if (monthlyAggregates.length === 0) {
     return (
-      <div className="w-full p-10 flex flex-col items-center justify-center text-center bg-white dark:bg-[#161B26]">
-        <div className="w-10 h-10 rounded-lg bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 mb-3">
+      <div className="w-full p-10 flex flex-col items-center justify-center text-center bg-white dark:bg-transparent">
+        <div className="w-10 h-10 rounded-lg bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] flex items-center justify-center text-slate-400 mb-3">
           <Calendar size={18} />
         </div>
-        <p className="sora-font text-xs font-bold text-slate-800 dark:text-slate-200">
+        <p className="sora-font text-xs font-bold text-slate-800 dark:text-zinc-200">
           No Monthly Entries Logged
         </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
+        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm">
           No commission records found for this fiscal year. Switch to ARN Workspaces to log entries.
         </p>
       </div>
@@ -108,9 +108,9 @@ const GlobalCommissionMatrix = ({ data }) => {
     <div className="w-full space-y-4 animate-in fade-in duration-300">
       {/* 1. MOBILE VIEW (< lg) */}
       <div className="lg:hidden space-y-3 p-3">
-        <div className="bg-slate-50/70 dark:bg-[#131720] border border-slate-200 dark:border-slate-800 rounded-lg p-4">
-          <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="bg-slate-50/70 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg p-4">
+          <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-white/[0.08]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               Full Year Total
             </span>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/25">
@@ -119,20 +119,20 @@ const GlobalCommissionMatrix = ({ data }) => {
           </div>
 
           <div className="py-2.5">
-            <span className="sora-font text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+            <span className="sora-font text-2xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
               {formatINR(grandTotalAllARNs)}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-200/70 dark:border-slate-800">
+          <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-200/70 dark:border-white/[0.08]">
             {uniqueARNs.map((arnId, idx) => {
               const theme = ARN_PALETTES[idx % ARN_PALETTES.length];
               return (
                 <div
                   key={arnId}
-                  className="p-2.5 rounded-md bg-white dark:bg-[#161B26] border border-slate-200/70 dark:border-slate-800 min-w-0"
+                  className="p-2.5 rounded-md bg-white dark:bg-[#16161A] border border-slate-200/70 dark:border-white/[0.09] min-w-0"
                 >
-                  <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate uppercase">
+                  <p className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 truncate uppercase">
                     {arnNicknameMap[arnId] || arnId}
                   </p>
                   <p
@@ -152,24 +152,24 @@ const GlobalCommissionMatrix = ({ data }) => {
             return (
               <div
                 key={month._id}
-                className="bg-white dark:bg-[#131720] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden"
+                className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg overflow-hidden"
               >
                 <button
                   type="button"
                   onClick={() =>
                     setExpandedMonth(isExpanded ? null : month._id)
                   }
-                  className="w-full flex items-center justify-between p-3.5 text-left transition-colors hover:bg-slate-50/70 dark:hover:bg-[#1C2230]"
+                  className="w-full flex items-center justify-between p-3.5 text-left transition-colors hover:bg-slate-50/70 dark:hover:bg-white/[0.04]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-8 h-8 rounded-md bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 border border-sky-200/70 dark:border-sky-500/20">
                       <Calendar size={15} />
                     </div>
                     <div className="min-w-0">
-                      <span className="font-bold text-xs text-slate-900 dark:text-white font-mono block">
+                      <span className="font-bold text-xs text-slate-900 dark:text-zinc-100 font-mono block">
                         {month._id}
                       </span>
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
+                      <span className="text-[11px] text-slate-500 dark:text-zinc-400 block">
                         {formatShortMonth(month._id)}
                       </span>
                     </div>
@@ -179,7 +179,7 @@ const GlobalCommissionMatrix = ({ data }) => {
                     <span className="font-bold font-mono text-sm text-sky-600 dark:text-sky-300 tabular-nums">
                       {formatINR(month.total)}
                     </span>
-                    <div className="w-6 h-6 rounded bg-slate-100 dark:bg-[#1C2230] flex items-center justify-center text-slate-400">
+                    <div className="w-6 h-6 rounded bg-slate-100 dark:bg-[#16161A] flex items-center justify-center text-slate-400">
                       {isExpanded ? (
                         <ChevronDown size={14} />
                       ) : (
@@ -190,7 +190,7 @@ const GlobalCommissionMatrix = ({ data }) => {
                 </button>
 
                 {isExpanded && (
-                  <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 bg-slate-50/50 dark:bg-[#161B26]">
+                  <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-white/[0.08] space-y-1.5 bg-slate-50/50 dark:bg-[#09090B]">
                     {uniqueARNs.map((arnId, idx) => {
                       const amt =
                         month.arnBreakdown?.find((b) => b.arnId === arnId)
@@ -199,16 +199,16 @@ const GlobalCommissionMatrix = ({ data }) => {
                       return (
                         <div
                           key={arnId}
-                          className="flex justify-between items-center px-3 py-2 rounded-md bg-white dark:bg-[#131720] border border-slate-200/70 dark:border-slate-800"
+                          className="flex justify-between items-center px-3 py-2 rounded-md bg-white dark:bg-[#16161A] border border-slate-200/70 dark:border-white/[0.08]"
                         >
-                          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate max-w-44">
+                          <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300 truncate max-w-44">
                             {arnNicknameMap[arnId] || arnId}
                           </span>
                           <span
                             className={`font-mono text-xs font-bold ${
                               amt > 0
                                 ? theme.text
-                                : "text-slate-300 dark:text-slate-600"
+                                : "text-slate-300 dark:text-zinc-600"
                             }`}
                           >
                             {amt > 0 ? formatINR(amt) : "—"}
@@ -229,13 +229,13 @@ const GlobalCommissionMatrix = ({ data }) => {
         <table className="w-full text-left border-collapse min-w-200">
           <thead>
             {/* TOP TOTALS SUMMARY ROW */}
-            <tr className="bg-slate-50/90 dark:bg-[#1C2230] border-b border-slate-200 dark:border-slate-800">
-              <th className="px-5 py-4 sticky left-0 bg-slate-50 dark:bg-[#1C2230] z-20 w-52 border-r border-slate-200/80 dark:border-slate-800">
+            <tr className="bg-slate-50/90 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08]">
+              <th className="px-5 py-4 sticky left-0 bg-slate-50 dark:bg-[#16161A] z-20 w-52 border-r border-slate-200/80 dark:border-white/[0.08]">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-400">
                     Summary
                   </span>
-                  <span className="sora-font text-xs font-bold text-slate-900 dark:text-white">
+                  <span className="sora-font text-xs font-bold text-slate-900 dark:text-zinc-100">
                     Full Year Total
                   </span>
                 </div>
@@ -246,7 +246,7 @@ const GlobalCommissionMatrix = ({ data }) => {
                 return (
                   <th
                     key={arnId}
-                    className={`px-5 py-4 text-right border-r border-slate-200/60 dark:border-slate-800 ${theme.headerBg}`}
+                    className={`px-5 py-4 text-right border-r border-slate-200/60 dark:border-white/[0.08] ${theme.headerBg}`}
                   >
                     <div className="flex flex-col items-end gap-1.5">
                       <span
@@ -254,7 +254,7 @@ const GlobalCommissionMatrix = ({ data }) => {
                       >
                         {arnNicknameMap[arnId] || arnId}
                       </span>
-                      <span className="text-sm sm:text-base font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                      <span className="text-sm sm:text-base font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-100">
                         {formatINR(arnTotals[arnId])}
                       </span>
                     </div>
@@ -262,7 +262,7 @@ const GlobalCommissionMatrix = ({ data }) => {
                 );
               })}
 
-              <th className="px-5 py-4 text-right bg-sky-50/60 dark:bg-sky-500/10 border-l border-slate-200 dark:border-slate-800 w-52">
+              <th className="px-5 py-4 text-right bg-sky-50/60 dark:bg-sky-500/10 border-l border-slate-200 dark:border-white/[0.08] w-52">
                 <div className="flex flex-col items-end gap-1">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">
                     All ARNs Total
@@ -275,36 +275,36 @@ const GlobalCommissionMatrix = ({ data }) => {
             </tr>
 
             {/* COLUMN LABELS */}
-            <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-white dark:bg-[#161B26]">
-              <th className="px-5 py-2.5 sticky left-0 bg-white dark:bg-[#161B26] border-r border-slate-200/80 dark:border-slate-800 z-10">
+            <tr className="border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 bg-white dark:bg-[#111114]">
+              <th className="px-5 py-2.5 sticky left-0 bg-white dark:bg-[#111114] border-r border-slate-200/80 dark:border-white/[0.08] z-10">
                 Month
               </th>
               {uniqueARNs.map((arnId) => (
                 <th
                   key={arnId}
-                  className="px-5 py-2.5 text-right truncate border-r border-slate-100 dark:border-slate-800/60"
+                  className="px-5 py-2.5 text-right truncate border-r border-slate-100 dark:border-white/[0.06]"
                 >
                   {arnNicknameMap[arnId] || arnId}
                 </th>
               ))}
-              <th className="px-5 py-2.5 text-right border-l border-slate-200/80 dark:border-slate-800">
+              <th className="px-5 py-2.5 text-right border-l border-slate-200/80 dark:border-white/[0.08]">
                 Month Total
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
+          <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs">
             {monthlyAggregates.map((monthRow) => (
               <tr
                 key={monthRow._id}
-                className="hover:bg-sky-50/30 dark:hover:bg-white/[0.02] transition-colors group"
+                className="hover:bg-sky-50/30 dark:hover:bg-white/[0.04] transition-colors group"
               >
-                <td className="px-5 py-3.5 sticky left-0 bg-white dark:bg-[#161B26] group-hover:bg-slate-50 dark:group-hover:bg-[#1C2230] z-10 border-r border-slate-200/70 dark:border-slate-800 transition-colors">
+                <td className="px-5 py-3.5 sticky left-0 bg-white dark:bg-[#16161A] group-hover:bg-slate-50 dark:group-hover:bg-[#1D1D23] z-10 border-r border-slate-200/70 dark:border-white/[0.08] transition-colors">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold font-mono text-slate-900 dark:text-white text-xs sm:text-sm">
+                    <span className="font-bold font-mono text-slate-900 dark:text-zinc-100 text-xs sm:text-sm">
                       {monthRow._id}
                     </span>
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+                    <span className="text-[11px] text-slate-400 dark:text-zinc-400 font-mono">
                       ({formatShortMonth(monthRow._id)})
                     </span>
                   </div>
@@ -318,7 +318,7 @@ const GlobalCommissionMatrix = ({ data }) => {
                   return (
                     <td
                       key={arnId}
-                      className="px-5 py-3.5 text-right font-mono tabular-nums border-r border-slate-100 dark:border-slate-800/60"
+                      className="px-5 py-3.5 text-right font-mono tabular-nums border-r border-slate-100 dark:border-white/[0.06]"
                     >
                       {amount > 0 ? (
                         <span
@@ -327,7 +327,7 @@ const GlobalCommissionMatrix = ({ data }) => {
                           {formatINR(amount)}
                         </span>
                       ) : (
-                        <span className="text-slate-300 dark:text-slate-600 font-normal select-none text-xs">
+                        <span className="text-slate-300 dark:text-zinc-600 font-normal select-none text-xs">
                           —
                         </span>
                       )}
@@ -335,7 +335,7 @@ const GlobalCommissionMatrix = ({ data }) => {
                   );
                 })}
 
-                <td className="px-5 py-3.5 text-right font-mono font-bold tabular-nums text-sky-700 dark:text-sky-300 text-xs sm:text-sm border-l border-slate-200/80 dark:border-slate-800 bg-sky-50/30 dark:bg-sky-500/[0.04]">
+                <td className="px-5 py-3.5 text-right font-mono font-bold tabular-nums text-sky-700 dark:text-sky-300 text-xs sm:text-sm border-l border-slate-200/80 dark:border-white/[0.08] bg-sky-50/30 dark:bg-sky-500/[0.04]">
                   {formatINR(monthRow.total)}
                 </td>
               </tr>

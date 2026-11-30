@@ -98,13 +98,13 @@ const SettingsDetailView = ({
       case "exp-export":
         return (
           <div className="py-24 text-center flex flex-col items-center justify-center space-y-3">
-            <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-[#161B26] flex items-center justify-center text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-800">
+            <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-white/[0.025] flex items-center justify-center text-slate-400 dark:text-zinc-500 border border-slate-200 dark:border-white/[0.08]">
               <Lock size={22} />
             </div>
-            <h3 className="sora-font text-lg font-bold text-slate-900 dark:text-white">
+            <h3 className="sora-font text-lg font-bold text-slate-900 dark:text-zinc-100">
               Module Locked
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+            <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm">
               Data export to spreadsheet format is disabled on this installation.
             </p>
           </div>
@@ -154,29 +154,29 @@ const SettingsDetailView = ({
           </div>
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800/80 gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/80 dark:border-white/[0.08] gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onBack}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B26] hover:border-sky-500 dark:hover:border-sky-400 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:border-sky-500 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] text-xs font-semibold text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
             >
               <ArrowLeft size={15} className="text-sky-600 dark:text-sky-400" />
               <span>Back to Settings</span>
             </button>
-            <div className="h-4 w-px bg-slate-200 dark:bg-slate-800" />
-            <span className="text-xs font-mono font-medium text-slate-400 dark:text-slate-500">
+            <div className="h-4 w-px bg-slate-200 dark:bg-white/[0.08]" />
+            <span className="text-xs font-mono font-medium text-slate-400 dark:text-zinc-500">
               {selectedSetting.app}
             </span>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className={`p-1.5 rounded-md border border-slate-200/70 dark:border-slate-700/70 ${selectedSetting.bgLight}`}>
+            <div className={`p-1.5 rounded-md border border-slate-200/70 dark:border-white/[0.08] ${selectedSetting.bgLight}`}>
               {selectedSetting.icon && (
                 <selectedSetting.icon size={16} className={selectedSetting.color} />
               )}
             </div>
-            <h1 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            <h1 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100">
               {selectedSetting.label}
             </h1>
           </div>

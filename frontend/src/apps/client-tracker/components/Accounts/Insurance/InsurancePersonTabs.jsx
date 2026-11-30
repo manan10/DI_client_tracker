@@ -21,13 +21,13 @@ const InsurancePersonTabs = ({
             <Umbrella size={18} strokeWidth={2} />
           </div>
           <div>
-            <h2 className="sora-font text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
+            <h2 className="sora-font text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Family{" "}
               <span className="font-normal text-sky-600 dark:text-sky-300">
                 Policies
               </span>
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
               Select a member to view their policies, or view everyone together
             </p>
           </div>
@@ -45,7 +45,7 @@ const InsurancePersonTabs = ({
               placeholder="Search policy, insurer, vehicle..."
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full pl-8.5 pr-3 py-2 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="w-full pl-8.5 pr-3 py-2 bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs font-medium text-slate-900 dark:text-zinc-100 outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
           </div>
 
@@ -61,14 +61,14 @@ const InsurancePersonTabs = ({
       </div>
 
       {/* 2. MEMBER TABS RAIL */}
-      <div className="border-b border-slate-200 dark:border-slate-800/80">
+      <div className="border-b border-slate-200 dark:border-white/[0.08]">
         {/* Mobile View (< sm): Dropdown */}
         <div className="sm:hidden w-full relative pb-3">
           <div className="relative">
             <select
               value={selectedPerson}
               onChange={(e) => onSelectPerson(e.target.value)}
-              className="w-full appearance-none bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5 pr-9 text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-sky-500 cursor-pointer"
+              className="w-full appearance-none bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg px-3.5 py-2.5 pr-9 text-xs font-semibold text-slate-900 dark:text-zinc-100 outline-none focus:border-sky-500 cursor-pointer"
             >
               <option value="ALL">All Members ({policies.length})</option>
               {peopleList.map((person) => {
@@ -98,7 +98,7 @@ const InsurancePersonTabs = ({
             className={`flex items-center gap-2 pb-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 border-b-2 -mb-px ${
               selectedPerson === "ALL"
                 ? "border-sky-600 dark:border-sky-400 text-sky-600 dark:text-sky-300"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
             }`}
           >
             <Users size={14} />
@@ -107,7 +107,7 @@ const InsurancePersonTabs = ({
               className={`text-[11px] px-1.5 py-0.5 rounded font-mono font-semibold ${
                 selectedPerson === "ALL"
                   ? "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300"
-                  : "bg-slate-100 dark:bg-[#1C2230] text-slate-600 dark:text-slate-400"
+                  : "bg-slate-100 dark:bg-[#16161A] text-slate-600 dark:text-zinc-400"
               }`}
             >
               {policies.length}
@@ -130,7 +130,7 @@ const InsurancePersonTabs = ({
                 className={`flex items-center gap-2 pb-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 border-b-2 -mb-px ${
                   isActive
                     ? "border-sky-600 dark:border-sky-400 text-sky-600 dark:text-sky-300"
-                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                 }`}
               >
                 <User size={14} />
@@ -139,7 +139,7 @@ const InsurancePersonTabs = ({
                   className={`text-[11px] px-1.5 py-0.5 rounded font-mono font-semibold ${
                     isActive
                       ? "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300"
-                      : "bg-slate-100 dark:bg-[#1C2230] text-slate-600 dark:text-slate-400"
+                      : "bg-slate-100 dark:bg-[#16161A] text-slate-600 dark:text-zinc-400"
                   }`}
                 >
                   {count}

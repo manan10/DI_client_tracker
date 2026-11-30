@@ -395,11 +395,11 @@ const CustomTargetTooltip = ({ active, payload, t, isCompareMode }) => {
   if (!row) return null;
 
   return (
-    <div className="bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-white/15 rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[190px] sm:min-w-[220px] font-sans text-xs z-50">
-      <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/15 pb-1.5">
-        <span className="font-bold text-slate-900 dark:text-white">{t.yrShort} {row.year}</span>
+    <div className="bg-white dark:bg-[#141418] border border-slate-300 dark:border-white/[0.11] rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[190px] sm:min-w-[220px] font-sans text-xs z-50">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-1.5">
+        <span className="font-bold text-slate-900 dark:text-zinc-100">{t.yrShort} {row.year}</span>
         {!isCompareMode && (
-          <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[10px] font-bold">
+          <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-400/[0.12] text-sky-700 dark:text-sky-300 text-[10px] font-bold">
             {row.progressPct}%
           </span>
         )}
@@ -424,10 +424,10 @@ const CustomTargetTooltip = ({ active, payload, t, isCompareMode }) => {
             </div>
             <div className="flex justify-between gap-3">
               <span className="text-slate-500">{t.colTotalIn}:</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200">{formatINRCompact(row.totalPrincipalIn)}</span>
+              <span className="font-bold text-slate-800 dark:text-zinc-200">{formatINRCompact(row.totalPrincipalIn)}</span>
             </div>
-            <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/15">
-              <span className="font-bold text-slate-900 dark:text-white">{t.colBalance}:</span>
+            <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
+              <span className="font-bold text-slate-900 dark:text-zinc-100">{t.colBalance}:</span>
               <span className="font-extrabold text-sky-600 dark:text-sky-400">{formatINRCompact(row.displayEnd)}</span>
             </div>
           </>
@@ -629,7 +629,7 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
       ]
     : [
         { label: t.legendTotal, textClass: "text-sky-700 dark:text-sky-300", dotClass: "bg-sky-600" },
-        { label: t.legendInvested, textClass: "text-slate-600 dark:text-slate-300", dotClass: "bg-slate-400" },
+        { label: t.legendInvested, textClass: "text-slate-600 dark:text-zinc-300", dotClass: "bg-slate-400" },
         { label: `${t.targetLineLabel} (${formatINRCompact(result.goal)})`, textClass: "text-amber-700 dark:text-amber-300", dotClass: "bg-amber-500" },
       ];
 
@@ -669,7 +669,7 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
   ];
 
   const renderCompareBtn = () => (
-    <div className="flex items-center justify-end pb-2.5 border-b border-slate-200 dark:border-slate-700">
+    <div className="flex items-center justify-end pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
       <button
         type="button"
         onClick={() => {
@@ -678,8 +678,8 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
         }}
         className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
           isCompareMode
-            ? "bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900"
-            : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-500/15"
+            ? "bg-slate-800 dark:bg-zinc-100 text-white dark:text-zinc-950"
+            : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-400/[0.08]"
         }`}
       >
         {isCompareMode ? <X size={12} /> : <Scale size={12} />}
@@ -709,14 +709,14 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
         ]}
       />
 
-      <div className="bg-white dark:bg-[#1B2230] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3.5 sm:p-5 shadow-2xs xl:bg-transparent xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
         <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
           {/* 1. HERO SUMMARY STAGE */}
           <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
             <div className="xl:hidden">{renderCompareBtn()}</div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 {t.resultHeader}
               </h3>
               <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
@@ -740,10 +740,10 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
               <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-700/60 p-4 sm:p-5 flex items-start gap-3">
                 <CheckCircle2 size={20} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                  <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-zinc-100">
                     {t.goalAchievedTitle}
                   </h4>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
                     {t.goalAchievedDesc(formatINRCompact(result.futureValueOfExisting))}
                   </p>
                 </div>
@@ -776,7 +776,7 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
           </div>
 
           {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-slate-700/80 space-y-2.5">
+          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
             <div className="hidden xl:block">{renderCompareBtn()}</div>
 
             {isCompareMode && (
@@ -795,7 +795,7 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
               />
             )}
 
-            <div className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
               <TactileSliderInput
                 compact
                 label={t.targetLabel}
@@ -901,7 +901,7 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
           </aside>
 
           {/* 3. CHART, TABLE & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0">
+          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <ScheduleViewerCard
               chartTitle={t.chartTitle}
               tableTitle={t.viewTable}
@@ -972,13 +972,13 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
               )}
               renderTable={() => (
                 <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-500/15 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
                     {t.tableInsightBanner(result.halfwayYear)}
                   </div>
 
                   {/* Mobile (< sm) */}
                   <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
-                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
                       <tr>
                         <th className="py-2 px-2">{t.colYear}</th>
                         <th className="py-2 px-1.5">{t.colTotalIn}</th>
@@ -986,27 +986,27 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
                         <th className="py-2 px-2 text-right">{t.colBalance}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       {result.yearlySchedule.map((row) => {
                         const isHalf = row.year === result.halfwayYear;
                         return (
-                          <tr key={row.year} className={isHalf ? "bg-sky-50/90 dark:bg-sky-500/15" : ""}>
+                          <tr key={row.year} className={isHalf ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : ""}>
                             <td className="py-2 px-2">
-                              <span className="font-bold text-slate-900 dark:text-white block">
+                              <span className="font-bold text-slate-900 dark:text-zinc-100 block">
                                 {t.yrShort} {row.year}{isHalf ? " ★" : ""}
                               </span>
-                              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
+                              <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">
                                 {formatINRCompact(row.monthlySip)}/mo
                               </span>
                             </td>
-                            <td className="py-2 px-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                            <td className="py-2 px-1.5 text-slate-600 dark:text-zinc-300 font-medium">
                               {formatINRCompact(row.totalPrincipalIn)}
                             </td>
                             <td className="py-2 px-1.5 font-semibold text-emerald-600">
                               +{formatINRCompact(row.displayGain)}
                             </td>
                             <td className="py-2 px-2 text-right">
-                              <span className="font-extrabold text-slate-900 dark:text-white block">{formatINRCompact(row.displayEnd)}</span>
+                              <span className="font-extrabold text-slate-900 dark:text-zinc-100 block">{formatINRCompact(row.displayEnd)}</span>
                               <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 block">{row.progressPct}%</span>
                             </td>
                           </tr>
@@ -1017,7 +1017,7 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
 
                   {/* Desktop (>= sm) */}
                   <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
-                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
                       <tr>
                         <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
                         <th className="py-2 px-2.5 whitespace-nowrap">{t.colSip}</th>
@@ -1027,14 +1027,14 @@ const TargetCorpusCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
                         <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colBalance}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       {result.yearlySchedule.map((row) => {
                         const isHalf = row.year === result.halfwayYear;
                         return (
-                          <tr key={row.year} className={isHalf ? "bg-sky-50/90 dark:bg-sky-500/15" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
+                          <tr key={row.year} className={isHalf ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
                             <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}{isHalf ? " ★" : ""}</td>
-                            <td className="py-2 px-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatINR(row.monthlySip)}/mo</td>
-                            <td className="py-2 px-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatINRCompact(row.totalPrincipalIn)}</td>
+                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINR(row.monthlySip)}/mo</td>
+                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINRCompact(row.totalPrincipalIn)}</td>
                             <td className="py-2 px-2.5 font-semibold text-emerald-600 whitespace-nowrap">+{formatINRCompact(row.displayGain)}</td>
                             <td className="py-2 px-2.5 font-bold text-sky-700 dark:text-sky-300 whitespace-nowrap">{row.progressPct}%</td>
                             <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">{formatINRCompact(row.displayEnd)}</td>

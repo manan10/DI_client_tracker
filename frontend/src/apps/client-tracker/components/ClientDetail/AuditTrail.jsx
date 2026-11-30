@@ -72,8 +72,8 @@ const AuditTrail = ({
       <div className="flex flex-col md:flex-row gap-4">
         
         {/* Filter Input Wrapper */}
-        <div className="flex-1 flex items-center gap-4 bg-white dark:bg-[#1C2230] p-2 pl-4 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800/80 transition-all">
-          <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 shrink-0">
+        <div className="flex-1 flex items-center gap-4 bg-white dark:bg-[#16161A] p-2 pl-4 rounded-lg shadow-sm border border-slate-200 dark:border-white/[0.08] transition-all">
+          <div className="flex items-center gap-2 text-slate-500 dark:text-zinc-400 shrink-0">
             <Filter size={14} />
             <span className="text-[10px] font-bold uppercase tracking-widest hidden sm:inline-block">Filter Ledger</span>
           </div>
@@ -82,11 +82,11 @@ const AuditTrail = ({
           <div className="relative flex-1" ref={pickerRef}>
             <div 
               onClick={() => setIsPickerOpen(!isPickerOpen)}
-              className={`w-full flex items-center justify-between bg-slate-50 dark:bg-[#131720] text-[11px] font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg border transition-all cursor-pointer ${
-                isPickerOpen ? 'border-sky-500/50 ring-2 ring-sky-500/10' : 'border-slate-200/70 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
+              className={`w-full flex items-center justify-between bg-slate-50 dark:bg-[#09090B] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-[11px] font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg border transition-all cursor-pointer ${
+                isPickerOpen ? 'border-sky-500/50 ring-2 ring-sky-500/10' : 'border-slate-200/70 dark:border-white/[0.12] hover:border-slate-300 dark:hover:border-white/[0.22]'
               }`}
             >
-              <span className={filterDate ? "text-sky-600 dark:text-sky-400" : "text-slate-400"}>
+              <span className={filterDate ? "text-sky-600 dark:text-sky-400" : "text-slate-400 dark:text-zinc-400"}>
                 {filterDate 
                   ? filterDate.toLocaleString('default', { month: 'long', year: 'numeric' }) 
                   : "ALL HISTORY"}
@@ -95,32 +95,32 @@ const AuditTrail = ({
               {filterDate ? (
                 <button 
                   onClick={handleClearFilter} 
-                  className="text-slate-400 hover:text-rose-500 transition-colors p-1"
+                  className="text-slate-400 dark:text-zinc-400 hover:text-rose-500 transition-colors p-1"
                 >
                   <X size={14} />
                 </button>
               ) : (
-                <ChevronDown size={14} className={`text-slate-400 transition-transform duration-200 ${isPickerOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={14} className={`text-slate-400 dark:text-zinc-400 transition-transform duration-200 ${isPickerOpen ? 'rotate-180' : ''}`} />
               )}
             </div>
 
             {/* Custom Popover Calendar */}
             {isPickerOpen && (
-              <div className="absolute top-full mt-2 left-0 w-64 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-800 rounded-lg shadow-xl z-50 p-4 animate-in fade-in zoom-in-95 duration-200">
+              <div className="absolute top-full mt-2 left-0 w-64 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] z-50 p-4 animate-in fade-in zoom-in-95 duration-200">
                 {/* Year Header */}
-                <div className="flex justify-between items-center mb-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex justify-between items-center mb-4 pb-4 border-b border-slate-100 dark:border-white/[0.08]">
                   <button 
                     onClick={() => setViewYear(y => y - 1)}
-                    className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors"
+                    className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-white/[0.06] text-slate-500 dark:text-zinc-400 transition-colors"
                   >
                     <ChevronLeft size={16} />
                   </button>
-                  <span className="text-sm font-mono font-bold text-slate-800 dark:text-slate-200">
+                  <span className="text-sm font-mono font-bold text-slate-800 dark:text-zinc-100">
                     {viewYear}
                   </span>
                   <button 
                     onClick={() => setViewYear(y => y + 1)}
-                    className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors"
+                    className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-white/[0.06] text-slate-500 dark:text-zinc-400 transition-colors"
                   >
                     <ChevronRight size={16} />
                   </button>
@@ -137,7 +137,7 @@ const AuditTrail = ({
                         className={`py-2 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
                           isSelected 
                             ? 'bg-sky-600 text-white shadow-md' 
-                            : 'bg-slate-50 dark:bg-[#131720] text-slate-600 dark:text-slate-400 hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:text-sky-600 dark:hover:text-sky-400'
+                            : 'bg-slate-50 dark:bg-[#16161A] text-slate-600 dark:text-zinc-400 hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-zinc-100'
                         }`}
                       >
                         {month}
@@ -159,15 +159,15 @@ const AuditTrail = ({
       </div>
 
       {/* Audit Timeline */}
-      <div className="bg-white dark:bg-[#161B26] rounded-lg shadow-sm border border-slate-200 dark:border-slate-800/80 p-6 sm:p-10 transition-colors duration-300">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg shadow-sm border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-6 sm:p-10 transition-colors duration-300">
         {filteredInteractions.length > 0 ? (
-          <div className="relative border-l-2 border-slate-200 dark:border-slate-800 ml-4 space-y-12">
+          <div className="relative border-l-2 border-slate-200 dark:border-white/[0.08] ml-4 space-y-12">
             {filteredInteractions.map((log) => {
               const logDate = new Date(log.date || log.createdAt);
               return (
                 <div key={log._id || log.id} className="relative pl-8 sm:pl-12 group">
                   {/* Visual Connector Dot */}
-                  <div className="absolute -left-2.25 top-1.5 w-4 h-4 rounded-full bg-white dark:bg-[#161B26] border-4 border-sky-500 shadow-sm transition-transform group-hover:scale-125" />
+                  <div className="absolute -left-2.25 top-1.5 w-4 h-4 rounded-full bg-white dark:bg-[#16161A] border-4 border-sky-500 shadow-sm transition-transform group-hover:scale-125" />
                   
                   <div className="flex flex-col gap-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-4">
@@ -175,15 +175,15 @@ const AuditTrail = ({
                       {/* Date & Time display */}
                       <div className="flex items-center gap-4 flex-wrap">
                         <div className="flex items-center gap-2">
-                          <time className="text-xs font-mono font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                          <time className="text-xs font-mono font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
                             {logDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                           </time>
-                          <span className="text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[#1C2230] px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
+                          <span className="text-[10px] font-mono font-semibold text-slate-500 dark:text-zinc-400 bg-slate-100 dark:bg-white/[0.04] px-2 py-0.5 rounded-md border border-slate-200 dark:border-white/[0.08]">
                             {logDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase()}
                           </span>
                         </div>
 
-                        <span className="px-2.5 py-1 rounded-md text-[9px] font-bold uppercase tracking-widest bg-slate-100 dark:bg-[#1C2230] border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+                        <span className="px-2.5 py-1 rounded-md text-[9px] font-bold uppercase tracking-widest bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-zinc-300">
                           {log.type}
                         </span>
                         
@@ -199,14 +199,14 @@ const AuditTrail = ({
                       <div className="flex items-center gap-2">
                         <button 
                           onClick={() => onEditClick(log)}
-                          className="p-2 text-slate-400 dark:text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-800 rounded-md transition-all shadow-sm hover:shadow cursor-pointer"
+                          className="p-2 text-slate-400 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-400 bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] rounded-md transition-all shadow-sm hover:shadow cursor-pointer"
                           title="Edit Revision"
                         >
                           <Edit3 size={14} />
                         </button>
                         <button 
                           onClick={() => onDeleteClick(log._id || log.id)}
-                          className="p-2 text-slate-400 dark:text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-800 rounded-md transition-all shadow-sm hover:shadow cursor-pointer"
+                          className="p-2 text-slate-400 dark:text-zinc-400 hover:text-rose-500 dark:hover:text-rose-400 bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] rounded-md transition-all shadow-sm hover:shadow cursor-pointer"
                           title="Delete Record"
                         >
                           <Trash2 size={14} />
@@ -224,7 +224,7 @@ const AuditTrail = ({
                       </div>
                     )}
 
-                    <div className="mt-2 p-6 bg-slate-50 dark:bg-[#1C2230] rounded-lg border border-slate-200/80 dark:border-slate-800/80 text-sm font-medium text-slate-800 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
+                    <div className="mt-2 p-6 bg-slate-50 dark:bg-white/[0.025] rounded-lg border border-slate-200/80 dark:border-white/[0.08] text-sm font-medium text-slate-800 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap">
                       {log.summary}
                     </div>
 
@@ -240,9 +240,9 @@ const AuditTrail = ({
           </div>
         ) : (
           <div className="text-center py-20 animate-in fade-in duration-500">
-            <Clock className="mx-auto text-slate-300 dark:text-slate-600 mb-5" size={48} />
-            <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-white uppercase tracking-widest mb-2.5">Timeline is Quiet</h3>
-            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
+            <Clock className="mx-auto text-slate-300 dark:text-zinc-600 mb-5" size={48} />
+            <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-widest mb-2.5">Timeline is Quiet</h3>
+            <p className="text-xs font-medium text-slate-600 dark:text-zinc-400 max-w-sm mx-auto">
               Select a different date or log a new interaction to populate this view.
             </p>
           </div>

@@ -52,7 +52,7 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
       case 'WAITING':
         return 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border-amber-200/80 dark:border-amber-500/25';
       default:
-        return 'text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#1C2230] border-slate-200/70 dark:border-slate-700/70';
+        return 'text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-white/[0.04] border-slate-200/70 dark:border-white/[0.08]';
     }
   };
 
@@ -60,12 +60,12 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
     <div className="hidden lg:block overflow-x-auto flex-1 w-full">
       <table className="w-full border-collapse text-left">
         <thead>
-          <tr className="bg-slate-50/90 dark:bg-[#1C2230] border-b border-slate-200 dark:border-slate-800/80 text-slate-600 dark:text-slate-300">
+          <tr className="bg-slate-50/90 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-zinc-300">
             
             {/* 1. Client Column */}
             <th
               onClick={() => onSort('client')}
-              className="group px-5 py-3.5 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors w-[22%] select-none"
+              className="group px-5 py-3.5 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition-colors w-[22%] select-none"
             >
               <div className="flex items-center gap-2">
                 <span>Client</span>
@@ -76,7 +76,7 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
             {/* 2. Transaction & Financial Column */}
             <th
               onClick={() => onSort('date')}
-              className="group px-5 py-3.5 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors w-[26%] select-none"
+              className="group px-5 py-3.5 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition-colors w-[26%] select-none"
             >
               <div className="flex items-center gap-2">
                 <span>Scheme & Financials</span>
@@ -101,33 +101,33 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
           </tr>
         </thead>
 
-        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#161B26]">
+        <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] bg-white dark:bg-transparent">
           {data.map((sub) => (
             <tr
               key={sub._id}
               onClick={() => onRowClick(sub._id)}
-              className="group hover:bg-slate-50/80 dark:hover:bg-[#1C2230]/60 transition-colors cursor-pointer"
+              className="group hover:bg-slate-50/80 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
             >
               {/* 1. CLIENT PROFILE */}
               <td className="px-5 py-4 align-top">
                 <div className="flex items-start gap-2.5">
-                  <div className="p-1.5 rounded-md bg-slate-50 dark:bg-[#1C2230] text-slate-500 dark:text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-300 group-hover:bg-sky-50 dark:group-hover:bg-sky-500/10 transition-colors shrink-0 mt-0.5 border border-slate-200/70 dark:border-slate-700/70">
+                  <div className="p-1.5 rounded-md bg-slate-50 dark:bg-[#16161A] text-slate-500 dark:text-zinc-400 group-hover:text-sky-600 dark:group-hover:text-sky-300 group-hover:bg-sky-50 dark:group-hover:bg-sky-400/[0.08] transition-colors shrink-0 mt-0.5 border border-slate-200/70 dark:border-white/[0.09]">
                     <User size={13} strokeWidth={2.2} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="sora-font text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-white truncate leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">
+                    <p className="sora-font text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-zinc-100 truncate leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">
                       {sub.client?.name || 'Unnamed Client'}
                     </p>
 
                     {sub.client?.pan ? (
                       <div className="flex items-center gap-1 mt-1.5">
-                        <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-slate-300 tracking-wider uppercase bg-slate-50 dark:bg-[#1C2230] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-slate-700/70">
+                        <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-zinc-300 tracking-wider uppercase bg-slate-50 dark:bg-white/[0.04] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-white/[0.08]">
                           {sub.client.pan}
                         </span>
                         <CopyBtn text={sub.client.pan} />
                       </div>
                     ) : (
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 italic">No PAN assigned</p>
+                      <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1 italic">No PAN assigned</p>
                     )}
                   </div>
                 </div>
@@ -137,13 +137,13 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
               <td className="px-5 py-4 align-top">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1C2230] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-slate-700/70">
-                      <Clock size={10} className="text-slate-400" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-white/[0.04] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-white/[0.08]">
+                      <Clock size={10} className="text-slate-400 dark:text-zinc-500" />
                       {formatDisplayDate(sub.creationDate)}
                     </span>
                   </div>
 
-                  <p className="sora-font text-xs font-semibold text-slate-800 dark:text-slate-100 line-clamp-1 leading-snug" title={sub.schemeName || sub.subType}>
+                  <p className="sora-font text-xs font-semibold text-slate-800 dark:text-zinc-100 line-clamp-1 leading-snug" title={sub.schemeName || sub.subType}>
                     {sub.schemeName || sub.subType?.replace(/_/g, ' ') || '—'}
                   </p>
 
@@ -157,14 +157,14 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
                         {formatCurrency(sub.amount)}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/25 px-2 py-0.5 rounded-md">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200/80 dark:border-sky-400/35 px-2 py-0.5 rounded-md">
                         <Activity size={10} /> Service
                       </span>
                     )}
 
                     {/* FOLIO BADGE */}
-                    <div className="inline-flex items-center bg-slate-50 dark:bg-[#1C2230] rounded-md border border-slate-200/70 dark:border-slate-700/70 px-2 py-0.5">
-                      <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                    <div className="inline-flex items-center bg-slate-50 dark:bg-white/[0.04] rounded-md border border-slate-200/70 dark:border-white/[0.08] px-2 py-0.5">
+                      <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-zinc-300 uppercase tracking-wider">
                         {sub.folioNumber ? `FOL: ${sub.folioNumber}` : 'FOL: NEW'}
                       </span>
                       {sub.folioNumber && <CopyBtn text={sub.folioNumber} />}
@@ -187,9 +187,9 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
                     </span>
 
                     {sub.rtaReference && (
-                      <div className="inline-flex items-center bg-slate-50 dark:bg-[#1C2230] border border-slate-200/70 dark:border-slate-700/70 rounded-md px-2 py-0.5">
-                        <span className="text-[10px] font-mono font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-0.5">
-                          <Hash size={9} className="text-slate-400" /> {sub.rtaReference}
+                      <div className="inline-flex items-center bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] rounded-md px-2 py-0.5">
+                        <span className="text-[10px] font-mono font-medium text-slate-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-0.5">
+                          <Hash size={9} className="text-slate-400 dark:text-zinc-500" /> {sub.rtaReference}
                         </span>
                         <CopyBtn text={sub.rtaReference} />
                       </div>
@@ -220,7 +220,7 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
                   {(sub.attachments?.length > 0 || sub.internalNotes) && (
                     <div className="flex items-center gap-1.5 pb-0.5">
                       {sub.attachments?.length > 0 && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#1C2230] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-slate-700/70" title={`${sub.attachments.length} Document(s) attached`}>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-white/[0.04] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-white/[0.08]" title={`${sub.attachments.length} Document(s) attached`}>
                           <Paperclip size={10} className="text-sky-500 dark:text-sky-400" />
                           <span>{sub.attachments.length}</span>
                         </span>
@@ -238,22 +238,22 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
                   {sub.metadata && Object.keys(sub.metadata).length > 0 ? (
                     <div className="flex flex-col gap-1">
                       {Object.entries(sub.metadata).slice(0, 2).map(([k, v]) => (
-                        <div key={k} className="inline-flex items-center justify-between text-[10px] font-medium bg-slate-50 dark:bg-[#1C2230] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-slate-700/70 gap-1.5">
-                          <span className="text-slate-400 dark:text-slate-500 shrink-0 truncate max-w-16 uppercase">{k}:</span>
+                        <div key={k} className="inline-flex items-center justify-between text-[10px] font-medium bg-slate-50 dark:bg-white/[0.04] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-white/[0.08] gap-1.5">
+                          <span className="text-slate-400 dark:text-zinc-500 shrink-0 truncate max-w-16 uppercase">{k}:</span>
                           <div className="flex items-center gap-1 min-w-0 justify-end">
-                            <span className="font-mono text-slate-700 dark:text-slate-200 truncate">{String(v)}</span>
+                            <span className="font-mono text-slate-700 dark:text-zinc-200 truncate">{String(v)}</span>
                             <CopyBtn text={String(v)} />
                           </div>
                         </div>
                       ))}
                       {Object.keys(sub.metadata).length > 2 && (
-                        <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 pl-1">
+                        <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500 pl-1">
                           +{Object.keys(sub.metadata).length - 2} more
                         </span>
                       )}
                     </div>
                   ) : (
-                    <span className="text-xs text-slate-400 dark:text-slate-600">—</span>
+                    <span className="text-xs text-slate-400 dark:text-zinc-600">—</span>
                   )}
                 </div>
               </td>
@@ -267,7 +267,7 @@ const DesktopTable = ({ data, sortConfig, onSort, onRowClick }) => {
                     </span>
                     <ArrowRight
                       size={14}
-                      className="text-slate-300 dark:text-slate-600 group-hover:text-sky-500 dark:group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all duration-200 shrink-0"
+                      className="text-slate-300 dark:text-zinc-600 group-hover:text-sky-500 dark:group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all duration-200 shrink-0"
                     />
                   </div>
 

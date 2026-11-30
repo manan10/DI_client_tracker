@@ -243,10 +243,10 @@ const BrokerageAuditor = () => {
             <Landmark className="w-6 h-6 text-amber-600" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-zinc-100">
               Brokerage Revenue Auditor
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-slate-500 dark:text-zinc-400">
               Cross-reference AMC payout sheets against your master folio list
               to track unpaid commissions.
             </p>
@@ -255,7 +255,7 @@ const BrokerageAuditor = () => {
         {(camsFile || brokerageFile || stats) && (
           <button
             onClick={resetTool}
-            className="flex items-center space-x-1 text-slate-500 hover:text-rose-500 transition-colors"
+            className="flex items-center space-x-1 text-slate-500 dark:text-zinc-400 hover:text-rose-500 transition-colors"
           >
             <XCircle className="w-5 h-5" />
             <span className="text-sm font-medium">Reset Auditor</span>
@@ -264,8 +264,8 @@ const BrokerageAuditor = () => {
       </div>
 
       {/* Target AMC Input */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm border-l-4 border-l-amber-500">
-        <label className="block text-sm font-semibold text-slate-900 dark:text-white mb-2 items-center space-x-2">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-xl p-6 shadow-sm border-l-4 border-l-amber-500">
+        <label className="block text-sm font-semibold text-slate-900 dark:text-zinc-100 mb-2 items-center space-x-2">
           <KeySquare className="w-4 h-4 text-amber-500" />
           <span>Target Master Sheet Name (e.g. NIPPON, HDFC)</span>
         </label>
@@ -274,7 +274,7 @@ const BrokerageAuditor = () => {
           value={amcSheetName}
           onChange={(e) => setAmcSheetName(e.target.value)}
           placeholder="Sheet name inside the Master File..."
-          className="w-full md:w-1/2 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none dark:text-white"
+          className="w-full md:w-1/2 p-3 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-500"
         />
       </div>
 
@@ -282,7 +282,7 @@ const BrokerageAuditor = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* CAMS Upload */}
         <div
-          className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${camsFile ? "border-amber-500 bg-amber-50 dark:bg-amber-900/10" : "border-slate-300 dark:border-slate-700 hover:border-amber-400"}`}
+          className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${camsFile ? "border-amber-500 bg-amber-50 dark:border-amber-400/35 dark:bg-amber-400/[0.08]" : "border-slate-300 dark:border-white/[0.11] dark:bg-[#111114] hover:border-amber-400 dark:hover:border-white/[0.22]"}`}
         >
           <input
             type="file"
@@ -294,13 +294,13 @@ const BrokerageAuditor = () => {
             {camsFile ? (
               <CheckCircle2 className="w-10 h-10 text-amber-500" />
             ) : (
-              <Upload className="w-10 h-10 text-slate-400" />
+              <Upload className="w-10 h-10 text-slate-400 dark:text-zinc-500" />
             )}
             <div>
-              <h3 className="font-semibold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-zinc-100">
                 CAMS/KARVY Master List
               </h3>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
                 {camsFile ? camsFile.name : "Upload Master Source of Truth"}
               </p>
             </div>
@@ -309,7 +309,7 @@ const BrokerageAuditor = () => {
 
         {/* Brokerage List Upload */}
         <div
-          className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${brokerageFile ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/10" : "border-slate-300 dark:border-slate-700 hover:border-emerald-400"}`}
+          className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors ${brokerageFile ? "border-emerald-500 bg-emerald-50 dark:border-emerald-400/35 dark:bg-emerald-400/[0.08]" : "border-slate-300 dark:border-white/[0.11] dark:bg-[#111114] hover:border-emerald-400 dark:hover:border-white/[0.22]"}`}
         >
           <input
             type="file"
@@ -323,13 +323,13 @@ const BrokerageAuditor = () => {
             {brokerageFile ? (
               <Files className="w-10 h-10 text-emerald-500" />
             ) : (
-              <FileSpreadsheet className="w-10 h-10 text-slate-400" />
+              <FileSpreadsheet className="w-10 h-10 text-slate-400 dark:text-zinc-500" />
             )}
             <div>
-              <h3 className="font-semibold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-zinc-100">
                 Brokerage Payout List
               </h3>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
                 {brokerageFile
                   ? brokerageFile.name
                   : "Upload list with Folios & Amounts"}
@@ -340,8 +340,8 @@ const BrokerageAuditor = () => {
       </div>
 
       {/* Run Button Layout */}
-      <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div className="flex items-center space-x-2 text-sm text-slate-500">
+      <div className="bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="flex items-center space-x-2 text-sm text-slate-500 dark:text-zinc-400">
           <Activity className="w-4 h-4 text-amber-500" />
           <span>
             Groups multiple scheme payouts by Folio and checks against your
@@ -353,7 +353,7 @@ const BrokerageAuditor = () => {
           disabled={
             !camsFile || !brokerageFile || !amcSheetName.trim() || loading
           }
-          className="flex items-center space-x-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-2.5 rounded-lg font-medium hover:bg-slate-800 dark:hover:bg-slate-100 disabled:opacity-50 transition-all justify-center w-full sm:w-auto"
+          className="flex items-center space-x-2 bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-950 px-6 py-2.5 rounded-lg font-medium hover:bg-slate-800 dark:hover:bg-white disabled:opacity-50 transition-all justify-center w-full sm:w-auto"
         >
           {loading ? (
             <>
@@ -373,48 +373,48 @@ const BrokerageAuditor = () => {
       {stats && (
         <div className="mt-8 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between border-t-4 border-t-amber-500">
+            <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-xl p-5 flex flex-col justify-between border-t-4 border-t-amber-500">
               <div>
-                <h3 className="text-xs font-bold uppercase text-slate-500 mb-4">
+                <h3 className="text-xs font-bold uppercase text-slate-500 dark:text-zinc-400 mb-4">
                   Master Data Evaluated
                 </h3>
-                <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg text-sm flex justify-between items-center">
+                <div className="bg-slate-50 dark:bg-[#111114] border border-transparent dark:border-white/[0.08] p-3 rounded-lg text-sm flex justify-between items-center">
                   <div>
-                    <p className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-xs">
+                    <p className="font-medium text-slate-700 dark:text-zinc-300 truncate max-w-xs">
                       {stats.cams.fileName}
                     </p>
                     <p className="text-xs text-amber-500 font-semibold mt-1">
                       Sheet: {stats.cams.sheetTargeted}
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-amber-600 bg-amber-50 dark:bg-amber-500/10 px-2.5 py-1 rounded">
+                  <span className="text-xs font-bold text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-300 px-2.5 py-1 rounded">
                     → {stats.cams.uniqueFolios} Expected Folios
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 border-t-4 border-t-emerald-500">
-              <h3 className="text-xs font-bold uppercase text-slate-500 mb-4">
+            <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-xl p-5 border-t-4 border-t-emerald-500">
+              <h3 className="text-xs font-bold uppercase text-slate-500 dark:text-zinc-400 mb-4">
                 Brokerage Yield Matrix
               </h3>
               <div className="space-y-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-500">
+                  <span className="text-slate-500 dark:text-zinc-400">
                     Raw Transactions Merged
                   </span>
-                  <span className="font-medium text-slate-900 dark:text-white">
+                  <span className="font-medium text-slate-900 dark:text-zinc-100">
                     {stats.brokerage.totalTransactionsParsed} rows
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-500">Unique Earning Folios</span>
-                  <span className="font-medium text-slate-900 dark:text-white">
+                  <span className="text-slate-500 dark:text-zinc-400">Unique Earning Folios</span>
+                  <span className="font-medium text-slate-900 dark:text-zinc-100">
                     {stats.brokerage.uniqueEarningFolios} folios
                   </span>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between text-sm">
-                  <span className="font-bold text-slate-700 dark:text-slate-300">
+                <div className="mt-4 pt-3 border-t border-slate-200 dark:border-white/[0.08] flex justify-between text-sm">
+                  <span className="font-bold text-slate-700 dark:text-zinc-300">
                     Total Tracked Brokerage
                   </span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400 text-lg">
@@ -426,15 +426,15 @@ const BrokerageAuditor = () => {
           </div>
 
           {/* Interactive Table View */}
-          <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
-            <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 p-2 gap-2">
-              <div className="flex bg-slate-200/60 dark:bg-slate-900 rounded-lg p-1 space-x-1">
+          <div className="border border-slate-200 dark:border-white/[0.11] rounded-xl overflow-hidden bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
+            <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center bg-slate-50 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] p-2 gap-2">
+              <div className="flex bg-slate-200/60 dark:bg-[#09090B] rounded-lg p-1 space-x-1">
                 <button
                   onClick={() => {
                     setActiveTab("unpaid");
                     setSearchTerm("");
                   }}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-md font-medium text-xs transition-all ${activeTab === "unpaid" ? "bg-white dark:bg-slate-800 shadow text-rose-600 dark:text-rose-400" : "text-slate-500 hover:text-slate-700"}`}
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-md font-medium text-xs transition-all ${activeTab === "unpaid" ? "bg-white dark:bg-[#16161A] shadow text-rose-600 dark:text-rose-400" : "text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-zinc-100"}`}
                 >
                   <XSquare className="w-3.5 h-3.5" />
                   <span>Unpaid Folios ({unpaidData.length})</span>
@@ -444,7 +444,7 @@ const BrokerageAuditor = () => {
                     setActiveTab("paid");
                     setSearchTerm("");
                   }}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-md font-medium text-xs transition-all ${activeTab === "paid" ? "bg-white dark:bg-slate-800 shadow text-emerald-600 dark:text-emerald-400" : "text-slate-500 hover:text-slate-700"}`}
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-md font-medium text-xs transition-all ${activeTab === "paid" ? "bg-white dark:bg-[#16161A] shadow text-emerald-600 dark:text-emerald-400" : "text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-zinc-100"}`}
                 >
                   <CheckSquare className="w-3.5 h-3.5" />
                   <span>Paid Folios ({paidData.length})</span>
@@ -453,19 +453,19 @@ const BrokerageAuditor = () => {
 
               <div className="flex items-center space-x-2">
                 <div className="relative flex-1 lg:max-w-xs">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search folio, name..."
-                    className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-amber-500 dark:text-white"
+                    className="w-full pl-9 pr-4 py-2 bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-amber-500 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   />
                 </div>
                 {activeTab === "unpaid" && unpaidData.length > 0 && (
                   <button
                     onClick={exportUnpaidFolios}
-                    className="flex items-center space-x-2 px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 rounded-lg text-xs font-semibold shadow-sm transition-all whitespace-nowrap"
+                    className="flex items-center space-x-2 px-4 py-2 bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 rounded-lg text-xs font-semibold shadow-sm transition-all whitespace-nowrap"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Export Unpaid</span>
@@ -478,11 +478,11 @@ const BrokerageAuditor = () => {
             {processedTableData.length > 0 ? (
               <div className="overflow-x-auto max-h-112.5">
                 <table className="w-full text-sm text-left">
-                  <thead className="text-xs text-slate-500 bg-slate-100 dark:bg-slate-800 dark:text-slate-400 sticky top-0 shadow-sm z-10">
+                  <thead className="text-xs text-slate-500 bg-slate-100 dark:bg-[#111114] dark:text-zinc-400 sticky top-0 shadow-sm z-10 border-b border-slate-200 dark:border-white/[0.08]">
                     <tr>
                       <th
                         onClick={() => requestSort("folio")}
-                        className="px-6 py-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                        className="px-6 py-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="flex items-center">
                           Folio No. {renderSortIcon("folio")}
@@ -490,7 +490,7 @@ const BrokerageAuditor = () => {
                       </th>
                       <th
                         onClick={() => requestSort("name")}
-                        className="px-6 py-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                        className="px-6 py-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="flex items-center">
                           Client Name {renderSortIcon("name")}
@@ -498,7 +498,7 @@ const BrokerageAuditor = () => {
                       </th>
                       <th
                         onClick={() => requestSort("pan")}
-                        className="px-6 py-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                        className="px-6 py-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="flex items-center">
                           PAN {renderSortIcon("pan")}
@@ -506,7 +506,7 @@ const BrokerageAuditor = () => {
                       </th>
                       <th
                         onClick={() => requestSort("brokerageAmount")}
-                        className="px-6 py-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                        className="px-6 py-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="flex items-center justify-end">
                           Brokerage Earned {renderSortIcon("brokerageAmount")}
@@ -514,19 +514,19 @@ const BrokerageAuditor = () => {
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                     {processedTableData.map((row, rowIndex) => (
                       <tr
                         key={rowIndex}
-                        className="bg-white dark:bg-slate-900 border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                        className="bg-white dark:bg-transparent hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors"
                       >
-                        <td className="px-6 py-3.5 whitespace-nowrap font-bold text-slate-900 dark:text-white">
+                        <td className="px-6 py-3.5 whitespace-nowrap font-bold text-slate-900 dark:text-zinc-100">
                           {row.folio}
                         </td>
-                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-700 dark:text-slate-300">
+                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-700 dark:text-zinc-300">
                           {row.name}
                         </td>
-                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-700 dark:text-slate-300 tracking-wider uppercase font-mono text-xs">
+                        <td className="px-6 py-3.5 whitespace-nowrap text-slate-700 dark:text-zinc-300 tracking-wider uppercase font-mono text-xs">
                           {row.pan}
                         </td>
                         <td className="px-6 py-3.5 whitespace-nowrap text-right font-mono font-medium">

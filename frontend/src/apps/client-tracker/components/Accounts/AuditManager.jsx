@@ -389,7 +389,7 @@ const AuditManager = () => {
                 type="button"
                 onClick={refreshData}
                 disabled={syncState.isSyncing}
-                className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B26] text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-300 hover:border-sky-500/40 transition-colors disabled:opacity-40 cursor-pointer"
+                className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-300 hover:border-sky-500/40 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors disabled:opacity-40 cursor-pointer"
               >
                 <RefreshCw
                   size={13}
@@ -426,14 +426,14 @@ const AuditManager = () => {
         {/* WORKSPACE CONTENT GRID */}
         <div className="flex flex-col lg:flex-row gap-6 min-w-0">
           {/* MOBILE BRIDGE ENTITIES STRIP */}
-          <div className="lg:hidden w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-4 flex flex-col gap-3 shrink-0">
+          <div className="lg:hidden w-full bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-4 flex flex-col gap-3 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CloudSync
                   size={15}
                   className="text-sky-600 dark:text-sky-400"
                 />
-                <h2 className="sora-font text-xs font-bold text-slate-900 dark:text-white">
+                <h2 className="sora-font text-xs font-bold text-slate-900 dark:text-zinc-100">
                   Open Tally Companies
                 </h2>
               </div>
@@ -452,21 +452,21 @@ const AuditManager = () => {
                 activeFirms.map((firm, idx) => (
                   <div
                     key={idx}
-                    className="p-3 bg-slate-50/70 dark:bg-[#131720] border border-slate-200/80 dark:border-slate-800 rounded-md flex items-center justify-between gap-2 overflow-hidden"
+                    className="p-3 bg-slate-50/70 dark:bg-[#111114] border border-slate-200/80 dark:border-white/[0.08] rounded-md flex items-center justify-between gap-2 overflow-hidden"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <Building2
                         size={14}
                         className="text-sky-600 dark:text-sky-400 shrink-0"
                       />
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
                         {firm}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleSync(firm)}
-                      className="p-1.5 rounded bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-300 transition-colors shrink-0 cursor-pointer"
+                      className="p-1.5 rounded bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors shrink-0 cursor-pointer"
                       title={`Sync ${firm}`}
                     >
                       <RefreshCw size={12} />
@@ -474,8 +474,8 @@ const AuditManager = () => {
                   </div>
                 ))
               ) : (
-                <div className="col-span-full py-4 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-md">
-                  <p className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                <div className="col-span-full py-4 text-center border border-dashed border-slate-200 dark:border-white/[0.08] rounded-md">
+                  <p className="text-xs font-medium text-slate-400 dark:text-zinc-500">
                     No open companies detected in Tally
                   </p>
                 </div>
@@ -485,13 +485,13 @@ const AuditManager = () => {
 
           {/* DESKTOP SIDEBAR */}
           <aside className="w-80 shrink-0 hidden lg:flex flex-col gap-4">
-            <div className="p-4 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="p-4 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] pb-3">
                 <div className="space-y-0.5">
                   <span className="text-[10px] font-mono font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-wider block">
                     Tally Bridge
                   </span>
-                  <h2 className="sora-font text-xs font-bold text-slate-900 dark:text-white">
+                  <h2 className="sora-font text-xs font-bold text-slate-900 dark:text-zinc-100">
                     Open Companies
                   </h2>
                 </div>
@@ -510,7 +510,7 @@ const AuditManager = () => {
                   activeFirms.map((firm, idx) => (
                     <div
                       key={idx}
-                      className="group p-3 bg-slate-50/70 dark:bg-[#131720] border border-slate-200/80 dark:border-slate-800 rounded-md hover:border-sky-500/40 transition-colors space-y-2"
+                      className="group p-3 bg-slate-50/70 dark:bg-[#111114] border border-slate-200/80 dark:border-white/[0.08] rounded-md hover:border-sky-500/40 dark:hover:border-white/[0.18] transition-colors space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5 min-w-0">
@@ -518,7 +518,7 @@ const AuditManager = () => {
                             size={14}
                             className="text-sky-600 dark:text-sky-400 shrink-0"
                           />
-                          <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/25 text-[10px] font-mono font-semibold uppercase">
+                          <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/35 text-[10px] font-mono font-semibold uppercase">
                             Live
                           </span>
                         </div>
@@ -526,28 +526,28 @@ const AuditManager = () => {
                         <button
                           type="button"
                           onClick={() => handleSync(firm)}
-                          className="p-1.5 rounded bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
+                          className="p-1.5 rounded bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-500 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
                           title={`Sync ${firm} Ledgers`}
                         >
                           <RefreshCw size={11} />
                         </button>
                       </div>
-                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      <p className="text-xs font-bold text-slate-900 dark:text-zinc-100 truncate">
                         {firm}
                       </p>
-                      <div className="h-px bg-slate-200/60 dark:bg-slate-800 w-full" />
-                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <div className="h-px bg-slate-200/60 dark:bg-white/[0.08] w-full" />
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
                         Connected to Tally
                       </p>
                     </div>
                   ))
                 ) : (
-                  <div className="py-8 px-4 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-md">
+                  <div className="py-8 px-4 text-center border border-dashed border-slate-200 dark:border-white/[0.08] rounded-md">
                     <WifiOff
                       size={20}
                       className="mx-auto mb-2 text-slate-400 opacity-60"
                     />
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
                       Bridge offline — open Tally to connect
                     </p>
                   </div>
@@ -555,17 +555,17 @@ const AuditManager = () => {
               </div>
             </div>
 
-            <div className="p-4 bg-white dark:bg-[#161B26] rounded-lg space-y-2 border border-slate-200 dark:border-slate-800/80">
+            <div className="p-4 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg space-y-2 border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
               <div className="flex items-center gap-2">
                 <ShieldCheck
                   size={15}
                   className="text-sky-600 dark:text-sky-400"
                 />
-                <span className="sora-font text-xs font-bold text-slate-900 dark:text-white">
+                <span className="sora-font text-xs font-bold text-slate-900 dark:text-zinc-100">
                   Sync Checklist
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
                 Sync Tally master ledgers before mapping bank statements so new party accounts are matched automatically.
               </p>
             </div>
@@ -573,15 +573,15 @@ const AuditManager = () => {
 
           {/* MAIN BATCH WORKBENCH */}
           <section className="flex-1 flex flex-col min-w-0 space-y-4">
-            <div className="p-3 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex p-1 bg-slate-100 dark:bg-[#131720] rounded-md w-full sm:w-auto border border-slate-200/70 dark:border-slate-800">
+            <div className="p-3 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex p-1 bg-slate-100 dark:bg-[#09090B] rounded-md w-full sm:w-auto border border-slate-200/70 dark:border-white/[0.08]">
                 <button
                   type="button"
                   onClick={() => setActiveTab("current")}
                   className={`flex-1 sm:flex-none text-center px-4 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "current"
-                      ? "bg-white dark:bg-[#1C2230] text-sky-600 dark:text-sky-300 shadow-2xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 shadow-2xs"
+                      : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                   }`}
                 >
                   In Progress (
@@ -592,8 +592,8 @@ const AuditManager = () => {
                   onClick={() => setActiveTab("history")}
                   className={`flex-1 sm:flex-none text-center px-4 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "history"
-                      ? "bg-white dark:bg-[#1C2230] text-sky-600 dark:text-sky-300 shadow-2xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 shadow-2xs"
+                      : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                   }`}
                 >
                   Completed (
@@ -602,10 +602,10 @@ const AuditManager = () => {
               </div>
 
               <div className="flex items-center justify-between sm:justify-end gap-2 px-1 text-right">
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-slate-500 dark:text-zinc-400">
                   Last Ledger Sync:
                 </span>
-                <span className="text-xs font-mono font-semibold text-slate-800 dark:text-slate-200">
+                <span className="text-xs font-mono font-semibold text-slate-800 dark:text-zinc-200">
                   {lastGlobalSync}
                 </span>
               </div>
@@ -613,10 +613,10 @@ const AuditManager = () => {
 
             {displayAudits.length > 0 ? (
               <>
-                <div className="hidden lg:block w-full overflow-hidden bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg">
+                <div className="hidden lg:block w-full overflow-hidden bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg">
                   <table className="w-full text-left border-collapse table-fixed">
                     <thead>
-                      <tr className="bg-slate-50/90 dark:bg-[#1C2230] border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      <tr className="bg-slate-50/90 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
                         <th className="px-5 py-3.5 w-1/2">Company & Period</th>
                         <th className="px-5 py-3.5 text-center w-1/4">
                           Current Stage
@@ -626,7 +626,7 @@ const AuditManager = () => {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                    <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
                       {displayAudits.map((audit) => (
                         <AuditTableRow
                           key={audit._id}
@@ -681,16 +681,16 @@ const AuditManager = () => {
                 </div>
               </>
             ) : (
-              <div className="h-56 flex flex-col items-center justify-center border border-dashed border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-[#161B26] text-slate-400">
+              <div className="h-56 flex flex-col items-center justify-center border border-dashed border-slate-200 dark:border-white/[0.11] rounded-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] text-slate-400">
                 <Inbox
                   size={32}
                   strokeWidth={1.6}
                   className="mb-2 opacity-60"
                 />
-                <p className="sora-font text-xs font-bold text-slate-700 dark:text-slate-200">
+                <p className="sora-font text-xs font-bold text-slate-700 dark:text-zinc-100">
                   No Batches Here
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
                   Click Start New Batch above to begin reconciling statements.
                 </p>
               </div>
@@ -701,14 +701,14 @@ const AuditManager = () => {
         {/* SYNC MODAL OVERLAY */}
         {syncState.isOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
-            <div className="w-full max-w-lg bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg p-6 md:p-7 shadow-2xl space-y-5 text-center">
+            <div className="w-full max-w-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg p-6 md:p-7 shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] space-y-5 text-center">
               <div className="relative inline-flex mx-auto">
                 {syncState.isComplete ? (
                   <div className="w-12 h-12 rounded-lg bg-sky-600 flex items-center justify-center text-white animate-in zoom-in">
                     <Check size={24} strokeWidth={2.5} />
                   </div>
                 ) : (
-                  <div className="w-12 h-12 rounded-lg bg-sky-50 dark:bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-500/20">
+                  <div className="w-12 h-12 rounded-lg bg-sky-50 dark:bg-sky-400/[0.08] flex items-center justify-center text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-400/35">
                     <RefreshCw
                       className="animate-spin"
                       size={24}
@@ -719,7 +719,7 @@ const AuditManager = () => {
               </div>
 
               <div className="space-y-1">
-                <h3 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                <h3 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100">
                   {syncState.isComplete
                     ? "Ledger Sync Complete"
                     : "Syncing Tally Ledgers"}
@@ -731,18 +731,18 @@ const AuditManager = () => {
                 </p>
               </div>
 
-              <div className="w-full h-2 bg-slate-100 dark:bg-[#131720] rounded-md overflow-hidden">
+              <div className="w-full h-2 bg-slate-100 dark:bg-[#09090B] rounded-md overflow-hidden">
                 <div
                   className="h-full bg-sky-600 transition-all duration-500 ease-out"
                   style={{ width: `${syncState.progress}%` }}
                 />
               </div>
 
-              <div className="max-h-36 overflow-y-auto space-y-1.5 p-3 rounded-md bg-slate-50 dark:bg-[#131720] border border-slate-200/80 dark:border-slate-800 text-left custom-scroll">
+              <div className="max-h-36 overflow-y-auto space-y-1.5 p-3 rounded-md bg-slate-50 dark:bg-[#09090B] border border-slate-200/80 dark:border-white/[0.08] text-left custom-scroll">
                 {syncState.logs.map((log, i) => (
                   <p
                     key={i}
-                    className="text-xs font-mono text-slate-600 dark:text-slate-300 leading-snug"
+                    className="text-xs font-mono text-slate-600 dark:text-zinc-300 leading-snug"
                   >
                     • {log}
                   </p>
@@ -765,7 +765,7 @@ const AuditManager = () => {
                 className={`w-full py-2.5 rounded-lg font-semibold text-xs tracking-wide transition-colors ${
                   syncState.isComplete
                     ? "bg-sky-600 hover:bg-sky-500 text-white cursor-pointer"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                    : "bg-slate-100 dark:bg-[#16161A] text-slate-400 dark:text-zinc-500 cursor-not-allowed"
                 }`}
               >
                 {syncState.isComplete ? "Done" : "Syncing..."}
@@ -777,16 +777,16 @@ const AuditManager = () => {
         {/* CUSTOM DELETE CONFIRMATION MODAL */}
         {auditToDelete && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg p-6 max-w-sm w-full shadow-2xl animate-in zoom-in-95 space-y-4">
+            <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg p-6 max-w-sm w-full shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] animate-in zoom-in-95 space-y-4">
               <div className="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-500/10 flex items-center justify-center border border-rose-200/80 dark:border-rose-500/25 text-rose-600 dark:text-rose-400">
                 <AlertTriangle size={18} strokeWidth={2.2} />
               </div>
 
               <div className="space-y-1">
-                <h3 className="sora-font text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="sora-font text-base font-bold text-slate-900 dark:text-zinc-100">
                   Delete Batch
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
                   Are you sure you want to delete this batch? All uploaded statement entries for this month will be removed.
                 </p>
               </div>
@@ -795,7 +795,7 @@ const AuditManager = () => {
                 <button
                   type="button"
                   onClick={() => setAuditToDelete(null)}
-                  className="flex-1 py-2.5 px-4 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-[#1C2230] hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="flex-1 py-2.5 px-4 rounded-lg text-xs font-semibold text-slate-700 dark:text-zinc-300 bg-slate-100 dark:bg-[#16161A] dark:border dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-slate-200/70 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -870,8 +870,8 @@ const AuditTableRow = ({ audit, onAction, onDelete, isOnline }) => {
         onClick={() => setIsExpanded(!isExpanded)}
         className={`group transition-colors cursor-pointer ${
           isExpanded
-            ? "bg-sky-50/40 dark:bg-sky-500/[0.04]"
-            : "hover:bg-slate-50/80 dark:hover:bg-white/[0.02]"
+            ? "bg-sky-50/40 dark:bg-sky-400/[0.06]"
+            : "hover:bg-slate-50/80 dark:hover:bg-white/[0.04]"
         }`}
       >
         <td className="px-5 py-3.5">
@@ -882,7 +882,7 @@ const AuditTableRow = ({ audit, onAction, onDelete, isOnline }) => {
                 e.stopPropagation();
                 setIsExpanded(!isExpanded);
               }}
-              className="p-1 rounded bg-slate-100 dark:bg-[#1C2230] text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
+              className="p-1 rounded bg-slate-100 dark:bg-[#16161A] dark:border dark:border-white/[0.09] text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 transition-colors shrink-0"
             >
               {isExpanded ? (
                 <ChevronDown size={14} />
@@ -896,12 +896,12 @@ const AuditTableRow = ({ audit, onAction, onDelete, isOnline }) => {
               }`}
             />
             <div className="min-w-0">
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+              <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 truncate">
                 {audit?.tallyCompanyName ||
                   audit?.clientName ||
                   "Client Accounts"}
               </h3>
-              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 truncate">
                 Period: {audit?.month || 1}/{audit?.year || 2026} •{" "}
                 {bankSummaries.length} Bank Account(s)
               </p>
@@ -926,7 +926,7 @@ const AuditTableRow = ({ audit, onAction, onDelete, isOnline }) => {
                 onDelete();
               }}
               title="Delete Batch"
-              className="p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors cursor-pointer"
+              className="p-2 rounded-md border border-slate-200 dark:border-white/[0.09] dark:bg-[#16161A] text-slate-400 dark:text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors cursor-pointer"
             >
               <Trash2 size={14} />
             </button>
@@ -941,8 +941,8 @@ const AuditTableRow = ({ audit, onAction, onDelete, isOnline }) => {
                 isDraft
                   ? isOnline
                     ? "bg-sky-600 hover:bg-sky-500 text-white"
-                    : "bg-slate-100 dark:bg-[#1C2230] text-slate-400 cursor-not-allowed"
-                  : "bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-500/25"
+                    : "bg-slate-100 dark:bg-[#16161A] text-slate-400 dark:text-zinc-500 cursor-not-allowed"
+                  : "bg-sky-50 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-400/35"
               }`}
             >
               {isDraft ? (
@@ -968,14 +968,14 @@ const AuditTableRow = ({ audit, onAction, onDelete, isOnline }) => {
         <tr>
           <td
             colSpan="3"
-            className="p-0 bg-slate-50/70 dark:bg-[#131720] border-t border-b border-slate-200/80 dark:border-slate-800"
+            className="p-0 bg-slate-50/70 dark:bg-[#09090B] border-t border-b border-slate-200/80 dark:border-white/[0.08]"
           >
             <div className="p-4 animate-in fade-in duration-200">
               {bankSummaries.length > 0 ? (
-                <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-[#161B26]">
+                <div className="border border-slate-200 dark:border-white/[0.11] rounded-lg overflow-hidden bg-white dark:bg-[#111114]">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-slate-50/90 dark:bg-[#1C2230] border-b border-slate-200 dark:border-slate-800 text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      <tr className="bg-slate-50/90 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] text-[10px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
                         <th className="px-3.5 py-2.5">Bank Account</th>
                         <th className="px-3.5 py-2.5 text-right">Receipts</th>
                         <th className="px-3.5 py-2.5 text-right">Sales</th>
@@ -988,22 +988,22 @@ const AuditTableRow = ({ audit, onAction, onDelete, isOnline }) => {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                    <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
                       {bankSummaries.map((bank, i) => (
                         <tr
                           key={i}
-                          className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors"
+                          className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors"
                         >
-                          <td className="px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                          <td className="px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-zinc-100">
                             {bank.tallyLedgerName}
                           </td>
-                          <td className="px-3.5 py-2 text-right text-xs font-mono font-medium text-slate-600 dark:text-slate-400">
+                          <td className="px-3.5 py-2 text-right text-xs font-mono font-medium text-slate-600 dark:text-zinc-400">
                             {bank.receiptCount || 0}
                           </td>
                           <td className="px-3.5 py-2 text-right text-xs font-mono font-medium text-cyan-700 dark:text-cyan-300">
                             {bank.salesCount || 0}
                           </td>
-                          <td className="px-3.5 py-2 text-right text-xs font-mono font-medium text-slate-600 dark:text-slate-400">
+                          <td className="px-3.5 py-2 text-right text-xs font-mono font-medium text-slate-600 dark:text-zinc-400">
                             {bank.paymentCount || 0}
                           </td>
                           <td className="px-3.5 py-2 text-right text-xs font-mono font-bold text-sky-600 dark:text-sky-300">
@@ -1016,17 +1016,17 @@ const AuditTableRow = ({ audit, onAction, onDelete, isOnline }) => {
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="bg-slate-50/90 dark:bg-[#1C2230] border-t border-slate-200 dark:border-slate-800 font-bold">
-                        <td className="px-3.5 py-2 text-[11px] uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                      <tr className="bg-slate-50/90 dark:bg-white/[0.025] border-t border-slate-200 dark:border-white/[0.08] font-bold">
+                        <td className="px-3.5 py-2 text-[11px] uppercase tracking-wider text-slate-800 dark:text-zinc-200">
                           Grand Total
                         </td>
-                        <td className="px-3.5 py-2 text-right text-xs font-mono font-bold text-slate-900 dark:text-white">
+                        <td className="px-3.5 py-2 text-right text-xs font-mono font-bold text-slate-900 dark:text-zinc-100">
                           {audit?.summary?.receiptCount || 0}
                         </td>
                         <td className="px-3.5 py-2 text-right text-xs font-mono font-bold text-cyan-700 dark:text-cyan-300">
                           {audit?.summary?.salesCount || 0}
                         </td>
-                        <td className="px-3.5 py-2 text-right text-xs font-mono font-bold text-slate-900 dark:text-white">
+                        <td className="px-3.5 py-2 text-right text-xs font-mono font-bold text-slate-900 dark:text-zinc-100">
                           {audit?.summary?.paymentCount || 0}
                         </td>
                         <td className="px-3.5 py-2 text-right text-xs font-mono font-bold text-sky-600 dark:text-sky-300">
@@ -1040,8 +1040,8 @@ const AuditTableRow = ({ audit, onAction, onDelete, isOnline }) => {
                   </table>
                 </div>
               ) : (
-                <div className="w-full p-4 border border-dashed border-slate-200 dark:border-slate-800 rounded-lg text-center">
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="w-full p-4 border border-dashed border-slate-200 dark:border-white/[0.08] rounded-lg text-center">
+                  <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
                     No bank statements uploaded in this batch yet
                   </p>
                 </div>
@@ -1090,7 +1090,7 @@ const AuditMobileCard = ({ audit, onAction, onDelete, isOnline }) => {
   const stage = getStageDisplay();
 
   return (
-    <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-4 space-y-3">
+    <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-1.5">
@@ -1105,12 +1105,12 @@ const AuditMobileCard = ({ audit, onAction, onDelete, isOnline }) => {
               {stage.label}
             </span>
           </div>
-          <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-white truncate">
+          <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-zinc-100 truncate">
             {audit?.tallyCompanyName ||
               audit?.clientName ||
               "Client Accounts"}
           </h3>
-          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
             Period: {audit?.month || 1}/{audit?.year || 2026} •{" "}
             {bankSummaries.length} Bank Account(s)
           </p>
@@ -1119,7 +1119,7 @@ const AuditMobileCard = ({ audit, onAction, onDelete, isOnline }) => {
         <button
           type="button"
           onClick={onDelete}
-          className="p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors shrink-0 cursor-pointer"
+          className="p-2 rounded-md border border-slate-200 dark:border-white/[0.09] dark:bg-[#16161A] text-slate-400 dark:text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors shrink-0 cursor-pointer"
         >
           <Trash2 size={14} />
         </button>
@@ -1132,8 +1132,8 @@ const AuditMobileCard = ({ audit, onAction, onDelete, isOnline }) => {
           isDraft
             ? isOnline
               ? "bg-sky-600 hover:bg-sky-500 text-white"
-              : "bg-slate-100 dark:bg-[#1C2230] text-slate-400 cursor-not-allowed"
-            : "bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-500/25"
+              : "bg-slate-100 dark:bg-[#16161A] text-slate-400 dark:text-zinc-500 cursor-not-allowed"
+            : "bg-sky-50 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-400/35"
         }`}
       >
         {isDraft ? (
@@ -1152,11 +1152,11 @@ const AuditMobileCard = ({ audit, onAction, onDelete, isOnline }) => {
       </button>
 
       {bankSummaries.length > 0 && (
-        <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
+        <div className="pt-1 border-t border-slate-100 dark:border-white/[0.08]">
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="w-full flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 py-1 cursor-pointer"
+            className="w-full flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-zinc-400 py-1 cursor-pointer"
           >
             <span>Bank Summary ({bankSummaries.length})</span>
             {isExpanded ? (
@@ -1171,17 +1171,17 @@ const AuditMobileCard = ({ audit, onAction, onDelete, isOnline }) => {
               {bankSummaries.map((bank, idx) => (
                 <div
                   key={idx}
-                  className="p-2.5 bg-slate-50 dark:bg-[#131720] rounded-md border border-slate-200/70 dark:border-slate-800 space-y-1.5"
+                  className="p-2.5 bg-slate-50 dark:bg-[#111114] rounded-md border border-slate-200/70 dark:border-white/[0.08] space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
                       {bank.tallyLedgerName}
                     </span>
                     <span className="text-[11px] font-mono text-cyan-700 dark:text-cyan-300 font-semibold">
                       {bank.salesCount || 0} Sales
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-slate-200/60 dark:border-slate-800">
+                  <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-slate-200/60 dark:border-white/[0.08]">
                     <span className="text-sky-600 dark:text-sky-300 font-bold">
                       In: ₹{formatINRValue(bank.totalReceipts)}
                     </span>

@@ -23,27 +23,27 @@ const CustomSelect = ({ label, value, options, onChange, placeholder = "Select..
 
   return (
     <div className="space-y-2 relative" ref={containerRef}>
-      <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">{label}</label>
+      <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block">{label}</label>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full flex items-center justify-between bg-white dark:bg-[#1C2230] border ${isOpen ? 'border-sky-500 ring-2 ring-sky-500/15' : 'border-slate-200 dark:border-slate-700/80'} rounded-lg px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer`}
+        className={`w-full flex items-center justify-between bg-white dark:bg-[#09090B] border ${isOpen ? 'border-sky-500 ring-2 ring-sky-500/15' : 'border-slate-200 dark:border-white/[0.12]'} dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer`}
       >
-        <span className={value ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}>
+        <span className={value ? 'text-slate-900 dark:text-zinc-100' : 'text-slate-400 dark:text-zinc-500'}>
           {options.find(o => o.value === value)?.label || placeholder}
         </span>
-        <ChevronDown size={14} className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-sky-500 dark:text-sky-400' : 'text-slate-400'}`} />
+        <ChevronDown size={14} className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-sky-500 dark:text-sky-400' : 'text-slate-400 dark:text-zinc-500'}`} />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 w-full mt-1.5 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute top-full left-0 w-full mt-1.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           <div className="p-1 max-h-56 overflow-y-auto no-scrollbar">
             {options.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => { onChange(opt.value); setIsOpen(false); }}
-                className={`w-full flex items-center justify-between px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${value === opt.value ? 'bg-sky-600 text-white' : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'}`}
+                className={`w-full flex items-center justify-between px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${value === opt.value ? 'bg-sky-600 text-white' : 'hover:bg-slate-50 dark:hover:bg-white/[0.04] text-slate-700 dark:text-zinc-200'}`}
               >
                 <span>{opt.label}</span>
                 {value === opt.value && <Check size={13} strokeWidth={2.5} />}
@@ -139,19 +139,19 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
       <div className="absolute inset-0 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs transition-opacity" onClick={onClose} />
 
       {/* Main Drawer Frame */}
-      <div className="relative w-full max-w-2xl md:max-w-3xl bg-slate-50 dark:bg-[#131720] h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 ease-out border-l border-slate-200 dark:border-slate-800">
+      <div className="relative w-full max-w-2xl md:max-w-3xl bg-slate-50 dark:bg-[#09090B] h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 ease-out border-l border-slate-200 dark:border-white/[0.11]">
 
         {/* HEADER / TOOLBAR */}
-        <div className="h-16 shrink-0 flex items-center justify-between px-6 md:px-7 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B26]">
+        <div className="h-16 shrink-0 flex items-center justify-between px-6 md:px-7 border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114]">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-sky-50 dark:bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400 border border-sky-200/80 dark:border-sky-500/25">
+            <div className="p-2 rounded-lg bg-sky-50 dark:bg-sky-400/[0.08] flex items-center justify-center text-sky-600 dark:text-sky-400 border border-sky-200/80 dark:border-sky-400/35">
               <Sparkles size={16} />
             </div>
             <span className="text-xs font-mono font-semibold text-sky-600 dark:text-sky-300">
               Ticket #{(task._id || task.id)?.slice(-6).toUpperCase()}
             </span>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+          <button onClick={onClose} className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
             <X size={18} strokeWidth={2.2} />
           </button>
         </div>
@@ -162,17 +162,17 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
           <div className="flex flex-col lg:flex-row min-h-full">
 
             {/* LEFT PRIMARY PANE: Description, Checklist, Comments */}
-            <div className="flex-1 p-6 md:p-8 lg:border-r border-slate-200 dark:border-slate-800 text-left space-y-8 bg-white dark:bg-[#131720]">
+            <div className="flex-1 p-6 md:p-8 lg:border-r border-slate-200 dark:border-white/[0.08] text-left space-y-8 bg-white dark:bg-[#09090B]">
 
               {/* Ticket Title */}
-              <h1 className="sora-font text-xl md:text-2xl font-bold text-slate-900 dark:text-white leading-snug tracking-tight">
+              <h1 className="sora-font text-xl md:text-2xl font-bold text-slate-900 dark:text-zinc-100 leading-snug tracking-tight">
                 {task.title}
               </h1>
 
               {/* EDITABLE DESCRIPTION */}
               <div className="space-y-2.5">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider flex items-center gap-2">
                     <AlignLeft size={13} className="text-sky-500 dark:text-sky-400" /> Description & Directives
                   </h3>
                   {isDescChanged && (
@@ -192,8 +192,8 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
                   placeholder="Add a detailed operational description..."
                   className={`w-full text-xs leading-relaxed transition-colors p-3.5 rounded-lg border outline-none ${
                     isEditingDesc || isDescChanged
-                      ? "bg-white dark:bg-[#1C2230] border-sky-500 text-slate-900 dark:text-white"
-                      : "bg-slate-50 dark:bg-[#161B26] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 cursor-text"
+                      ? "bg-white dark:bg-[#09090B] border-sky-500 text-slate-900 dark:text-zinc-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]"
+                      : "bg-slate-50 dark:bg-[#111114] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.16] text-slate-700 dark:text-zinc-300 cursor-text"
                   }`}
                   rows={4}
                 />
@@ -203,26 +203,26 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
               {task.checklist && task.checklist.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider flex items-center gap-2">
                       <ListTodo size={13} className="text-sky-500 dark:text-sky-400" /> Fulfillment Checklist
                     </h3>
-                    <span className="text-[11px] font-mono font-semibold tabular-nums text-sky-600 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-200/70 dark:border-sky-500/25">
+                    <span className="text-[11px] font-mono font-semibold tabular-nums text-sky-600 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] px-2 py-0.5 rounded-md border border-sky-200/70 dark:border-sky-400/35">
                       {task.checklist?.filter(i => i.isCompleted).length} / {task.checklist?.length} Done
                     </span>
                   </div>
-                  <div className="bg-white dark:bg-[#161B26] rounded-lg border border-slate-200 dark:border-slate-800/80 divide-y divide-slate-100 dark:divide-slate-800/60 overflow-hidden">
+                  <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] divide-y divide-slate-100 dark:divide-white/[0.06] overflow-hidden">
                     {task.checklist?.map((item) => (
                       <div
                         key={item._id}
                         onClick={() => handleToggleChecklist(item._id)}
                         className={`flex items-center gap-3.5 px-4 py-3 cursor-pointer transition-colors ${
-                          item.isCompleted ? 'bg-sky-50/40 dark:bg-sky-500/5' : 'hover:bg-slate-50/80 dark:hover:bg-[#1C2230]/60'
+                          item.isCompleted ? 'bg-sky-50/40 dark:bg-sky-400/[0.06]' : 'hover:bg-slate-50/80 dark:hover:bg-white/[0.04]'
                         }`}
                       >
-                        <div className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${item.isCompleted ? 'bg-sky-600 border-sky-600 text-white' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1C2230]'}`}>
+                        <div className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${item.isCompleted ? 'bg-sky-600 border-sky-600 text-white' : 'border-slate-300 dark:border-white/[0.16] bg-white dark:bg-[#09090B]'}`}>
                           {item.isCompleted && <Check size={12} strokeWidth={3} />}
                         </div>
-                        <span className={`text-xs font-medium ${item.isCompleted ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-800 dark:text-slate-200'}`}>
+                        <span className={`text-xs font-medium ${item.isCompleted ? 'text-slate-400 dark:text-zinc-500 line-through' : 'text-slate-800 dark:text-zinc-200'}`}>
                           {item.text}
                         </span>
                       </div>
@@ -232,8 +232,8 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
               )}
 
               {/* ACTIVITY LEDGER & COMMENTS */}
-              <div className="space-y-5 pt-6 border-t border-slate-200 dark:border-slate-800">
-                <h3 className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Activity Ledger & Updates</h3>
+              <div className="space-y-5 pt-6 border-t border-slate-200 dark:border-white/[0.08]">
+                <h3 className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Activity Ledger & Updates</h3>
 
                 <div className="flex gap-3">
                   <div className="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center text-[11px] font-mono font-semibold shrink-0 uppercase">
@@ -244,7 +244,7 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       placeholder="Log an internal update or client communication note..."
-                      className="w-full bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500 transition-colors resize-none leading-relaxed min-h-20 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                      className="w-full bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg p-3 text-xs text-slate-900 dark:text-zinc-100 outline-none focus:border-sky-500 transition-colors resize-none leading-relaxed min-h-20 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                     />
                     <div className="flex justify-end">
                       <button
@@ -261,18 +261,18 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
                 <div className="space-y-3.5 pb-4">
                   {task.comments?.slice().reverse().map((c, i) => (
                     <div key={i} className="flex gap-3 animate-in fade-in duration-300">
-                      <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1C2230] border border-slate-200/80 dark:border-slate-700/80 text-sky-600 dark:text-sky-300 flex items-center justify-center text-[10px] font-mono font-semibold shrink-0 uppercase">
+                      <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#16161A] border border-slate-200/80 dark:border-white/[0.09] text-sky-600 dark:text-sky-300 flex items-center justify-center text-[10px] font-mono font-semibold shrink-0 uppercase">
                         {c.author?.substring(0, 2) || 'US'}
                       </div>
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="sora-font text-xs font-semibold text-slate-900 dark:text-white">{c.author || 'Team Member'}</span>
-                          <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                          <span className="sora-font text-xs font-semibold text-slate-900 dark:text-zinc-100">{c.author || 'Team Member'}</span>
+                          <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-500">
                             {c.createdAt ? new Date(c.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Just now'}
                           </span>
                         </div>
-                        <div className="bg-slate-50 dark:bg-[#161B26] p-3 rounded-lg border border-slate-200/80 dark:border-slate-800/80">
-                          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{c.text}</p>
+                        <div className="bg-slate-50 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] p-3 rounded-lg border border-slate-200/80 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
+                          <p className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed">{c.text}</p>
                         </div>
                       </div>
                     </div>
@@ -283,18 +283,18 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
             </div>
 
             {/* RIGHT SIDEBAR PANE: Status, Client, Urgency */}
-            <div className="w-full lg:w-72 bg-slate-50 dark:bg-[#161B26] p-6 text-left space-y-6 border-t lg:border-t-0 border-slate-200 dark:border-slate-800 shrink-0">
+            <div className="w-full lg:w-72 bg-slate-50 dark:bg-[#111114] p-6 text-left space-y-6 border-t lg:border-t-0 border-slate-200 dark:border-white/[0.08] shrink-0">
 
               {/* STATUS SELECTOR */}
               <div className="space-y-2" ref={statusRef}>
-                <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Workflow Status</label>
+                <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block">Workflow Status</label>
                 <div className="relative">
                   <button
                     onClick={() => setIsStatusOpen(!isStatusOpen)}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border transition-colors font-semibold text-xs cursor-pointer ${
                       task.status === 'COMPLETED'
                         ? 'bg-emerald-600 border-emerald-600 text-white'
-                        : 'bg-white dark:bg-[#1C2230] border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-slate-600'
+                        : 'bg-white dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-900 dark:text-zinc-100 hover:border-slate-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]'
                     }`}
                   >
                     <span>{statusOptions.find(o => o.id === task.status)?.label || task.status?.replace("_", " ")}</span>
@@ -302,15 +302,15 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
                   </button>
 
                   {isStatusOpen && (
-                    <div className="absolute z-50 w-full mt-1.5 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl overflow-hidden animate-in zoom-in-95 duration-150">
+                    <div className="absolute z-50 w-full mt-1.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] overflow-hidden animate-in zoom-in-95 duration-150">
                       {statusOptions.map((opt) => (
                         <button
                           key={opt.id}
                           type="button"
                           onClick={() => handleStatusChange(opt.id)}
-                          className="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-800 last:border-0 cursor-pointer text-left"
+                          className="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors border-b border-slate-100 dark:border-white/[0.06] last:border-0 cursor-pointer text-left"
                         >
-                          <span className={`text-xs font-semibold ${task.status === opt.id ? 'text-sky-600 dark:text-sky-300' : 'text-slate-600 dark:text-slate-300'}`}>
+                          <span className={`text-xs font-semibold ${task.status === opt.id ? 'text-sky-600 dark:text-sky-300' : 'text-slate-600 dark:text-zinc-300'}`}>
                             {opt.label}
                           </span>
                           {task.status === opt.id && <Check size={14} className="text-sky-600 dark:text-sky-300" strokeWidth={2.5} />}
@@ -322,28 +322,28 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
               </div>
 
               {/* CORE METADATA BLOCK */}
-              <div className="space-y-5 pt-5 border-t border-slate-200 dark:border-slate-800">
+              <div className="space-y-5 pt-5 border-t border-slate-200 dark:border-white/[0.08]">
                 <div className="space-y-1">
-                  <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Account Link</span>
+                  <span className="text-[11px] font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">Account Link</span>
                   <div className="flex items-center gap-2 pt-0.5">
                     <User size={14} className="text-sky-500 dark:text-sky-400" />
-                    <span className="sora-font text-xs font-semibold text-slate-900 dark:text-white truncate">{task.client?.name || "Global Entity"}</span>
+                    <span className="sora-font text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">{task.client?.name || "Global Entity"}</span>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Urgency Classification</span>
+                  <span className="text-[11px] font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">Urgency Classification</span>
                   <div className="flex items-center gap-2 pt-0.5">
                     <Shield size={14} className={task.priority === 'URGENT' || task.priority === 'HIGH' ? 'text-rose-500' : 'text-sky-500 dark:text-sky-400'} />
-                    <span className="text-xs font-semibold text-slate-900 dark:text-white">{task.priority || "Standard"}</span>
+                    <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100">{task.priority || "Standard"}</span>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Department Division</span>
+                  <span className="text-[11px] font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">Department Division</span>
                   <div className="flex items-center gap-2 pt-0.5">
-                    <Tag size={14} className="text-slate-400" />
-                    <span className="text-xs font-semibold text-slate-900 dark:text-white">{task.category || 'General'}</span>
+                    <Tag size={14} className="text-slate-400 dark:text-zinc-500" />
+                    <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100">{task.category || 'General'}</span>
                   </div>
                 </div>
               </div>
@@ -354,7 +354,7 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
         </div>
 
         {/* FOOTER ACTIONS */}
-        <div className="px-6 md:px-7 py-4 shrink-0 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-[#161B26]">
+        <div className="px-6 md:px-7 py-4 shrink-0 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between bg-white dark:bg-[#111114]">
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -362,14 +362,14 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
                 navigator.clipboard.writeText(msg);
                 toast.success("Copied summary to clipboard");
               }}
-              className="p-2.5 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
+              className="p-2.5 bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg text-slate-500 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
               title="Share Ticket"
             >
               <Share2 size={16} />
             </button>
             <button
               onClick={() => { if (confirm('Are you sure you want to delete this ticket?')) { /* Original logic */ } }}
-              className="p-2.5 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+              className="p-2.5 bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg text-slate-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
               title="Delete Ticket"
             >
               <Trash2 size={16} />

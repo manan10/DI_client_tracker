@@ -30,8 +30,8 @@ input::-webkit-inner-spin-button {
 
   /* This is the critical part: Telling the body what to do when .dark is present */
   .dark body {
-    background-color: #1e293b !important; 
-    color: #f1f5f9;
+    background-color: #09090b !important; 
+    color: #f4f4f5;
   }
 }
 
@@ -42,7 +42,7 @@ input::-webkit-inner-spin-button {
   background: #cbd5e1; 
   border-radius: 10px; 
 }
-.dark ::-webkit-scrollbar-thumb { background: #475569; }
+.dark ::-webkit-scrollbar-thumb { background: #27272a; }
 
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {

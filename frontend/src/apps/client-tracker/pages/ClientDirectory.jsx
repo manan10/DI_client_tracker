@@ -306,13 +306,13 @@ const ClientDirectory = () => {
         badge="Portfolio Registry"
         badgeIcon={Users}
         title="Client"
-        accent="Registry"
+        accent="Directory"
         description={`Managing ${totalRecords} active family wealth portfolios`}
         rightSlot={
           <button
             type="button"
             onClick={() => setIsCreateDrawerOpen(true)}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold tracking-wide transition-all active:scale-[0.99] shrink-0 cursor-pointer shadow-xs"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-500 dark:bg-sky-500/90 dark:hover:bg-sky-500 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] text-white rounded-lg text-xs font-semibold tracking-wide transition-all active:scale-[0.99] shrink-0 cursor-pointer shadow-xs"
           >
             <UserPlus size={15} strokeWidth={2.5} />
             <span>Register Client</span>
@@ -401,26 +401,26 @@ const ClientDirectory = () => {
             onClick={handleCloseDrawer}
           />
 
-          <div className="relative w-full sm:max-w-md bg-white dark:bg-[#161B26] border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-slate-800 rounded-t-lg sm:rounded-none shadow-2xl z-10 flex flex-col max-h-[92vh] sm:max-h-screen animate-in slide-in-from-bottom sm:slide-in-from-right duration-200">
+          <div className="relative w-full sm:max-w-md bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] rounded-t-lg sm:rounded-none shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] z-10 flex flex-col max-h-[92vh] sm:max-h-screen animate-in slide-in-from-bottom sm:slide-in-from-right duration-200">
             {/* Mobile Drag Handle */}
             <div className="sm:hidden flex justify-center pt-2 pb-1">
-              <div className="w-9 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+              <div className="w-9 h-1 rounded-full bg-slate-300 dark:bg-white/[0.15]" />
             </div>
 
             {/* Header */}
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#1C2230]">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.025]">
               <div className="flex items-center gap-2.5">
-                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-500/25">
+                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/20">
                   <UserPlus size={15} strokeWidth={2.2} />
                 </div>
                 <div>
-                  <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-zinc-100">
                     Register{" "}
                     <span className="font-normal text-sky-600 dark:text-sky-300">
                       New Client
                     </span>
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                     Manual ledger entry (Wealth Elite sync-safe)
                   </p>
                 </div>
@@ -429,7 +429,7 @@ const ClientDirectory = () => {
               <button
                 type="button"
                 onClick={handleCloseDrawer}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1.5 rounded-md hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="text-slate-400 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-zinc-100 p-1.5 rounded-md hover:bg-slate-200/60 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <X size={16} strokeWidth={2.2} />
               </button>
@@ -441,15 +441,15 @@ const ClientDirectory = () => {
               className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1"
             >
               {formError && (
-                <div className="flex items-center gap-2 p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 rounded-lg text-rose-700 dark:text-rose-300 text-xs font-semibold">
+                <div className="flex items-center gap-2 p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/20 rounded-lg text-rose-700 dark:text-rose-300 text-xs font-semibold">
                   <AlertCircle size={15} className="shrink-0" />
                   <span>{formError}</span>
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <User size={12} className="text-slate-400" />
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <User size={12} className="text-slate-400 dark:text-zinc-400" />
                   Full Legal Name *
                 </label>
                 <input
@@ -458,13 +458,13 @@ const ClientDirectory = () => {
                   placeholder="e.g. RAJESH HARILAL SHAH"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value.toUpperCase())}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg text-xs font-semibold text-slate-900 dark:text-white uppercase outline-none focus:border-sky-500 transition-colors placeholder:text-slate-400 font-mono"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs font-semibold text-slate-900 dark:text-zinc-100 uppercase outline-none focus:border-sky-500 dark:focus:border-sky-400/60 transition-colors placeholder:text-slate-400 dark:placeholder:text-zinc-500 font-mono"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <CreditCard size={12} className="text-slate-400" />
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <CreditCard size={12} className="text-slate-400 dark:text-zinc-400" />
                   PAN Card Number *
                 </label>
                 <input
@@ -476,14 +476,14 @@ const ClientDirectory = () => {
                   onChange={(e) =>
                     setFormPan(e.target.value.toUpperCase().replace(/\s/g, ""))
                   }
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg text-xs font-semibold text-slate-900 dark:text-white uppercase outline-none focus:border-sky-500 transition-colors placeholder:text-slate-400 font-mono tracking-wider"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs font-semibold text-slate-900 dark:text-zinc-100 uppercase outline-none focus:border-sky-500 dark:focus:border-sky-400/60 transition-colors placeholder:text-slate-400 dark:placeholder:text-zinc-500 font-mono tracking-wider"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <Phone size={12} className="text-slate-400" />
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+                    <Phone size={12} className="text-slate-400 dark:text-zinc-400" />
                     Mobile Number
                   </label>
                   <input
@@ -491,13 +491,13 @@ const ClientDirectory = () => {
                     placeholder="9825012345"
                     value={formPhone}
                     onChange={(e) => setFormPhone(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs font-mono text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-sky-500 dark:focus:border-sky-400/60"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <Mail size={12} className="text-slate-400" />
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+                    <Mail size={12} className="text-slate-400 dark:text-zinc-400" />
                     Email Address
                   </label>
                   <input
@@ -505,14 +505,14 @@ const ClientDirectory = () => {
                     placeholder="client@email.com"
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-sky-500 dark:focus:border-sky-400/60"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-2.5">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Network size={12} className="text-slate-400" />
+              <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08] space-y-2.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <Network size={12} className="text-slate-400 dark:text-zinc-400" />
                   Family Structure Assignment
                 </label>
 
@@ -525,8 +525,8 @@ const ClientDirectory = () => {
                     }}
                     className={`flex flex-col items-start p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${
                       familyMode === "new"
-                        ? "bg-sky-50/80 dark:bg-sky-500/10 border-sky-400 dark:border-sky-500/40 text-sky-700 dark:text-sky-300"
-                        : "bg-slate-50 dark:bg-[#1C2230] border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400"
+                        ? "bg-sky-50/80 dark:bg-sky-500/10 border-sky-400 dark:border-sky-400/30 text-sky-700 dark:text-sky-300"
+                        : "bg-slate-50 dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] text-slate-600 dark:text-zinc-300 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
                     }`}
                   >
                     <span className="sora-font text-xs font-bold">
@@ -542,8 +542,8 @@ const ClientDirectory = () => {
                     onClick={() => setFamilyMode("existing")}
                     className={`flex flex-col items-start p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${
                       familyMode === "existing"
-                        ? "bg-sky-50/80 dark:bg-sky-500/10 border-sky-400 dark:border-sky-500/40 text-sky-700 dark:text-sky-300"
-                        : "bg-slate-50 dark:bg-[#1C2230] border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400"
+                        ? "bg-sky-50/80 dark:bg-sky-500/10 border-sky-400 dark:border-sky-400/30 text-sky-700 dark:text-sky-300"
+                        : "bg-slate-50 dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] text-slate-600 dark:text-zinc-300 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
                     }`}
                   >
                     <span className="sora-font text-xs font-bold">
@@ -558,19 +558,19 @@ const ClientDirectory = () => {
                 {familyMode === "existing" && (
                   <div className="space-y-2 pt-1 animate-in fade-in duration-200">
                     {selectedFamilyClient ? (
-                      <div className="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-[#1C2230] border border-sky-300 dark:border-sky-500/40 rounded-lg">
+                      <div className="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-[#16161A] border border-sky-300 dark:border-sky-400/30 rounded-lg">
                         <div className="flex flex-col min-w-0">
-                          <span className="sora-font text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          <span className="sora-font text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
                             {selectedFamilyClient.name}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-500">
+                          <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-400">
                             PAN: {selectedFamilyClient.pan}
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => setSelectedFamilyClient(null)}
-                          className="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                          className="p-1 text-slate-400 dark:text-zinc-400 hover:text-rose-500 dark:hover:text-rose-300 cursor-pointer"
                         >
                           <X size={14} />
                         </button>
@@ -579,7 +579,7 @@ const ClientDirectory = () => {
                       <div className="space-y-1.5">
                         <div className="relative">
                           <Search
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-400"
                             size={13}
                           />
                           <input
@@ -589,34 +589,34 @@ const ClientDirectory = () => {
                             onChange={(e) =>
                               setFamilySearchQuery(e.target.value)
                             }
-                            className="w-full pl-8 pr-3 py-2 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg text-xs outline-none focus:border-sky-500 text-slate-900 dark:text-white"
+                            className="w-full pl-8 pr-3 py-2 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs outline-none focus:border-sky-500 dark:focus:border-sky-400/60 text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                           />
                         </div>
 
-                        <div className="max-h-36 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-lg divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-[#131720]">
+                        <div className="max-h-36 overflow-y-auto border border-slate-200 dark:border-white/[0.08] rounded-lg divide-y divide-slate-100 dark:divide-white/[0.06] bg-white dark:bg-[#09090B]">
                           {eligibleExistingFamilyClients.length > 0 ? (
                             eligibleExistingFamilyClients.map((item) => (
                               <button
                                 type="button"
                                 key={item._id}
                                 onClick={() => setSelectedFamilyClient(item)}
-                                className="w-full px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-[#1C2230] flex items-center justify-between text-xs transition-colors cursor-pointer"
+                                className="w-full px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-white/[0.04] flex items-center justify-between text-xs transition-colors cursor-pointer"
                               >
                                 <div className="flex flex-col truncate pr-2">
-                                  <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                                  <span className="font-semibold text-slate-800 dark:text-zinc-100 truncate">
                                     {item.name}
                                   </span>
-                                  <span className="text-[10px] font-mono text-slate-400">
+                                  <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-400">
                                     {item.pan}
                                   </span>
                                 </div>
-                                <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-300 px-2 py-0.5 bg-sky-50 dark:bg-sky-500/10 rounded-md border border-sky-200/70 dark:border-sky-500/25 shrink-0">
+                                <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-300 px-2 py-0.5 bg-sky-50 dark:bg-sky-500/10 rounded-md border border-sky-200/70 dark:border-sky-400/20 shrink-0">
                                   Select
                                 </span>
                               </button>
                             ))
                           ) : (
-                            <div className="p-3 text-center text-xs text-slate-400">
+                            <div className="p-3 text-center text-xs text-slate-400 dark:text-zinc-400">
                               No clients match your search
                             </div>
                           )}
@@ -628,12 +628,12 @@ const ClientDirectory = () => {
               </div>
 
               {/* Sticky Footer Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-200 dark:border-white/[0.08]">
                 <button
                   type="button"
                   onClick={handleCloseDrawer}
                   disabled={isSubmitting}
-                  className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700/80 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1C2230] transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-white/[0.09] dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -641,7 +641,7 @@ const ClientDirectory = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-semibold transition-all cursor-pointer"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 dark:bg-sky-500/90 dark:hover:bg-sky-500 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] disabled:opacity-50 text-white text-xs font-semibold transition-all cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>

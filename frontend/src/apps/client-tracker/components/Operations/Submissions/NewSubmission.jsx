@@ -49,35 +49,35 @@ const CustomDatePicker = ({ value, onChange }) => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full bg-white dark:bg-[#1C2230] border ${
+        className={`w-full bg-white dark:bg-[#09090B] border ${
           isOpen
             ? 'border-sky-500 ring-2 ring-sky-500/15'
-            : 'border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600'
-        } rounded-lg px-3.5 py-2.5 text-xs font-semibold flex justify-between items-center transition-all outline-none cursor-pointer`}
+            : 'border-slate-200 dark:border-white/[0.12] hover:border-slate-300 dark:hover:border-white/[0.22]'
+        } dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg px-3.5 py-2.5 text-xs font-semibold flex justify-between items-center transition-all outline-none cursor-pointer`}
       >
-        <span className={value ? "text-slate-900 dark:text-white font-mono tracking-wider" : "text-slate-400 dark:text-slate-500"}>
+        <span className={value ? "text-slate-900 dark:text-zinc-100 font-mono tracking-wider" : "text-slate-400 dark:text-zinc-500"}>
           {formatDisplayDate(value)}
         </span>
-        <Calendar size={14} className={isOpen ? "text-sky-500 dark:text-sky-400" : "text-slate-400"} />
+        <Calendar size={14} className={isOpen ? "text-sky-500 dark:text-sky-400" : "text-slate-400 dark:text-zinc-500"} />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1.5 p-3.5 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl z-120 min-w-70 animate-in zoom-in-95 duration-150">
-          <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">
+        <div className="absolute top-full left-0 mt-1.5 p-3.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] z-120 min-w-70 animate-in zoom-in-95 duration-150">
+          <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md text-slate-500 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
+              className="p-1.5 hover:bg-slate-100 dark:hover:bg-white/[0.06] rounded-md text-slate-500 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
             >
               <ChevronLeft size={15} />
             </button>
-            <span className="sora-font text-xs font-bold text-slate-900 dark:text-white">
+            <span className="sora-font text-xs font-bold text-slate-900 dark:text-zinc-100">
               {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
             </span>
             <button
               type="button"
               onClick={handleNextMonth}
-              className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md text-slate-500 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
+              className="p-1.5 hover:bg-slate-100 dark:hover:bg-white/[0.06] rounded-md text-slate-500 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
             >
               <ChevronRight size={15} />
             </button>
@@ -85,7 +85,7 @@ const CustomDatePicker = ({ value, onChange }) => {
 
           <div className="grid grid-cols-7 gap-1 mb-1.5">
             {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
-              <div key={day} className="text-center text-[10px] font-semibold text-slate-400 dark:text-slate-500 py-0.5">{day}</div>
+              <div key={day} className="text-center text-[10px] font-semibold text-slate-400 dark:text-zinc-500 py-0.5">{day}</div>
             ))}
           </div>
 
@@ -108,8 +108,8 @@ const CustomDatePicker = ({ value, onChange }) => {
                     ${isSelected
                       ? 'bg-sky-600 text-white'
                       : isToday
-                        ? 'bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-600 dark:text-sky-300'
-                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200 dark:border-sky-400/35 text-sky-600 dark:text-sky-300'
+                        : 'text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
                     }`}
                 >
                   {day}
@@ -284,27 +284,27 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
       />
 
       {/* Drawer Container */}
-      <div className="relative w-full sm:max-w-xl md:max-w-2xl bg-slate-50 dark:bg-[#131720] h-full shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 animate-in slide-in-from-right duration-300 z-10 overflow-hidden">
+      <div className="relative w-full sm:max-w-xl md:max-w-2xl bg-slate-50 dark:bg-[#09090B] h-full shadow-2xl flex flex-col border-l border-slate-200 dark:border-white/[0.11] animate-in slide-in-from-right duration-300 z-10 overflow-hidden">
 
         {/* TOP BAR / COMMAND HEADER */}
-        <div className="px-6 md:px-7 py-4 flex justify-between items-center border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B26]">
+        <div className="px-6 md:px-7 py-4 flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114]">
           <div className="flex items-center gap-3.5">
-            <div className="p-2 rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400">
+            <div className="p-2 rounded-lg bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200/80 dark:border-sky-400/35 flex items-center justify-center text-sky-600 dark:text-sky-400">
               <Zap size={18} strokeWidth={2.2} />
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="sora-font text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                <h1 className="sora-font text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100">
                   New{" "}
                   <span className="font-normal text-sky-600 dark:text-sky-300">
                     Submission
                   </span>
                 </h1>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/25">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-sky-50 dark:bg-sky-400/[0.08] text-sky-600 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/35">
                   Live
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                 Log a new client financial transaction or service request
               </p>
             </div>
@@ -312,7 +312,7 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
 
           <button
             onClick={handleClose}
-            className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -323,7 +323,7 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
 
           {/* SECTION 1: DUAL HERO CATEGORY CARDS */}
           <div>
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block mb-2">
               Step 1: Operation Category
             </span>
             <div className="grid grid-cols-2 gap-3">
@@ -333,15 +333,15 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                 onClick={() => setCategory("FINANCIAL")}
                 className={`p-3.5 rounded-lg border text-left transition-colors relative overflow-hidden cursor-pointer ${
                   category === 'FINANCIAL'
-                    ? 'bg-sky-50/80 dark:bg-sky-500/10 border-sky-300 dark:border-sky-500/40'
-                    : 'bg-white dark:bg-[#161B26] border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'bg-sky-50/80 dark:bg-sky-400/[0.08] border-sky-300 dark:border-sky-400/35'
+                    : 'bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-slate-300 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22]'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className={`p-1.5 rounded-md border ${
                     category === 'FINANCIAL'
                       ? 'bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-400'
-                      : 'bg-slate-50 dark:bg-[#1C2230] text-slate-500 dark:text-slate-400 border-slate-200/70 dark:border-slate-700/70'
+                      : 'bg-slate-50 dark:bg-[#16161A] text-slate-500 dark:text-zinc-400 border-slate-200/70 dark:border-white/[0.09]'
                   }`}>
                     <IndianRupee size={15} strokeWidth={2.2} />
                   </div>
@@ -349,10 +349,10 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                     <div className="w-2 h-2 rounded-full bg-sky-500 dark:bg-sky-400" />
                   )}
                 </div>
-                <p className={`sora-font text-xs font-bold ${category === 'FINANCIAL' ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                <p className={`sora-font text-xs font-bold ${category === 'FINANCIAL' ? 'text-slate-900 dark:text-zinc-100' : 'text-slate-700 dark:text-zinc-200'}`}>
                   Financial Transaction
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
                   SIP, Lumpsum, SWP & Redemptions
                 </p>
               </button>
@@ -363,15 +363,15 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                 onClick={() => setCategory("SERVICE")}
                 className={`p-3.5 rounded-lg border text-left transition-colors relative overflow-hidden cursor-pointer ${
                   category === 'SERVICE'
-                    ? 'bg-sky-50/80 dark:bg-sky-500/10 border-sky-300 dark:border-sky-500/40'
-                    : 'bg-white dark:bg-[#161B26] border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'bg-sky-50/80 dark:bg-sky-400/[0.08] border-sky-300 dark:border-sky-400/35'
+                    : 'bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-slate-300 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22]'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className={`p-1.5 rounded-md border ${
                     category === 'SERVICE'
                       ? 'bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-400'
-                      : 'bg-slate-50 dark:bg-[#1C2230] text-slate-500 dark:text-slate-400 border-slate-200/70 dark:border-slate-700/70'
+                      : 'bg-slate-50 dark:bg-[#16161A] text-slate-500 dark:text-zinc-400 border-slate-200/70 dark:border-white/[0.09]'
                   }`}>
                     <Settings size={15} strokeWidth={2.2} />
                   </div>
@@ -379,10 +379,10 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                     <div className="w-2 h-2 rounded-full bg-sky-500 dark:bg-sky-400" />
                   )}
                 </div>
-                <p className={`sora-font text-xs font-bold ${category === 'SERVICE' ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                <p className={`sora-font text-xs font-bold ${category === 'SERVICE' ? 'text-slate-900 dark:text-zinc-100' : 'text-slate-700 dark:text-zinc-200'}`}>
                   Service Request
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
                   KYC, Bank change, Transmission
                 </p>
               </button>
@@ -390,27 +390,27 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
           </div>
 
           {/* SECTION 2: CLIENT SELECTION */}
-          <div className="bg-white dark:bg-[#161B26] p-4 rounded-lg border border-slate-200 dark:border-slate-800/80 space-y-2.5">
+          <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] p-4 rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                 <User size={12} className="text-sky-500 dark:text-sky-400" /> Select Client
               </span>
-              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">Search</span>
+              <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-500">Search</span>
             </div>
 
             {formData.client ? (
               /* Selected Client State */
-              <div className="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C2230] border border-slate-200/80 dark:border-slate-700/80 rounded-lg">
+              <div className="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 dark:bg-[#111114] border border-slate-200/80 dark:border-white/[0.08] rounded-lg">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-md bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/25 flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-md bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/35 flex items-center justify-center shrink-0">
                     <User size={13} className="text-sky-600 dark:text-sky-400" />
                   </div>
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="sora-font text-xs font-semibold text-slate-900 dark:text-white truncate">
+                    <span className="sora-font text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
                       {formData.clientName}
                     </span>
                     {formData.clientPan && (
-                      <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-[#161B26] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-slate-700/70 shrink-0">
+                      <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-zinc-300 bg-white dark:bg-white/[0.04] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-white/[0.08] shrink-0">
                         {formData.clientPan}
                       </span>
                     )}
@@ -422,7 +422,7 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                     setFormData({ ...formData, client: "", clientName: "", clientPan: "" });
                     setSearchTerm("");
                   }}
-                  className="p-1 text-slate-400 hover:text-rose-500 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-md transition-colors ml-2 cursor-pointer"
+                  className="p-1 text-slate-400 dark:text-zinc-400 hover:text-rose-500 hover:bg-slate-200/50 dark:hover:bg-white/[0.06] rounded-md transition-colors ml-2 cursor-pointer"
                   title="Change Client"
                 >
                   <X size={14} />
@@ -431,22 +431,22 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
             ) : (
               /* Live Search Input */
               <div className="relative">
-                <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1C2230] focus-within:border-sky-500 focus-within:bg-white dark:focus-within:bg-[#1C2230] transition-colors">
+                <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-white/[0.12] bg-slate-50 dark:bg-[#09090B] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus-within:border-sky-500 focus-within:bg-white dark:focus-within:bg-[#09090B] transition-colors">
                   {isSearching ? (
                     <Loader2 size={14} className="animate-spin text-sky-500 shrink-0" />
                   ) : (
-                    <Search size={14} className="text-slate-400 shrink-0" />
+                    <Search size={14} className="text-slate-400 dark:text-zinc-500 shrink-0" />
                   )}
                   <input
                     placeholder="Type client name or PAN..."
-                    className="bg-transparent border-none outline-none text-xs w-full placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-900 dark:text-white"
+                    className="bg-transparent border-none outline-none text-xs w-full placeholder:text-slate-400 dark:placeholder:text-zinc-500 text-slate-900 dark:text-zinc-100"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
 
                 {searchTerm && clients.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl z-130 overflow-hidden max-h-56 overflow-y-auto">
+                  <div className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] z-130 overflow-hidden max-h-56 overflow-y-auto">
                     {clients.map((c) => (
                       <button
                         key={c._id}
@@ -455,13 +455,13 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                           setFormData({ ...formData, client: c._id, clientName: c.name, clientPan: c.pan });
                           setSearchTerm("");
                         }}
-                        className="w-full px-3.5 py-2.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 last:border-0 transition-colors text-left cursor-pointer"
+                        className="w-full px-3.5 py-2.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.04] border-b border-slate-100 dark:border-white/[0.06] last:border-0 transition-colors text-left cursor-pointer"
                       >
                         <div className="min-w-0">
-                          <div className="sora-font text-xs font-semibold text-slate-900 dark:text-white truncate">{c.name}</div>
-                          <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">{c.pan}</div>
+                          <div className="sora-font text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">{c.name}</div>
+                          <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">{c.pan}</div>
                         </div>
-                        <ChevronRight size={14} className="text-slate-400 shrink-0 ml-2" />
+                        <ChevronRight size={14} className="text-slate-400 dark:text-zinc-500 shrink-0 ml-2" />
                       </button>
                     ))}
                   </div>
@@ -471,8 +471,8 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
           </div>
 
           {/* SECTION 3: SPECIFICATIONS & FINANCIAL INFLOW */}
-          <div className="bg-white dark:bg-[#161B26] p-4 rounded-lg border border-slate-200 dark:border-slate-800/80 space-y-4">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+          <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] p-4 rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] space-y-4">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block">
               Step 2: Transaction Parameters
             </span>
 
@@ -480,7 +480,7 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 relative z-20">
               {/* Date */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <Calendar size={11} /> Application Date
                 </label>
                 <CustomDatePicker
@@ -491,24 +491,24 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
 
               {/* Type Dropdown */}
               <div className="space-y-1.5 relative">
-                <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <Hash size={11} /> {category === 'FINANCIAL' ? 'Transaction Type' : 'Service Type'}
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowTypeDrop(!showTypeDrop)}
-                  className="w-full bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600 rounded-lg px-3.5 py-2.5 text-xs font-semibold flex justify-between items-center outline-none text-slate-900 dark:text-white cursor-pointer"
+                  className="w-full bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] hover:border-slate-300 dark:hover:border-white/[0.22] rounded-lg px-3.5 py-2.5 text-xs font-semibold flex justify-between items-center outline-none text-slate-900 dark:text-zinc-100 cursor-pointer"
                 >
                   <span className="truncate">
                     {category === 'FINANCIAL'
                       ? FINANCIAL_TYPES.find(o => o.id === formData.type)?.label
                       : (SERVICE_TYPES.find(o => o.id === formData.subType)?.label || "Select service...")}
                   </span>
-                  <ChevronDown size={14} className="text-slate-400 ml-1 shrink-0" />
+                  <ChevronDown size={14} className="text-slate-400 dark:text-zinc-500 ml-1 shrink-0" />
                 </button>
 
                 {showTypeDrop && (
-                  <div className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl z-120 overflow-hidden py-1 animate-in zoom-in-95 duration-150 max-h-60 overflow-y-auto">
+                  <div className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] z-120 overflow-hidden py-1 animate-in zoom-in-95 duration-150 max-h-60 overflow-y-auto">
                     {(category === 'FINANCIAL' ? FINANCIAL_TYPES : SERVICE_TYPES).map(opt => (
                       <button
                         key={opt.id}
@@ -518,7 +518,7 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                           else setFormData({ ...formData, subType: opt.id });
                           setShowTypeDrop(false);
                         }}
-                        className="w-full px-3.5 py-2 text-left hover:bg-sky-600 hover:text-white transition-colors text-slate-700 dark:text-slate-200 flex flex-col cursor-pointer"
+                        className="w-full px-3.5 py-2 text-left hover:bg-sky-600 hover:text-white transition-colors text-slate-700 dark:text-zinc-200 flex flex-col cursor-pointer"
                       >
                         <span className="text-xs font-semibold">{opt.label}</span>
                         {opt.desc && (
@@ -533,13 +533,13 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
 
             {/* Scheme / Description Input */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                 <Landmark size={11} /> {category === 'SERVICE' ? 'Scheme / Context Description' : 'Fund / Scheme Name'}
               </label>
               <input
                 required={category === 'FINANCIAL'}
                 placeholder={category === 'SERVICE' ? "e.g. All Folios or Folio No." : "e.g. Nippon India Small Cap Fund"}
-                className="w-full bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg px-3.5 py-2.5 text-xs font-medium outline-none focus:border-sky-500 focus:bg-white dark:focus:bg-[#1C2230] transition-colors uppercase text-slate-900 dark:text-white placeholder:normal-case placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                className="w-full bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg px-3.5 py-2.5 text-xs font-medium outline-none focus:border-sky-500 focus:bg-white dark:focus:bg-[#09090B] transition-colors uppercase text-slate-900 dark:text-zinc-100 placeholder:normal-case placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                 value={formData.schemeName}
                 onChange={(e) => setFormData({ ...formData, schemeName: e.target.value.toUpperCase() })}
               />
@@ -549,7 +549,7 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {category === 'FINANCIAL' && (
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                     <IndianRupee size={11} /> Amount
                   </label>
                   <div className="relative">
@@ -557,7 +557,7 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                       type="text"
                       required
                       placeholder="0.00"
-                      className="sora-font w-full px-3.5 py-2 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg text-base font-bold outline-none focus:border-sky-500 focus:bg-white dark:focus:bg-[#1C2230] transition-colors tabular-nums tracking-tight text-sky-600 dark:text-sky-300 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                      className="sora-font w-full px-3.5 py-2 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-base font-bold outline-none focus:border-sky-500 focus:bg-white dark:focus:bg-[#09090B] transition-colors tabular-nums tracking-tight text-sky-600 dark:text-sky-300 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                       value={formatIndianNumber(formData.amount)}
                       onChange={(e) => {
                         const rawValue = e.target.value.replace(/,/g, "");
@@ -569,12 +569,12 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
               )}
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <Hash size={11} /> Folio Number
                 </label>
                 <input
                   placeholder="NEW / Existing..."
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg text-xs font-mono font-semibold outline-none focus:border-sky-500 focus:bg-white dark:focus:bg-[#1C2230] transition-colors uppercase text-slate-900 dark:text-white placeholder:normal-case placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs font-mono font-semibold outline-none focus:border-sky-500 focus:bg-white dark:focus:bg-[#09090B] transition-colors uppercase text-slate-900 dark:text-zinc-100 placeholder:normal-case placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                   value={formData.folioNumber}
                   onChange={(e) => setFormData({ ...formData, folioNumber: e.target.value })}
                 />
@@ -583,25 +583,25 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
           </div>
 
           {/* SECTION 4: EXECUTION LOGISTICS & PAYMENT STATUS */}
-          <div className="bg-white dark:bg-[#161B26] p-4 rounded-lg border border-slate-200 dark:border-slate-800/80 space-y-4">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+          <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] p-4 rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] space-y-4">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block">
               Step 3: Logistics & Settlement
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {/* Submission Mode */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <Send size={11} /> Submission Logistics
                 </label>
-                <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100/90 dark:bg-[#131720] rounded-lg border border-slate-200/80 dark:border-slate-800">
+                <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100/90 dark:bg-[#09090B] rounded-lg border border-slate-200/80 dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, submissionMode: 'DIGITAL' })}
                     className={`py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                       formData.submissionMode === 'DIGITAL'
                         ? 'bg-sky-600 text-white'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     Digital
@@ -612,7 +612,7 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                     className={`py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                       formData.submissionMode === 'PHYSICAL'
                         ? 'bg-amber-600 text-white'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     Physical
@@ -623,26 +623,26 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
               {/* Payment Mode (Financial Only) */}
               {category === 'FINANCIAL' && !formData.type.includes('REDEMPTION') && !formData.type.includes('SWP') ? (
                 <div className="space-y-1.5 relative">
-                  <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                     <CreditCard size={11} /> Payment Mode
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowPayDrop(!showPayDrop)}
-                    className="w-full bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg px-3.5 py-2.5 text-xs font-semibold flex justify-between items-center outline-none text-slate-900 dark:text-white cursor-pointer"
+                    className="w-full bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg px-3.5 py-2.5 text-xs font-semibold flex justify-between items-center outline-none text-slate-900 dark:text-zinc-100 cursor-pointer"
                   >
                     <span>{PAY_OPTIONS.find(o => o.id === formData.paymentMode)?.label}</span>
-                    <ChevronDown size={14} className="text-slate-400 ml-1" />
+                    <ChevronDown size={14} className="text-slate-400 dark:text-zinc-500 ml-1" />
                   </button>
 
                   {showPayDrop && (
-                    <div className="absolute bottom-full left-0 right-0 mb-1.5 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl z-120 overflow-hidden py-1 animate-in zoom-in-95 duration-150">
+                    <div className="absolute bottom-full left-0 right-0 mb-1.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] z-120 overflow-hidden py-1 animate-in zoom-in-95 duration-150">
                       {PAY_OPTIONS.map(opt => (
                         <button
                           key={opt.id}
                           type="button"
                           onClick={() => { setFormData({ ...formData, paymentMode: opt.id }); setShowPayDrop(false); }}
-                          className="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-sky-600 hover:text-white transition-colors text-slate-700 dark:text-slate-200 cursor-pointer"
+                          className="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-sky-600 hover:text-white transition-colors text-slate-700 dark:text-zinc-200 cursor-pointer"
                         >
                           {opt.label}
                         </button>
@@ -652,8 +652,8 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Routing Status</label>
-                  <div className="px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#1C2230] border border-slate-200/70 dark:border-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">Routing Status</label>
+                  <div className="px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#111114] border border-slate-200/70 dark:border-white/[0.08] text-xs font-medium text-slate-500 dark:text-zinc-400">
                     Direct Payout / N/A
                   </div>
                 </div>
@@ -662,9 +662,9 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
 
             {/* Payment Verification Initial State */}
             {category === 'FINANCIAL' && !formData.type.includes('REDEMPTION') && !formData.type.includes('SWP') && (
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800/80">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Initial Payment Status</span>
-                <div className="inline-flex p-1 bg-slate-100/90 dark:bg-[#131720] rounded-lg border border-slate-200/80 dark:border-slate-800">
+              <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-white/[0.08]">
+                <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Initial Payment Status</span>
+                <div className="inline-flex p-1 bg-slate-100/90 dark:bg-[#09090B] rounded-lg border border-slate-200/80 dark:border-white/[0.08]">
                   {["WAITING", "PAID"].map((s) => (
                     <button
                       key={s}
@@ -673,7 +673,7 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
                       className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                         formData.paymentStatus === s
                           ? "bg-sky-600 text-white"
-                          : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                          : "text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                       }`}
                     >
                       {s}
@@ -686,25 +686,25 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
 
           {/* SECTION 5: PROTOCOL BLUEPRINT ROADMAP */}
           {blueprint && (
-            <div className="bg-white dark:bg-[#161B26] p-4 rounded-lg border border-slate-200 dark:border-slate-800/80 space-y-3">
+            <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] p-4 rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 text-sky-600 dark:text-sky-400">
+                  <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/35 text-sky-600 dark:text-sky-400">
                     <ShieldCheck size={14} />
                   </div>
-                  <span className="sora-font text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="sora-font text-xs font-semibold text-slate-800 dark:text-zinc-200">
                     Protocol: {blueprint.name || 'Standard Flow'}
                   </span>
                 </div>
-                <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
+                <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-500">
                   {blueprint.defaultSteps?.length || 0} steps
                 </span>
               </div>
 
               <div className="space-y-1.5 pl-1">
                 {blueprint.defaultSteps.map((step, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                    <span className="w-5 h-5 rounded-md bg-slate-50 dark:bg-[#1C2230] border border-slate-200/80 dark:border-slate-700/80 text-[10px] font-mono font-semibold text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
+                  <div key={idx} className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-zinc-300">
+                    <span className="w-5 h-5 rounded-md bg-slate-50 dark:bg-[#16161A] border border-slate-200/80 dark:border-white/[0.09] text-[10px] font-mono font-semibold text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
                     <span className="truncate">{step}</span>
@@ -717,11 +717,11 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
         </form>
 
         {/* BOTTOM ACTION BAR */}
-        <div className="p-4 md:px-7 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-[#161B26] shrink-0">
+        <div className="p-4 md:px-7 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between bg-white dark:bg-[#111114] shrink-0">
           <button
             type="button"
             onClick={handleClose}
-            className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors px-2 py-1.5 cursor-pointer"
+            className="text-xs font-medium text-slate-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors px-2 py-1.5 cursor-pointer"
           >
             Cancel & Discard
           </button>

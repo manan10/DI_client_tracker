@@ -17,7 +17,7 @@ const getPriorityIcon = (priority) => {
     case 'MEDIUM':
       return <div className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]" />;
     default:
-      return <div className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700" />;
+      return <div className="w-2 h-2 rounded-full bg-slate-300 dark:bg-zinc-600" />;
   }
 };
 
@@ -46,7 +46,7 @@ const TaskCard = ({ task, isOverlay, onClick }) => {
     URGENT: 'bg-rose-500',
     HIGH: 'bg-amber-500',
     MEDIUM: 'bg-sky-500',
-    LOW: 'bg-slate-400 dark:bg-slate-600',
+    LOW: 'bg-slate-400 dark:bg-zinc-600',
   };
 
   return (
@@ -59,10 +59,10 @@ const TaskCard = ({ task, isOverlay, onClick }) => {
       className={`
         relative p-4 rounded-lg transition-all duration-200 group cursor-grab active:cursor-grabbing border overflow-hidden
         ${isOverlay
-          ? 'bg-white dark:bg-[#1C2230] border-sky-500/60 shadow-2xl scale-[1.03] rotate-1'
+          ? 'bg-white dark:bg-gradient-to-b dark:from-[#1F1F26] dark:to-[#151519] border-sky-500/60 dark:border-sky-400/50 shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] scale-[1.03] rotate-1'
           : isStale
-            ? 'bg-white dark:bg-[#161B26] border-rose-300 dark:border-rose-500/40'
-            : 'bg-white dark:bg-[#161B26] border-slate-200 dark:border-slate-800/80 hover:border-sky-400/60 dark:hover:border-sky-500/50 hover:-translate-y-0.5'
+            ? 'bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-rose-300 dark:border-rose-500/40 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]'
+            : 'bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-sky-400/60 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22] hover:-translate-y-0.5'
         }
       `}
     >
@@ -72,7 +72,7 @@ const TaskCard = ({ task, isOverlay, onClick }) => {
       <div className="flex flex-col gap-3 pl-2">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono font-medium text-slate-400 dark:text-slate-500 tracking-wider">
+            <span className="text-[11px] font-mono font-medium text-slate-400 dark:text-zinc-500 tracking-wider">
               #{(task._id || task.id).slice(-4).toUpperCase()}
             </span>
             {isStale && (
@@ -84,26 +84,26 @@ const TaskCard = ({ task, isOverlay, onClick }) => {
               </div>
             )}
           </div>
-          <div className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 px-2 py-0.5 bg-slate-50 dark:bg-[#1C2230] rounded-md border border-slate-200/70 dark:border-slate-700/70 uppercase tracking-wider">
+          <div className="text-[10px] font-semibold text-slate-600 dark:text-zinc-300 px-2 py-0.5 bg-slate-50 dark:bg-white/[0.04] rounded-md border border-slate-200/70 dark:border-white/[0.08] uppercase tracking-wider">
             {task.category || 'GENERAL'}
           </div>
         </div>
 
-        <h4 className="sora-font text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-white leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors line-clamp-2">
+        <h4 className="sora-font text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-zinc-100 leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors line-clamp-2">
           {task.title}
         </h4>
 
         {/* Dynamic Progress Engine */}
         {totalSteps > 0 && (
-          <div className="space-y-1.5 bg-slate-50 dark:bg-[#1C2230] p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-700/70">
-            <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+          <div className="space-y-1.5 bg-slate-50 dark:bg-[#09090B] p-2.5 rounded-lg border border-slate-200/70 dark:border-white/[0.08]">
+            <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 dark:text-zinc-400">
               <div className="flex items-center gap-1.5">
                 <ListTodo size={11} className="text-sky-500 dark:text-sky-400" />
                 <span>Workflow Readiness</span>
               </div>
               <span className="font-mono tabular-nums text-sky-600 dark:text-sky-300 font-semibold">{completedSteps}/{totalSteps}</span>
             </div>
-            <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-slate-200 dark:bg-white/[0.08] rounded-full overflow-hidden">
               <div
                 className="h-full bg-sky-500 transition-all duration-500 ease-out rounded-full"
                 style={{ width: `${progressPercent}%` }}
@@ -112,16 +112,16 @@ const TaskCard = ({ task, isOverlay, onClick }) => {
           </div>
         )}
 
-        <div className="flex items-center justify-between mt-0.5 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+        <div className="flex items-center justify-between mt-0.5 pt-3 border-t border-slate-100 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-md bg-sky-50 dark:bg-sky-500/10 flex items-center justify-center text-xs font-bold text-sky-600 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/25 shrink-0">
+            <div className="w-7 h-7 rounded-md bg-sky-50 dark:bg-sky-400/[0.08] flex items-center justify-center text-xs font-bold text-sky-600 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/35 shrink-0">
               {clientInitial}
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="sora-font text-xs font-semibold text-slate-800 dark:text-slate-100 truncate max-w-32.5">
+              <span className="sora-font text-xs font-semibold text-slate-800 dark:text-zinc-100 truncate max-w-32.5">
                 {clientName}
               </span>
-              <span className="text-[10px] text-slate-400 dark:text-slate-500 flex items-center gap-1">
+              <span className="text-[10px] text-slate-400 dark:text-zinc-500 flex items-center gap-1">
                 <ShieldCheck size={10} className="text-sky-500 dark:text-sky-400" /> Verified Client
               </span>
             </div>
@@ -133,7 +133,7 @@ const TaskCard = ({ task, isOverlay, onClick }) => {
                 <CheckCircle2 size={14} />
               </div>
             ) : (
-              <div className="p-1.5 rounded-md bg-slate-50 dark:bg-[#1C2230] border border-slate-200/70 dark:border-slate-700/70 text-slate-600 dark:text-slate-300">
+              <div className="p-1.5 rounded-md bg-slate-50 dark:bg-[#16161A] border border-slate-200/70 dark:border-white/[0.09] text-slate-600 dark:text-zinc-300">
                 {getPriorityIcon(task.priority)}
               </div>
             )}

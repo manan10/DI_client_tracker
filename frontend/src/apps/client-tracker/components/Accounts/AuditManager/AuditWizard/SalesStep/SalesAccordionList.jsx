@@ -11,7 +11,7 @@ const SalesAccordionList = ({
   isTrue
 }) => {
   return (
-    <div className="border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#161B26] p-3.5 space-y-2.5 shadow-lg z-30 animate-in slide-in-from-top-2 duration-150">
+    <div className="border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] p-3.5 space-y-2.5 shadow-lg z-30 animate-in slide-in-from-top-2 duration-150">
       
       <div className="relative">
         <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -20,13 +20,13 @@ const SalesAccordionList = ({
           placeholder="FILTER VOUCHERS IN VIEW (NARRATION, AMOUNT, OR LEDGER)..."
           value={txSearchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg pl-8 pr-8 py-1.5 text-xs font-medium uppercase outline-none focus:border-sky-500 text-slate-900 dark:text-white placeholder:text-slate-400"
+          className="w-full bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg pl-8 pr-8 py-1.5 text-xs font-medium uppercase outline-none focus:border-sky-500 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
         />
         {txSearchQuery && (
           <button 
             type="button"
             onClick={() => onSearchChange("")} 
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 cursor-pointer"
           >
             <X size={13} />
           </button>
@@ -51,10 +51,10 @@ const SalesAccordionList = ({
                 onClick={() => onSelectTx(tx._id)}
                 className={`p-2.5 rounded-lg border text-left flex items-start justify-between gap-2.5 transition-all cursor-pointer ${
                   isCurrent 
-                    ? 'bg-sky-50 dark:bg-sky-500/10 text-slate-900 dark:text-white border-sky-500 dark:border-sky-500/60 shadow-xs ring-1 ring-sky-500/20' 
+                    ? 'bg-sky-50 dark:bg-sky-400/[0.08] text-slate-900 dark:text-zinc-100 border-sky-500 dark:border-sky-400/35 shadow-xs ring-1 ring-sky-500/20' 
                     : isApproved 
-                      ? 'bg-emerald-50/60 dark:bg-emerald-500/5 border-emerald-500/25 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/10' 
-                      : 'bg-slate-50 dark:bg-[#1C2230] border-slate-200 dark:border-slate-700/80 hover:border-sky-400 dark:hover:border-sky-500/50'
+                      ? 'bg-emerald-50/60 dark:bg-emerald-500/5 border-emerald-500/25 text-slate-700 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/10' 
+                      : 'bg-slate-50 dark:bg-[#111114] border-slate-200 dark:border-white/[0.08] hover:border-sky-400 dark:hover:border-white/[0.22]'
                 }`}
               >
                 <div className="min-w-0 flex-1 space-y-0.5">

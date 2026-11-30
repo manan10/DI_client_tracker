@@ -39,10 +39,10 @@ const GlobalCommissionAggregator = ({ data, loading, selectedFY }) => {
   return (
     <div className="w-full space-y-6 animate-in fade-in duration-300">
       {/* 1. OVERVIEW SUBHEADER */}
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <h3 className="sora-font text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            <h3 className="sora-font text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               Firmwide{" "}
               <span className="font-normal text-sky-600 dark:text-sky-300">
                 Revenue
@@ -52,7 +52,7 @@ const GlobalCommissionAggregator = ({ data, loading, selectedFY }) => {
               FY {selectedFY}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-zinc-400">
             Consolidated totals and mutual fund payouts across all active family ARNs.
           </p>
         </div>
@@ -68,25 +68,25 @@ const GlobalCommissionAggregator = ({ data, loading, selectedFY }) => {
         <div className="flex items-center justify-between px-0.5">
           <div className="flex items-center gap-2">
             <Calendar size={15} className="text-sky-600 dark:text-sky-400" />
-            <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+            <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-200">
               Monthly Payout Schedule
             </h4>
           </div>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
             Amounts in INR (₹)
           </span>
         </div>
 
-        <div className="w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg overflow-hidden">
+        <div className="w-full bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden">
           <GlobalCommissionMatrix data={filteredData} />
         </div>
       </section>
 
       {/* 4. DISTRIBUTION & AMC CHARTS */}
-      <section className="w-full space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800/80">
+      <section className="w-full space-y-3 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
         <div className="flex items-center gap-2 px-0.5">
           <BarChart3 size={15} className="text-sky-600 dark:text-sky-400" />
-          <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+          <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-200">
             AMC & ARN Breakdown
           </h4>
         </div>

@@ -32,14 +32,14 @@ const ManualEntryTab = ({
 }) => {
   if (sortedAmcList.length === 0) {
     return (
-      <div className="h-64 flex flex-col items-center justify-center gap-3 bg-white dark:bg-[#161B26] border border-dashed border-slate-200 dark:border-slate-800 rounded-lg p-8 text-center">
-        <div className="w-10 h-10 rounded-lg bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400">
+      <div className="h-64 flex flex-col items-center justify-center gap-3 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-dashed border-slate-200 dark:border-white/[0.11] rounded-lg p-8 text-center">
+        <div className="w-10 h-10 rounded-lg bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] flex items-center justify-center text-slate-400">
           <Building2 size={20} />
         </div>
-        <p className="sora-font text-xs font-bold text-slate-800 dark:text-slate-200">
+        <p className="sora-font text-xs font-bold text-slate-800 dark:text-zinc-200">
           No AMCs Linked
         </p>
-        <span className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
+        <span className="text-xs text-slate-500 dark:text-zinc-400 max-w-xs">
           Link mutual fund AMCs in your ARN settings to enter monthly commissions.
         </span>
       </div>
@@ -50,10 +50,10 @@ const ManualEntryTab = ({
     <div className="w-full max-w-4xl mx-auto space-y-2.5 pb-24 animate-in fade-in duration-200">
       {/* Column Header Bar */}
       <div className="flex items-center justify-between px-1 pb-1">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
           Fund House ({sortedAmcList.length} Linked)
         </span>
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
           Payout Day & Amount (₹)
         </span>
       </div>
@@ -73,8 +73,8 @@ const ManualEntryTab = ({
             key={amcId}
             className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-lg border transition-colors ${
               hasAmount
-                ? "bg-sky-50/35 dark:bg-sky-500/[0.04] border-sky-200/80 dark:border-sky-500/25"
-                : "bg-white dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                ? "bg-sky-50/35 dark:bg-sky-400/[0.08] border-sky-200/80 dark:border-sky-400/35"
+                : "bg-white dark:bg-[#111114] border-slate-200/90 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.18]"
             }`}
           >
             {/* AMC Name */}
@@ -83,10 +83,10 @@ const ManualEntryTab = ({
                 className={`w-2 h-2 rounded-full shrink-0 ${
                   hasAmount
                     ? "bg-sky-500"
-                    : "bg-slate-300 dark:bg-slate-700"
+                    : "bg-slate-300 dark:bg-zinc-600"
                 }`}
               />
-              <h4 className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+              <h4 className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-zinc-100 truncate">
                 {amcName}
               </h4>
             </div>
@@ -105,8 +105,8 @@ const ManualEntryTab = ({
                   }
                   className={`min-w-24 px-3 py-2 rounded-md text-xs font-mono font-semibold transition-colors border flex items-center justify-center gap-1.5 cursor-pointer select-none ${
                     currentEntry.day
-                      ? "bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300"
-                      : "bg-slate-50 dark:bg-[#131720] border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white"
+                      ? "bg-sky-50 dark:bg-sky-400/[0.08] border-sky-200 dark:border-sky-400/35 text-sky-700 dark:text-sky-300"
+                      : "bg-slate-50 dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] text-slate-500 dark:text-zinc-300 hover:text-slate-800 dark:hover:text-zinc-100"
                   }`}
                 >
                   <Calendar
@@ -125,12 +125,12 @@ const ManualEntryTab = ({
                 </button>
 
                 {isPickerActive && (
-                  <div className="absolute top-full mt-2 right-0 w-64 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-3 z-200 animate-in fade-in zoom-in-95">
-                    <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <div className="absolute top-full mt-2 right-0 w-64 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg shadow-xl p-3 z-200 animate-in fade-in zoom-in-95">
+                    <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-white/[0.08]">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                         Payout Day
                       </span>
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-mono">
+                      <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 font-mono">
                         {MONTHS[selectedMonth]}
                       </span>
                     </div>
@@ -146,7 +146,7 @@ const ManualEntryTab = ({
                             className={`h-7 w-7 text-xs font-mono font-semibold rounded transition-colors cursor-pointer flex items-center justify-center ${
                               isSelectedDay
                                 ? "bg-sky-600 text-white"
-                                : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
+                                : "hover:bg-slate-100 dark:hover:bg-white/[0.06] text-slate-600 dark:text-zinc-300"
                             }`}
                           >
                             {dayNum}
@@ -160,7 +160,7 @@ const ManualEntryTab = ({
 
               {/* Amount Input */}
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 font-mono font-semibold text-xs">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-400 font-mono font-semibold text-xs">
                   ₹
                 </span>
                 <input
@@ -176,8 +176,8 @@ const ManualEntryTab = ({
                   }
                   className={`w-36 sm:w-44 pl-7 pr-3 py-2 rounded-md text-right font-mono font-bold text-xs sm:text-sm border transition-colors outline-none tabular-nums ${
                     hasAmount
-                      ? "bg-white dark:bg-[#131720] border-sky-400 dark:border-sky-500/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-sky-500/15"
-                      : "bg-slate-50/70 dark:bg-[#131720] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-sky-500"
+                      ? "bg-white dark:bg-[#09090B] border-sky-400 dark:border-sky-400/50 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-slate-900 dark:text-zinc-100 focus:ring-2 focus:ring-sky-500/15"
+                      : "bg-slate-50/70 dark:bg-[#09090B] border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-sky-500"
                   }`}
                   placeholder="0.00"
                 />

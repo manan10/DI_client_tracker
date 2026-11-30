@@ -38,39 +38,39 @@ const ActiveTasksWidget = ({ refreshKey = 0 }) => {
   };
 
   return (
-    <div className="w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg shadow-xs overflow-hidden flex flex-col">
+    <div className="w-full bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col">
       
       {/* WIDGET HEADER */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/60 dark:bg-[#131720]/60">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/[0.06] bg-slate-50/60 dark:bg-white/[0.025]">
         <div className="flex items-center gap-2">
-          <Layers size={14} className="text-sky-500" strokeWidth={2.5} />
-          <h3 className="sora-font text-[11px] font-bold uppercase tracking-widest text-slate-700 dark:text-slate-300">
+          <Layers size={14} className="text-sky-500 dark:text-zinc-400" strokeWidth={2.5} />
+          <h3 className="sora-font text-[11px] font-bold uppercase tracking-widest text-slate-700 dark:text-zinc-300">
             Active Operations
           </h3>
         </div>
         {activeTasks.length > 0 && (
-          <span className="text-[10px] font-mono font-semibold text-slate-500">
+          <span className="text-[10px] font-mono font-semibold text-slate-500 dark:text-zinc-400">
             Top {activeTasks.length}
           </span>
         )}
       </div>
 
       {/* LIST CONTENT */}
-      <div className="flex flex-col divide-y divide-slate-200/70 dark:divide-slate-800/80">
+      <div className="flex flex-col divide-y divide-slate-200/70 dark:divide-white/[0.05]">
         {loading && tasks.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 opacity-60">
-            <Loader2 className="animate-spin text-sky-500 mb-3" size={20} />
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+            <Loader2 className="animate-spin text-sky-500 dark:text-zinc-400 mb-3" size={20} />
+            <span className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-widest">
               Syncing Board...
             </span>
           </div>
         ) : activeTasks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 bg-slate-50/40 dark:bg-[#131720]/40">
+          <div className="flex flex-col items-center justify-center py-10 bg-slate-50/40 dark:bg-white/[0.015]">
             <CheckCircle2 className="text-emerald-500 mb-2" size={24} strokeWidth={2} />
-            <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest mb-1">
+            <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-widest mb-1">
               Inbox Zero
             </span>
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
               No operations pending
             </span>
           </div>
@@ -81,25 +81,25 @@ const ActiveTasksWidget = ({ refreshKey = 0 }) => {
               <div
                 key={task._id}
                 onClick={() => navigate("/tasks")}
-                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 dark:hover:bg-[#1C2230] transition-colors cursor-pointer min-w-0"
+                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 dark:hover:bg-white/[0.035] transition-colors cursor-pointer min-w-0"
               >
                 {/* Left: Task Identity */}
                 <div className="flex flex-col min-w-0">
-                  <h4 className="text-[13px] font-semibold text-slate-900 dark:text-slate-100 leading-tight truncate group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                  <h4 className="text-[13px] font-semibold text-slate-900 dark:text-zinc-100 leading-tight truncate group-hover:text-sky-600 dark:group-hover:text-white transition-colors">
                     {task.title}
                   </h4>
                   <div className="flex items-center gap-1.5 mt-1">
                     {task.client?.name ? (
                       <>
-                        <User size={10} className="text-slate-400" strokeWidth={2.5} />
-                        <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 truncate">
+                        <User size={10} className="text-slate-400 dark:text-zinc-500" strokeWidth={2.5} />
+                        <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400 truncate">
                           {task.client.name}
                         </span>
                       </>
                     ) : (
                       <>
-                        <Clock size={10} className="text-slate-400" strokeWidth={2.5} />
-                        <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 truncate">
+                        <Clock size={10} className="text-slate-400 dark:text-zinc-500" strokeWidth={2.5} />
+                        <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400 truncate">
                           Internal Task
                         </span>
                       </>
@@ -125,12 +125,12 @@ const ActiveTasksWidget = ({ refreshKey = 0 }) => {
       {/* FOOTER ACTION */}
       <Link 
         to="/tasks"
-        className="group flex items-center justify-center gap-2 py-2.5 bg-slate-50/70 dark:bg-[#131720]/70 border-t border-slate-200/70 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-[#1C2230] transition-colors w-full"
+        className="group flex items-center justify-center gap-2 py-2.5 bg-slate-50/70 dark:bg-white/[0.025] border-t border-slate-200/70 dark:border-white/[0.06] hover:bg-slate-100 dark:hover:bg-white/[0.05] transition-colors w-full"
       >
-        <span className="text-[10px] font-bold text-slate-500 group-hover:text-sky-600 dark:group-hover:text-sky-400 uppercase tracking-widest transition-colors mt-px">
+        <span className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 group-hover:text-sky-600 dark:group-hover:text-zinc-100 uppercase tracking-widest transition-colors mt-px">
           Open Full Taskboard
         </span>
-        <ArrowRight size={14} strokeWidth={2.25} className="text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-transform group-hover:translate-x-1" />
+        <ArrowRight size={14} strokeWidth={2.25} className="text-slate-400 dark:text-zinc-500 group-hover:text-sky-600 dark:group-hover:text-zinc-100 transition-transform group-hover:translate-x-1" />
       </Link>
     </div>
   );

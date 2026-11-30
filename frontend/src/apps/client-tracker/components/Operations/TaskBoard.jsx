@@ -96,7 +96,7 @@ const TaskBoard = () => {
   // const pendingTasks = tasks.filter((t) => t.status === "PENDING_CLIENT" || t.status === "BACKLOG").length;
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-900 dark:text-slate-200 transition-colors duration-300 relative">
+    <div className="min-h-screen bg-transparent text-slate-900 dark:text-zinc-100 transition-colors duration-300 relative">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
         .sora-font {
@@ -113,25 +113,25 @@ const TaskBoard = () => {
           description="Real-time tracking of operational tickets, workflow handoffs, and client action queues."
           actions={
             <div className="flex items-center gap-3 w-full sm:w-auto">
-              <div className="hidden sm:flex items-center gap-4 px-3.5 py-2 bg-slate-100/90 dark:bg-[#161B26] rounded-lg border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="hidden sm:flex items-center gap-4 px-3.5 py-2 bg-slate-100/90 dark:bg-[#111114] rounded-lg border border-slate-200/80 dark:border-white/[0.08] text-xs font-medium text-slate-500 dark:text-zinc-400">
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-slate-400" />
                   Total:{" "}
-                  <strong className="font-mono font-semibold text-slate-900 dark:text-white">
+                  <strong className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
                     {totalTasks}
                   </strong>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-sky-500" />
                   Active:{" "}
-                  <strong className="font-mono font-semibold text-slate-900 dark:text-white">
+                  <strong className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
                     {inProgressTasks}
                   </strong>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   Done:{" "}
-                  <strong className="font-mono font-semibold text-slate-900 dark:text-white">
+                  <strong className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
                     {completedTasks}
                   </strong>
                 </span>
@@ -159,7 +159,7 @@ const TaskBoard = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search tasks, descriptions or client accounts..."
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg text-xs focus:border-sky-500 dark:focus:border-sky-400 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-900 dark:text-white"
+              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg text-xs focus:border-sky-500 dark:focus:border-sky-400 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-zinc-500 text-slate-900 dark:text-zinc-100"
             />
           </div>
 
@@ -168,16 +168,16 @@ const TaskBoard = () => {
               {["AD", "MD", "UD", "PD"].map((initials, i) => (
                 <div
                   key={i}
-                  className="w-7 h-7 rounded-full border-2 border-white dark:border-[#131720] bg-slate-800 dark:bg-[#1C2230] flex items-center justify-center text-[10px] font-mono font-semibold text-white cursor-pointer hover:-translate-y-0.5 transition-transform"
+                  className="w-7 h-7 rounded-full border-2 border-white dark:border-[#09090B] bg-slate-800 dark:bg-[#1A1A1F] flex items-center justify-center text-[10px] font-mono font-semibold text-white dark:text-zinc-100 cursor-pointer hover:-translate-y-0.5 transition-transform"
                 >
                   {initials}
                 </div>
               ))}
-              <div className="w-7 h-7 rounded-full border-2 border-white dark:border-[#131720] bg-slate-200 dark:bg-[#161B26] flex items-center justify-center text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">
+              <div className="w-7 h-7 rounded-full border-2 border-white dark:border-[#09090B] bg-slate-200 dark:bg-[#16161A] flex items-center justify-center text-[10px] font-mono font-semibold text-slate-600 dark:text-zinc-300">
                 +4
               </div>
             </div>
-            <button className="sm:hidden p-2 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg text-slate-500 dark:text-slate-400">
+            <button className="sm:hidden p-2 bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg text-slate-500 dark:text-zinc-400">
               <Filter size={15} />
             </button>
           </div>
@@ -187,7 +187,7 @@ const TaskBoard = () => {
         {loading && tasks.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-[40vh] gap-3">
             <Loader2 className="animate-spin text-sky-600 dark:text-sky-400" size={26} strokeWidth={2.25} />
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
               Syncing Board Tasks...
             </span>
           </div>

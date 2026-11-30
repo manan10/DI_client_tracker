@@ -162,12 +162,12 @@ const AmcManagement = () => {
       {/* SEARCH & CATALOG DRAWER TOGGLE */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" size={16} />
           <input 
             value={search} 
             onChange={e => setSearch(e.target.value)} 
             placeholder="Search fund house by name..." 
-            className="w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-700/80 rounded-lg pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all shadow-xs" 
+            className="w-full bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] rounded-lg pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all shadow-xs dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]" 
           />
         </div>
         <button 
@@ -175,8 +175,8 @@ const AmcManagement = () => {
           onClick={() => setShowMaster(!showMaster)} 
           className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold transition-all border shadow-xs cursor-pointer active:scale-[0.99]
             ${showMaster 
-              ? 'bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-500/30' 
-              : 'bg-white dark:bg-[#161B26] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-[#1C2230]'
+              ? 'bg-sky-50 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-400/35' 
+              : 'bg-white dark:bg-[#16161A] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-slate-50 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]'
             }`}
         >
           <Settings2 size={15} />
@@ -186,8 +186,8 @@ const AmcManagement = () => {
 
       {/* MASTER CATALOG DRAWER */}
       {showMaster && (
-        <div className="bg-slate-50 dark:bg-[#131720] border border-slate-200 dark:border-slate-800/80 rounded-lg p-4 sm:p-5 space-y-4 animate-in slide-in-from-top-3">
-          <div className="flex items-center gap-2 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800/80 pb-3">
+        <div className="bg-slate-50 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-4 sm:p-5 space-y-4 animate-in slide-in-from-top-3">
+          <div className="flex items-center gap-2 text-slate-900 dark:text-zinc-100 border-b border-slate-200 dark:border-white/[0.08] pb-3">
             <Building2 size={18} className="text-sky-600 dark:text-sky-400" />
             <h3 className="sora-font text-xs font-bold tracking-wide">
               Company-Wide Fund House Directory
@@ -200,7 +200,7 @@ const AmcManagement = () => {
               value={newAmc} 
               onChange={e => setNewAmc(e.target.value)} 
               placeholder="Enter new fund house name (e.g. HDFC, Nippon)..." 
-              className="w-full bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold uppercase text-slate-900 dark:text-white outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 shadow-xs" 
+              className="w-full bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold uppercase text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 shadow-xs dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]" 
             />
             <button 
               type="button"
@@ -213,19 +213,19 @@ const AmcManagement = () => {
           </div>
 
           {/* AMC Directory Table */}
-          <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg overflow-hidden shadow-xs">
-            <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
+          <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg overflow-hidden shadow-xs">
+            <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.06]">
               {amcs.map(amc => (
-                <div key={amc._id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 hover:bg-slate-50 dark:hover:bg-[#1C2230]/50 transition-colors">
+                <div key={amc._id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors">
                   {editingId === amc._id ? (
                     <div className="flex flex-col sm:flex-row flex-1 items-start sm:items-center gap-3 w-full">
                       <input 
                         autoFocus 
                         value={editValue} 
                         onChange={e => setEditValue(e.target.value)} 
-                        className="w-full sm:flex-1 bg-white dark:bg-[#1C2230] border border-sky-500 rounded-md px-2.5 py-1.5 text-xs font-semibold uppercase text-slate-900 dark:text-white outline-none" 
+                        className="w-full sm:flex-1 bg-white dark:bg-[#09090B] border border-sky-500 rounded-md px-2.5 py-1.5 text-xs font-semibold uppercase text-slate-900 dark:text-zinc-100 outline-none dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]" 
                       />
-                      <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 cursor-pointer shrink-0">
+                      <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-zinc-400 cursor-pointer shrink-0">
                         <input 
                           type="checkbox" 
                           checked={editIsLocal} 
@@ -237,11 +237,11 @@ const AmcManagement = () => {
                     </div>
                   ) : (
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wide truncate">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 uppercase tracking-wide truncate">
                         {amc.name}
                       </span>
                       {amc.isLocal && (
-                        <span className="px-1.5 py-0.5 bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 rounded-md text-[10px] font-semibold shrink-0 border border-sky-200 dark:border-sky-500/20">
+                        <span className="px-1.5 py-0.5 bg-sky-50 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-300 rounded-md text-[10px] font-semibold shrink-0 border border-sky-200 dark:border-sky-400/35">
                           Same-State
                         </span>
                       )}
@@ -286,7 +286,7 @@ const AmcManagement = () => {
 
       {/* ARN LICENSE SELECTOR STRIP */}
       <div className="space-y-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">
           Select ARN License to Map
         </span>
         <div className="flex flex-wrap gap-2">
@@ -297,8 +297,8 @@ const AmcManagement = () => {
               onClick={() => handleArnSelect(arn)}
               className={`px-4 py-2 rounded-md text-xs font-semibold transition-all border cursor-pointer active:scale-[0.99]
                 ${selectedArn?._id === arn._id 
-                  ? 'bg-sky-600 dark:bg-sky-500 text-white border-sky-600 dark:border-sky-500 shadow-xs' 
-                  : 'bg-white dark:bg-[#161B26] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600'
+                  ? 'bg-sky-600 dark:bg-zinc-100 text-white dark:text-zinc-950 border-sky-600 dark:border-zinc-100 shadow-xs' 
+                  : 'bg-white dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:border-slate-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]'
                 }`}
             >
               {arn.nickname || arn.arnCode}
@@ -317,15 +317,15 @@ const AmcManagement = () => {
               onClick={() => toggleStagedAmc(amc._id)} 
               className={`group flex items-center justify-between p-4 border rounded-lg cursor-pointer transition-all shadow-xs
                 ${isLinked 
-                  ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-500/10' 
-                  : 'border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#161B26] hover:border-slate-300 dark:hover:border-slate-700'
+                  ? 'border-sky-500 bg-sky-50/40 dark:border-sky-400/35 dark:bg-sky-400/[0.08]' 
+                  : 'border-slate-200 dark:border-white/[0.11] bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-slate-300 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22]'
                 }`}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 transition-colors
                   ${isLinked 
                     ? 'bg-sky-600 text-white shadow-xs' 
-                    : 'bg-slate-100 dark:bg-[#1C2230] text-slate-400'
+                    : 'bg-slate-100 dark:bg-white/[0.04] text-slate-400 dark:text-zinc-400 border border-transparent dark:border-white/[0.08]'
                   }`}
                 >
                   <Landmark size={16} />
@@ -333,7 +333,7 @@ const AmcManagement = () => {
                 
                 <div className="min-w-0 flex-1 pr-2">
                   <span className={`block text-xs font-semibold uppercase tracking-wide truncate mb-1 transition-colors 
-                    ${isLinked ? 'text-sky-950 dark:text-sky-300' : 'text-slate-800 dark:text-slate-200'}`}
+                    ${isLinked ? 'text-sky-950 dark:text-sky-300' : 'text-slate-800 dark:text-zinc-100'}`}
                   >
                     {amc.name}
                   </span>
@@ -343,7 +343,7 @@ const AmcManagement = () => {
                     onClick={(e) => handleToggleLocalInline(e, amc)} 
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold transition-colors border
                       ${amc.isLocal 
-                        ? 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30' 
+                        ? 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-400/[0.08] dark:text-sky-300 dark:border-sky-400/35' 
                         : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'
                       }`}
                   >
@@ -357,7 +357,7 @@ const AmcManagement = () => {
               <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors
                 ${isLinked 
                   ? 'bg-sky-600 border-sky-600 text-white' 
-                  : 'bg-transparent border-slate-300 dark:border-slate-600 group-hover:border-slate-400'
+                  : 'bg-transparent border-slate-300 dark:border-white/[0.18] group-hover:border-slate-400 dark:group-hover:border-white/[0.3]'
                 }`}
               >
                 {isLinked && <Check size={12} strokeWidth={3.5} />}
@@ -367,7 +367,7 @@ const AmcManagement = () => {
         })}
         
         {filteredAmcs.length === 0 && (
-          <div className="col-span-full p-10 text-center text-slate-400 dark:text-slate-500 text-xs font-semibold">
+          <div className="col-span-full p-10 text-center text-slate-400 dark:text-zinc-500 text-xs font-semibold">
             No fund houses found matching "{search}".
           </div>
         )}
@@ -375,10 +375,10 @@ const AmcManagement = () => {
 
       {/* UNSAVED CHANGES FLOATING BAR */}
       {hasChanges && (
-        <div className="fixed bottom-6 right-4 left-4 md:right-8 md:left-auto z-50 bg-slate-900 dark:bg-[#161B26] text-white border border-slate-800 dark:border-slate-700/80 p-4 rounded-lg flex items-center justify-between gap-4 shadow-2xl animate-in slide-in-from-bottom-5">
+        <div className="fixed bottom-6 right-4 left-4 md:right-8 md:left-auto z-50 bg-slate-900 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] text-white dark:text-zinc-100 border border-slate-800 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-4 rounded-lg flex items-center justify-between gap-4 shadow-2xl animate-in slide-in-from-bottom-5">
           <div className="hidden sm:flex flex-col">
             <span className="text-xs font-semibold">Unsaved Changes</span>
-            <span className="text-[11px] opacity-75">You have modified fund house assignments.</span>
+            <span className="text-[11px] opacity-75 dark:text-zinc-400">You have modified fund house assignments.</span>
           </div>
           <button 
             type="button"
@@ -404,26 +404,26 @@ const AmcManagement = () => {
       {/* DELETE CONFIRMATION MODAL */}
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 p-6 rounded-lg w-full max-w-sm shadow-xl space-y-4">
+          <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-6 rounded-lg w-full max-w-sm shadow-xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-md flex items-center justify-center shrink-0 border border-rose-200 dark:border-rose-500/20">
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <h3 className="sora-font text-base font-bold text-slate-900 dark:text-white">Delete Fund House</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Remove from entire system</p>
+                <h3 className="sora-font text-base font-bold text-slate-900 dark:text-zinc-100">Delete Fund House</h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400">Remove from entire system</p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Are you sure you want to remove <strong className="text-slate-900 dark:text-white">{deleteConfirm.name}</strong>? This will detach it from all associated ARN licenses.
+            <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+              Are you sure you want to remove <strong className="text-slate-900 dark:text-zinc-100">{deleteConfirm.name}</strong>? This will detach it from all associated ARN licenses.
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button 
                 type="button"
                 onClick={() => setDeleteConfirm(null)} 
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-[#1C2230] dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-[#16161A] dark:border dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] text-slate-700 dark:text-zinc-300 rounded-lg text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>

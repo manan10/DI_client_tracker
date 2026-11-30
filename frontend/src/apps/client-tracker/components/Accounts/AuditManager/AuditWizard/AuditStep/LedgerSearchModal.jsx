@@ -108,30 +108,30 @@ const LedgerSearchModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#161B26] w-full max-w-xl rounded-lg shadow-2xl border border-slate-200 dark:border-slate-800/80 flex flex-col max-h-[80vh] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 dark:bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-xl rounded-lg shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border border-slate-200 dark:border-white/[0.11] flex flex-col max-h-[80vh] overflow-hidden">
         
         {/* Modal Header */}
-        <div className="p-4 bg-slate-50 dark:bg-[#1C2230] border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between shrink-0">
+        <div className="p-4 bg-slate-50 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between shrink-0">
           <div className="space-y-0.5 min-w-0 pr-4">
             <span className="text-[9px] font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-widest flex items-center gap-1">
               <CornerDownRight size={11} /> Smart Ledger Search Palette
             </span>
-            <p className="text-xs font-bold sora-font uppercase truncate text-slate-900 dark:text-white">
+            <p className="text-xs font-bold sora-font uppercase truncate text-slate-900 dark:text-zinc-100">
               {activeTx?.narration || "Select Master Ledger"}
             </p>
           </div>
           <button 
             type="button"
             onClick={onClose} 
-            className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-md transition-colors cursor-pointer"
+            className="p-1 text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded-md transition-colors cursor-pointer"
           >
             <X size={15} />
           </button>
         </div>
         
         {/* Search Input */}
-        <div className="p-3 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#131720] shrink-0">
+        <div className="p-3 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#111114] shrink-0">
           <div className="relative">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input 
@@ -139,7 +139,7 @@ const LedgerSearchModal = ({
               placeholder="TYPE TO SMART-SEARCH LEDGERS (USE ↑↓ AND ENTER)..." 
               value={searchQuery} 
               onChange={(e) => onSearchChange(e.target.value)} 
-              className="w-full bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg pl-9 pr-3 py-2 text-xs font-semibold uppercase outline-none focus:border-sky-500 text-slate-900 dark:text-white placeholder:text-slate-400" 
+              className="w-full bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg pl-9 pr-3 py-2 text-xs font-semibold uppercase outline-none focus:border-sky-500 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500" 
             />
           </div>
         </div>
@@ -165,12 +165,12 @@ const LedgerSearchModal = ({
                     isHighlighted 
                       ? 'bg-sky-600 text-white font-bold shadow-xs' 
                       : isSelected 
-                        ? 'bg-sky-500/15 text-sky-800 dark:text-sky-300 font-semibold' 
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1C2230]'
+                        ? 'bg-sky-500/15 dark:bg-sky-400/[0.08] text-sky-800 dark:text-sky-300 font-semibold' 
+                        : 'text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]'
                   }`}
                 >
                   <span className="truncate pr-3">{l.name}</span>
-                  <span className={`text-[9px] font-mono shrink-0 ${isHighlighted ? 'text-white/80' : 'text-slate-400'}`}>
+                  <span className={`text-[9px] font-mono shrink-0 ${isHighlighted ? 'text-white/80' : 'text-slate-400 dark:text-zinc-400'}`}>
                     {l.groupName || 'PRIMARY'}
                   </span>
                 </button>
@@ -180,9 +180,9 @@ const LedgerSearchModal = ({
         </div>
 
         {/* Keyboard Helper Footer */}
-        <div className="px-4 py-2 bg-slate-50 dark:bg-[#1C2230] border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 font-mono">
-          <span>Use <kbd className="px-1 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">↑</kbd> <kbd className="px-1 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">↓</kbd> to navigate</span>
-          <span>Press <kbd className="px-1 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Enter ↵</kbd> to select</span>
+        <div className="px-4 py-2 bg-slate-50 dark:bg-white/[0.025] border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between text-[10px] text-slate-400 dark:text-zinc-400 font-mono">
+          <span>Use <kbd className="px-1 py-0.5 rounded-md bg-slate-200 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300">↑</kbd> <kbd className="px-1 py-0.5 rounded-md bg-slate-200 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300">↓</kbd> to navigate</span>
+          <span>Press <kbd className="px-1 py-0.5 rounded-md bg-slate-200 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300">Enter ↵</kbd> to select</span>
         </div>
 
       </div>

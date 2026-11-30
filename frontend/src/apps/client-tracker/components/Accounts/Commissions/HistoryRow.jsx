@@ -76,10 +76,10 @@ const HistoryRow = ({ row, onDeleteSuccess }) => {
       {/* ======================================================== */}
       <tr
         onClick={() => !isDeleting && setIsExpanded(!isExpanded)}
-        className={`hidden md:table-row group cursor-pointer transition-colors border-b border-slate-100 dark:border-slate-800/60 ${
+        className={`hidden md:table-row group cursor-pointer transition-colors border-b border-slate-100 dark:border-white/[0.06] ${
           isExpanded
-            ? "bg-sky-50/50 dark:bg-sky-500/[0.06]"
-            : "hover:bg-slate-50/80 dark:hover:bg-white/[0.02]"
+            ? "bg-sky-50/50 dark:bg-sky-400/[0.08]"
+            : "hover:bg-slate-50/80 dark:hover:bg-white/[0.04]"
         } ${isDeleting ? "opacity-30 pointer-events-none" : ""}`}
       >
         {/* Month */}
@@ -89,16 +89,16 @@ const HistoryRow = ({ row, onDeleteSuccess }) => {
               className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
                 isExpanded
                   ? "bg-sky-600 border-sky-600 text-white"
-                  : "bg-slate-100 dark:bg-[#1C2230] border-slate-200/80 dark:border-slate-700 text-slate-500 dark:text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-300"
+                  : "bg-slate-100 dark:bg-[#16161A] border-slate-200/80 dark:border-white/[0.09] text-slate-500 dark:text-zinc-400 group-hover:text-sky-600 dark:group-hover:text-sky-300"
               }`}
             >
               <Calendar size={14} strokeWidth={2.2} />
             </div>
             <div>
-              <span className="text-xs sm:text-sm font-bold font-mono text-slate-900 dark:text-white block">
+              <span className="text-xs sm:text-sm font-bold font-mono text-slate-900 dark:text-zinc-100 block">
                 {row.accountingMonth}
               </span>
-              <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+              <span className="text-[11px] text-slate-400 dark:text-zinc-400 font-mono">
                 {formatShortMonth(row.accountingMonth)}
               </span>
             </div>
@@ -108,7 +108,7 @@ const HistoryRow = ({ row, onDeleteSuccess }) => {
         {/* AMC Breakdown */}
         <td className="px-5 py-3.5 text-center">
           <div className="inline-flex flex-col items-center">
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate max-w-40">
+            <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200 truncate max-w-40">
               {activeEntries[0]?.amcName || "No AMC recorded"}
             </span>
             {activeEntries.length > 1 && (
@@ -121,7 +121,7 @@ const HistoryRow = ({ row, onDeleteSuccess }) => {
         </td>
 
         {/* Net Commission */}
-        <td className="px-5 py-3.5 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white text-sm">
+        <td className="px-5 py-3.5 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-zinc-100 text-sm">
           ₹{formatINR(row.totalGross)}
         </td>
 
@@ -157,14 +157,14 @@ const HistoryRow = ({ row, onDeleteSuccess }) => {
       {/* ======================================================== */}
       {/* 2. MOBILE CARD VIEW (< md)                               */}
       {/* ======================================================== */}
-      <tr className="md:hidden border-b border-slate-100 dark:border-slate-800/60">
+      <tr className="md:hidden border-b border-slate-100 dark:border-white/[0.06]">
         <td colSpan="5" className="p-0">
           <div
             onClick={() => !isDeleting && setIsExpanded(!isExpanded)}
             className={`p-4 transition-colors cursor-pointer ${
               isExpanded
-                ? "bg-sky-50/50 dark:bg-sky-500/[0.06]"
-                : "bg-white dark:bg-[#131720]"
+                ? "bg-sky-50/50 dark:bg-sky-400/[0.08]"
+                : "bg-white dark:bg-transparent"
             }`}
           >
             <div className="flex items-start justify-between gap-3">
@@ -173,16 +173,16 @@ const HistoryRow = ({ row, onDeleteSuccess }) => {
                   className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 border ${
                     isExpanded
                       ? "bg-sky-600 border-sky-600 text-white"
-                      : "bg-slate-100 dark:bg-[#1C2230] border-slate-200/80 dark:border-slate-700 text-slate-500 dark:text-slate-400"
+                      : "bg-slate-100 dark:bg-[#16161A] border-slate-200/80 dark:border-white/[0.09] text-slate-500 dark:text-zinc-400"
                   }`}
                 >
                   <Calendar size={14} strokeWidth={2.2} />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs font-bold font-mono text-slate-900 dark:text-white block">
+                  <span className="text-xs font-bold font-mono text-slate-900 dark:text-zinc-100 block">
                     {row.accountingMonth}
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate block">
+                  <span className="text-[11px] text-slate-500 dark:text-zinc-400 truncate block">
                     {activeEntries[0]?.amcName || "No AMC"}
                     {activeEntries.length > 1 &&
                       ` +${activeEntries.length - 1} more`}
@@ -191,7 +191,7 @@ const HistoryRow = ({ row, onDeleteSuccess }) => {
               </div>
 
               <div className="text-right shrink-0">
-                <span className="font-mono font-bold text-sm text-slate-900 dark:text-white block tabular-nums">
+                <span className="font-mono font-bold text-sm text-slate-900 dark:text-zinc-100 block tabular-nums">
                   ₹{formatINR(row.totalGross)}
                 </span>
                 <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-300 inline-flex items-center gap-1 mt-0.5">
@@ -213,21 +213,21 @@ const HistoryRow = ({ row, onDeleteSuccess }) => {
       {/* 3. EXPANDED AMC BREAKDOWN                                */}
       {/* ======================================================== */}
       {isExpanded && (
-        <tr className="border-b border-slate-200 dark:border-slate-800">
+        <tr className="border-b border-slate-200 dark:border-white/[0.08]">
           <td colSpan="5" className="p-0">
-            <div className="bg-slate-50/80 dark:bg-[#161B26] p-4 sm:p-5 border-t border-slate-200/70 dark:border-slate-800 animate-in fade-in duration-200">
+            <div className="bg-slate-50/80 dark:bg-[#09090B] p-4 sm:p-5 border-t border-slate-200/70 dark:border-white/[0.08] animate-in fade-in duration-200">
               {/* Breakdown Header */}
-              <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-200/80 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
                 <div className="flex items-center gap-2">
                   <Building2
                     size={14}
                     className="text-sky-600 dark:text-sky-400"
                   />
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-zinc-200">
                     AMC Breakdown ({activeEntries.length})
                   </span>
                 </div>
-                <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">
                   Total: ₹{formatINR(row.totalGross)}
                 </span>
               </div>
@@ -237,32 +237,32 @@ const HistoryRow = ({ row, onDeleteSuccess }) => {
                 {activeEntries.map((entry, idx) => (
                   <div
                     key={idx}
-                    className="flex justify-between items-center py-2.5 px-3.5 bg-white dark:bg-[#131720] border border-slate-200/80 dark:border-slate-800 rounded-md"
+                    className="flex justify-between items-center py-2.5 px-3.5 bg-white dark:bg-[#111114] border border-slate-200/80 dark:border-white/[0.08] rounded-md"
                   >
                     <div className="flex items-center gap-2 min-w-0 pr-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0" />
                       <span
-                        className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate"
+                        className="text-xs font-semibold text-slate-800 dark:text-zinc-200 truncate"
                         title={entry.amcName}
                       >
                         {entry.amcName}
                       </span>
                     </div>
-                    <span className="text-xs font-bold font-mono text-slate-900 dark:text-white tabular-nums shrink-0">
+                    <span className="text-xs font-bold font-mono text-slate-900 dark:text-zinc-100 tabular-nums shrink-0">
                       ₹{formatINR(entry.amount)}
                     </span>
                   </div>
                 ))}
 
                 {activeEntries.length === 0 && (
-                  <div className="col-span-full py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                  <div className="col-span-full py-4 text-center text-xs text-slate-500 dark:text-zinc-400">
                     No individual AMC amounts recorded for this month.
                   </div>
                 )}
               </div>
 
               {/* Footer Actions */}
-              <div className="mt-4 pt-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-t border-slate-200/80 dark:border-slate-800">
+              <div className="mt-4 pt-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-t border-slate-200/80 dark:border-white/[0.08]">
                 <button
                   type="button"
                   onClick={copyId}

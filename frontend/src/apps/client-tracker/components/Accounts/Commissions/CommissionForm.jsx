@@ -273,23 +273,23 @@ const CommissionForm = ({
 
   return (
     <div className="fixed inset-0 z-9999 flex justify-end bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full h-dvh sm:w-135 lg:w-215 bg-white dark:bg-[#131720] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300 border-l border-slate-200 dark:border-slate-800">
+      <div className="w-full h-dvh sm:w-135 lg:w-215 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300 border-l border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
         {/* 1. TOP DRAWER HEADER */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50/80 dark:bg-[#161B26] shrink-0">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center bg-slate-50/80 dark:bg-[#111114] shrink-0">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <Landmark size={18} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                <h2 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight truncate">
                   {arnName}
                 </h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-white dark:bg-[#131720] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-white dark:bg-[#09090B] text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.11] shrink-0">
                   {arnNickname}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                 Log monthly commission payouts
               </p>
             </div>
@@ -302,7 +302,7 @@ const CommissionForm = ({
                 <button
                   type="button"
                   onClick={() => setShowMonthPicker(!showMonthPicker)}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-white dark:bg-[#131720] border border-slate-200 dark:border-slate-700 hover:border-sky-500 text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] hover:border-sky-500 dark:hover:border-sky-400 text-xs font-mono font-semibold text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
                 >
                   <Calendar
                     size={13}
@@ -315,22 +315,22 @@ const CommissionForm = ({
                 </button>
 
                 {showMonthPicker && (
-                  <div className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-3.5 z-100 animate-in fade-in zoom-in-95">
-                    <div className="flex justify-between items-center mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">
+                  <div className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg shadow-xl p-3.5 z-100 animate-in fade-in zoom-in-95">
+                    <div className="flex justify-between items-center mb-3 pb-2 border-b border-slate-100 dark:border-white/[0.08]">
                       <button
                         type="button"
                         onClick={() => setSelectedYear((y) => y - 1)}
-                        className="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors cursor-pointer"
+                        className="p-1 text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] rounded transition-colors cursor-pointer"
                       >
                         <ChevronLeft size={16} />
                       </button>
-                      <span className="font-mono font-bold text-xs text-slate-900 dark:text-white">
+                      <span className="font-mono font-bold text-xs text-slate-900 dark:text-zinc-100">
                         {selectedYear}
                       </span>
                       <button
                         type="button"
                         onClick={() => setSelectedYear((y) => y + 1)}
-                        className="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors cursor-pointer"
+                        className="p-1 text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] rounded transition-colors cursor-pointer"
                       >
                         <ChevronRight size={16} />
                       </button>
@@ -348,7 +348,7 @@ const CommissionForm = ({
                           className={`py-2 rounded-md text-xs font-mono font-semibold uppercase transition-colors cursor-pointer ${
                             selectedMonth === idx
                               ? "bg-sky-600 text-white"
-                              : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                              : "text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/[0.06]"
                           }`}
                         >
                           {m}
@@ -363,7 +363,7 @@ const CommissionForm = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
+              className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-200/60 dark:hover:bg-white/[0.06] rounded-md transition-colors cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -371,15 +371,15 @@ const CommissionForm = ({
         </div>
 
         {/* 2. MODE SWITCHER TABS */}
-        <div className="px-6 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#161B26]/50 shrink-0">
+        <div className="px-6 py-3 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/40 dark:bg-[#111114] shrink-0">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setEntryMode("MANUAL")}
               className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-semibold transition-colors cursor-pointer select-none border ${
                 entryMode === "MANUAL"
-                  ? "bg-white dark:bg-[#1C2230] text-sky-600 dark:text-sky-300 border-sky-300 dark:border-sky-500/40"
-                  : "bg-slate-100/70 dark:bg-[#131720] text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white"
+                  ? "bg-white dark:bg-sky-400/[0.08] text-sky-600 dark:text-sky-300 border-sky-300 dark:border-sky-400/35"
+                  : "bg-slate-100/70 dark:bg-[#16161A] text-slate-500 dark:text-zinc-400 border-transparent hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
             >
               <Edit3 size={14} />
@@ -391,8 +391,8 @@ const CommissionForm = ({
               onClick={() => setEntryMode("UPLOAD")}
               className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-semibold transition-colors cursor-pointer select-none border ${
                 entryMode === "UPLOAD"
-                  ? "bg-white dark:bg-[#1C2230] text-cyan-600 dark:text-cyan-300 border-cyan-300 dark:border-cyan-500/40"
-                  : "bg-slate-100/70 dark:bg-[#131720] text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white"
+                  ? "bg-white dark:bg-cyan-400/[0.08] text-cyan-600 dark:text-cyan-300 border-cyan-300 dark:border-cyan-400/35"
+                  : "bg-slate-100/70 dark:bg-[#16161A] text-slate-500 dark:text-zinc-400 border-transparent hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
             >
               <FileSpreadsheet size={14} />
@@ -404,7 +404,7 @@ const CommissionForm = ({
         {/* 3. DYNAMIC CONTENT WORKSPACE */}
         <div
           ref={scrollContainerRef}
-          className="flex-1 overflow-y-auto p-5 sm:p-6 bg-slate-50/50 dark:bg-[#131720] no-scrollbar"
+          className="flex-1 overflow-y-auto p-5 sm:p-6 bg-slate-50/50 dark:bg-[#09090B] no-scrollbar"
         >
           {isFetching ? (
             <div className="h-64 flex flex-col items-center justify-center gap-3">
@@ -412,7 +412,7 @@ const CommissionForm = ({
                 className="animate-spin text-sky-600 dark:text-sky-400"
                 size={24}
               />
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
                 Loading month records...
               </p>
             </div>
@@ -449,16 +449,16 @@ const CommissionForm = ({
 
         {/* 4. FOOTER */}
         {entryMode === "MANUAL" && (
-          <div className="p-4 sm:px-6 bg-white dark:bg-[#161B26] border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0 z-50">
+          <div className="p-4 sm:px-6 bg-white dark:bg-[#111114] border-t border-slate-200 dark:border-white/[0.08] flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0 z-50">
             <div className="flex items-center gap-3 w-full sm:w-auto">
               <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                 <IndianRupee size={16} strokeWidth={2.2} />
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-400 block">
                   Monthly Total
                 </span>
-                <p className="text-lg sm:text-xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
+                <p className="text-lg sm:text-xl font-bold font-mono text-slate-900 dark:text-zinc-100 tabular-nums">
                   ₹
                   {totalGross.toLocaleString("en-IN", {
                     minimumFractionDigits: 2,

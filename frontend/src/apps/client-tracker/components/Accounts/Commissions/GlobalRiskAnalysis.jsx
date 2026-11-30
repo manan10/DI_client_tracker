@@ -49,18 +49,18 @@ const PremiumChartTooltip = ({ active, payload, label, isCurrency = true }) => {
     const color = item.payload?.color || item.fill || item.color || "#0284c7";
 
     return (
-      <div className="bg-white/95 dark:bg-[#1C2230]/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 p-3 rounded-lg shadow-lg space-y-1 z-50 min-w-35">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-1">
+      <div className="bg-white/95 dark:bg-[#121215]/95 backdrop-blur-xs border border-slate-200 dark:border-white/[0.11] p-3 rounded-lg shadow-lg space-y-1 z-50 min-w-35">
+        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-white/[0.08] pb-1">
           <span
             className="w-2 h-2 rounded-full shrink-0"
             style={{ backgroundColor: color }}
           />
-          <p className="font-semibold text-slate-700 dark:text-slate-200 font-mono text-[10px] uppercase tracking-wider truncate">
+          <p className="font-semibold text-slate-700 dark:text-zinc-200 font-mono text-[10px] uppercase tracking-wider truncate">
             {name}
           </p>
         </div>
         <div className="flex items-baseline justify-between gap-3 pt-0.5">
-          <span className="font-bold font-mono text-slate-900 dark:text-white text-xs sm:text-sm">
+          <span className="font-bold font-mono text-slate-900 dark:text-zinc-100 text-xs sm:text-sm">
             {displayVal}
           </span>
           {item.payload?.share && (
@@ -76,13 +76,13 @@ const PremiumChartTooltip = ({ active, payload, label, isCurrency = true }) => {
 };
 
 const ChartHeader = ({ Icon, title, accent, subtitle, info, badgeText }) => (
-  <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
+  <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-white/[0.08]">
     <div className="flex items-center gap-2.5 min-w-0">
       <div className="w-8 h-8 rounded-md bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
         <Icon size={15} strokeWidth={2.2} />
       </div>
       <div className="min-w-0">
-        <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+        <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 truncate">
           {title}
           {accent && (
             <span className="ml-1.5 font-normal text-sky-600 dark:text-sky-300">
@@ -90,7 +90,7 @@ const ChartHeader = ({ Icon, title, accent, subtitle, info, badgeText }) => (
             </span>
           )}
         </h4>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+        <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
           {subtitle}
         </p>
       </div>
@@ -98,16 +98,16 @@ const ChartHeader = ({ Icon, title, accent, subtitle, info, badgeText }) => (
 
     <div className="flex items-center gap-2 shrink-0">
       {badgeText && (
-        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-100 dark:bg-[#1C2230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase">
+        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-100 dark:bg-[#111114] text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.08] uppercase">
           {badgeText}
         </span>
       )}
       <div className="group relative">
         <Info
           size={14}
-          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-help transition-colors"
+          className="text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 cursor-help transition-colors"
         />
-        <div className="absolute right-0 bottom-full mb-1.5 w-52 bg-slate-900 dark:bg-[#1C2230] text-slate-200 text-[11px] p-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl border border-slate-700 leading-snug">
+        <div className="absolute right-0 bottom-full mb-1.5 w-52 bg-slate-900 dark:bg-[#121215] text-slate-200 dark:text-zinc-200 text-[11px] p-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl border border-slate-700 dark:border-white/[0.11] leading-snug">
           {info}
         </div>
       </div>
@@ -169,7 +169,7 @@ const GlobalRiskAnalysis = ({ data }) => {
       {/* ROW 1: ARN SHARE DONUT + MONTHLY TREND AREA CHART */}
       <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* 1. ARN SHARE DONUT CHART */}
-        <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-5 flex flex-col justify-between h-90 relative overflow-hidden">
+        <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-5 flex flex-col justify-between h-90 relative overflow-hidden">
           <ChartHeader
             Icon={Layers3}
             title="ARN"
@@ -199,16 +199,16 @@ const GlobalRiskAnalysis = ({ data }) => {
             </ResponsiveContainer>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+              <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-400">
                 Total
               </span>
-              <span className="text-xs sm:text-sm font-bold font-mono text-slate-900 dark:text-white">
+              <span className="text-xs sm:text-sm font-bold font-mono text-slate-900 dark:text-zinc-100">
                 {formatINR(totalArnVal)}
               </span>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5 max-h-20 overflow-y-auto no-scrollbar">
+          <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5 max-h-20 overflow-y-auto no-scrollbar">
             {arnPieData.map((item, idx) => (
               <div key={idx} className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1.5 min-w-0 pr-1">
@@ -216,11 +216,11 @@ const GlobalRiskAnalysis = ({ data }) => {
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: item.color }}
                   />
-                  <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate">
+                  <span className="text-[11px] font-medium text-slate-600 dark:text-zinc-300 truncate">
                     {item.name}
                   </span>
                 </div>
-                <span className="font-mono text-[10px] font-semibold text-slate-400 dark:text-slate-500 shrink-0">
+                <span className="font-mono text-[10px] font-semibold text-slate-400 dark:text-zinc-400 shrink-0">
                   {item.share}
                 </span>
               </div>
@@ -229,7 +229,7 @@ const GlobalRiskAnalysis = ({ data }) => {
         </div>
 
         {/* 2. MONTHLY PAYOUT TREND */}
-        <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-5 flex flex-col justify-between h-90">
+        <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-5 flex flex-col justify-between h-90">
           <ChartHeader
             Icon={CalendarDays}
             title="Monthly"
@@ -308,7 +308,7 @@ const GlobalRiskAnalysis = ({ data }) => {
             </ResponsiveContainer>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-zinc-400">
             <span>{seasonality.length} months recorded</span>
             <span className="inline-flex items-center gap-1 font-semibold text-sky-600 dark:text-sky-300">
               <TrendingUp size={12} /> Monthly Flow
@@ -318,7 +318,7 @@ const GlobalRiskAnalysis = ({ data }) => {
       </div>
 
       {/* ROW 2: FULL-WIDTH TOP FUND HOUSES */}
-      <div className="w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-5 flex flex-col justify-between">
+      <div className="w-full bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-5 flex flex-col justify-between">
         <ChartHeader
           Icon={Building2}
           title="Top Fund"
@@ -361,7 +361,7 @@ const GlobalRiskAnalysis = ({ data }) => {
                   />
                 </div>
 
-                <span className="text-[10px] font-mono font-medium text-slate-600 dark:text-slate-400 mt-2 truncate w-full text-center group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+                <span className="text-[10px] font-mono font-medium text-slate-600 dark:text-zinc-400 mt-2 truncate w-full text-center group-hover:text-slate-900 dark:group-hover:text-zinc-100 transition-colors">
                   {item.name}
                 </span>
               </div>
@@ -376,12 +376,12 @@ const GlobalRiskAnalysis = ({ data }) => {
         </div>
 
         {/* Multi-Column AMC Directory */}
-        <div className="pt-4 mt-2 border-t border-slate-100 dark:border-slate-800/80">
+        <div className="pt-4 mt-2 border-t border-slate-100 dark:border-white/[0.08]">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
             {allAmcLollipops.map((item, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-md bg-slate-50/70 dark:bg-[#131720] border border-slate-200/70 dark:border-slate-800"
+                className="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-md bg-slate-50/70 dark:bg-[#111114] border border-slate-200/70 dark:border-white/[0.08]"
               >
                 <div className="flex items-center gap-2 min-w-0 pr-1.5">
                   <span
@@ -389,17 +389,17 @@ const GlobalRiskAnalysis = ({ data }) => {
                     style={{ backgroundColor: item.color }}
                   />
                   <span
-                    className="text-[11px] font-medium text-slate-700 dark:text-slate-300 truncate"
+                    className="text-[11px] font-medium text-slate-700 dark:text-zinc-300 truncate"
                     title={item.fullName}
                   >
                     {item.fullName}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <span className="font-mono text-[11px] font-bold text-slate-900 dark:text-white">
+                  <span className="font-mono text-[11px] font-bold text-slate-900 dark:text-zinc-100">
                     {formatINR(item.value)}
                   </span>
-                  <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
+                  <span className="font-mono text-[10px] text-slate-400 dark:text-zinc-400">
                     ({item.share})
                   </span>
                 </div>
@@ -407,10 +407,10 @@ const GlobalRiskAnalysis = ({ data }) => {
             ))}
           </div>
 
-          <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <div className="pt-3 mt-3 border-t border-slate-100 dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-[11px] font-mono text-slate-500 dark:text-zinc-400">
             <span>
               Top AMC:{" "}
-              <strong className="text-slate-800 dark:text-slate-200 font-semibold">
+              <strong className="text-slate-800 dark:text-zinc-200 font-semibold">
                 {allAmcLollipops[0]?.fullName || "N/A"}
               </strong>
             </span>

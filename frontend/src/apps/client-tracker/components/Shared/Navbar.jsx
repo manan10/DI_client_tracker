@@ -133,7 +133,7 @@ const Navbar = () => {
 
   const navItems = [
     { name: "Home", path: "/dashboard", icon: LayoutDashboard },
-    { name: "Directory", path: "/directory", icon: Users },
+    { name: "Clients", path: "/directory", icon: Users },
     { name: "Ops", path: "/tasks", icon: ListTodo },
     { name: "Tools", path: "/tools", icon: Calculator },
     ...(user?.isAdmin
@@ -161,9 +161,9 @@ const Navbar = () => {
       {/* ========================================= */}
       {/* TOP NAVIGATION BAR (Desktop & Mobile Top) */}
       {/* ========================================= */}
-      <nav className="navbar-sora sticky top-0 z-40 w-full bg-[#1B202C]/95 dark:bg-[#131720]/95 backdrop-blur-2xl border-b border-white/[0.08] text-slate-100 shadow-md dark:shadow-[0_10px_35px_rgba(0,0,0,0.45)] transition-all duration-300">
-        {/* Subtle Sky Horizon Line matching WorkspaceShell */}
-        <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-sky-500/50 to-transparent pointer-events-none" />
+      <nav className="navbar-sora sticky top-0 z-40 w-full bg-[#1B202C]/95 dark:bg-gradient-to-b dark:from-[#121216]/95 dark:to-[#09090B]/95 backdrop-blur-2xl border-b border-white/[0.06] dark:border-white/[0.1] text-slate-100 shadow-md dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_10px_30px_rgba(0,0,0,0.75)] transition-all duration-300">
+        {/* Subtle Horizon Line matching WorkspaceShell */}
+        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 dark:via-sky-400/25 to-transparent pointer-events-none" />
 
         <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-14">
           <div className="relative flex justify-between items-center h-[72px] gap-2">
@@ -235,8 +235,8 @@ const Navbar = () => {
 
                     {/* MINIMAL APP DROPDOWN MENU */}
                     {isAppDropdownOpen && (
-                      <div className="absolute left-0 mt-2 w-52 rounded-xl bg-[#1B202C]/98 backdrop-blur-xl border border-white/[0.1] shadow-[0_12px_36px_rgba(0,0,0,0.55)] p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                        <div className="px-2.5 py-1.5 text-[9px] font-mono tracking-wider uppercase text-slate-400 select-none">
+                      <div className="absolute left-0 mt-2 w-52 rounded-xl bg-[#1B202C]/98 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] backdrop-blur-xl border border-white/[0.1] dark:border-white/[0.12] shadow-[0_12px_36px_rgba(0,0,0,0.55)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_16px_40px_rgba(0,0,0,0.85)] p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                        <div className="px-2.5 py-1.5 text-[9px] font-mono tracking-wider uppercase text-slate-400 dark:text-zinc-500 select-none">
                           Switch Workspace
                         </div>
 
@@ -270,7 +270,7 @@ const Navbar = () => {
                                   onClick={() => handleAppSelect(app.path)}
                                   className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer outline-none text-left border ${
                                     isCurrent
-                                      ? "bg-[#232A3B] border-sky-400/35 text-white font-semibold"
+                                      ? "bg-[#232A3B] dark:bg-white/[0.08] border-sky-400/35 dark:border-sky-400/30 text-white font-semibold"
                                       : "border-transparent text-slate-300 hover:text-white hover:bg-white/[0.05] font-normal"
                                   }`}
                                 >
@@ -307,7 +307,7 @@ const Navbar = () => {
             </div>
 
             {/* --- CENTER: FIXED TACTILE DECK RAIL --- */}
-            <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center rounded-xl p-1 shadow-inner z-10 bg-[#151923]/90 border border-white/[0.08] backdrop-blur-md">
+            <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center rounded-xl p-1 shadow-inner z-10 bg-[#151923]/90 dark:bg-[#09090B]/95 border border-white/[0.08] dark:border-white/[0.11] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.7)] backdrop-blur-md">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
@@ -318,13 +318,13 @@ const Navbar = () => {
                     to={item.path}
                     className={`relative flex items-center gap-2 px-3.5 xl:px-4 py-2 rounded-lg text-xs tracking-tight transition-all outline-none select-none border ${
                       isActive
-                        ? "bg-[#232A3B] text-white border-sky-400/40 shadow-[0_4px_14px_-4px_rgba(14,165,233,0.25)] font-semibold"
-                        : "text-slate-400 hover:text-white hover:bg-white/[0.04] border-transparent font-normal"
+                        ? "bg-[#232A3B] dark:bg-gradient-to-b dark:from-[#1E1E24] dark:to-[#15151A] text-white border-sky-400/40 dark:border-sky-400/35 shadow-[0_4px_14px_-4px_rgba(14,165,233,0.25)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.10),0_4px_14px_-4px_rgba(0,0,0,0.75)] font-semibold"
+                        : "text-slate-400 dark:text-zinc-400 hover:text-white hover:bg-white/[0.04] border-transparent font-normal"
                     }`}
                   >
                     <Icon
                       size={15}
-                      className={isActive ? "text-sky-400" : "text-slate-400"}
+                      className={isActive ? "text-sky-400 dark:text-sky-300" : "text-slate-400 dark:text-zinc-400"}
                       strokeWidth={isActive ? 2.4 : 2}
                     />
                     <span>{item.name}</span>
@@ -336,7 +336,7 @@ const Navbar = () => {
             {/* --- RIGHT: ACTIONS & DISCRETE GLYPH USER PROFILE --- */}
             <div className="flex items-center gap-1.5 sm:gap-3.5 shrink-0 z-20">
               {/* Utility Dock (App Switcher & Theme Toggle) */}
-              <div className="flex items-center p-0.5 rounded-lg bg-[#151923]/80 border border-white/[0.08]">
+              <div className="flex items-center p-0.5 rounded-lg bg-[#151923]/80 dark:bg-[#131317] border border-white/[0.08] dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
                 <Link
                   to="/app-picker"
                   className="flex items-center justify-center w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-md text-slate-300 hover:text-sky-300 hover:bg-white/[0.06] transition-all outline-none"
@@ -398,7 +398,7 @@ const Navbar = () => {
       {/* ========================================= */}
       {/* MOBILE BOTTOM NAVIGATION BAR              */}
       {/* ========================================= */}
-      <div className="navbar-sora lg:hidden fixed bottom-0 left-0 w-full z-40 pb-[env(safe-area-inset-bottom)] border-t border-white/[0.08] bg-[#1B202C]/95 dark:bg-[#131720]/95 backdrop-blur-2xl transition-all">
+      <div className="navbar-sora lg:hidden fixed bottom-0 left-0 w-full z-40 pb-[env(safe-area-inset-bottom)] border-t border-white/[0.08] dark:border-white/[0.1] bg-[#1B202C]/95 dark:bg-[#0B0B0E]/95 backdrop-blur-2xl transition-all">
         <div className="flex items-center justify-around h-16 px-3 max-w-md mx-auto">
           {mainMobileItems.map((item) => {
             const Icon = item.icon;
@@ -464,7 +464,7 @@ const Navbar = () => {
           />
 
           {/* Sheet Container */}
-          <div className="relative w-full max-w-md bg-[#1B202C] text-slate-100 rounded-t-3xl shadow-2xl border-t border-white/10 p-6 pb-[calc(2rem+env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-full duration-300 ease-out">
+          <div className="relative w-full max-w-md bg-[#1B202C] dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] text-slate-100 rounded-t-3xl shadow-2xl border-t border-white/10 dark:border-white/[0.12] p-6 pb-[calc(2rem+env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-full duration-300 ease-out">
             {/* Grab Handle */}
             <div className="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-6" />
 

@@ -173,7 +173,7 @@ const Submissions = () => {
       />
 
       {/* CONTENT REGISTRY CONTAINER */}
-      <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg overflow-hidden flex flex-col min-h-125">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden flex flex-col min-h-125">
         <DesktopTable
           data={paginatedData}
           sortConfig={sortConfig}
@@ -186,13 +186,13 @@ const Submissions = () => {
         {/* EMPTY STATE */}
         {processedData.length === 0 && (
           <div className="px-6 py-20 text-center flex flex-col items-center justify-center flex-1">
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1C2230] border border-slate-200/80 dark:border-slate-800 text-slate-400 dark:text-slate-500 mb-3">
+            <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#111114] border border-slate-200/80 dark:border-white/[0.08] text-slate-400 dark:text-zinc-500 mb-3">
               <Landmark size={28} strokeWidth={1.75} />
             </div>
-            <p className="sora-font text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <p className="sora-font text-xs font-semibold text-slate-600 dark:text-zinc-300">
               No submissions found
             </p>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+            <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">
               Try switching categories or clearing your search filter.
             </p>
           </div>
@@ -200,18 +200,18 @@ const Submissions = () => {
 
         {/* PAGINATION FOOTER */}
         {processedData.length > 0 && (
-          <div className="bg-slate-50/90 dark:bg-[#1C2230] border-t border-slate-200 dark:border-slate-800/80 px-5 py-3.5 flex items-center justify-between mt-auto">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="bg-slate-50/90 dark:bg-white/[0.025] border-t border-slate-200 dark:border-white/[0.08] px-5 py-3.5 flex items-center justify-between mt-auto">
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
               Showing{" "}
-              <span className="font-mono font-semibold text-slate-900 dark:text-white">
+              <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
                 {(currentPage - 1) * itemsPerPage + 1}
               </span>{" "}
               to{" "}
-              <span className="font-mono font-semibold text-slate-900 dark:text-white">
+              <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
                 {Math.min(currentPage * itemsPerPage, processedData.length)}
               </span>{" "}
               of{" "}
-              <span className="font-mono font-semibold text-slate-900 dark:text-white">
+              <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
                 {processedData.length}
               </span>
             </p>
@@ -219,11 +219,11 @@ const Submissions = () => {
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="p-1.5 rounded-md bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:text-sky-600 dark:hover:text-sky-300 hover:border-slate-300 dark:hover:border-slate-600 transition-colors outline-none cursor-pointer disabled:cursor-not-allowed"
+                className="p-1.5 rounded-md bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 disabled:opacity-40 hover:text-sky-600 dark:hover:text-sky-300 hover:border-slate-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors outline-none cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronLeft size={15} />
               </button>
-              <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200 px-2.5 tabular-nums">
+              <span className="font-mono text-xs font-semibold text-slate-700 dark:text-zinc-200 px-2.5 tabular-nums">
                 {currentPage} / {totalPages}
               </span>
               <button
@@ -231,7 +231,7 @@ const Submissions = () => {
                   setCurrentPage((p) => Math.min(totalPages, p + 1))
                 }
                 disabled={currentPage === totalPages}
-                className="p-1.5 rounded-md bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:text-sky-600 dark:hover:text-sky-300 hover:border-slate-300 dark:hover:border-slate-600 transition-colors outline-none cursor-pointer disabled:cursor-not-allowed"
+                className="p-1.5 rounded-md bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 disabled:opacity-40 hover:text-sky-600 dark:hover:text-sky-300 hover:border-slate-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors outline-none cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronRight size={15} />
               </button>

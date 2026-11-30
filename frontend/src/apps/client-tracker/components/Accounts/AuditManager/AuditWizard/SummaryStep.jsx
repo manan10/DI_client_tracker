@@ -368,13 +368,13 @@ const SummaryStep = ({ selection, arns = [] }) => {
       />
 
       {/* Scrollable Container with guaranteed clearance for the fixed bottom bar */}
-      <div className="w-full min-h-screen bg-slate-50 dark:bg-[#131720] overflow-y-auto custom-scroll text-slate-900 dark:text-slate-100 pb-48 select-none font-sans">
+      <div className="w-full min-h-screen bg-slate-50 dark:bg-[#09090B] overflow-y-auto custom-scroll text-slate-900 dark:text-zinc-100 pb-48 select-none font-sans">
         {/* ===================== EXECUTIVE HEADER ===================== */}
-        <div className="bg-slate-900 dark:bg-[#161B26] text-white w-full px-6 lg:px-12 pt-7 pb-10 relative border-b border-slate-800 dark:border-slate-800/80">
+        <div className="bg-slate-900 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] text-white w-full px-6 lg:px-12 pt-7 pb-10 relative border-b border-slate-800 dark:border-white/[0.11]">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 w-full">
             {/* Left: Entity Identification */}
             <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-md bg-slate-800 border border-slate-700 text-sky-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-md bg-slate-800 dark:bg-[#16161A] border border-slate-700 dark:border-white/[0.09] text-sky-400 flex items-center justify-center shrink-0">
                 <Building2 size={20} strokeWidth={2} />
               </div>
               <div className="flex flex-col">
@@ -383,12 +383,12 @@ const SummaryStep = ({ selection, arns = [] }) => {
                     <ShieldCheck size={12} />{" "}
                     {selection?.tallyCompany || "Company"}
                   </span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-xs font-mono font-bold text-slate-300">
+                  <span className="text-slate-600 dark:text-zinc-600">•</span>
+                  <span className="text-xs font-mono font-bold text-slate-300 dark:text-zinc-300">
                     {monthName} {selection?.year}
                   </span>
                 </div>
-                <h2 className="sora-font text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight">
+                <h2 className="sora-font text-xl sm:text-2xl font-bold tracking-tight text-white dark:text-zinc-100 leading-tight">
                   Voucher Manifesto Review
                 </h2>
               </div>
@@ -397,8 +397,8 @@ const SummaryStep = ({ selection, arns = [] }) => {
             {/* Right: Auto-Log Action Card + Global Counts */}
             <div className="flex flex-wrap items-center gap-3">
               {/* Global Voucher Batch Metrics */}
-              <div className="flex items-center gap-2 bg-slate-950/60 dark:bg-[#1C2230] border border-slate-800 dark:border-slate-700/80 px-3.5 py-2 rounded-lg">
-                <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest border-r border-slate-800 pr-2.5 mr-0.5 hidden sm:inline">
+              <div className="flex items-center gap-2 bg-slate-950/60 dark:bg-[#111114] border border-slate-800 dark:border-white/[0.08] px-3.5 py-2 rounded-lg">
+                <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-widest border-r border-slate-800 dark:border-white/[0.08] pr-2.5 mr-0.5 hidden sm:inline">
                   Batch
                 </span>
                 <span className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold text-sky-400 bg-sky-500/10 border border-sky-500/20">
@@ -419,7 +419,7 @@ const SummaryStep = ({ selection, arns = [] }) => {
 
               {/* HIGH-PROMINENCE AUTO-LOG COMMISSION ACTION */}
               {globalCommissionLines.length > 0 && (
-                <div className="flex items-center gap-3 bg-slate-950/60 dark:bg-[#1C2230] border border-sky-500/40 px-3.5 py-1.5 rounded-lg">
+                <div className="flex items-center gap-3 bg-slate-950/60 dark:bg-[#111114] border border-sky-500/40 dark:border-sky-400/35 px-3.5 py-1.5 rounded-lg">
                   <div className="flex flex-col text-left">
                     <div className="flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
@@ -485,20 +485,20 @@ const SummaryStep = ({ selection, arns = [] }) => {
         </div>
 
         {/* ===================== FINANCIAL METRICS STRIP ===================== */}
-        <div className="w-full px-6 lg:px-12 py-3 bg-slate-50 dark:bg-[#1C2230] border-b border-slate-200 dark:border-slate-700/80">
+        <div className="w-full px-6 lg:px-12 py-3 bg-slate-50 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-6 lg:gap-10">
               <div className="flex flex-col">
-                <span className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-slate-500 dark:text-slate-400 font-bold">
+                <span className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-slate-500 dark:text-zinc-400 font-bold">
                   <Wallet size={12} className="text-slate-400" /> Opening
                   Balance
                 </span>
-                <span className="sora-font font-mono text-sm font-bold text-slate-900 dark:text-white">
+                <span className="sora-font font-mono text-sm font-bold text-slate-900 dark:text-zinc-100">
                   {formatINR(activeBankMetrics.openingBalance)}
                 </span>
               </div>
 
-              <div className="hidden sm:block w-px h-6 bg-slate-200 dark:bg-slate-700/80" />
+              <div className="hidden sm:block w-px h-6 bg-slate-200 dark:bg-white/[0.08]" />
 
               <div className="flex flex-col">
                 <span className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-bold">
@@ -509,7 +509,7 @@ const SummaryStep = ({ selection, arns = [] }) => {
                 </span>
               </div>
 
-              <div className="hidden sm:block w-px h-6 bg-slate-200 dark:bg-slate-700/80" />
+              <div className="hidden sm:block w-px h-6 bg-slate-200 dark:bg-white/[0.08]" />
 
               <div className="flex flex-col">
                 <span className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-rose-600 dark:text-rose-400 font-bold">
@@ -522,11 +522,11 @@ const SummaryStep = ({ selection, arns = [] }) => {
             </div>
 
             <div className="flex flex-col text-left sm:text-right">
-              <span className="flex items-center sm:justify-end gap-1.5 text-[10px] font-mono uppercase tracking-widest text-slate-500 dark:text-slate-400 font-bold">
+              <span className="flex items-center sm:justify-end gap-1.5 text-[10px] font-mono uppercase tracking-widest text-slate-500 dark:text-zinc-400 font-bold">
                 <Landmark size={12} className="text-slate-400" /> Closing
                 Balance
               </span>
-              <span className="sora-font font-mono text-base font-bold text-slate-900 dark:text-white leading-none">
+              <span className="sora-font font-mono text-base font-bold text-slate-900 dark:text-zinc-100 leading-none">
                 {formatINR(activeBankMetrics.closingBalance)}
               </span>
             </div>
@@ -535,25 +535,25 @@ const SummaryStep = ({ selection, arns = [] }) => {
 
         {/* ===================== FLAT DOCUMENT LEDGER PIPELINE ===================== */}
         <div className="w-full px-6 lg:px-12 mt-8">
-          <div className="flex items-center justify-between pb-2 mb-6 border-b border-slate-200 dark:border-slate-800/80">
-            <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between pb-2 mb-6 border-b border-slate-200 dark:border-white/[0.08]">
+            <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               Bank Statement Lines vs Generated Tally Vouchers
             </h3>
-            <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-zinc-400">
               {transactionGroups.length} Ledger Groups
             </span>
           </div>
 
           {transactionGroups.length === 0 ? (
-            <div className="py-20 flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-200 dark:border-slate-800/80 rounded-lg bg-white dark:bg-[#161B26]">
+            <div className="py-20 flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-200 dark:border-white/[0.11] rounded-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
               <Layers
                 size={32}
-                className="mb-2 text-slate-300 dark:text-slate-700"
+                className="mb-2 text-slate-300 dark:text-zinc-700"
               />
-              <span className="sora-font text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-slate-300">
+              <span className="sora-font text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-zinc-200">
                 No Transactions Found
               </span>
-              <span className="text-xs text-slate-500 mt-0.5">
+              <span className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                 This bank statement period has no actionable entries.
               </span>
             </div>
@@ -606,10 +606,10 @@ const SummaryStep = ({ selection, arns = [] }) => {
                         {group.transactions.map((tx, tIdx) => (
                           <div
                             key={tIdx}
-                            className="p-2.5 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg flex justify-between items-start gap-3 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors"
+                            className="p-2.5 bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg flex justify-between items-start gap-3 hover:bg-slate-100/80 dark:hover:bg-white/[0.04] transition-colors"
                           >
                             <div className="flex flex-col gap-0.5 min-w-0">
-                              <span className="text-[10px] font-mono text-slate-500 uppercase">
+                              <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-400 uppercase">
                                 {tx.date
                                   ? new Date(tx.date).toLocaleDateString(
                                       "en-IN",
@@ -621,14 +621,14 @@ const SummaryStep = ({ selection, arns = [] }) => {
                                     )
                                   : "No Date"}
                               </span>
-                              <span className="text-xs font-medium text-slate-800 dark:text-slate-200 wrap-break-word leading-tight">
+                              <span className="text-xs font-medium text-slate-800 dark:text-zinc-200 wrap-break-word leading-tight">
                                 {tx.narration ||
                                   tx.description ||
                                   tx.particulars ||
                                   "No Narration"}
                               </span>
                             </div>
-                            <span className="font-mono text-xs font-bold text-slate-900 dark:text-white shrink-0">
+                            <span className="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100 shrink-0">
                               {formatINR(tx.amount)}
                             </span>
                           </div>
@@ -636,12 +636,12 @@ const SummaryStep = ({ selection, arns = [] }) => {
                       </div>
 
                       {/* MIDDLE: Visual Flow Indicator */}
-                      <div className="hidden lg:flex flex-col items-center justify-center pt-8 text-slate-300 dark:text-slate-700">
+                      <div className="hidden lg:flex flex-col items-center justify-center pt-8 text-slate-300 dark:text-zinc-700">
                         <ArrowRight size={16} strokeWidth={2} />
                       </div>
 
                       {/* RIGHT: Generated Tally Vouchers */}
-                      <div className="space-y-1.5 border-t lg:border-t-0 border-slate-200 dark:border-slate-800/80 pt-3 lg:pt-0">
+                      <div className="space-y-1.5 border-t lg:border-t-0 border-slate-200 dark:border-white/[0.08] pt-3 lg:pt-0">
                         <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-1">
                           <FileText size={12} /> Generated Tally Vouchers
                         </div>
@@ -658,13 +658,13 @@ const SummaryStep = ({ selection, arns = [] }) => {
                             return (
                               <div
                                 key={vIdx}
-                                className="p-2.5 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 border-l-3 border-l-emerald-500 rounded-lg flex justify-between items-center gap-3"
+                                className="p-2.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border-l-3 border-l-emerald-500 rounded-lg flex justify-between items-center gap-3"
                               >
                                 <div className="flex flex-col min-w-0">
                                   <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                                     Receipt Voucher
                                   </span>
-                                  <span className="text-xs font-bold text-slate-900 dark:text-white uppercase truncate">
+                                  <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase truncate">
                                     {party}
                                   </span>
                                 </div>
@@ -680,7 +680,7 @@ const SummaryStep = ({ selection, arns = [] }) => {
                             return (
                               <div
                                 key={vIdx}
-                                className="p-2.5 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 border-l-3 border-l-sky-500 rounded-lg flex flex-col gap-1.5"
+                                className="p-2.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border-l-3 border-l-sky-500 rounded-lg flex flex-col gap-1.5"
                               >
                                 <div className="flex justify-between items-start gap-3">
                                   <div className="flex flex-col min-w-0">
@@ -689,7 +689,7 @@ const SummaryStep = ({ selection, arns = [] }) => {
                                         Sales Invoice
                                       </span>
                                       {v.invoiceBillingDate && (
-                                        <span className="text-[9px] font-mono text-slate-400">
+                                        <span className="text-[9px] font-mono text-slate-400 dark:text-zinc-400">
                                           Doc:{" "}
                                           {new Date(
                                             v.invoiceBillingDate,
@@ -703,7 +703,7 @@ const SummaryStep = ({ selection, arns = [] }) => {
 
                                     {/* PARTY NAME & SALES LEDGER BREAKDOWN */}
                                     <div className="flex flex-col mt-0.5">
-                                      <span className="text-xs font-bold text-slate-900 dark:text-white uppercase truncate">
+                                      <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase truncate">
                                         Party: {v.partyName}
                                       </span>
                                       <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 uppercase truncate">
@@ -720,10 +720,10 @@ const SummaryStep = ({ selection, arns = [] }) => {
                                 </div>
 
                                 {/* GST Tax Breakdown */}
-                                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/60 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-white/[0.08] text-[10px] font-mono text-slate-500 dark:text-zinc-400">
                                   <span>
                                     Base:{" "}
-                                    <strong className="text-slate-900 dark:text-white">
+                                    <strong className="text-slate-900 dark:text-zinc-100">
                                       {formatINR(v.baseAmount).replace("₹", "")}
                                     </strong>
                                   </span>
@@ -732,7 +732,7 @@ const SummaryStep = ({ selection, arns = [] }) => {
                                       <span>•</span>
                                       <span>
                                         CGST:{" "}
-                                        <strong className="text-slate-900 dark:text-white">
+                                        <strong className="text-slate-900 dark:text-zinc-100">
                                           {formatINR(v.cgst).replace("₹", "")}
                                         </strong>
                                       </span>
@@ -743,7 +743,7 @@ const SummaryStep = ({ selection, arns = [] }) => {
                                       <span>•</span>
                                       <span>
                                         SGST:{" "}
-                                        <strong className="text-slate-900 dark:text-white">
+                                        <strong className="text-slate-900 dark:text-zinc-100">
                                           {formatINR(v.sgst).replace("₹", "")}
                                         </strong>
                                       </span>
@@ -776,13 +776,13 @@ const SummaryStep = ({ selection, arns = [] }) => {
                             return (
                               <div
                                 key={vIdx}
-                                className="p-2.5 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 border-l-3 border-l-rose-500 rounded-lg flex justify-between items-center gap-3"
+                                className="p-2.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border-l-3 border-l-rose-500 rounded-lg flex justify-between items-center gap-3"
                               >
                                 <div className="flex flex-col min-w-0">
                                   <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400">
                                     Payment Voucher
                                   </span>
-                                  <span className="text-xs font-bold text-slate-900 dark:text-white uppercase truncate">
+                                  <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase truncate">
                                     {party}
                                   </span>
                                 </div>
@@ -798,13 +798,13 @@ const SummaryStep = ({ selection, arns = [] }) => {
                             return (
                               <div
                                 key={vIdx}
-                                className="p-2.5 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 border-l-3 border-l-amber-500 rounded-lg flex justify-between items-center gap-3"
+                                className="p-2.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border-l-3 border-l-amber-500 rounded-lg flex justify-between items-center gap-3"
                               >
                                 <div className="flex flex-col min-w-0">
                                   <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
                                     Hold / Manual Review
                                   </span>
-                                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300 italic truncate">
+                                  <span className="text-xs font-bold text-slate-600 dark:text-zinc-300 italic truncate">
                                     Missing Ledger Mapping
                                   </span>
                                 </div>

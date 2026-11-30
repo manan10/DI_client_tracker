@@ -34,7 +34,7 @@ const TierBadge = ({ category }) => {
       "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30 ring-1 ring-cyan-500/20",
     Gold: "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30 ring-1 ring-amber-500/20",
     Silver:
-      "bg-slate-200/80 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 ring-1 ring-slate-400/20",
+      "bg-slate-200/80 text-slate-800 dark:bg-white/[0.06] dark:text-zinc-200 border-slate-300 dark:border-white/[0.12] ring-1 ring-slate-400/20",
     Bronze:
       "bg-orange-500/15 text-orange-800 dark:text-orange-300 border-orange-500/30 ring-1 ring-orange-500/20",
   };
@@ -271,14 +271,14 @@ const ClientDetail = () => {
 
   if (!client) {
     return (
-      <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#131720] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300">
         <Navbar />
         <div className="h-[calc(100vh-80px)] flex flex-col items-center justify-center gap-4">
           <div className="relative flex items-center justify-center">
             <div className="size-16 rounded-full border-4 border-sky-500/20 border-t-sky-500 animate-spin" />
             <ShieldAlert className="size-6 text-sky-500 absolute animate-pulse" />
           </div>
-          <div className="animate-pulse text-xs font-semibold uppercase tracking-[0.25em] text-slate-400 dark:text-slate-500">
+          <div className="animate-pulse text-xs font-semibold uppercase tracking-[0.25em] text-slate-400 dark:text-zinc-500">
             Loading Client Portfolio...
           </div>
         </div>
@@ -294,11 +294,11 @@ const ClientDetail = () => {
         mainClassName="w-full max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 -mt-4 relative z-20 pb-28"
       >
         {/* UNIFIED PAGE SURFACE CONTAINER */}
-        <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg shadow-lg shadow-slate-900/5 dark:shadow-none overflow-hidden">
+        <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-lg shadow-slate-900/5 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] overflow-hidden">
           {/* ======================================================== */}
           {/* SECTION 1: TOP HERO OVERVIEW BAR WITH AMBIENT GRADIENTS   */}
           {/* ======================================================== */}
-          <div className="relative p-6 sm:p-8 lg:p-10 border-b border-slate-200 dark:border-slate-800/80 overflow-hidden bg-gradient-to-r from-sky-500/[0.05] via-sky-500/[0.02] to-transparent dark:from-sky-500/[0.08] dark:via-sky-500/[0.03] dark:to-transparent">
+          <div className="relative p-6 sm:p-8 lg:p-10 border-b border-slate-200 dark:border-white/[0.08] overflow-hidden bg-gradient-to-r from-sky-500/[0.05] via-sky-500/[0.02] to-transparent dark:from-white/[0.025] dark:via-transparent dark:to-transparent">
             {/* Subtle Ambient Glows */}
             <div className="absolute top-0 right-1/4 w-96 h-96 bg-sky-500/10 dark:bg-sky-500/10 blur-[90px] pointer-events-none rounded-full" />
             <div className="absolute -bottom-20 right-0 w-80 h-80 bg-sky-500/10 dark:bg-sky-500/10 blur-[80px] pointer-events-none rounded-full" />
@@ -309,29 +309,29 @@ const ClientDetail = () => {
                 {/* Account AUM */}
                 <div className="flex flex-col group">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <div className="size-6 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/20">
+                    <div className="size-6 rounded-md bg-sky-500/10 dark:bg-white/[0.04] text-sky-600 dark:text-zinc-300 flex items-center justify-center shrink-0 border border-sky-500/20 dark:border-white/[0.08]">
                       <IndianRupee className="size-3.5" strokeWidth={2.5} />
                     </div>
-                    <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
                       Account Investment
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white font-mono tracking-tight group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                    <span className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-zinc-100 font-mono tracking-tight group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                       ₹{client.aum?.toLocaleString("en-IN") || 0}
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold text-slate-400 mt-1">
+                  <span className="text-[10px] font-semibold text-slate-400 dark:text-zinc-400 mt-1">
                     Direct Account Balance
                   </span>
                 </div>
 
-                <div className="hidden sm:block h-14 w-px bg-slate-200 dark:bg-slate-800" />
+                <div className="hidden sm:block h-14 w-px bg-slate-200 dark:bg-white/[0.08]" />
 
                 {/* Total Family Wealth */}
                 <div className="flex flex-col group">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <div className="size-6 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/30">
+                    <div className="size-6 rounded-md bg-sky-500/15 dark:bg-white/[0.04] text-sky-600 dark:text-zinc-300 flex items-center justify-center shrink-0 border border-sky-500/30 dark:border-white/[0.08]">
                       <TrendingUp className="size-3.5" strokeWidth={2.5} />
                     </div>
                     <span className="text-[11px] font-bold uppercase tracking-widest text-sky-600 dark:text-sky-400">
@@ -347,30 +347,30 @@ const ClientDetail = () => {
                     <span className="text-[10px] font-mono font-semibold text-sky-600 dark:text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded-md border border-sky-500/20">
                       {clientShare}% Share
                     </span>
-                    <span className="text-[10px] font-medium text-slate-400">
+                    <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-400">
                       across {familyMembers.length || 1}{" "}
                       {familyMembers.length === 1 ? "member" : "members"}
                     </span>
                   </div>
                 </div>
 
-                <div className="hidden sm:block h-14 w-px bg-slate-200 dark:bg-slate-800" />
+                <div className="hidden sm:block h-14 w-px bg-slate-200 dark:bg-white/[0.08]" />
 
                 {/* Client Category */}
                 <div className="flex flex-col">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400 mb-2">
                     Tier Classification
                   </span>
                   <div>
                     <TierBadge category={client.category} />
                   </div>
-                  <span className="text-[10px] font-semibold text-slate-400 mt-1.5">
+                  <span className="text-[10px] font-semibold text-slate-400 dark:text-zinc-400 mt-1.5">
                     Risk:{" "}
                     <span
                       className={
                         client.riskProfile === "Aggressive"
                           ? "text-rose-500 font-bold"
-                          : "text-slate-700 dark:text-slate-300 font-bold"
+                          : "text-slate-700 dark:text-zinc-300 font-bold"
                       }
                     >
                       {client.riskTier || client.riskProfile || "Moderate"}
@@ -396,38 +396,38 @@ const ClientDetail = () => {
           {/* ======================================================== */}
           {/* SECTION 2: CLIENT DETAILS & FAMILY TREE STRIP            */}
           {/* ======================================================== */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-slate-200 dark:border-slate-800/80">
+          <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-slate-200 dark:border-white/[0.08]">
             {/* Left Column: Key Parameters */}
-            <div className="lg:col-span-5 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800/80 bg-slate-50/60 dark:bg-[#131720]/60">
+            <div className="lg:col-span-5 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-white/[0.08] bg-slate-50/60 dark:bg-white/[0.025]">
               <div className="flex items-center justify-between mb-5">
-                <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-zinc-100 flex items-center gap-2">
                   <ShieldCheck
-                    className="size-4 text-sky-500"
+                    className="size-4 text-sky-500 dark:text-zinc-300"
                     strokeWidth={2.5}
                   />
                   Client Details
                 </h3>
-                <span className="text-[10px] font-mono font-semibold text-slate-400 bg-white dark:bg-[#1C2230] px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
+                <span className="text-[10px] font-mono font-semibold text-slate-400 dark:text-zinc-400 bg-white dark:bg-[#16161A] px-2 py-0.5 rounded-md border border-slate-200 dark:border-white/[0.08]">
                   ID #{client._id?.slice(-6).toUpperCase() || "RECORD"}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="p-3 bg-white dark:bg-[#1C2230] rounded-lg border border-slate-200 dark:border-slate-800/80 hover:border-sky-500/40 transition-colors shadow-2xs">
-                  <div className="flex items-center gap-2 mb-1 text-slate-400 dark:text-slate-500">
-                    <CreditCard className="size-3.5 text-sky-500" />
+                <div className="p-3 bg-white dark:bg-[#16161A] rounded-lg border border-slate-200 dark:border-white/[0.08] hover:border-sky-500/40 dark:hover:border-white/[0.18] transition-colors shadow-2xs">
+                  <div className="flex items-center gap-2 mb-1 text-slate-400 dark:text-zinc-400">
+                    <CreditCard className="size-3.5 text-sky-500 dark:text-zinc-400" />
                     <span className="text-[10px] font-bold uppercase tracking-wider">
                       PAN Number
                     </span>
                   </div>
-                  <span className="font-mono font-bold text-xs text-slate-900 dark:text-white tracking-wider uppercase">
+                  <span className="font-mono font-bold text-xs text-slate-900 dark:text-zinc-100 tracking-wider uppercase">
                     {client.pan || "Not Available"}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white dark:bg-[#1C2230] rounded-lg border border-slate-200 dark:border-slate-800/80 hover:border-sky-500/40 transition-colors shadow-2xs">
-                  <div className="flex items-center gap-2 mb-1 text-slate-400 dark:text-slate-500">
-                    <Briefcase className="size-3.5 text-sky-500" />
+                <div className="p-3 bg-white dark:bg-[#16161A] rounded-lg border border-slate-200 dark:border-white/[0.08] hover:border-sky-500/40 dark:hover:border-white/[0.18] transition-colors shadow-2xs">
+                  <div className="flex items-center gap-2 mb-1 text-slate-400 dark:text-zinc-400">
+                    <Briefcase className="size-3.5 text-sky-500 dark:text-zinc-400" />
                     <span className="text-[10px] font-bold uppercase tracking-wider">
                       Risk Level
                     </span>
@@ -436,36 +436,36 @@ const ClientDetail = () => {
                     className={`font-bold text-xs uppercase ${
                       client.riskProfile === "Aggressive"
                         ? "text-rose-500"
-                        : "text-slate-900 dark:text-white"
+                        : "text-slate-900 dark:text-zinc-100"
                     }`}
                   >
                     {client.riskTier || client.riskProfile || "Moderate"}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white dark:bg-[#1C2230] rounded-lg border border-slate-200 dark:border-slate-800/80 hover:border-sky-500/40 transition-colors shadow-2xs sm:col-span-2">
-                  <div className="flex items-center gap-2 mb-1 text-slate-400 dark:text-slate-500">
-                    <Mail className="size-3.5 text-sky-500" />
+                <div className="p-3 bg-white dark:bg-[#16161A] rounded-lg border border-slate-200 dark:border-white/[0.08] hover:border-sky-500/40 dark:hover:border-white/[0.18] transition-colors shadow-2xs sm:col-span-2">
+                  <div className="flex items-center gap-2 mb-1 text-slate-400 dark:text-zinc-400">
+                    <Mail className="size-3.5 text-sky-500 dark:text-zinc-400" />
                     <span className="text-[10px] font-bold uppercase tracking-wider">
                       Email Address
                     </span>
                   </div>
                   <span
-                    className="font-medium text-xs text-slate-900 dark:text-white truncate block"
+                    className="font-medium text-xs text-slate-900 dark:text-zinc-100 truncate block"
                     title={client.contactDetails?.email}
                   >
                     {client.contactDetails?.email || "Not Available"}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white dark:bg-[#1C2230] rounded-lg border border-slate-200 dark:border-slate-800/80 hover:border-sky-500/40 transition-colors shadow-2xs sm:col-span-2">
-                  <div className="flex items-center gap-2 mb-1 text-slate-400 dark:text-slate-500">
-                    <Phone className="size-3.5 text-sky-500" />
+                <div className="p-3 bg-white dark:bg-[#16161A] rounded-lg border border-slate-200 dark:border-white/[0.08] hover:border-sky-500/40 dark:hover:border-white/[0.18] transition-colors shadow-2xs sm:col-span-2">
+                  <div className="flex items-center gap-2 mb-1 text-slate-400 dark:text-zinc-400">
+                    <Phone className="size-3.5 text-sky-500 dark:text-zinc-400" />
                     <span className="text-[10px] font-bold uppercase tracking-wider">
                       Phone Contact
                     </span>
                   </div>
-                  <span className="font-mono font-semibold text-xs text-slate-900 dark:text-white">
+                  <span className="font-mono font-semibold text-xs text-slate-900 dark:text-zinc-100">
                     {client.contactDetails?.phoneNo || "Not Available"}
                   </span>
                 </div>
@@ -473,11 +473,11 @@ const ClientDetail = () => {
             </div>
 
             {/* Right Column: Family Tree */}
-            <div className="lg:col-span-7 p-6 sm:p-8 bg-white dark:bg-[#161B26]">
+            <div className="lg:col-span-7 p-6 sm:p-8 bg-white dark:bg-transparent">
               <div className="flex items-center justify-between mb-5">
-                <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-zinc-100 flex items-center gap-2">
                   <FolderTree
-                    className="size-4 text-sky-500"
+                    className="size-4 text-sky-500 dark:text-zinc-300"
                     strokeWidth={2.5}
                   />
                   Family Members
@@ -499,19 +499,19 @@ const ClientDetail = () => {
                     className={`p-3.5 rounded-lg border transition-all duration-200 flex items-center justify-between gap-4 ${
                       familyHead._id === client._id
                         ? "bg-sky-500/10 border-sky-500/40 shadow-xs ring-1 ring-sky-500/30"
-                        : "bg-slate-50/70 dark:bg-[#1C2230] border-slate-200 dark:border-slate-800/80 hover:border-sky-500/50 hover:bg-white dark:hover:bg-[#232A3B] cursor-pointer shadow-2xs"
+                        : "bg-slate-50/70 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-sky-500/50 hover:bg-white dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22] cursor-pointer shadow-2xs"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="size-8 rounded-md bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center justify-center shrink-0 font-bold text-xs shadow-xs">
+                      <div className="size-8 rounded-md bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900 flex items-center justify-center shrink-0 font-bold text-xs shadow-xs">
                         H
                       </div>
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 truncate">
                             {familyHead.name}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded-md text-[8px] font-bold uppercase bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+                          <span className="px-1.5 py-0.5 rounded-md text-[8px] font-bold uppercase bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
                             Head
                           </span>
                           {familyHead._id === client._id && (
@@ -520,7 +520,7 @@ const ClientDetail = () => {
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 uppercase mt-0.5">
+                        <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-400 uppercase mt-0.5">
                           {familyHead.pan || "NO PAN"}
                         </span>
                       </div>
@@ -531,7 +531,7 @@ const ClientDetail = () => {
                         <div className="text-xs font-mono font-bold text-sky-600 dark:text-sky-400">
                           ₹{(familyHead.aum || 0).toLocaleString("en-IN")}
                         </div>
-                        <div className="text-[9px] font-mono text-slate-400">
+                        <div className="text-[9px] font-mono text-slate-400 dark:text-zinc-400">
                           {(
                             ((familyHead.aum || 0) / (totalFamilyAum || 1)) *
                             100
@@ -540,7 +540,7 @@ const ClientDetail = () => {
                         </div>
                       </div>
                       {familyHead._id !== client._id && (
-                        <ArrowUpRight className="size-4 text-slate-400 hover:text-sky-500 transition-colors" />
+                        <ArrowUpRight className="size-4 text-slate-400 dark:text-zinc-400 hover:text-sky-500 transition-colors" />
                       )}
                     </div>
                   </div>
@@ -548,7 +548,7 @@ const ClientDetail = () => {
 
                 {/* Family Children */}
                 {children.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-3 border-l-2 border-slate-200 dark:border-slate-800">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-3 border-l-2 border-slate-200 dark:border-white/[0.08]">
                     {children.map((child) => (
                       <div
                         key={child._id}
@@ -559,12 +559,12 @@ const ClientDetail = () => {
                         className={`p-3 rounded-lg border transition-all duration-200 flex items-center justify-between gap-2.5 ${
                           child._id === client._id
                             ? "bg-sky-500/10 border-sky-500/40 shadow-xs ring-1 ring-sky-500/30"
-                            : "bg-slate-50/70 dark:bg-[#1C2230] border-slate-200 dark:border-slate-800/80 hover:border-sky-500/50 hover:bg-white dark:hover:bg-[#232A3B] cursor-pointer shadow-2xs"
+                            : "bg-slate-50/70 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-sky-500/50 hover:bg-white dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22] cursor-pointer shadow-2xs"
                         }`}
                       >
                         <div className="flex flex-col min-w-0 pr-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                            <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 truncate">
                               {child.name}
                             </span>
                             {child._id === client._id && (
@@ -573,19 +573,19 @@ const ClientDetail = () => {
                               </span>
                             )}
                           </div>
-                          <span className="text-[9px] font-mono text-slate-400 dark:text-slate-500 uppercase mt-0.5 truncate">
+                          <span className="text-[9px] font-mono text-slate-400 dark:text-zinc-400 uppercase mt-0.5 truncate">
                             {child.pan || "NO PAN"}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
                           <div className="text-right">
-                            <div className="text-xs font-mono font-bold text-slate-900 dark:text-white">
+                            <div className="text-xs font-mono font-bold text-slate-900 dark:text-zinc-100">
                               ₹{(child.aum || 0).toLocaleString("en-IN")}
                             </div>
                           </div>
                           {child._id !== client._id && (
-                            <ChevronRight className="size-3.5 text-slate-400" />
+                            <ChevronRight className="size-3.5 text-slate-400 dark:text-zinc-400" />
                           )}
                         </div>
                       </div>
@@ -595,7 +595,7 @@ const ClientDetail = () => {
 
                 {children.length === 0 && (
                   <div className="pt-2 text-center">
-                    <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 bg-slate-100/70 dark:bg-white/[0.03] px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-800/80 inline-block">
+                    <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-400 bg-slate-100/70 dark:bg-white/[0.025] px-3 py-1.5 rounded-md border border-slate-200 dark:border-white/[0.08] inline-block">
                       Independent / Solo Portfolio
                     </span>
                   </div>
@@ -609,7 +609,7 @@ const ClientDetail = () => {
           {/* ======================================================== */}
           <div className="p-6 sm:p-8 lg:p-10">
             {/* TAB CONTROLS & FILTER ROW */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800/80 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-white/[0.08] mb-6">
               {/* Primary Navigation Tabs */}
               <div className="flex items-center gap-2">
                 {[
@@ -629,15 +629,15 @@ const ClientDetail = () => {
                       onClick={() => setActiveTab(tab.id)}
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer border ${
                         isActive
-                          ? "bg-white border-sky-300 text-slate-900 shadow-xs dark:bg-[#1C2230] dark:border-sky-500/40 dark:text-white"
-                          : "border-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white"
+                          ? "bg-white border-sky-300 text-slate-900 shadow-xs dark:bg-[#16161A] dark:border-white/[0.14] dark:text-zinc-100 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
+                          : "border-transparent text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.04] hover:text-slate-900 dark:hover:text-zinc-100"
                       }`}
                     >
                       <TabIcon
                         className={`size-3.5 ${
                           isActive
                             ? "text-sky-600 dark:text-sky-400"
-                            : "text-slate-400"
+                            : "text-slate-400 dark:text-zinc-400"
                         }`}
                         strokeWidth={2.5}
                       />
@@ -649,14 +649,14 @@ const ClientDetail = () => {
 
               {/* View Scope Toggle */}
               {activeTab === "interactions" && familyMembers.length > 1 && (
-                <div className="inline-flex p-1 bg-slate-100 dark:bg-[#131720] rounded-lg border border-slate-200 dark:border-slate-800/80 self-start sm:self-auto shadow-inner">
+                <div className="inline-flex p-1 bg-slate-100 dark:bg-[#09090B] rounded-lg border border-slate-200 dark:border-white/[0.08] self-start sm:self-auto shadow-inner">
                   <button
                     type="button"
                     onClick={() => setAuditScope("family")}
                     className={`px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-md transition-all duration-200 cursor-pointer ${
                       auditScope === "family"
-                        ? "bg-white dark:bg-[#1C2230] text-sky-600 dark:text-sky-400 shadow-xs border border-slate-200/80 dark:border-sky-500/30"
-                        : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-white dark:bg-[#16161A] text-sky-600 dark:text-sky-400 shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] border border-slate-200/80 dark:border-white/[0.11]"
+                        : "text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                     }`}
                   >
                     All Family Logs
@@ -666,8 +666,8 @@ const ClientDetail = () => {
                     onClick={() => setAuditScope("client")}
                     className={`px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-md transition-all duration-200 cursor-pointer ${
                       auditScope === "client"
-                        ? "bg-white dark:bg-[#1C2230] text-sky-600 dark:text-sky-400 shadow-xs border border-slate-200/80 dark:border-sky-500/30"
-                        : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-white dark:bg-[#16161A] text-sky-600 dark:text-sky-400 shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] border border-slate-200/80 dark:border-white/[0.11]"
+                        : "text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                     }`}
                   >
                     This Client Only

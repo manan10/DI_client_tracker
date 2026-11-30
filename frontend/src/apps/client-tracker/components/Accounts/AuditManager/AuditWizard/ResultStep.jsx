@@ -741,12 +741,12 @@ const ResultStep = ({
   };
 
   return (
-    <div className="h-full w-full bg-slate-50 dark:bg-[#131720] overflow-y-auto font-sans pb-48 select-none">
+    <div className="h-full w-full bg-slate-50 dark:bg-[#09090B] overflow-y-auto font-sans pb-48 select-none">
       {/* 1. EXECUTIVE HEADER */}
-      <div className="bg-slate-900 dark:bg-[#161B26] w-full px-6 lg:px-12 pt-7 pb-10 text-white relative border-b border-slate-800 dark:border-slate-800/80 shadow-xl">
+      <div className="bg-slate-900 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full px-6 lg:px-12 pt-7 pb-10 text-white relative border-b border-slate-800 dark:border-white/[0.11] shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-md bg-slate-800 border border-slate-700 text-sky-400 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-md bg-slate-800 dark:bg-[#16161A] border border-slate-700 dark:border-white/[0.09] text-sky-400 flex items-center justify-center shrink-0">
               <Building2 size={22} strokeWidth={2} />
             </div>
             <div className="flex flex-col">
@@ -835,16 +835,16 @@ const ResultStep = ({
 
       {/* 3. COMMAND DECK WITH CATEGORY MARK/UNMARK CONTROLS */}
       <div className="w-full px-6 lg:px-12 -mt-5 relative z-10 mb-6">
-        <div className="bg-white dark:bg-[#161B26] rounded-lg border border-slate-200 dark:border-slate-800/80 p-4 shadow-sm flex flex-col gap-4">
+        <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg border border-slate-200 dark:border-white/[0.11] p-4 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] flex flex-col gap-4">
           {/* Top Row: Permanent Target Counts + Category Mark/Unmark Controls + Sync Health */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-100 dark:border-slate-800/60">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-100 dark:border-white/[0.08]">
             <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+              <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-zinc-400 tracking-wider">
                 Category Batches:
               </span>
 
               {/* Sales Category Pill with Mark/Unmark */}
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08]">
                 <span className="flex items-center gap-1.5 text-sky-600 dark:text-sky-400 font-bold">
                   <Layers size={13} />
                   <span>Sales:</span>
@@ -853,22 +853,22 @@ const ResultStep = ({
                     ({stats.salesPending} P | {stats.salesSuccess} S)
                   </span>
                 </span>
-                <div className="w-px h-3.5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+                <div className="w-px h-3.5 bg-slate-200 dark:bg-white/[0.08] mx-0.5" />
                 <button
                   type="button"
                   disabled={isProcessing || stats.salesPending === 0}
                   onClick={() => handleMarkCategoryAsPushed("SALES")}
-                  className="cursor-pointer text-[10px] font-bold text-slate-600 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 uppercase tracking-tight disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="cursor-pointer text-[10px] font-bold text-slate-600 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-400 uppercase tracking-tight disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Mark all pending sales vouchers as pushed"
                 >
                   Mark
                 </button>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
+                <span className="text-slate-300 dark:text-zinc-700">•</span>
                 <button
                   type="button"
                   disabled={isProcessing || stats.salesSuccess === 0}
                   onClick={() => handleUnmarkCategoryAsPushed("SALES")}
-                  className="cursor-pointer text-[10px] font-bold text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 uppercase tracking-tight disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="cursor-pointer text-[10px] font-bold text-slate-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 uppercase tracking-tight disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Reset all pushed sales vouchers to pending"
                 >
                   Unmark
@@ -876,7 +876,7 @@ const ResultStep = ({
               </div>
 
               {/* Banking Category Pill with Mark/Unmark */}
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08]">
                 <div className="flex items-center gap-2 font-bold">
                   <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                     <ArrowRightLeft size={13} />
@@ -885,7 +885,7 @@ const ResultStep = ({
                       {totals.receipts}
                     </strong>
                   </span>
-                  <span className="text-slate-300 dark:text-slate-700">|</span>
+                  <span className="text-slate-300 dark:text-zinc-700">|</span>
                   <span className="flex items-center gap-1 text-rose-600 dark:text-rose-400">
                     <Coins size={13} />
                     <span>Pay:</span>
@@ -894,7 +894,7 @@ const ResultStep = ({
                     </strong>
                   </span>
                 </div>
-                <div className="w-px h-3.5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+                <div className="w-px h-3.5 bg-slate-200 dark:bg-white/[0.08] mx-0.5" />
                 <button
                   type="button"
                   disabled={
@@ -904,12 +904,12 @@ const ResultStep = ({
                   onClick={() =>
                     handleMarkCategoryAsPushed(["RECEIPT", "PAYMENT"])
                   }
-                  className="cursor-pointer text-[10px] font-bold text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 uppercase tracking-tight disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="cursor-pointer text-[10px] font-bold text-slate-600 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 uppercase tracking-tight disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Mark all pending banking vouchers as pushed"
                 >
                   Mark
                 </button>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
+                <span className="text-slate-300 dark:text-zinc-700">•</span>
                 <button
                   type="button"
                   disabled={
@@ -919,7 +919,7 @@ const ResultStep = ({
                   onClick={() =>
                     handleUnmarkCategoryAsPushed(["RECEIPT", "PAYMENT"])
                   }
-                  className="cursor-pointer text-[10px] font-bold text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 uppercase tracking-tight disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="cursor-pointer text-[10px] font-bold text-slate-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 uppercase tracking-tight disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Reset all pushed banking vouchers to pending"
                 >
                   Unmark
@@ -1039,7 +1039,7 @@ const ResultStep = ({
       <div className="w-full px-6 lg:px-12">
         {/* Bank Tabs */}
         {Object.keys(uiGroups).length > 0 && (
-          <div className="flex border-b border-slate-200 dark:border-slate-800/80 mb-6 overflow-x-auto no-scrollbar gap-2">
+          <div className="flex border-b border-slate-200 dark:border-white/[0.08] mb-6 overflow-x-auto no-scrollbar gap-2">
             {Object.keys(uiGroups).map((bank) => {
               const isActive = activeBankTab === bank;
               const bankPending = uiGroups[bank].reduce(
@@ -1071,7 +1071,7 @@ const ResultStep = ({
                   className={`cursor-pointer pb-2.5 px-3 flex items-center gap-2 border-b-2 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap ${
                     isActive
                       ? "border-sky-500 text-sky-600 dark:text-sky-400 font-bold"
-                      : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                      : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
                   }`}
                 >
                   <Landmark
@@ -1080,7 +1080,7 @@ const ResultStep = ({
                   />
                   <span>{bank}</span>
                   {bankPending > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-md text-[10px] font-mono font-bold bg-slate-200 dark:bg-[#1C2230] text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/80">
+                    <span className="px-1.5 py-0.2 rounded-md text-[10px] font-mono font-bold bg-slate-200 dark:bg-[#16161A] text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-white/[0.09]">
                       {bankPending}
                     </span>
                   )}
@@ -1193,10 +1193,10 @@ const ResultStep = ({
                       {group.transactions.map((tx, tIdx) => (
                         <div
                           key={tIdx}
-                          className="p-2.5 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg flex justify-between items-start gap-3"
+                          className="p-2.5 bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg flex justify-between items-start gap-3"
                         >
                           <div className="flex flex-col gap-0.5 min-w-0">
-                            <span className="text-[10px] font-mono font-bold text-slate-400 uppercase">
+                            <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-zinc-400 uppercase">
                               {tx.date
                                 ? new Date(tx.date).toLocaleDateString(
                                     "en-IN",
@@ -1208,11 +1208,11 @@ const ResultStep = ({
                                   )
                                 : "No Date"}
                             </span>
-                            <span className="text-xs font-medium text-slate-800 dark:text-slate-200 wrap-break-word leading-tight">
+                            <span className="text-xs font-medium text-slate-800 dark:text-zinc-200 wrap-break-word leading-tight">
                               {tx.narration}
                             </span>
                           </div>
-                          <span className="font-mono text-xs font-bold text-slate-900 dark:text-white shrink-0">
+                          <span className="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100 shrink-0">
                             {formatINR(tx.amount)}
                           </span>
                         </div>
@@ -1220,12 +1220,12 @@ const ResultStep = ({
                     </div>
 
                     {/* MIDDLE: Visual Connector */}
-                    <div className="hidden lg:flex flex-col items-center justify-center pt-8 text-slate-300 dark:text-slate-700">
+                    <div className="hidden lg:flex flex-col items-center justify-center pt-8 text-slate-300 dark:text-zinc-700">
                       <ArrowRight size={16} strokeWidth={2} />
                     </div>
 
                     {/* RIGHT: Resulting Tally Vouchers */}
-                    <div className="space-y-2 border-t lg:border-t-0 border-slate-200 dark:border-slate-800/80 pt-3 lg:pt-0">
+                    <div className="space-y-2 border-t lg:border-t-0 border-slate-200 dark:border-white/[0.08] pt-3 lg:pt-0">
                       <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-1">
                         <FileText size={12} /> Target Tally Vouchers
                       </div>
@@ -1248,20 +1248,20 @@ const ResultStep = ({
                           return (
                             <div
                               key={v.id}
-                              className={`bg-white dark:bg-[#161B26] border ${isFailed ? "border-rose-400 dark:border-rose-500/50 border-l-4 border-l-rose-500" : "border-slate-200 dark:border-slate-800/80 border-l-3 border-l-sky-500"} rounded-lg overflow-hidden shadow-xs`}
+                              className={`bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border ${isFailed ? "border-rose-400 dark:border-rose-500/50 border-l-4 border-l-rose-500" : "border-slate-200 dark:border-white/[0.11] border-l-3 border-l-sky-500"} rounded-lg overflow-hidden shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]`}
                             >
-                              <div className="p-3 border-b border-slate-100 dark:border-slate-800/60 flex justify-between items-start gap-3">
+                              <div className="p-3 border-b border-slate-100 dark:border-white/[0.08] flex justify-between items-start gap-3">
                                 <div className="flex flex-col gap-0.5 min-w-0">
                                   <div className="flex items-center gap-2">
                                     <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-sky-600 dark:text-sky-400">
                                       Sales Invoice
                                     </span>
-                                    <span className="text-[10px] font-mono text-slate-400">
+                                    <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-400">
                                       {v.rawTx.invoiceNumber ||
                                         `INV-${v.rawTx._id.slice(-5).toUpperCase()}`}
                                     </span>
                                   </div>
-                                  <span className="text-xs font-bold uppercase text-slate-900 dark:text-white truncate">
+                                  <span className="text-xs font-bold uppercase text-slate-900 dark:text-zinc-100 truncate">
                                     {v.activeSalesLedger}
                                   </span>
                                 </div>
@@ -1270,12 +1270,12 @@ const ResultStep = ({
                                 </span>
                               </div>
 
-                              <div className="p-3 flex flex-col gap-2.5 text-xs bg-slate-50 dark:bg-[#1C2230]">
+                              <div className="p-3 flex flex-col gap-2.5 text-xs bg-slate-50 dark:bg-[#111114]">
                                 <div className="grid grid-cols-[24px_1fr] gap-x-2 gap-y-0.5 text-[11px]">
                                   <span className="font-mono text-slate-400 font-bold">
                                     Dr
                                   </span>
-                                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                                  <span className="font-bold text-slate-800 dark:text-zinc-200 truncate">
                                     {resolvedPartyLedger}{" "}
                                     <span className="text-slate-400 font-normal">
                                       ({formatINR(v.grossTotal)})
@@ -1285,7 +1285,7 @@ const ResultStep = ({
                                   <span className="font-mono text-slate-400 font-bold">
                                     Cr
                                   </span>
-                                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                                  <span className="font-bold text-slate-800 dark:text-zinc-200 truncate">
                                     {v.activeSalesLedger}{" "}
                                     <span className="text-slate-400 font-normal">
                                       ({formatINR(v.baseAmount)})
@@ -1294,7 +1294,7 @@ const ResultStep = ({
                                 </div>
 
                                 {ledgerObj && (
-                                  <div className="flex flex-wrap gap-x-3 gap-y-1 p-2 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-700/80 rounded-md text-[10px] font-mono text-slate-600 dark:text-slate-300">
+                                  <div className="flex flex-wrap gap-x-3 gap-y-1 p-2 bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.08] rounded-md text-[10px] font-mono text-slate-600 dark:text-zinc-300">
                                     {ledgerObj.gstin && (
                                       <div className="flex items-center gap-1">
                                         <Hash
@@ -1316,17 +1316,17 @@ const ResultStep = ({
                                   </div>
                                 )}
 
-                                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200 dark:border-slate-700/80 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200 dark:border-white/[0.08] text-[10px] font-mono text-slate-500 dark:text-zinc-400">
                                   <span>
                                     Base:{" "}
-                                    <strong className="text-slate-900 dark:text-white">
+                                    <strong className="text-slate-900 dark:text-zinc-100">
                                       {formatINR(v.baseAmount).replace("₹", "")}
                                     </strong>
                                   </span>
                                   {v.cgst > 0 && (
                                     <span>
                                       • CGST:{" "}
-                                      <strong className="text-slate-900 dark:text-white">
+                                      <strong className="text-slate-900 dark:text-zinc-100">
                                         {formatINR(v.cgst).replace("₹", "")}
                                       </strong>
                                     </span>
@@ -1334,7 +1334,7 @@ const ResultStep = ({
                                   {v.sgst > 0 && (
                                     <span>
                                       • SGST:{" "}
-                                      <strong className="text-slate-900 dark:text-white">
+                                      <strong className="text-slate-900 dark:text-zinc-100">
                                         {formatINR(v.sgst).replace("₹", "")}
                                       </strong>
                                     </span>
@@ -1395,7 +1395,7 @@ const ResultStep = ({
                           return (
                             <div
                               key={v.id}
-                              className={`bg-white dark:bg-[#161B26] border ${isFailed ? "border-rose-400 dark:border-rose-500/50" : "border-slate-200 dark:border-slate-800/80"} border-l-4 ${config.border} rounded-lg overflow-hidden shadow-xs`}
+                              className={`bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border ${isFailed ? "border-rose-400 dark:border-rose-500/50" : "border-slate-200 dark:border-white/[0.11]"} border-l-4 ${config.border} rounded-lg overflow-hidden shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]`}
                             >
                               <div className="p-3 flex justify-between items-center gap-3">
                                 <div className="flex flex-col min-w-0">
@@ -1404,7 +1404,7 @@ const ResultStep = ({
                                   >
                                     {config.label}
                                   </span>
-                                  <span className="text-xs font-bold uppercase text-slate-900 dark:text-white truncate">
+                                  <span className="text-xs font-bold uppercase text-slate-900 dark:text-zinc-100 truncate">
                                     {resolvedPartyLedger}
                                   </span>
                                 </div>
@@ -1434,13 +1434,13 @@ const ResultStep = ({
                           return (
                             <div
                               key={v.id}
-                              className="p-3 rounded-lg border border-slate-200 dark:border-slate-800/80 border-l-3 border-l-amber-500 bg-white dark:bg-[#161B26] flex justify-between items-center gap-3"
+                              className="p-3 rounded-lg border border-slate-200 dark:border-white/[0.11] border-l-3 border-l-amber-500 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] flex justify-between items-center gap-3"
                             >
                               <div className="flex flex-col min-w-0">
                                 <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
                                   Manual Review Required
                                 </span>
-                                <span className="text-xs font-bold text-slate-600 dark:text-slate-300 italic truncate">
+                                <span className="text-xs font-bold text-slate-600 dark:text-zinc-300 italic truncate">
                                   Missing Ledger Mapping
                                 </span>
                               </div>
@@ -1473,7 +1473,7 @@ const VoucherStatusFooter = ({
   isProcessing,
 }) => {
   return (
-    <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 bg-slate-50 dark:bg-[#1C2230] px-3 py-2">
+    <div className="flex items-center justify-between border-t border-slate-100 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.025] px-3 py-2">
       <div className="flex items-center">
         {v.status === "PROCESSING" && (
           <span className="flex items-center gap-1 text-sky-600 dark:text-sky-400 text-[10px] font-mono font-bold uppercase tracking-wider">
@@ -1496,7 +1496,7 @@ const VoucherStatusFooter = ({
           </div>
         )}
         {v.status === "PENDING" && (
-          <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest bg-slate-200/50 dark:bg-[#161B26] px-1.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700/80">
+          <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-widest bg-slate-200/50 dark:bg-[#16161A] px-1.5 py-0.5 rounded-md border border-slate-300 dark:border-white/[0.09]">
             Ready
           </span>
         )}

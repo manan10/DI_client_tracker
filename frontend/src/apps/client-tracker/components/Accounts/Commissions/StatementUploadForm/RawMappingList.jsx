@@ -20,13 +20,13 @@ const RawMappingList = ({
         <div className="w-10 h-10 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-1 border border-sky-200/70 dark:border-sky-500/20">
           <Sparkles size={19} />
         </div>
-        <h3 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+        <h3 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
           Extracted{" "}
           <span className="font-normal text-sky-600 dark:text-sky-300">
             Entries ({extractedResults.length})
           </span>
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md">
+        <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-md">
           Match each bank credit to its mutual fund house, or exclude non-commission entries before merging.
         </p>
 
@@ -59,7 +59,7 @@ const RawMappingList = ({
       </div>
 
       {/* 3. Action Footer */}
-      <div className="pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-3">
+      <div className="pt-4 border-t border-slate-200 dark:border-white/[0.08] grid grid-cols-3 gap-3">
         <button
           type="button"
           onClick={onDiscard}

@@ -408,13 +408,13 @@ const Calculators = () => {
                 value={hubSearch}
                 onChange={(e) => setHubSearch(e.target.value)}
                 placeholder="Search calculators..."
-                className="w-full pl-9 pr-8 py-2 rounded-md bg-white dark:bg-[#1E2534] border border-slate-300 dark:border-slate-600/80 focus:border-sky-600 dark:focus:border-sky-400 text-xs font-medium text-slate-900 dark:text-white outline-none shadow-2xs"
+                className="w-full pl-9 pr-8 py-2 rounded-md bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus:border-sky-600 dark:focus:border-sky-400 text-xs font-medium text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none shadow-2xs"
               />
               {hubSearch && (
                 <button
                   type="button"
                   onClick={() => setHubSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer"
                 >
                   <X size={14} />
                 </button>
@@ -434,11 +434,11 @@ const Calculators = () => {
 
             return (
               <section key={group.id} className="space-y-3.5">
-                <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-300/80 dark:border-slate-700/80">
+                <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-300/80 dark:border-white/[0.08]">
                   <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${group.badgeBg}`}>
                     <GroupIcon size={13} strokeWidth={2.2} />
                   </div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-zinc-200">
                     {group.label}
                   </h3>
                 </div>
@@ -451,15 +451,15 @@ const Calculators = () => {
                         key={calc.id}
                         type="button"
                         onClick={() => handleSelectCalculator(calc.id, { fromMobileTile: true })}
-                        className={`group bg-white dark:bg-[#1B2230] border border-slate-300/85 dark:border-slate-700/80 ${calc.hoverBorder} rounded-lg px-3.5 py-4.5 sm:px-4 sm:py-5 shadow-2xs hover:shadow-sm transition-all duration-150 cursor-pointer flex flex-col items-center text-center active:scale-[0.98]`}
+                        className={`group bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-300/85 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] ${calc.hoverBorder} dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22] rounded-lg px-3.5 py-4.5 sm:px-4 sm:py-5 shadow-2xs hover:shadow-sm transition-all duration-150 cursor-pointer flex flex-col items-center text-center active:scale-[0.98]`}
                       >
                         <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-md ${calc.badgeClass} flex items-center justify-center mb-2.5 sm:mb-3 transition-colors duration-150`}>
                           <Icon size={20} strokeWidth={2} />
                         </div>
-                        <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                        <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 leading-snug">
                           {calc.name}
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-300/80 mt-1 line-clamp-1 leading-tight">
+                        <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 line-clamp-1 leading-tight">
                           {calc.shortDesc}
                         </p>
                       </button>
@@ -475,12 +475,12 @@ const Calculators = () => {
       {/* WORKSPACE STAGE */}
       <div className={`${mobileHubView ? "hidden lg:flex" : "flex"} flex-col lg:flex-row gap-6 items-start w-full`}>
         {/* LEFT SIDEBAR RAIL (Desktop >= lg only) */}
-        <aside className="hidden lg:flex flex-col w-64 xl:w-72 shrink-0 bg-white dark:bg-[#1B2230] border border-slate-200 dark:border-slate-700/80 rounded-lg p-3 shadow-2xs space-y-5 sticky top-24">
+        <aside className="hidden lg:flex flex-col w-64 xl:w-72 shrink-0 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-3 shadow-2xs space-y-5 sticky top-24">
           {SIDEBAR_GROUPS.map((group) => {
             const items = CALCULATOR_CATALOG.filter((c) => c.category === group.id);
             return (
               <div key={group.id} className="space-y-1">
-                <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400">
+                <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-400">
                   {group.label}
                 </div>
                 <div className="flex flex-col gap-1">
@@ -494,15 +494,15 @@ const Calculators = () => {
                         onClick={() => handleSelectCalculator(calc.id)}
                         className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-left text-xs font-semibold transition-all cursor-pointer outline-none ${
                           isSelected
-                            ? "bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-200 border border-sky-300/80 dark:border-sky-400/40 shadow-2xs"
-                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700/40 border border-transparent"
+                            ? "bg-sky-50 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-200 border border-sky-300/80 dark:border-sky-400/35 shadow-2xs"
+                            : "text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-50 dark:hover:bg-white/[0.04] border border-transparent"
                         }`}
                       >
                         <div
                           className={`w-6 h-6 rounded flex items-center justify-center shrink-0 transition-colors ${
                             isSelected
                               ? "bg-sky-600 dark:bg-sky-500 text-white"
-                              : "bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-300"
+                              : "bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-400"
                           }`}
                         >
                           <Icon size={13} strokeWidth={2.2} />
@@ -518,7 +518,7 @@ const Calculators = () => {
         </aside>
 
         {/* RIGHT PRIMARY CALCULATOR WORKSPACE */}
-        <div className="flex-1 min-w-0 w-full bg-transparent lg:bg-white dark:lg:bg-[#1B2230] border-0 lg:border border-slate-200 dark:border-slate-700/80 rounded-none lg:rounded-xl shadow-none lg:shadow-2xs">
+        <div className="flex-1 min-w-0 w-full bg-transparent lg:bg-white dark:lg:bg-gradient-to-b dark:lg:from-[#1A1A1F] dark:lg:to-[#121215] border-0 lg:border border-slate-200 dark:border-white/[0.11] rounded-none lg:rounded-xl shadow-none lg:shadow-2xs dark:lg:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
           <CalculatorExportHeader
             currentCalcObj={currentCalcObj}
             isShareReady={isShareReady}

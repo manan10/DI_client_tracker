@@ -185,7 +185,7 @@ const AmcReconciliationTab = ({ selectedFY }) => {
   return (
     <section className="w-full space-y-5 animate-in fade-in duration-200">
       {/* 1. ARCHITECTURAL SUMMARY STRIP */}
-      <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
         <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-sky-600 via-cyan-400 to-transparent" />
 
         <div className="space-y-1">
@@ -193,29 +193,29 @@ const AmcReconciliationTab = ({ selectedFY }) => {
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/20 text-[11px] font-mono font-semibold uppercase tracking-wider">
               <Scale size={13} /> Cross-ARN Ledger
             </span>
-            <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-mono font-semibold text-slate-500 dark:text-zinc-400">
               FY {selectedFY}
             </span>
           </div>
-          <h3 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h3 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
             Monthly AMC{" "}
             <span className="font-normal text-sky-600 dark:text-sky-300">
               Comparison
             </span>
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-2xl">
             Compare month-over-month payouts across all family ARNs. Click any AMC row to view individual ARN breakdowns.
           </p>
         </div>
 
-        <div className="bg-slate-50 dark:bg-[#131720] rounded-lg px-4 py-3 border border-slate-200/80 dark:border-slate-800 shrink-0 text-left md:text-right">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+        <div className="bg-slate-50 dark:bg-[#111114] rounded-lg px-4 py-3 border border-slate-200/80 dark:border-white/[0.08] shrink-0 text-left md:text-right">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-400 block">
             Total FY Brokerage
           </span>
           <span className="sora-font text-xl sm:text-2xl font-bold text-sky-600 dark:text-sky-300 tabular-nums block mt-0.5">
             {formatINR(grandTotal)}
           </span>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 block mt-0.5">
+          <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 block mt-0.5">
             {rows.length} Fund Houses
           </span>
         </div>
@@ -233,12 +233,12 @@ const AmcReconciliationTab = ({ selectedFY }) => {
             placeholder="Search AMC (e.g. ABSL, SBI, HDFC)..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg pl-9 pr-4 py-2 text-xs font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors"
+            className="w-full bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg pl-9 pr-4 py-2 text-xs font-medium text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder:text-zinc-500 outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors"
           />
         </div>
 
-        <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-          <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+        <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-zinc-400">
+          <span className="font-mono font-semibold text-slate-800 dark:text-zinc-200">
             {rows.length} AMCs
           </span>
           <span>•</span>
@@ -247,14 +247,14 @@ const AmcReconciliationTab = ({ selectedFY }) => {
       </div>
 
       {/* 3. RECONCILIATION MATRIX TABLE */}
-      <div className="w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg overflow-hidden">
+      <div className="w-full bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden">
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3">
             <Loader2
               className="animate-spin text-sky-600 dark:text-sky-400"
               size={24}
             />
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
               Loading AMC reconciliation table...
             </span>
           </div>
@@ -262,8 +262,8 @@ const AmcReconciliationTab = ({ selectedFY }) => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-350">
               <thead>
-                <tr className="bg-slate-50/90 dark:bg-[#1C2230] border-b border-slate-200 dark:border-slate-800/80 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                  <th className="py-3.5 px-5 sticky left-0 bg-slate-50 dark:bg-[#1C2230] z-20 border-r border-slate-200/80 dark:border-slate-800/80 min-w-60">
+                <tr className="bg-slate-50/90 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                  <th className="py-3.5 px-5 sticky left-0 bg-slate-50 dark:bg-[#111114] z-20 border-r border-slate-200/80 dark:border-white/[0.08] min-w-60">
                     AMC / Fund House
                   </th>
                   {fiscalMonths.map((m) => (
@@ -274,18 +274,18 @@ const AmcReconciliationTab = ({ selectedFY }) => {
                       {m.short}
                     </th>
                   ))}
-                  <th className="py-3.5 px-5 text-right text-slate-900 dark:text-white bg-slate-100/80 dark:bg-white/[0.04] min-w-38">
+                  <th className="py-3.5 px-5 text-right text-slate-900 dark:text-zinc-100 bg-slate-100/80 dark:bg-white/[0.04] min-w-38">
                     FY Total
                   </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
                 {rows.length === 0 ? (
                   <tr>
                     <td
                       colSpan={14}
-                      className="py-16 text-center text-slate-500 dark:text-slate-400 text-xs"
+                      className="py-16 text-center text-slate-500 dark:text-zinc-400 text-xs"
                     >
                       No commission records found for FY {selectedFY}.
                     </td>
@@ -302,18 +302,18 @@ const AmcReconciliationTab = ({ selectedFY }) => {
                           onClick={() => hasSubRows && toggleExpand(row.name)}
                           className={`transition-colors cursor-pointer group ${
                             isExpanded
-                              ? "bg-sky-50/60 dark:bg-sky-500/[0.06]"
-                              : "hover:bg-slate-50/80 dark:hover:bg-white/[0.02]"
+                              ? "bg-sky-50/60 dark:bg-sky-400/[0.08]"
+                              : "hover:bg-slate-50/80 dark:hover:bg-white/[0.04]"
                           }`}
                         >
-                          <td className="py-3.5 px-5 font-semibold text-slate-900 dark:text-white sticky left-0 bg-white dark:bg-[#161B26] group-hover:bg-slate-50 dark:group-hover:bg-[#1C2230] z-20 border-r border-slate-200/70 dark:border-slate-800/80">
+                          <td className="py-3.5 px-5 font-semibold text-slate-900 dark:text-zinc-100 sticky left-0 bg-white dark:bg-[#16161A] group-hover:bg-slate-50 dark:group-hover:bg-[#1D1D23] z-20 border-r border-slate-200/70 dark:border-white/[0.08]">
                             <div className="flex items-center gap-2.5">
                               {hasSubRows ? (
                                 <div
                                   className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${
                                     isExpanded
                                       ? "bg-sky-600 text-white border-sky-600"
-                                      : "bg-slate-100 dark:bg-[#1C2230] text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                                      : "bg-slate-100 dark:bg-[#16161A] text-slate-500 dark:text-zinc-300 border-slate-200 dark:border-white/[0.09]"
                                   }`}
                                 >
                                   <ChevronDown
@@ -352,14 +352,14 @@ const AmcReconciliationTab = ({ selectedFY }) => {
                             return (
                               <td
                                 key={m.key}
-                                className="py-3.5 px-4 text-right font-mono border-r border-slate-100/80 dark:border-slate-800/50"
+                                className="py-3.5 px-4 text-right font-mono border-r border-slate-100/80 dark:border-white/[0.06]"
                               >
                                 <div className="flex flex-col items-end gap-1">
                                   <span
                                     className={`text-xs sm:text-sm font-bold tabular-nums ${
                                       curr > 0
-                                        ? "text-slate-900 dark:text-white"
-                                        : "text-slate-300 dark:text-slate-600 font-normal"
+                                        ? "text-slate-900 dark:text-zinc-100"
+                                        : "text-slate-300 dark:text-zinc-600 font-normal"
                                     }`}
                                   >
                                     {curr > 0 ? formatINR(curr) : "—"}
@@ -401,7 +401,7 @@ const AmcReconciliationTab = ({ selectedFY }) => {
                           })}
 
                           {/* Row FY Total */}
-                          <td className="py-3.5 px-5 text-right font-mono font-bold text-sm text-slate-900 dark:text-white bg-slate-50/70 dark:bg-white/[0.02]">
+                          <td className="py-3.5 px-5 text-right font-mono font-bold text-sm text-slate-900 dark:text-zinc-100 bg-slate-50/70 dark:bg-white/[0.02]">
                             {formatINR(row.total)}
                           </td>
                         </tr>
@@ -414,9 +414,9 @@ const AmcReconciliationTab = ({ selectedFY }) => {
                             return (
                               <tr
                                 key={arnSub.arnId}
-                                className="bg-slate-50/90 dark:bg-[#131720] border-t border-slate-200/70 dark:border-slate-800/80"
+                                className="bg-slate-50/90 dark:bg-[#09090B] border-t border-slate-200/70 dark:border-white/[0.08]"
                               >
-                                <td className="py-2.5 pl-12 pr-5 sticky left-0 bg-slate-50 dark:bg-[#131720] z-20 border-r border-slate-200/70 dark:border-slate-800/80">
+                                <td className="py-2.5 pl-12 pr-5 sticky left-0 bg-slate-50 dark:bg-[#09090B] z-20 border-r border-slate-200/70 dark:border-white/[0.08]">
                                   <div className="flex items-center gap-2">
                                     <span
                                       className={`w-2 h-2 rounded-full ${theme.dot} shrink-0`}
@@ -434,14 +434,14 @@ const AmcReconciliationTab = ({ selectedFY }) => {
                                   return (
                                     <td
                                       key={m.key}
-                                      className="py-2.5 px-4 text-right font-mono text-xs font-medium tabular-nums text-slate-600 dark:text-slate-300 border-r border-slate-200/50 dark:border-slate-800/40"
+                                      className="py-2.5 px-4 text-right font-mono text-xs font-medium tabular-nums text-slate-600 dark:text-zinc-300 border-r border-slate-200/50 dark:border-white/[0.06]"
                                     >
                                       {val > 0 ? formatINR(val) : "—"}
                                     </td>
                                   );
                                 })}
 
-                                <td className="py-2.5 px-5 text-right font-mono text-xs font-bold tabular-nums text-slate-800 dark:text-slate-200 bg-slate-100/60 dark:bg-white/[0.03]">
+                                <td className="py-2.5 px-5 text-right font-mono text-xs font-bold tabular-nums text-slate-800 dark:text-zinc-200 bg-slate-100/60 dark:bg-white/[0.03]">
                                   {formatINR(arnSub.total)}
                                 </td>
                               </tr>
@@ -456,8 +456,8 @@ const AmcReconciliationTab = ({ selectedFY }) => {
               {/* Total Firm Summary Row */}
               {rows.length > 0 && (
                 <tfoot>
-                  <tr className="bg-slate-100/90 dark:bg-[#1C2230] border-t-2 border-slate-200 dark:border-slate-700 font-bold">
-                    <td className="py-4 px-5 uppercase tracking-wider text-xs text-slate-800 dark:text-slate-100 sticky left-0 bg-slate-100 dark:bg-[#1C2230] z-20 border-r border-slate-200 dark:border-slate-700">
+                  <tr className="bg-slate-100/90 dark:bg-[#111114] border-t-2 border-slate-200 dark:border-white/[0.08] font-bold">
+                    <td className="py-4 px-5 uppercase tracking-wider text-xs text-slate-800 dark:text-zinc-100 sticky left-0 bg-slate-100 dark:bg-[#111114] z-20 border-r border-slate-200 dark:border-white/[0.08]">
                       Total Brokerage
                     </td>
                     {fiscalMonths.map((m, idx) => {
@@ -482,10 +482,10 @@ const AmcReconciliationTab = ({ selectedFY }) => {
                       return (
                         <td
                           key={m.key}
-                          className="py-4 px-4 text-right font-mono border-r border-slate-200/70 dark:border-slate-800"
+                          className="py-4 px-4 text-right font-mono border-r border-slate-200/70 dark:border-white/[0.08]"
                         >
                           <div className="flex flex-col items-end gap-1">
-                            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">
                               {formatINR(currTotal)}
                             </span>
                             {prevTotal !== null &&

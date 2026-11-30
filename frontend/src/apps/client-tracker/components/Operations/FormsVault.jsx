@@ -324,7 +324,7 @@ const FormsVault = () => {
     return (
       <div className="h-[50vh] flex flex-col items-center justify-center text-slate-400 gap-3 font-sans">
         <Loader2 size={26} strokeWidth={2.25} className="animate-spin text-sky-600 dark:text-sky-400" />
-        <span className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <span className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">
           Opening Forms Vault...
         </span>
       </div>
@@ -374,12 +374,12 @@ const FormsVault = () => {
           onEditForm={handleOpenEditModal}
         />
       ) : (
-        <div className="p-16 text-center bg-white dark:bg-[#161B26] border border-dashed border-slate-200 dark:border-slate-800 rounded-lg flex flex-col items-center justify-center">
-          <FolderPlus size={30} className="text-slate-300 dark:text-slate-600 mb-2.5" />
-          <h3 className="sora-font text-sm font-bold text-slate-800 dark:text-white">
+        <div className="p-16 text-center bg-white dark:bg-[#111114] border border-dashed border-slate-200 dark:border-white/[0.08] rounded-lg flex flex-col items-center justify-center">
+          <FolderPlus size={30} className="text-slate-300 dark:text-zinc-600 mb-2.5" />
+          <h3 className="sora-font text-sm font-bold text-slate-800 dark:text-zinc-100">
             No Folders in {activeSection}
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-xs mt-1">
             Create an institution folder (e.g. HDFC, SBI, Axis) to begin indexing forms.
           </p>
           <button

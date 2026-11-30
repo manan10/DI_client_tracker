@@ -99,7 +99,7 @@ export const TactileSliderInput = ({
 
   const containerClass = compact
     ? "py-3 sm:py-3.5 px-0.5 space-y-2"
-    : "bg-white dark:bg-[#1B2230] border border-slate-300 dark:border-slate-700/80 rounded-lg p-3.5 sm:p-4.5 space-y-3 shadow-2xs flex flex-col justify-between";
+    : "bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-300 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-3.5 sm:p-4.5 space-y-3 shadow-2xs flex flex-col justify-between";
 
   return (
     <div className={containerClass}>
@@ -107,7 +107,7 @@ export const TactileSliderInput = ({
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <label className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+              <label className="text-[13px] font-semibold text-slate-800 dark:text-zinc-200 leading-snug">
                 {label}
               </label>
               {tooltip && (
@@ -127,22 +127,22 @@ export const TactileSliderInput = ({
               )}
             </div>
             {showTip && tooltip && (
-              <p className="text-[11px] text-slate-500 dark:text-slate-300 mt-1 leading-snug">
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-snug">
                 {tooltip}
               </p>
             )}
             {!compact && description && (
-              <p className="text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-300/80 mt-0.5 leading-snug">
+              <p className="text-[11px] sm:text-xs font-normal text-slate-500 dark:text-zinc-400 mt-0.5 leading-snug">
                 {description}
               </p>
             )}
           </div>
 
           <div
-            className={`inline-flex items-center px-2.5 py-1.5 bg-slate-50/80 sm:bg-white dark:bg-[#232B3D] border border-slate-300/90 dark:border-slate-600 ${accentStyles.focus} rounded-md transition-all shrink-0`}
+            className={`inline-flex items-center px-2.5 py-1.5 bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300/90 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] ${accentStyles.focus} rounded-md transition-all shrink-0`}
           >
             {prefix && (
-              <span className="text-xs font-semibold text-slate-400 dark:text-slate-400 mr-1 select-none">
+              <span className="text-xs font-semibold text-slate-400 dark:text-zinc-400 mr-1 select-none">
                 {prefix}
               </span>
             )}
@@ -178,10 +178,10 @@ export const TactileSliderInput = ({
                   setDraft(String(next));
                 }
               }}
-              className={`${inputWidthClass} text-right text-[13px] font-bold text-slate-900 dark:text-white bg-transparent outline-none tabular-nums`}
+              className={`${inputWidthClass} text-right text-[13px] font-bold text-slate-900 dark:text-zinc-100 bg-transparent outline-none tabular-nums`}
             />
             {suffix && (
-              <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-400 ml-1 select-none">
+              <span className="text-[11px] font-semibold text-slate-400 dark:text-zinc-400 ml-1 select-none">
                 {suffix}
               </span>
             )}
@@ -190,7 +190,7 @@ export const TactileSliderInput = ({
 
         {/* Refined Hairline Slider Track & Thumb (Larger Hit Target on Touch) */}
         <div className="relative h-7 sm:h-5 flex items-center select-none group touch-pan-y">
-          <div className="w-full h-2 sm:h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-700/80 overflow-hidden">
+          <div className="w-full h-2 sm:h-1.5 rounded-full bg-slate-200/90 dark:bg-white/[0.1] overflow-hidden">
             <div
               style={{ width: `${fillPct}%` }}
               className={`h-full ${accentStyles.bar} transition-all duration-75`}
@@ -199,7 +199,7 @@ export const TactileSliderInput = ({
 
           <div
             style={{ left: `calc(${fillPct}% - 10px)` }}
-            className={`pointer-events-none absolute w-5 h-5 sm:w-4 sm:h-4 sm:translate-x-[2px] rounded-full bg-white dark:bg-slate-100 border-[3px] ${accentStyles.thumb} shadow-sm transition-transform group-hover:scale-110`}
+            className={`pointer-events-none absolute w-5 h-5 sm:w-4 sm:h-4 sm:translate-x-[2px] rounded-full bg-white dark:bg-zinc-100 border-[3px] ${accentStyles.thumb} shadow-sm transition-transform group-hover:scale-110`}
           />
 
           <input
@@ -230,7 +230,7 @@ export const TactileSliderInput = ({
                 className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer tabular-nums active:scale-95 ${
                   active
                     ? accentStyles.presetActive
-                    : "bg-slate-100/80 dark:bg-[#232B3D] text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-600/80 hover:bg-slate-200/70 dark:hover:bg-slate-700"
+                    : "bg-slate-100/80 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border-slate-200/90 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-slate-200/70 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
                 }`}
               >
                 {chip.label}
@@ -250,7 +250,7 @@ export const TactileSliderInput = ({
               className={`px-2.5 py-1 rounded text-[11px] font-semibold border transition-all cursor-pointer tabular-nums shrink-0 active:scale-95 ${
                 value === p.value
                   ? accentStyles.presetActive
-                  : "bg-slate-50 dark:bg-[#232B3D] text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600/80 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  : "bg-slate-50 dark:bg-[#16161A] text-slate-700 dark:text-zinc-300 border-slate-300 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
               }`}
             >
               {p.label}
@@ -260,7 +260,7 @@ export const TactileSliderInput = ({
       ) : (
         !compact &&
         ticks && (
-          <div className="flex justify-between text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums -mt-1">
+          <div className="flex justify-between text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-zinc-400 tabular-nums -mt-1">
             {ticks.map((tick) => (
               <span key={tick}>{tick}</span>
             ))}
@@ -307,19 +307,19 @@ export const CustomDropdown = ({ value, options, onChange }) => {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-white dark:bg-[#232B3D] border border-slate-300/90 dark:border-slate-600 hover:border-sky-600 dark:hover:border-sky-400 text-xs font-semibold text-slate-900 dark:text-white transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-white dark:bg-[#09090B] border border-slate-300/90 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] hover:border-sky-600 dark:hover:border-sky-400 text-xs font-semibold text-slate-900 dark:text-zinc-100 transition-colors cursor-pointer"
       >
         <span className="truncate">{selectedOption?.label}</span>
         <ChevronDown
           size={14}
-          className={`text-slate-500 dark:text-slate-300 shrink-0 transition-transform duration-150 ${
+          className={`text-slate-500 dark:text-zinc-400 shrink-0 transition-transform duration-150 ${
             open ? "rotate-180 text-sky-600 dark:text-sky-400" : ""
           }`}
         />
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 mt-1 rounded-md bg-white dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 shadow-xl p-1 z-50 max-h-60 overflow-y-auto no-scrollbar animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute left-0 right-0 mt-1 rounded-md bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-300 dark:border-white/[0.11] shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-1 z-50 max-h-60 overflow-y-auto no-scrollbar animate-in fade-in zoom-in-95 duration-100">
           {options.map((opt) => {
             const isSelected = opt.value === value;
             return (
@@ -332,8 +332,8 @@ export const CustomDropdown = ({ value, options, onChange }) => {
                 }}
                 className={`w-full flex items-center justify-between px-2.5 py-2 rounded text-xs font-semibold text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? "bg-sky-50 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 font-bold"
-                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70"
+                    ? "bg-sky-50 dark:bg-sky-400/[0.08] text-sky-800 dark:text-sky-200 font-bold"
+                    : "text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]"
                 }`}
               >
                 <span className="truncate pr-2">{opt.label}</span>

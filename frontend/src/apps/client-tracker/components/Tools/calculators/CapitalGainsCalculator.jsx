@@ -439,8 +439,8 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
   ];
 
   const renderCompareBtn = () => (
-    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-700">
-      <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">
+    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
+      <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-300 truncate">
         {result.classification} ({result.taxRateStr})
       </span>
       <button
@@ -451,8 +451,8 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
         }}
         className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
           isCompareMode
-            ? "bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900"
-            : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-500/15"
+            ? "bg-slate-800 dark:bg-zinc-100 text-white dark:text-zinc-950"
+            : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-400/[0.08]"
         }`}
       >
         {isCompareMode ? <X size={12} /> : <Scale size={12} />}
@@ -482,17 +482,17 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
         ]}
       />
 
-      <div className="bg-white dark:bg-[#1B2230] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3.5 sm:p-5 shadow-2xs xl:bg-transparent xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
         <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
           {/* 1. HERO SUMMARY STAGE */}
           <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
             <div className="xl:hidden">{renderCompareBtn()}</div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 {t.resultHeader}
               </h3>
-              <span className="px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[11px] font-bold">
+              <span className="px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-400/[0.08] dark:border dark:border-sky-400/35 text-sky-700 dark:text-sky-300 text-[11px] font-bold">
                 {result.classification} • {result.taxRateStr}
               </span>
             </div>
@@ -539,7 +539,7 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
           </div>
 
           {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-slate-700/80 space-y-2.5">
+          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
             <div className="hidden xl:block">{renderCompareBtn()}</div>
 
             {isCompareMode && (
@@ -558,10 +558,10 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
               />
             )}
 
-            <div className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
               <div className="py-3 sm:py-3.5 px-0.5 space-y-1.5">
                 <div className="flex items-center gap-1.5">
-                  <label className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
+                  <label className="text-[13px] font-semibold text-slate-800 dark:text-zinc-200">
                     {t.assetTypeLabel}
                   </label>
                   <button
@@ -576,7 +576,7 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
                   </button>
                 </div>
                 {showAssetTip && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-300 leading-snug pb-0.5">
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug pb-0.5">
                     {t.assetTypeTip}
                   </p>
                 )}
@@ -645,7 +645,7 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
 
               {assetClass === "debt" && (
                 <div className="py-3 sm:py-3.5 px-0.5 space-y-1.5">
-                  <label className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 block">
+                  <label className="text-[13px] font-semibold text-slate-800 dark:text-zinc-200 block">
                     {t.taxSlabLabel}
                   </label>
                   <CustomDropdown
@@ -653,14 +653,14 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
                     options={DEBT_SLAB_OPTIONS}
                     onChange={(val) => updateCurrentPlan({ taxSlab: val })}
                   />
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.taxSlabTip}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t.taxSlabTip}</p>
                 </div>
               )}
             </div>
           </aside>
 
           {/* 3. CHART, LEDGER & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0">
+          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <ScheduleViewerCard
               chartTitle={t.chartTitle}
               tableTitle={t.viewTable}
@@ -686,45 +686,45 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
               )}
               renderTable={() => (
                 <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-500/15 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
                     {t.tableInsightBanner(result.taxRateStr, result.classification)}
                   </div>
                   <table className="w-full text-left border-collapse text-xs tabular-nums">
-                    <thead className="bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                    <thead className="bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
                       <tr>
                         <th className="py-2 px-3">{t.colComponent}</th>
                         <th className="py-2 px-3 text-right whitespace-nowrap">{t.colValue}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowCost}</td>
-                        <td className="py-2 px-3 text-right font-semibold">{formatINR(result.cost)}</td>
+                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowCost}</td>
+                        <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.cost)}</td>
                       </tr>
                       <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowSale}</td>
-                        <td className="py-2 px-3 text-right font-semibold">{formatINR(result.sale)}</td>
+                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowSale}</td>
+                        <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.sale)}</td>
                       </tr>
                       <tr>
-                        <td className="py-2 px-3 font-bold text-slate-900 dark:text-white">{t.grossGainLabel}</td>
-                        <td className="py-2 px-3 text-right font-bold text-emerald-600">+{formatINR(result.grossGain)}</td>
+                        <td className="py-2 px-3 font-bold text-slate-900 dark:text-zinc-100">{t.grossGainLabel}</td>
+                        <td className="py-2 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400">+{formatINR(result.grossGain)}</td>
                       </tr>
                       {result.exemptGain > 0 && (
                         <tr>
-                          <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{t.exemptGainLabel}</td>
-                          <td className="py-2 px-3 text-right text-emerald-600 font-semibold">-{formatINR(result.exemptGain)}</td>
+                          <td className="py-2 px-3 text-slate-600 dark:text-zinc-400">{t.exemptGainLabel}</td>
+                          <td className="py-2 px-3 text-right text-emerald-600 dark:text-emerald-400 font-semibold">-{formatINR(result.exemptGain)}</td>
                         </tr>
                       )}
                       <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.taxableGainLabel}</td>
-                        <td className="py-2 px-3 text-right font-bold">{formatINR(result.taxableGain)}</td>
+                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.taxableGainLabel}</td>
+                        <td className="py-2 px-3 text-right font-bold dark:text-zinc-100">{formatINR(result.taxableGain)}</td>
                       </tr>
                       <tr className="bg-amber-50/70 dark:bg-amber-500/15">
-                        <td className="py-2.5 px-3 font-extrabold text-slate-900 dark:text-white">{t.heroTitle} ({result.taxRateStr})</td>
+                        <td className="py-2.5 px-3 font-extrabold text-slate-900 dark:text-zinc-100">{t.heroTitle} ({result.taxRateStr})</td>
                         <td className="py-2.5 px-3 text-right font-extrabold text-amber-700 dark:text-amber-300">{formatINR(result.finalTax)}</td>
                       </tr>
-                      <tr className="bg-sky-50/70 dark:bg-sky-500/15">
-                        <td className="py-2.5 px-3 font-extrabold text-slate-900 dark:text-white">{t.rowNetProceeds}</td>
+                      <tr className="bg-sky-50/70 dark:bg-sky-400/[0.08]">
+                        <td className="py-2.5 px-3 font-extrabold text-slate-900 dark:text-zinc-100">{t.rowNetProceeds}</td>
                         <td className="py-2.5 px-3 text-right font-extrabold text-sky-700 dark:text-sky-300">{formatINR(result.netProceeds)}</td>
                       </tr>
                     </tbody>

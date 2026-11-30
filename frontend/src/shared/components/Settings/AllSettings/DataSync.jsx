@@ -120,23 +120,23 @@ const DataSync = () => {
       />
 
       {/* Status & Sync Trigger Strip */}
-      <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-4 shadow-xs">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-4 shadow-xs">
         <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-md bg-slate-50 dark:bg-[#1C2230] text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700/80">
+          <div className="w-10 h-10 rounded-md bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-zinc-300 flex items-center justify-center shrink-0 border border-slate-200 dark:border-white/[0.08]">
             <Clock size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
               Last Completed Update
             </p>
-            <p className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+            <p className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 mt-0.5">
               {lastSync ? new Date(lastSync).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Never updated"}
             </p>
           </div>
         </div>
         
         <div className="flex items-center gap-3">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 hidden md:block">
+          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 hidden md:block">
             {readyFilesCount} of 3 files attached
           </span>
           <button
@@ -145,7 +145,7 @@ const DataSync = () => {
             disabled={!isReadyToSync || loading}
             className={`w-full sm:w-auto px-6 py-2.5 rounded-lg font-semibold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-[0.99]
               ${loading || !isReadyToSync
-                ? "bg-slate-100 dark:bg-[#1C2230] text-slate-400 dark:text-slate-600 cursor-not-allowed border border-slate-200 dark:border-slate-700/80"
+                ? "bg-slate-100 dark:bg-[#111114] text-slate-400 dark:text-zinc-600 cursor-not-allowed border border-slate-200 dark:border-white/[0.08]"
                 : "bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 text-white shadow-sm"
               }`}
           >
@@ -184,8 +184,8 @@ const DataSync = () => {
               key={cfg.id} 
               className={`relative flex flex-col justify-between p-5 rounded-lg border-2 transition-all duration-200 cursor-pointer overflow-hidden shadow-xs group min-h-[190px]
                 ${isUploaded 
-                  ? "border-sky-500 bg-sky-50/40 dark:bg-sky-500/10" 
-                  : "border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#161B26] hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/60 dark:hover:bg-[#1C2230]/50"
+                  ? "border-sky-500 bg-sky-50/40 dark:border-sky-400/35 dark:bg-sky-400/[0.08]" 
+                  : "border-slate-200 dark:border-white/[0.11] bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-slate-300 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22] hover:bg-slate-50/60"
                 }`}
             >
               <input 
@@ -203,7 +203,7 @@ const DataSync = () => {
                   <div className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 transition-colors border
                     ${isUploaded 
                       ? 'bg-sky-600 border-sky-600 text-white shadow-xs' 
-                      : 'bg-slate-50 dark:bg-[#1C2230] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700/80'
+                      : 'bg-slate-50 dark:bg-white/[0.04] text-slate-500 dark:text-zinc-400 border-slate-200 dark:border-white/[0.08]'
                     }`}
                   >
                     {isUploaded ? <FileCheck size={18} /> : <Icon size={18} />}
@@ -212,25 +212,25 @@ const DataSync = () => {
                   <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors
                     ${isUploaded 
                       ? 'bg-sky-600 border-sky-600 text-white' 
-                      : 'bg-transparent border-slate-300 dark:border-slate-600 group-hover:border-slate-400'
+                      : 'bg-transparent border-slate-300 dark:border-white/[0.18] group-hover:border-slate-400 dark:group-hover:border-white/[0.3]'
                     }`}
                   >
                     {isUploaded && <FileCheck size={12} strokeWidth={3.5} />}
                   </div>
                 </div>
 
-                <h4 className="sora-font text-sm font-bold text-slate-900 dark:text-white">
+                <h4 className="sora-font text-sm font-bold text-slate-900 dark:text-zinc-100">
                   {cfg.label}
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
                   {cfg.desc}
                 </p>
               </div>
 
               {/* Upload Status / Attachment Footer */}
-              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between min-w-0">
+              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between min-w-0">
                 <span className={`text-xs font-semibold truncate mr-2
-                  ${isUploaded ? 'text-sky-700 dark:text-sky-300 font-mono' : 'text-slate-400 dark:text-slate-500'}`}
+                  ${isUploaded ? 'text-sky-700 dark:text-sky-300 font-mono' : 'text-slate-400 dark:text-zinc-500'}`}
                 >
                   {isUploaded ? file.name : 'Click to choose file...'}
                 </span>
@@ -245,7 +245,7 @@ const DataSync = () => {
                     <X size={14} />
                   </button>
                 ) : (
-                  <span className="shrink-0 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors">
+                  <span className="shrink-0 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-zinc-200 transition-colors">
                     <FilePlus size={15} />
                   </span>
                 )}
@@ -256,9 +256,9 @@ const DataSync = () => {
       </div>
 
       {/* Informational Guidance Note */}
-      <div className="flex items-center gap-3 p-4 rounded-lg bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80">
+      <div className="flex items-center gap-3 p-4 rounded-lg bg-slate-50 dark:bg-white/[0.025] border border-slate-200 dark:border-white/[0.08]">
         <Sparkles size={16} className="text-sky-600 dark:text-sky-400 shrink-0" />
-        <p className="text-xs text-slate-600 dark:text-slate-400 leading-normal">
+        <p className="text-xs text-slate-600 dark:text-zinc-400 leading-normal">
           For the most accurate client balances, export all three files from Wealth Elite at the same time so their dates and values match.
         </p>
       </div>

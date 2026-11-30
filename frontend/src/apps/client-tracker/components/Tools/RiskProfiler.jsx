@@ -676,7 +676,7 @@ const RiskProfiler = () => {
               <button
                 type="button"
                 onClick={handleReturnToHub}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#232B3D] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                 <span>
@@ -688,7 +688,7 @@ const RiskProfiler = () => {
             )}
 
             {/* Language Switcher */}
-            <div className="inline-flex items-center rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#232B3D] p-0.5">
+            <div className="inline-flex items-center rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-0.5">
               {LANGUAGES.map((item) => (
                 <button
                   key={item.code}
@@ -696,8 +696,8 @@ const RiskProfiler = () => {
                   onClick={() => setLang(item.code)}
                   className={`px-3 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                     lang === item.code
-                      ? "bg-sky-600 dark:bg-sky-500 text-white"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-sky-600 dark:bg-zinc-100 text-white dark:text-zinc-950"
+                      : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                   }`}
                 >
                   {item.label}
@@ -714,8 +714,8 @@ const RiskProfiler = () => {
       {view === "hub" && (
         <div className="animate-in fade-in duration-200 space-y-6">
           {unreviewedCount > 0 && (
-            <div className="p-3.5 rounded-md bg-sky-50/90 dark:bg-sky-500/15 border border-sky-300 dark:border-sky-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-xs font-medium text-sky-950 dark:text-sky-100">
+            <div className="p-3.5 rounded-md bg-sky-50/90 dark:bg-sky-400/[0.08] border border-sky-300 dark:border-sky-400/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-xs font-medium text-sky-950 dark:text-zinc-100">
                 <BellRing className="w-4 h-4 text-sky-600 dark:text-sky-300 shrink-0" />
                 <span>
                   <strong>
@@ -742,7 +742,7 @@ const RiskProfiler = () => {
           <div className="py-2 max-w-2xl space-y-6">
             <div className="space-y-2" ref={dropdownRef}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-200">
                   {labels.investorFieldLabel}
                 </label>
                 {selectedClient && (
@@ -759,10 +759,10 @@ const RiskProfiler = () => {
               <div className="relative">
                 <div
                   onClick={() => setIsDropdownOpen(true)}
-                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-md bg-white dark:bg-[#232B3D] border transition-colors ${
+                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-md bg-white dark:bg-[#09090B] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] border transition-colors ${
                     selectedClient
                       ? "border-sky-600 dark:border-sky-400"
-                      : "border-slate-300 dark:border-slate-600 focus-within:border-sky-600 dark:focus-within:border-sky-400"
+                      : "border-slate-300 dark:border-white/[0.12] focus-within:border-sky-600 dark:focus-within:border-sky-400"
                   }`}
                 >
                   <Search className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
@@ -782,13 +782,13 @@ const RiskProfiler = () => {
                       }
                     }}
                     placeholder={labels.investorPlaceholder}
-                    className="w-full bg-transparent text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal focus:outline-none"
+                    className="w-full bg-transparent text-sm font-semibold text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 placeholder:font-normal focus:outline-none"
                   />
                   {investorInput ? (
                     <button
                       type="button"
                       onClick={handleClearInvestor}
-                      className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                      className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-100 cursor-pointer"
                       aria-label="Clear"
                     >
                       <X className="w-4 h-4" />
@@ -799,23 +799,23 @@ const RiskProfiler = () => {
                 </div>
 
                 {isDropdownOpen && filteredClients.length > 0 && (
-                  <div className="absolute z-30 mt-1 w-full max-h-64 overflow-y-auto rounded-md bg-white dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 shadow-xl divide-y divide-slate-100 dark:divide-slate-700/80">
+                  <div className="absolute z-30 mt-1 w-full max-h-64 overflow-y-auto rounded-md bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-300 dark:border-white/[0.11] shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] divide-y divide-slate-100 dark:divide-white/[0.06]">
                     {filteredClients.map((client) => (
                       <button
                         key={client._id}
                         type="button"
                         onClick={() => handleSelectClient(client)}
-                        className="w-full px-4 py-2.5 text-left hover:bg-sky-50 dark:hover:bg-sky-500/20 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                        className="w-full px-4 py-2.5 text-left hover:bg-sky-50 dark:hover:bg-white/[0.04] flex items-center justify-between gap-2 transition-colors cursor-pointer"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          <p className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
                             {client.name}
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-300/80">
+                          <p className="text-xs text-slate-500 dark:text-zinc-400">
                             {client.pan}
                           </p>
                         </div>
-                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/30 shrink-0">
+                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-sky-50 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/35 shrink-0">
                           {client.riskTier || client.riskProfile || "Moderate"}
                         </span>
                       </button>
@@ -825,8 +825,8 @@ const RiskProfiler = () => {
               </div>
 
               {selectedClient && hasSavedClientAnswers && (
-                <div className="p-3 rounded-md bg-slate-50 dark:bg-[#1B2230] border border-slate-200 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-200">
+                <div className="p-3 rounded-md bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-300">
                     <FileCheck2 className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                     <span>
                       Existing assessment on file
@@ -843,7 +843,7 @@ const RiskProfiler = () => {
                   <button
                     type="button"
                     onClick={handleViewSavedClientReport}
-                    className="self-start sm:self-auto px-3 py-1.5 rounded text-xs font-semibold bg-white hover:bg-sky-50 dark:bg-[#232B3D] dark:hover:bg-slate-700 text-sky-700 dark:text-sky-300 border border-slate-300 dark:border-slate-600 transition-colors cursor-pointer shrink-0"
+                    className="self-start sm:self-auto px-3 py-1.5 rounded text-xs font-semibold bg-white hover:bg-sky-50 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-sky-700 dark:text-sky-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors cursor-pointer shrink-0"
                   >
                     View Saved Report →
                   </button>
@@ -852,7 +852,7 @@ const RiskProfiler = () => {
             </div>
 
             <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-xs text-slate-500 dark:text-slate-300/80">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Conduct live in office, or send an online self-assessment link below.
               </p>
 
@@ -869,8 +869,8 @@ const RiskProfiler = () => {
               </button>
             </div>
 
-            <div className="pt-5 border-t border-slate-200 dark:border-slate-700/80 space-y-3">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300/80 block">
+            <div className="pt-5 border-t border-slate-200 dark:border-white/[0.08] space-y-3">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block">
                 Client Not in Office? Send Online Assessment Link
               </span>
 
@@ -879,7 +879,7 @@ const RiskProfiler = () => {
                   type="button"
                   disabled={!canStart || generatingLink}
                   onClick={() => handleGenerateRemoteLink(true)}
-                  className="py-2.5 px-3.5 rounded-md text-xs font-semibold bg-white hover:bg-sky-50/70 dark:bg-[#232B3D] dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
+                  className="py-2.5 px-3.5 rounded-md text-xs font-semibold bg-white hover:bg-sky-50/70 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-800 dark:text-zinc-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
                 >
                   {generatingLink ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600" />
@@ -893,7 +893,7 @@ const RiskProfiler = () => {
                   type="button"
                   disabled={!canStart || generatingLink}
                   onClick={() => handleGenerateRemoteLink(false)}
-                  className="py-2.5 px-3.5 rounded-md text-xs font-semibold bg-white hover:bg-sky-50/70 dark:bg-[#232B3D] dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
+                  className="py-2.5 px-3.5 rounded-md text-xs font-semibold bg-white hover:bg-sky-50/70 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-800 dark:text-zinc-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
                 >
                   <Link2 className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                   Copy Form Link Only
@@ -924,15 +924,15 @@ const RiskProfiler = () => {
       {/* ===================================================================== */}
       {view === "quiz" && (
         <div className="animate-in fade-in duration-200 space-y-6">
-          <div className="pb-4 border-b border-slate-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+          <div className="pb-4 border-b border-slate-200 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 block">
                 In-Office Assessment
               </span>
-              <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate block">
+              <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 truncate block">
                 {activeInvestorName}
                 {selectedClient?.pan ? (
-                  <span className="ml-2 text-xs font-medium text-slate-500 dark:text-slate-300">
+                  <span className="ml-2 text-xs font-medium text-slate-500 dark:text-zinc-400">
                     ({selectedClient.pan})
                   </span>
                 ) : null}
@@ -940,7 +940,7 @@ const RiskProfiler = () => {
             </div>
 
             <div className="flex items-center gap-4">
-              <span className="text-xs font-bold tabular-nums text-slate-700 dark:text-slate-200">
+              <span className="text-xs font-bold tabular-nums text-slate-700 dark:text-zinc-200">
                 {assessment.answeredCount}/{assessment.totalQuestions} {labels.questionsAnswered}
               </span>
 
@@ -948,7 +948,7 @@ const RiskProfiler = () => {
                 type="button"
                 onClick={handleResetQuiz}
                 disabled={assessment.answeredCount === 0}
-                className="text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                className="text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 {labels.resetQuiz}
@@ -956,7 +956,7 @@ const RiskProfiler = () => {
             </div>
           </div>
 
-          <div className="divide-y divide-slate-200/80 dark:divide-slate-700/80">
+          <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
             {RISK_QUESTIONS.map((q) => {
               const selectedVal = answers[q.id];
               const isCapacity = q.dimension === "capacity";
@@ -964,7 +964,7 @@ const RiskProfiler = () => {
               return (
                 <div key={q.id} className="py-5 sm:py-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 leading-snug">
                       {q.text[lang] || q.text.en}
                     </h3>
                     <span
@@ -988,8 +988,8 @@ const RiskProfiler = () => {
                           onClick={() => handleSelectOption(q.id, opt.value)}
                           className={`w-full text-left px-3.5 py-2.5 rounded-md border text-xs flex items-start justify-between gap-3 transition-colors cursor-pointer ${
                             isSelected
-                              ? "bg-sky-600 dark:bg-sky-500 border-sky-600 dark:border-sky-400 text-white font-semibold"
-                              : "bg-white hover:bg-slate-50 dark:bg-[#1B2230] dark:hover:bg-[#232B3D] border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 font-medium"
+                              ? "bg-sky-600 dark:bg-sky-400/[0.08] border-sky-600 dark:border-sky-400/35 text-white dark:text-zinc-100 font-semibold"
+                              : "bg-white hover:bg-slate-50 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] dark:hover:from-[#1F1F26] dark:hover:to-[#151519] border-slate-200 dark:border-white/[0.11] dark:hover:border-white/[0.22] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] text-slate-700 dark:text-zinc-200 font-medium"
                           }`}
                         >
                           <span className="leading-relaxed">
@@ -998,8 +998,8 @@ const RiskProfiler = () => {
                           <span
                             className={`w-4 h-4 rounded-xs flex items-center justify-center shrink-0 mt-0.5 border ${
                               isSelected
-                                ? "border-white bg-white text-sky-600"
-                                : "border-slate-300 dark:border-slate-500"
+                                ? "border-white bg-white text-sky-600 dark:border-sky-400 dark:bg-sky-400 dark:text-zinc-950"
+                                : "border-slate-300 dark:border-white/[0.2]"
                             }`}
                           >
                             {isSelected && <Check className="w-3 h-3" strokeWidth={3} />}
@@ -1013,11 +1013,11 @@ const RiskProfiler = () => {
             })}
           </div>
 
-          <div className="pt-5 border-t border-slate-200 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <div className="pt-5 border-t border-slate-200 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-zinc-300">
               <CheckCircle2
                 className={`w-4 h-4 shrink-0 ${
-                  assessment.isComplete ? "text-sky-600 dark:text-sky-400" : "text-slate-400"
+                  assessment.isComplete ? "text-sky-600 dark:text-sky-400" : "text-slate-400 dark:text-zinc-500"
                 }`}
               />
               <span>
@@ -1033,7 +1033,7 @@ const RiskProfiler = () => {
               className={`w-full sm:w-auto px-5 py-2.5 rounded-md text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                 assessment.isComplete
                   ? "bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 text-white"
-                  : "bg-slate-200 dark:bg-[#232B3D] text-slate-500 dark:text-slate-400"
+                  : "bg-slate-200 dark:bg-[#16161A] dark:border dark:border-white/[0.09] text-slate-500 dark:text-zinc-500"
               }`}
             >
               {labels.viewResultsBtn}

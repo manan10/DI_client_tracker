@@ -23,6 +23,7 @@ import { TactileSliderInput, CustomDropdown } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
   TAX_SLAB_OPTIONS,
+  SegmentedTabs,
   TaxTreatmentSwitch,
   TwoPlanSelectorDrawer,
   TwoPlanScorecard,
@@ -334,9 +335,9 @@ const CustomLumpsumTooltip = ({ active, payload, t, showComparison, isCompareMod
   if (!row) return null;
 
   return (
-    <div className="bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-white/15 rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[180px] sm:min-w-[220px] max-w-[260px] font-sans text-xs z-50">
-      <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/15 pb-1.5">
-        <span className="font-bold text-slate-900 dark:text-white">{t.yrShort} {row.year}</span>
+    <div className="bg-white dark:bg-[#141418] border border-slate-300 dark:border-white/[0.11] rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[180px] sm:min-w-[220px] max-w-[260px] font-sans text-xs z-50">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-1.5">
+        <span className="font-bold text-slate-900 dark:text-zinc-100">{t.yrShort} {row.year}</span>
         {!isCompareMode && (
           <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
             {row.displayMultiple}x
@@ -359,10 +360,10 @@ const CustomLumpsumTooltip = ({ active, payload, t, showComparison, isCompareMod
           <>
             <div className="flex justify-between gap-3">
               <span className="text-slate-500">{t.legendPrincipal}:</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200">{formatINRCompact(row.principal)}</span>
+              <span className="font-bold text-slate-800 dark:text-zinc-200">{formatINRCompact(row.principal)}</span>
             </div>
-            <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/15">
-              <span className="font-bold text-slate-900 dark:text-white">{t.legendMf}:</span>
+            <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
+              <span className="font-bold text-slate-900 dark:text-zinc-100">{t.legendMf}:</span>
               <span className="font-extrabold text-sky-600 dark:text-sky-400">{formatINRCompact(row.displayEnd)}</span>
             </div>
             {showComparison && (
@@ -600,7 +601,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       ]
     : [
         { label: t.legendMf, textClass: "text-sky-700 dark:text-sky-300", dotClass: "bg-sky-600" },
-        { label: t.legendPrincipal, textClass: "text-slate-600 dark:text-slate-300", dotClass: "bg-slate-400" },
+        { label: t.legendPrincipal, textClass: "text-slate-600 dark:text-zinc-300", dotClass: "bg-slate-400" },
         ...(showComparison ? [{ label: t.legendFd, textClass: "text-amber-700 dark:text-amber-300", dotClass: "bg-amber-500" }] : []),
       ];
 
@@ -608,35 +609,19 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const plan2Summary = `${formatINRCompact(plan2.principal)} • ${plan2.annualReturn}% • ${plan2.years}y`;
 
   const renderModeSwitcher = () => (
-    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-700">
-      <div className="grid grid-cols-2 sm:inline-flex flex-1 sm:flex-initial items-center bg-slate-100 dark:bg-[#232B3D] p-0.5 rounded-lg sm:rounded-md border border-slate-200 dark:border-slate-600">
-        <button
-          type="button"
-          onClick={() => setEntryMode("lumpsum")}
-          className={`px-2.5 py-1.5 sm:py-1 rounded-md sm:rounded text-[11px] font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
-            entryMode === "lumpsum"
-              ? "bg-white dark:bg-[#1B2230] text-slate-900 dark:text-white shadow-2xs"
-              : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
-          }`}
-        >
-          {t.calcByLumpsum}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setEntryMode("goal");
-            setIsCompareMode(false);
-          }}
-          className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-md sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
-            entryMode === "goal"
-              ? "bg-white dark:bg-[#1B2230] text-sky-700 dark:text-sky-300 shadow-2xs"
-              : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
-          }`}
-        >
-          <Target size={11} />
-          <span>{t.calcByGoal}</span>
-        </button>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
+      <SegmentedTabs
+        value={entryMode}
+        onChange={(val) => {
+          setEntryMode(val);
+          if (val === "goal") setIsCompareMode(false);
+        }}
+        className="flex-1 sm:flex-initial"
+        options={[
+          { value: "lumpsum", label: t.calcByLumpsum },
+          { value: "goal", label: t.calcByGoal, icon: Target },
+        ]}
+      />
 
       {entryMode === "lumpsum" && (
         <button
@@ -647,8 +632,8 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           }}
           className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
             isCompareMode
-              ? "bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900"
-              : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-500/15"
+              ? "bg-slate-800 dark:bg-zinc-100 text-white dark:text-zinc-950"
+              : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-400/[0.08]"
           }`}
         >
           {isCompareMode ? <X size={12} /> : <Scale size={12} />}
@@ -679,14 +664,14 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         ]}
       />
 
-      <div className="bg-white dark:bg-[#1B2230] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3.5 sm:p-5 shadow-2xs xl:bg-transparent xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
         <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
           {/* 1. HERO SUMMARY STAGE */}
           <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
             <div className="xl:hidden">{renderModeSwitcher()}</div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 {t.resultHeader}
               </h3>
               <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
@@ -734,7 +719,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           </div>
 
           {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-slate-700/80 space-y-2.5">
+          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
             <div className="hidden xl:block">{renderModeSwitcher()}</div>
 
             {isCompareMode && entryMode === "lumpsum" && (
@@ -753,7 +738,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
               />
             )}
 
-            <div className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
               {entryMode === "goal" ? (
                 <TactileSliderInput
                   compact
@@ -833,7 +818,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
               />
             </div>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2.5">
               <label className="flex items-center gap-2 cursor-pointer select-none py-0.5">
                 <input
                   type="checkbox"
@@ -841,7 +826,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                   onChange={(e) => setShowComparison(e.target.checked)}
                   className="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-sky-600 cursor-pointer"
                 />
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">{t.compareToggle}</span>
+                <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200">{t.compareToggle}</span>
               </label>
 
               {showComparison && (
@@ -854,7 +839,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                       step={0.25}
                       value={fdRate}
                       onChange={(e) => setFdRate(Number(e.target.value))}
-                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 text-xs font-bold outline-none tabular-nums"
+                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
                     />
                   </div>
                   <div>
@@ -865,7 +850,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                       step={0.5}
                       value={inflationRate}
                       onChange={(e) => setInflationRate(Number(e.target.value))}
-                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 text-xs font-bold outline-none tabular-nums"
+                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
                     />
                   </div>
                   <div className="col-span-2 sm:col-span-1">
@@ -878,7 +863,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           </aside>
 
           {/* 3. CHART, TABLE, INSIGHTS & BENCHMARK */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0">
+          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <ScheduleViewerCard
               chartTitle={t.growthChartTitle}
               tableTitle={t.viewTable}
@@ -949,13 +934,13 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
               )}
               renderTable={() => (
                 <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-500/15 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
                     {t.tableInsightBanner(result.doublingYear)}
                   </div>
 
                   {/* Mobile (< sm): Compact 4-column ledger */}
                   <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
-                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
                       <tr>
                         <th className="py-2 px-2">{t.colYear}</th>
                         <th className="py-2 px-1.5">{t.colPrincipal}</th>
@@ -963,15 +948,15 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                         <th className="py-2 px-2 text-right">{t.colMfTotal}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       {result.yearlySchedule.map((row) => {
                         const isDouble = row.year === result.doublingYear;
                         return (
-                          <tr key={row.year} className={isDouble ? "bg-sky-50/90 dark:bg-sky-500/15" : ""}>
-                            <td className="py-2 px-2 font-bold text-slate-900 dark:text-white">
+                          <tr key={row.year} className={isDouble ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : ""}>
+                            <td className="py-2 px-2 font-bold text-slate-900 dark:text-zinc-100">
                               {t.yrShort} {row.year}{isDouble ? " ★" : ""}
                             </td>
-                            <td className="py-2 px-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                            <td className="py-2 px-1.5 text-slate-600 dark:text-zinc-300 font-medium">
                               {formatINRCompact(row.principal)}
                             </td>
                             <td className="py-2 px-1.5">
@@ -979,7 +964,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                               <span className="text-[10px] text-sky-700 dark:text-sky-300 block">+{formatINRCompact(row.annualGain)}/yr</span>
                             </td>
                             <td className="py-2 px-2 text-right">
-                              <span className="font-extrabold text-slate-900 dark:text-white block">{formatINRCompact(row.displayEnd)}</span>
+                              <span className="font-extrabold text-slate-900 dark:text-zinc-100 block">{formatINRCompact(row.displayEnd)}</span>
                               <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 block">{row.displayMultiple}x</span>
                             </td>
                           </tr>
@@ -990,7 +975,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
                   {/* Desktop (>= sm): Full detailed ledger */}
                   <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
-                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
                       <tr>
                         <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
                         <th className="py-2 px-2.5 whitespace-nowrap">{t.colPrincipal}</th>
@@ -1001,13 +986,13 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                         <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colMfTotal}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       {result.yearlySchedule.map((row) => {
                         const isDouble = row.year === result.doublingYear;
                         return (
-                          <tr key={row.year} className={isDouble ? "bg-sky-50/90 dark:bg-sky-500/15" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
+                          <tr key={row.year} className={isDouble ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
                             <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}{isDouble ? " ★" : ""}</td>
-                            <td className="py-2 px-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatINRCompact(row.principal)}</td>
+                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINRCompact(row.principal)}</td>
                             <td className="py-2 px-2.5 font-semibold text-sky-700 whitespace-nowrap">+{formatINRCompact(row.annualGain)}</td>
                             <td className="py-2 px-2.5 font-semibold text-emerald-600 whitespace-nowrap">+{formatINRCompact(row.displayGain)}</td>
                             <td className="py-2 px-2.5 font-bold text-amber-700 whitespace-nowrap">{row.displayMultiple}x</td>

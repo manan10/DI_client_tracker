@@ -66,14 +66,14 @@ const TallyPulse = () => {
       
       {/* WIDGET HEADER */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0">
+        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-zinc-400 shrink-0">
           <Server size={16} strokeWidth={2.25} />
         </div>
         <div className="min-w-0">
-          <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-white leading-none truncate">
+          <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-zinc-200 leading-none truncate">
             System Bridge
           </h2>
-          <p className="text-[11px] font-medium text-slate-500 mt-1 truncate">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 mt-1 truncate">
             Local Tally ERP connection & sync queue
           </p>
         </div>
@@ -83,9 +83,9 @@ const TallyPulse = () => {
       <div className="grid grid-cols-2 gap-3">
         
         {/* Card 1: Connection Status */}
-        <div className="flex flex-col p-3.5 sm:p-4 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg shadow-xs">
+        <div className="flex flex-col p-3.5 sm:p-4 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
           <div className="flex items-center justify-between mb-3">
-            <DatabaseZap size={16} className="text-slate-400 dark:text-slate-500" strokeWidth={2.25} />
+            <DatabaseZap size={16} className="text-slate-400 dark:text-zinc-500" strokeWidth={2.25} />
             {isLoading ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
             ) : isTallyOnline ? (
@@ -99,7 +99,7 @@ const TallyPulse = () => {
               </div>
             )}
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400 mb-1">
             Local Node
           </span>
           <span className={`text-sm sm:text-base font-bold tracking-tight truncate ${
@@ -114,18 +114,18 @@ const TallyPulse = () => {
         <button
           type="button"
           onClick={() => navigate('/accounts', { state: { activeTab: 'audit' } })}
-          className="group flex flex-col p-3.5 sm:p-4 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 hover:border-sky-500/50 rounded-lg shadow-xs transition-all duration-200 text-left cursor-pointer"
+          className="group flex flex-col p-3.5 sm:p-4 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] hover:border-sky-500/50 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22] dark:hover:-translate-y-0.5 rounded-lg shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] transition-all duration-200 text-left cursor-pointer"
         >
           <div className="flex items-center justify-between mb-3 w-full">
-            <FileText size={16} className={`${pendingAudits > 0 ? 'text-amber-500' : 'text-slate-400 dark:text-slate-500'}`} strokeWidth={2.25} />
-            <ArrowUpRight size={14} className="text-slate-300 dark:text-slate-600 group-hover:text-sky-500 transition-colors" />
+            <FileText size={16} className={`${pendingAudits > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400 dark:text-zinc-500'}`} strokeWidth={2.25} />
+            <ArrowUpRight size={14} className="text-slate-300 dark:text-zinc-600 group-hover:text-sky-500 dark:group-hover:text-zinc-200 transition-colors" />
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400 mb-1">
             Draft Dossiers
           </span>
           <span className={`font-mono text-sm sm:text-base font-bold tracking-tight truncate ${
             isLoading ? "text-slate-400" : 
-            pendingAudits > 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-white"
+            pendingAudits > 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-zinc-100"
           }`}>
             {isLoading ? "--" : pendingAudits > 0 ? `${pendingAudits} Pending` : "All Clear"}
           </span>

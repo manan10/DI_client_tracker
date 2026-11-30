@@ -127,7 +127,7 @@ const DocumentUploadForm = ({ client, onUploadSuccess, onCancel }) => {
   return (
     <div className="space-y-6 py-2 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
-        <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2 block">
+        <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-zinc-400 mb-2 block">
           Document Classification
         </label>
         <div className="grid grid-cols-1 gap-2">
@@ -135,7 +135,7 @@ const DocumentUploadForm = ({ client, onUploadSuccess, onCancel }) => {
             value={docType}
             onChange={(e) => setDocType(e.target.value)}
             disabled={uploading}
-            className="w-full bg-slate-50 dark:bg-[#131720] border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-3 text-xs font-semibold focus:ring-2 focus:ring-sky-500 outline-none transition-all appearance-none cursor-pointer dark:text-white"
+            className="w-full bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg px-4 py-3 text-xs font-semibold focus:ring-2 focus:ring-sky-500 outline-none transition-all appearance-none cursor-pointer dark:text-zinc-100"
           >
             {docTypes.map((type) => (
               <option key={type} value={type}>
@@ -147,20 +147,20 @@ const DocumentUploadForm = ({ client, onUploadSuccess, onCancel }) => {
       </div>
 
       <div className="relative">
-        <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2 block">
+        <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-zinc-400 mb-2 block">
           File Attachment
         </label>
         {!file ? (
-          <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-lg cursor-pointer hover:bg-sky-500/5 hover:border-sky-500/50 transition-all group overflow-hidden">
+          <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-200 dark:border-white/[0.12] dark:bg-[#09090B]/60 rounded-lg cursor-pointer hover:bg-sky-500/5 hover:border-sky-500/50 dark:hover:border-white/[0.22] transition-all group overflow-hidden">
             <div className="flex flex-col items-center justify-center pt-5 pb-6">
               <Upload
-                className="text-slate-300 dark:text-slate-600 group-hover:text-sky-500 transition-all group-hover:scale-110"
+                className="text-slate-300 dark:text-zinc-500 group-hover:text-sky-500 transition-all group-hover:scale-110"
                 size={32}
               />
-              <p className="mt-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+              <p className="mt-3 text-[10px] font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-widest">
                 Browse local drive
               </p>
-              <p className="text-[8px] text-slate-400 dark:text-slate-500 font-semibold uppercase mt-1">
+              <p className="text-[8px] text-slate-400 dark:text-zinc-500 font-semibold uppercase mt-1">
                 Raw filename preservation active
               </p>
             </div>
@@ -178,7 +178,7 @@ const DocumentUploadForm = ({ client, onUploadSuccess, onCancel }) => {
                 <FileText size={18} />
               </div>
               <div>
-                <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate max-w-35 uppercase tracking-tight">
+                <p className="text-[11px] font-bold text-slate-700 dark:text-zinc-200 truncate max-w-35 uppercase tracking-tight">
                   {file.name}
                 </p>
                 <p className="text-[9px] font-mono text-sky-600 dark:text-sky-400 font-bold uppercase mt-0.5">
@@ -207,11 +207,11 @@ const DocumentUploadForm = ({ client, onUploadSuccess, onCancel }) => {
 
       {uploading && (
         <div className="space-y-3 px-1">
-          <div className="flex justify-between text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
+          <div className="flex justify-between text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-zinc-400">
             <span className="animate-pulse">Syncing to Client Vault...</span>
             <span className="font-mono text-sky-600 dark:text-sky-400">{progress}%</span>
           </div>
-          <div className="w-full bg-slate-100 dark:bg-[#131720] h-2 rounded-full overflow-hidden">
+          <div className="w-full bg-slate-100 dark:bg-[#09090B] h-2 rounded-full overflow-hidden">
             <div
               className="bg-sky-500 h-full transition-all duration-300 ease-out shadow-[0_0_8px_rgba(14,165,233,0.5)]"
               style={{ width: `${progress}%` }}
@@ -224,7 +224,7 @@ const DocumentUploadForm = ({ client, onUploadSuccess, onCancel }) => {
         {!uploading && (
           <button
             onClick={onCancel}
-            className="flex-1 py-3.5 rounded-lg text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            className="flex-1 py-3.5 rounded-lg text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-all cursor-pointer"
           >
             Cancel
           </button>

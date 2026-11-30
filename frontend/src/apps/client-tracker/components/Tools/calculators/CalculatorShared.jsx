@@ -172,7 +172,7 @@ export const COMMON_TRANSLATIONS = {
 
 export const CalculatorSectionDivider = ({ label }) => (
   <div className="relative py-2 flex items-center justify-center">
-    <div className="w-full border-t border-slate-300 dark:border-slate-700" />
+    <div className="w-full border-t border-slate-300 dark:border-white/[0.08]" />
     <div className="absolute inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-800 dark:bg-sky-500 text-white text-[10px] font-bold uppercase tracking-wider">
       <ArrowDown size={11} />
       <span>{label}</span>
@@ -180,31 +180,51 @@ export const CalculatorSectionDivider = ({ label }) => (
   </div>
 );
 
-export const TaxTreatmentSwitch = ({ t, taxView, setTaxView }) => (
-  <div className="inline-flex items-center bg-slate-100 dark:bg-[#232B3D] p-0.5 rounded-md border border-slate-300/90 dark:border-slate-600">
-    <button
-      type="button"
-      onClick={() => setTaxView("pre")}
-      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
-        taxView === "pre"
-          ? "bg-white dark:bg-[#1B2230] text-slate-900 dark:text-white shadow-2xs"
-          : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
-      }`}
-    >
-      {t.taxPreLabel}
-    </button>
-    <button
-      type="button"
-      onClick={() => setTaxView("post")}
-      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
-        taxView === "post"
-          ? "bg-sky-600 text-white shadow-2xs"
-          : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
-      }`}
-    >
-      {t.taxPostLabel}
-    </button>
+export const SegmentedTabs = ({
+  value,
+  onChange,
+  options = [],
+  className = "",
+  size = "sm",
+}) => (
+  <div
+    className={`grid grid-cols-2 sm:inline-flex items-stretch gap-1 p-1 rounded-lg border border-slate-300/90 dark:border-white/[0.09] bg-slate-50/60 dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ${className}`}
+  >
+    {options.map((opt) => {
+      const Icon = opt.icon;
+      const isActive = value === opt.value;
+      return (
+        <button
+          key={opt.value}
+          type="button"
+          onClick={() => onChange(opt.value)}
+          className={`inline-flex items-center justify-center gap-1.5 px-3 ${
+            size === "md" ? "py-1.5 text-xs font-semibold" : "py-1.5 sm:py-1 text-[11px] font-bold"
+          } rounded-md border transition-all cursor-pointer text-center whitespace-nowrap ${
+            isActive
+              ? opt.activeClassName ||
+                "border-sky-600 dark:border-sky-400/35 text-sky-700 dark:text-sky-300 bg-transparent dark:bg-sky-400/[0.08]"
+              : "border-transparent text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:border-slate-300/70 dark:hover:border-white/[0.18]"
+          }`}
+        >
+          {Icon && <Icon size={size === "md" ? 13 : 11} className="shrink-0" />}
+          <span>{opt.label}</span>
+        </button>
+      );
+    })}
   </div>
+);
+
+export const TaxTreatmentSwitch = ({ t, taxView, setTaxView }) => (
+  <SegmentedTabs
+    value={taxView}
+    onChange={setTaxView}
+    className="!inline-flex"
+    options={[
+      { value: "pre", label: t.taxPreLabel },
+      { value: "post", label: t.taxPostLabel },
+    ]}
+  />
 );
 
 export const TwoPlanSelectorDrawer = ({
@@ -226,7 +246,7 @@ export const TwoPlanSelectorDrawer = ({
   };
 
   return (
-    <div className="py-3 border-b border-slate-200 dark:border-slate-700 space-y-2.5 animate-in fade-in duration-150">
+    <div className="py-3 border-b border-slate-200 dark:border-white/[0.08] space-y-2.5 animate-in fade-in duration-150">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">
           {t.editingPlanBadge(activePlanSlot)}
@@ -234,7 +254,7 @@ export const TwoPlanSelectorDrawer = ({
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-600 cursor-pointer"
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-400 cursor-pointer"
         >
           {copiedBanner ? <CheckCircle2 size={12} className="text-emerald-600" /> : <Copy size={12} />}
           <span>{t.copyPlan1Btn}</span>
@@ -254,17 +274,17 @@ export const TwoPlanSelectorDrawer = ({
               onClick={() => setActivePlanSlot(slot)}
               className={`text-left p-2.5 rounded-lg border transition-all cursor-pointer space-y-0.5 ${
                 isSelected
-                  ? "bg-white dark:bg-[#1B2230] border-sky-600 ring-2 ring-sky-500/15"
-                  : "bg-white/50 dark:bg-[#1B2230]/50 border-slate-200 dark:border-slate-700 opacity-75 hover:opacity-100"
+                  ? "bg-white dark:bg-sky-400/[0.08] border-sky-600 dark:border-sky-400/35 ring-2 ring-sky-500/15"
+                  : "bg-white/50 dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] opacity-75 hover:opacity-100"
               }`}
             >
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 {title}
               </div>
-              <div className="text-sm font-black text-slate-900 dark:text-white tabular-nums">
+              <div className="text-sm font-black text-slate-900 dark:text-zinc-100 tabular-nums">
                 {formatINRCompact(corpus)}
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{summary}</div>
+              <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{summary}</div>
             </button>
           );
         })}
@@ -318,7 +338,7 @@ export const FloatingLiveSummaryPill = ({
       type="button"
       onClick={onClick}
       aria-label="Scroll back to full summary"
-      className="w-full text-left rounded-xl bg-white/95 dark:bg-[#161D2B]/95 backdrop-blur-md border border-slate-300/90 dark:border-slate-700 px-3 py-2 shadow-lg shadow-slate-900/10 dark:shadow-black/40 flex items-center justify-between gap-2.5 tabular-nums cursor-pointer active:scale-[0.99]"
+      className="w-full text-left rounded-xl bg-white/95 dark:bg-[#141418]/95 backdrop-blur-md border border-slate-300/90 dark:border-white/[0.11] px-3 py-2 shadow-lg shadow-slate-900/10 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] flex items-center justify-between gap-2.5 tabular-nums cursor-pointer active:scale-[0.99]"
     >
       {isCompareMode && compareLeft && compareRight ? (
         <>
@@ -327,7 +347,7 @@ export const FloatingLiveSummaryPill = ({
               <div className="text-[9px] font-bold uppercase text-indigo-600 dark:text-indigo-400">
                 {compareLeft.label}
               </div>
-              <div className="text-sm font-black text-slate-900 dark:text-white leading-tight">
+              <div className="text-sm font-black text-slate-900 dark:text-zinc-100 leading-tight">
                 {compareLeft.value}
               </div>
             </div>
@@ -336,12 +356,12 @@ export const FloatingLiveSummaryPill = ({
               <div className="text-[9px] font-bold uppercase text-sky-600 dark:text-sky-400">
                 {compareRight.label}
               </div>
-              <div className="text-sm font-black text-slate-900 dark:text-white leading-tight">
+              <div className="text-sm font-black text-slate-900 dark:text-zinc-100 leading-tight">
                 {compareRight.value}
               </div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 px-2 py-1 rounded-md shrink-0">
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] px-2 py-1 rounded-md shrink-0">
             <ArrowUp size={11} />
             Summary
           </span>
@@ -352,22 +372,22 @@ export const FloatingLiveSummaryPill = ({
             <div className="text-[9px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 truncate">
               {title}
             </div>
-            <div className="text-base font-black text-slate-900 dark:text-white leading-tight truncate">
+            <div className="text-base font-black text-slate-900 dark:text-zinc-100 leading-tight truncate">
               {heroValue}
             </div>
           </div>
           <div className="flex items-center gap-2.5 text-right shrink-0">
             {kpis.slice(0, 2).map((kpi, idx) => (
               <div key={idx}>
-                <div className={`text-[9px] uppercase ${kpi.labelClass || "text-slate-500 dark:text-slate-400"}`}>
+                <div className={`text-[9px] uppercase ${kpi.labelClass || "text-slate-500 dark:text-zinc-400"}`}>
                   {kpi.label}
                 </div>
-                <div className={`text-[11px] font-bold ${kpi.valueClass || "text-slate-800 dark:text-slate-200"}`}>
+                <div className={`text-[11px] font-bold ${kpi.valueClass || "text-slate-800 dark:text-zinc-200"}`}>
                   {kpi.value}
                 </div>
               </div>
             ))}
-            <span className="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center">
+            <span className="w-6 h-6 rounded-md bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-300 flex items-center justify-center">
               <ArrowUp size={12} />
             </span>
           </div>
@@ -457,42 +477,42 @@ export const TwoPlanScorecard = ({
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">
           {t.compareVerdictTitle}
         </div>
-        <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 mt-0.5">
+        <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-zinc-100 mt-0.5">
           {resolvedVerdict}
         </p>
       </div>
 
       {/* Mobile (< sm): Zero-scroll stacked comparison rows */}
-      <div className="sm:hidden border-y border-slate-200 dark:border-slate-700 divide-y divide-slate-200/80 dark:divide-slate-700/70 tabular-nums">
+      <div className="sm:hidden border-y border-slate-200 dark:border-white/[0.08] divide-y divide-slate-200/80 dark:divide-white/[0.06] tabular-nums">
         <div className="py-2.5 grid grid-cols-2 gap-3">
           <div className="min-w-0">
             <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 block">{t.plan1Label}</span>
-            <span className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug block mt-0.5">{plan1Summary}</span>
+            <span className="text-[11px] text-slate-600 dark:text-zinc-400 leading-snug block mt-0.5">{plan1Summary}</span>
           </div>
           <div className="min-w-0">
             <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 block">{t.plan2Label}</span>
-            <span className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug block mt-0.5">{plan2Summary}</span>
+            <span className="text-[11px] text-slate-600 dark:text-zinc-400 leading-snug block mt-0.5">{plan2Summary}</span>
           </div>
         </div>
 
         {rows.map((item) => (
-          <div key={item.label} className={`py-2.5 space-y-1 ${item.highlight ? "bg-sky-50/40 dark:bg-sky-500/10 -mx-1 px-1 rounded" : ""}`}>
+          <div key={item.label} className={`py-2.5 space-y-1 ${item.highlight ? "bg-sky-50/40 dark:bg-sky-400/[0.06] -mx-1 px-1 rounded" : ""}`}>
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className={item.highlight ? "font-extrabold text-slate-900 dark:text-white" : "font-semibold text-slate-600 dark:text-slate-300"}>
+              <span className={item.highlight ? "font-extrabold text-slate-900 dark:text-zinc-100" : "font-semibold text-slate-600 dark:text-zinc-300"}>
                 {item.mobileLabel || item.label}
               </span>
-              {item.diff && <span className={`font-bold ${item.diffClass || "text-slate-600 dark:text-slate-300"}`}>Δ {item.diff}</span>}
+              {item.diff && <span className={`font-bold ${item.diffClass || "text-slate-600 dark:text-zinc-300"}`}>Δ {item.diff}</span>}
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-[10px] text-indigo-600 dark:text-indigo-300 block">Plan 1</span>
-                <span className={item.highlight ? "font-black text-indigo-700 dark:text-indigo-300" : "font-bold text-slate-900 dark:text-white"}>
+                <span className={item.highlight ? "font-black text-indigo-700 dark:text-indigo-300" : "font-bold text-slate-900 dark:text-zinc-100"}>
                   {item.v1}
                 </span>
               </div>
               <div>
                 <span className="text-[10px] text-sky-600 dark:text-sky-300 block">Plan 2</span>
-                <span className={item.highlight ? "font-black text-sky-700 dark:text-sky-300" : "font-bold text-slate-900 dark:text-white"}>
+                <span className={item.highlight ? "font-black text-sky-700 dark:text-sky-300" : "font-bold text-slate-900 dark:text-zinc-100"}>
                   {item.v2}
                 </span>
               </div>
@@ -502,9 +522,9 @@ export const TwoPlanScorecard = ({
       </div>
 
       {/* Desktop (>= sm): Full comparison table */}
-      <div className="hidden sm:block overflow-x-auto border-y border-slate-200 dark:border-slate-700">
+      <div className="hidden sm:block overflow-x-auto border-y border-slate-200 dark:border-white/[0.08]">
         <table className="w-full text-left border-collapse text-xs tabular-nums">
-          <thead className="bg-slate-50 dark:bg-[#131C31] border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold">
+          <thead className="bg-slate-50 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-zinc-400 font-bold">
             <tr>
               <th className="py-2 px-3">{t.metricColLabel}</th>
               <th className="py-2 px-3 text-indigo-700 dark:text-indigo-300">{t.plan1Label}</th>
@@ -512,27 +532,27 @@ export const TwoPlanScorecard = ({
               <th className="py-2 px-3 text-right">Difference</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+          <tbody className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
             <tr>
-              <td className="py-2 px-3 text-slate-500">{t.metricParams}</td>
-              <td className="py-2 px-3 text-[11px] text-slate-700 dark:text-slate-200">{plan1Summary}</td>
-              <td className="py-2 px-3 text-[11px] text-slate-700 dark:text-slate-200">{plan2Summary}</td>
-              <td className="py-2 px-3 text-right text-slate-400">—</td>
+              <td className="py-2 px-3 text-slate-500 dark:text-zinc-400">{t.metricParams}</td>
+              <td className="py-2 px-3 text-[11px] text-slate-700 dark:text-zinc-300">{plan1Summary}</td>
+              <td className="py-2 px-3 text-[11px] text-slate-700 dark:text-zinc-300">{plan2Summary}</td>
+              <td className="py-2 px-3 text-right text-slate-400 dark:text-zinc-500">—</td>
             </tr>
             {rows.map((item) => (
-              <tr key={item.label} className={item.highlight ? "bg-sky-50/50 dark:bg-sky-500/10" : ""}>
-                <td className={`py-2 px-3 ${item.highlight ? "py-2.5 font-extrabold text-slate-900 dark:text-white" : "font-medium text-slate-700 dark:text-slate-200"}`}>
+              <tr key={item.label} className={item.highlight ? "bg-sky-50/50 dark:bg-sky-400/[0.06]" : ""}>
+                <td className={`py-2 px-3 ${item.highlight ? "py-2.5 font-extrabold text-slate-900 dark:text-zinc-100" : "font-medium text-slate-700 dark:text-zinc-300"}`}>
                   {item.label}
                 </td>
-                <td className={`py-2 px-3 ${item.highlight ? "py-2.5 font-extrabold text-indigo-700 dark:text-indigo-300" : "font-bold"}`}>
+                <td className={`py-2 px-3 ${item.highlight ? "py-2.5 font-extrabold text-indigo-700 dark:text-indigo-300" : "font-bold dark:text-zinc-100"}`}>
                   {item.v1}
                 </td>
-                <td className={`py-2 px-3 ${item.highlight ? "py-2.5 font-extrabold text-sky-700 dark:text-sky-300" : "font-bold"}`}>
+                <td className={`py-2 px-3 ${item.highlight ? "py-2.5 font-extrabold text-sky-700 dark:text-sky-300" : "font-bold dark:text-zinc-100"}`}>
                   {item.v2}
                 </td>
-                <td className={`py-2 px-3 text-right ${item.highlight ? "py-2.5 font-extrabold" : ""} ${item.diffClass || "text-slate-600"}`}>
+                <td className={`py-2 px-3 text-right ${item.highlight ? "py-2.5 font-extrabold" : ""} ${item.diffClass || "text-slate-600 dark:text-zinc-300"}`}>
                   {item.diff ?? (
-                    <span className="text-[11px] text-slate-400 font-normal">{item.desktopNote || "—"}</span>
+                    <span className="text-[11px] text-slate-400 dark:text-zinc-500 font-normal">{item.desktopNote || "—"}</span>
                   )}
                 </td>
               </tr>
@@ -545,7 +565,7 @@ export const TwoPlanScorecard = ({
 };
 
 export const AdvisoryInsightsGrid = ({ insights = [] }) => (
-  <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-700 border-y border-slate-200 dark:border-slate-700 py-3">
+  <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/[0.06] border-y border-slate-200 dark:border-white/[0.08] py-3">
     {insights.map((item, idx) => {
       const Icon = item.icon || Lightbulb;
       return (
@@ -554,7 +574,7 @@ export const AdvisoryInsightsGrid = ({ insights = [] }) => (
             <Icon size={13} />
             <span>{item.title}</span>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{item.body}</p>
+          <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">{item.body}</p>
         </div>
       );
     })}
@@ -578,7 +598,7 @@ export const FdBenchmarkCards = ({
   return (
     <>
       {/* Mobile (< sm): Zero-scroll stacked benchmark rows */}
-      <div className="sm:hidden border-y border-slate-200 dark:border-slate-700 divide-y divide-slate-200/80 dark:divide-slate-700/70 tabular-nums">
+      <div className="sm:hidden border-y border-slate-200 dark:border-white/[0.08] divide-y divide-slate-200/80 dark:divide-white/[0.06] tabular-nums">
         {[
           {
             label: "Pre-Tax Maturity",
@@ -600,9 +620,9 @@ export const FdBenchmarkCards = ({
             edge: null,
           },
         ].map((row) => (
-          <div key={row.label} className={`py-2.5 space-y-1.5 ${row.highlight ? "bg-sky-50/40 dark:bg-sky-500/10 -mx-1 px-1 rounded" : ""}`}>
+          <div key={row.label} className={`py-2.5 space-y-1.5 ${row.highlight ? "bg-sky-50/40 dark:bg-sky-400/[0.06] -mx-1 px-1 rounded" : ""}`}>
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className={row.highlight ? "font-extrabold text-slate-900 dark:text-white" : "font-semibold text-slate-600 dark:text-slate-300"}>
+              <span className={row.highlight ? "font-extrabold text-slate-900 dark:text-zinc-100" : "font-semibold text-slate-600 dark:text-zinc-300"}>
                 {row.label}
               </span>
               {row.edge && (
@@ -613,14 +633,14 @@ export const FdBenchmarkCards = ({
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Bank FD ({fdRate}%)</span>
-                <span className={`font-bold ${row.highlight ? "text-amber-700 dark:text-amber-300" : "text-slate-800 dark:text-slate-200"}`}>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">Bank FD ({fdRate}%)</span>
+                <span className={`font-bold ${row.highlight ? "text-amber-700 dark:text-amber-300" : "text-slate-800 dark:text-zinc-200"}`}>
                   {row.fd}
                 </span>
               </div>
               <div>
                 <span className="text-[10px] text-sky-700 dark:text-sky-300 block">{productLabel}</span>
-                <span className={`font-extrabold ${row.highlight ? "text-sky-700 dark:text-sky-300" : "text-slate-900 dark:text-white"}`}>
+                <span className={`font-extrabold ${row.highlight ? "text-sky-700 dark:text-sky-300" : "text-slate-900 dark:text-zinc-100"}`}>
                   {row.mf}
                 </span>
               </div>
@@ -630,9 +650,9 @@ export const FdBenchmarkCards = ({
       </div>
 
       {/* Desktop (>= sm): Full 4-column comparison table */}
-      <div className="hidden sm:block overflow-x-auto border-y border-slate-200 dark:border-slate-700">
+      <div className="hidden sm:block overflow-x-auto border-y border-slate-200 dark:border-white/[0.08]">
         <table className="w-full text-left border-collapse text-xs tabular-nums">
-          <thead className="bg-slate-50 dark:bg-[#131C31] border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold">
+          <thead className="bg-slate-50 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-zinc-400 font-bold">
             <tr>
               <th className="py-2 px-3">Benchmark Metric</th>
               <th className="py-2 px-3">Bank FD (@ {fdRate}% p.a.)</th>
@@ -640,17 +660,17 @@ export const FdBenchmarkCards = ({
               <th className="py-2 px-3 text-right">{shortLabel} Advantage</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+          <tbody className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
             <tr>
-              <td className="py-2 px-3 font-medium text-slate-600 dark:text-slate-300">Pre-Tax Maturity</td>
-              <td className="py-2 px-3 font-bold">{formatINRCompact(result.fdPreTaxValue)}</td>
-              <td className="py-2 px-3 font-bold text-slate-900 dark:text-white">{formatINRCompact(result.futureValue)}</td>
-              <td className="py-2 px-3 text-right font-semibold text-emerald-600">
+              <td className="py-2 px-3 font-medium text-slate-600 dark:text-zinc-300">Pre-Tax Maturity</td>
+              <td className="py-2 px-3 font-bold dark:text-zinc-200">{formatINRCompact(result.fdPreTaxValue)}</td>
+              <td className="py-2 px-3 font-bold text-slate-900 dark:text-zinc-100">{formatINRCompact(result.futureValue)}</td>
+              <td className="py-2 px-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">
                 {preDiff >= 0 ? `+${formatINRCompact(preDiff)}` : `-${formatINRCompact(Math.abs(preDiff))}`}
               </td>
             </tr>
-            <tr className="bg-sky-50/40 dark:bg-sky-500/10">
-              <td className="py-2.5 px-3 font-bold text-slate-800 dark:text-slate-100">
+            <tr className="bg-sky-50/40 dark:bg-sky-400/[0.06]">
+              <td className="py-2.5 px-3 font-bold text-slate-800 dark:text-zinc-100">
                 Post-Tax In-Hand ({taxSlab}% slab vs. 12.5% LTCG)
               </td>
               <td className="py-2.5 px-3 font-bold text-amber-700 dark:text-amber-300">
@@ -664,10 +684,10 @@ export const FdBenchmarkCards = ({
               </td>
             </tr>
             <tr>
-              <td className="py-2 px-3 text-slate-500">Today's Purchasing Power (@ {inflationRate}% inf.)</td>
-              <td className="py-2 px-3 font-semibold text-slate-600">{formatINRCompact(result.fdRealPostTaxValue)}</td>
-              <td className="py-2 px-3 font-bold text-slate-900 dark:text-white">{formatINRCompact(result.inflationAdjustedValue)}</td>
-              <td className="py-2 px-3 text-right text-[11px] text-slate-400">Inflation-adjusted</td>
+              <td className="py-2 px-3 text-slate-500 dark:text-zinc-400">Today's Purchasing Power (@ {inflationRate}% inf.)</td>
+              <td className="py-2 px-3 font-semibold text-slate-600 dark:text-zinc-300">{formatINRCompact(result.fdRealPostTaxValue)}</td>
+              <td className="py-2 px-3 font-bold text-slate-900 dark:text-zinc-100">{formatINRCompact(result.inflationAdjustedValue)}</td>
+              <td className="py-2 px-3 text-right text-[11px] text-slate-400 dark:text-zinc-500">Inflation-adjusted</td>
             </tr>
           </tbody>
         </table>
@@ -687,7 +707,7 @@ export const ComparisonBar = ({
   inflationRate,
   setInflationRate,
 }) => (
-  <div className="bg-white dark:bg-[#1B2230] border border-slate-300 dark:border-slate-700/80 rounded-lg p-3.5 sm:p-4 shadow-2xs">
+  <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-300 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-3.5 sm:p-4 shadow-2xs">
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
       <label className="flex items-center gap-3 cursor-pointer select-none">
         <input
@@ -696,21 +716,21 @@ export const ComparisonBar = ({
           onChange={(e) => setShowComparison(e.target.checked)}
           className="w-4 h-4 rounded border-slate-400 accent-sky-600 cursor-pointer shrink-0"
         />
-        <div className="w-8 h-8 rounded-md bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-400/30 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-md bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200/80 dark:border-sky-400/35 text-sky-600 dark:text-sky-300 flex items-center justify-center shrink-0">
           <Scale size={15} />
         </div>
         <div className="min-w-0">
-          <span className="text-xs font-bold text-slate-900 dark:text-white block">{t.compareToggle}</span>
-          <span className="text-[11px] font-normal text-slate-500 dark:text-slate-300/80 block leading-snug">
+          <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 block">{t.compareToggle}</span>
+          <span className="text-[11px] font-normal text-slate-500 dark:text-zinc-400 block leading-snug">
             {t.compareDesc}
           </span>
         </div>
       </label>
 
       {showComparison && (
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:w-[460px] shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-200 dark:border-slate-700/80 animate-in fade-in duration-150">
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:w-[460px] shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-200 dark:border-white/[0.08] animate-in fade-in duration-150">
           <div>
-            <label className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-200 block mb-1 truncate">
+            <label className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-zinc-200 block mb-1 truncate">
               {t.fdRateLabel}
             </label>
             <input
@@ -719,19 +739,19 @@ export const ComparisonBar = ({
               step={0.25}
               value={fdRate}
               onChange={(e) => setFdRate(Number(e.target.value))}
-              className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md bg-slate-50 dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 focus:border-sky-600 text-xs font-bold text-slate-900 dark:text-white outline-none tabular-nums"
+              className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md bg-slate-50 dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus:border-sky-600 text-xs font-bold text-slate-900 dark:text-zinc-100 outline-none tabular-nums"
             />
           </div>
 
           <div>
-            <label className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-200 block mb-1 truncate">
+            <label className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-zinc-200 block mb-1 truncate">
               {t.taxSlabLabel}
             </label>
             <CustomDropdown value={taxSlab} options={TAX_SLAB_OPTIONS} onChange={setTaxSlab} />
           </div>
 
           <div>
-            <label className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-200 block mb-1 truncate">
+            <label className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-zinc-200 block mb-1 truncate">
               {t.inflationLabel}
             </label>
             <input
@@ -740,7 +760,7 @@ export const ComparisonBar = ({
               step={0.5}
               value={inflationRate}
               onChange={(e) => setInflationRate(Number(e.target.value))}
-              className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md bg-slate-50 dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 focus:border-sky-600 text-xs font-bold text-slate-900 dark:text-white outline-none tabular-nums"
+              className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md bg-slate-50 dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus:border-sky-600 text-xs font-bold text-slate-900 dark:text-zinc-100 outline-none tabular-nums"
             />
           </div>
         </div>
@@ -760,38 +780,38 @@ export const HeroResultBanner = ({
   splitBar,
   subtitleNote,
 }) => (
-  <div className="rounded-xl bg-gradient-to-br from-sky-50/70 via-slate-50/80 to-white dark:from-[#161D2B] dark:via-[#182235] dark:to-sky-950/30 border border-sky-200/70 dark:border-slate-700/80 p-3.5 sm:p-5 space-y-3 sm:space-y-4">
+  <div className="rounded-xl bg-gradient-to-br from-sky-50/70 via-slate-50/80 to-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:via-[#151519] dark:to-[#121215] border border-sky-200/70 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-3.5 sm:p-5 space-y-3 sm:space-y-4">
     <div className="space-y-1">
       <div className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-400 text-[10px] font-extrabold uppercase tracking-wider">
         <BadgeIcon size={12} />
         <span>{badgeText}</span>
       </div>
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-        <span className="text-[28px] sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white tabular-nums leading-none">
+        <span className="text-[28px] sm:text-4xl font-black tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums leading-none">
           {formatINRCompact(futureValue)}
         </span>
-        <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+        <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
           ({formatINR(futureValue)})
         </span>
       </div>
       {subtitleNote && (
-        <p className="text-xs text-slate-600 dark:text-slate-300 pt-1 leading-relaxed">
+        <p className="text-xs text-slate-600 dark:text-zinc-300 pt-1 leading-relaxed">
           {subtitleNote}
         </p>
       )}
     </div>
 
     {kpis.length > 0 && (
-      <div className="grid grid-cols-3 divide-x divide-slate-200/90 dark:divide-slate-700/80 pt-2.5 sm:pt-3 border-t border-slate-200/90 dark:border-slate-700/80">
+      <div className="grid grid-cols-3 divide-x divide-slate-200/90 dark:divide-white/[0.06] pt-2.5 sm:pt-3 border-t border-slate-200/90 dark:border-white/[0.08]">
         {kpis.map((kpi, idx) => (
           <div key={idx} className="px-2 sm:px-3 first:pl-0 last:pr-0 min-w-0">
-            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block truncate">
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block truncate">
               {kpi.label}
             </span>
-            <span className="text-sm sm:text-base font-extrabold tabular-nums mt-0.5 block truncate text-slate-900 dark:text-white">
+            <span className="text-sm sm:text-base font-extrabold tabular-nums mt-0.5 block truncate text-slate-900 dark:text-zinc-100">
               {kpi.value}
             </span>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">{kpi.sub}</span>
+            <span className="text-[10px] text-slate-500 dark:text-zinc-400 block truncate">{kpi.sub}</span>
           </div>
         ))}
       </div>
@@ -799,13 +819,13 @@ export const HeroResultBanner = ({
 
     {splitBar && (
       <div className="space-y-1.5">
-        <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex gap-0.5">
-          <div style={{ width: `${splitBar.leftPct}%` }} className="h-full bg-slate-400 dark:bg-slate-500 transition-all duration-300" />
+        <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-white/[0.08] overflow-hidden flex gap-0.5">
+          <div style={{ width: `${splitBar.leftPct}%` }} className="h-full bg-slate-400 dark:bg-zinc-500 transition-all duration-300" />
           <div style={{ width: `${splitBar.rightPct}%` }} className="h-full bg-sky-600 dark:bg-sky-400 transition-all duration-300" />
         </div>
-        <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-600 dark:text-slate-300">
+        <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-600 dark:text-zinc-300">
           <span>
-            {splitBar.leftLabel}: <strong className="text-slate-900 dark:text-white">{splitBar.leftValue}</strong> ({splitBar.leftPct}%)
+            {splitBar.leftLabel}: <strong className="text-slate-900 dark:text-zinc-100">{splitBar.leftValue}</strong> ({splitBar.leftPct}%)
           </span>
           <span>
             {splitBar.rightLabel}: <strong className="text-sky-700 dark:text-sky-300">{splitBar.rightValue}</strong> ({splitBar.rightPct}%)
@@ -832,41 +852,24 @@ export const ScheduleViewerCard = ({
     <div className="pt-1 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-2">
         <div>
-          <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+          <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">
             {activeView === "chart" ? chartTitle : tableTitle}
           </h4>
           {subtitle && (
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">{subtitle}</p>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400">{subtitle}</p>
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center bg-slate-100 dark:bg-[#232B3D] p-0.5 rounded-lg sm:rounded-md border border-slate-300/80 dark:border-slate-600">
-          <button
-            type="button"
-            onClick={() => setActiveView("chart")}
-            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-md sm:rounded text-xs font-semibold transition-all cursor-pointer ${
-              activeView === "chart"
-                ? "bg-white dark:bg-[#1B2230] text-sky-700 dark:text-sky-300 shadow-2xs"
-                : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
-            }`}
-          >
-            <BarChart3 size={13} />
-            <span>{viewChartLabel}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveView("table")}
-            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-md sm:rounded text-xs font-semibold transition-all cursor-pointer ${
-              activeView === "table"
-                ? "bg-white dark:bg-[#1B2230] text-sky-700 dark:text-sky-300 shadow-2xs"
-                : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
-            }`}
-          >
-            <TableIcon size={13} />
-            <span>{viewTableLabel}</span>
-          </button>
-        </div>
+        <SegmentedTabs
+          value={activeView}
+          onChange={setActiveView}
+          size="md"
+          className="w-full sm:w-auto"
+          options={[
+            { value: "chart", label: viewChartLabel, icon: BarChart3 },
+            { value: "table", label: viewTableLabel, icon: TableIcon },
+          ]}
+        />
       </div>
 
       {activeView === "chart" ? (
@@ -884,7 +887,7 @@ export const ScheduleViewerCard = ({
           {renderChart()}
         </div>
       ) : (
-        <div className="max-h-[320px] overflow-y-auto overflow-x-auto no-scrollbar border-y border-slate-200 dark:border-slate-700">
+        <div className="max-h-[320px] overflow-y-auto overflow-x-auto no-scrollbar border-y border-slate-200 dark:border-white/[0.08]">
           {renderTable()}
         </div>
       )}

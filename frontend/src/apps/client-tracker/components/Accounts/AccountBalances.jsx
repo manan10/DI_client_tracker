@@ -288,7 +288,7 @@ const AccountBalances = () => {
           className="text-sky-600 dark:text-sky-400 animate-spin"
           strokeWidth={2.25}
         />
-        <p className="text-xs font-medium tracking-wider uppercase text-slate-500 dark:text-slate-400">
+        <p className="text-xs font-medium tracking-wider uppercase text-slate-500 dark:text-zinc-400">
           Loading Account Balances...
         </p>
       </div>
@@ -321,7 +321,7 @@ const AccountBalances = () => {
             onClick={handleOpenNewEntry}
             className={`w-full sm:w-auto px-4 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-2 outline-none cursor-pointer select-none shrink-0 ${
               isEntryOpen
-                ? "bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 border border-slate-700"
+                ? "bg-slate-900 text-white dark:bg-[#16161A] dark:text-zinc-100 border border-slate-700 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
                 : "bg-sky-600 hover:bg-sky-500 text-white active:scale-[0.99]"
             }`}
           >
@@ -342,14 +342,14 @@ const AccountBalances = () => {
       />
 
       {/* 1. SUMMARY METRIC & HOLDER FILTER PILLS */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800/80">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-white/[0.08]">
         <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
           <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-0.5">
               {activeOwnerLabel}
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="sora-font text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">
+              <span className="sora-font text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
                 ₹{formatLakhs(performance.currentTotal)}
               </span>
               <span className="sora-font text-xs sm:text-sm font-medium text-sky-600 dark:text-sky-300">
@@ -375,7 +375,7 @@ const AccountBalances = () => {
                 {isPositive ? "+" : "-"}₹
                 {formatLakhs(Math.abs(performance.growth))}L
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="text-xs text-slate-500 dark:text-zinc-400">
                 vs. last entry
               </span>
             </div>
@@ -383,13 +383,13 @@ const AccountBalances = () => {
         </div>
 
         {/* Holder Filter Pills */}
-        <div className="flex items-center bg-slate-100/90 dark:bg-[#161B26] p-1 rounded-lg border border-slate-200/80 dark:border-slate-800 overflow-x-auto max-w-full">
+        <div className="flex items-center bg-slate-100/90 dark:bg-[#111114] p-1 rounded-lg border border-slate-200/80 dark:border-white/[0.08] overflow-x-auto max-w-full">
           <button
             onClick={() => setSelectedOwner("ALL")}
             className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               selectedOwner === "ALL"
-                ? "bg-white dark:bg-[#1C2230] text-sky-600 dark:text-sky-300 shadow-2xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 shadow-2xs"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
             }`}
           >
             All ({accounts.length})
@@ -400,8 +400,8 @@ const AccountBalances = () => {
               onClick={() => setSelectedOwner(holder.key)}
               className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 selectedOwner === holder.key
-                  ? "bg-white dark:bg-[#1C2230] text-sky-600 dark:text-sky-300 shadow-2xs"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 shadow-2xs"
+                  : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
             >
               {holder.name}
@@ -414,25 +414,25 @@ const AccountBalances = () => {
       {history.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Left 7 Cols: Balance History Area Chart */}
-          <div className="lg:col-span-7 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-5 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="lg:col-span-7 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-slate-100 dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
                 <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-500/20">
                   <TrendingUp size={15} strokeWidth={2.2} />
                 </div>
                 <div>
-                  <h3 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">
                     Balance{" "}
                     <span className="font-normal text-sky-600 dark:text-sky-300">
                       History
                     </span>
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                     Total balance across {trendData.length} saved dates
                   </p>
                 </div>
               </div>
-              <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1C2230] px-2 py-0.5 rounded border border-slate-200/70 dark:border-slate-700/70">
+              <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-[#111114] px-2 py-0.5 rounded border border-slate-200/70 dark:border-white/[0.08]">
                 ₹ in Lakhs
               </span>
             </div>
@@ -485,18 +485,18 @@ const AccountBalances = () => {
                       if (!active || !payload?.length) return null;
                       const item = payload[0].payload;
                       return (
-                        <div className="bg-white/95 dark:bg-[#1C2230]/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-lg shadow-lg text-xs space-y-1">
-                          <p className="font-semibold text-slate-500 dark:text-slate-400">
+                        <div className="bg-white/95 dark:bg-[#121215]/95 backdrop-blur-xs border border-slate-200 dark:border-white/[0.11] px-3 py-2 rounded-lg shadow-lg text-xs space-y-1">
+                          <p className="font-semibold text-slate-500 dark:text-zinc-400">
                             {item.fullDate}
                           </p>
                           <p className="font-mono font-bold text-sm text-sky-600 dark:text-sky-300">
                             ₹{formatLakhs(item.total)} Lakhs
                           </p>
-                          <p className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                          <p className="font-mono text-[11px] text-slate-600 dark:text-zinc-300">
                             ₹{formatCurrency(item.total)}
                           </p>
                           {item.note && (
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 italic pt-1 border-t border-slate-100 dark:border-slate-800 max-w-[200px] truncate">
+                            <p className="text-[11px] text-slate-500 dark:text-zinc-400 italic pt-1 border-t border-slate-100 dark:border-white/[0.08] max-w-[200px] truncate">
                               “{item.note}”
                             </p>
                           )}
@@ -523,20 +523,20 @@ const AccountBalances = () => {
           </div>
 
           {/* Right 5 Cols: Balance by Holder Donut Chart */}
-          <div className="lg:col-span-5 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-5 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="lg:col-span-5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
                 <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-500/20">
                   <Users size={15} strokeWidth={2.2} />
                 </div>
                 <div>
-                  <h3 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">
                     Balance by{" "}
                     <span className="font-normal text-sky-600 dark:text-sky-300">
                       Holder
                     </span>
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                     Share across account holders
                   </p>
                 </div>
@@ -587,13 +587,13 @@ const AccountBalances = () => {
                       if (!active || !payload?.length) return null;
                       const item = payload[0].payload;
                       return (
-                        <div className="bg-white/95 dark:bg-[#1C2230]/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-lg shadow-lg text-xs space-y-0.5">
+                        <div className="bg-white/95 dark:bg-[#121215]/95 backdrop-blur-xs border border-slate-200 dark:border-white/[0.11] px-3 py-2 rounded-lg shadow-lg text-xs space-y-0.5">
                           <div className="flex items-center gap-1.5">
                             <span
                               className="w-2 h-2 rounded-full"
                               style={{ backgroundColor: item.color }}
                             />
-                            <span className="font-bold text-slate-900 dark:text-white">
+                            <span className="font-bold text-slate-900 dark:text-zinc-100">
                               {item.name}
                             </span>
                           </div>
@@ -608,17 +608,17 @@ const AccountBalances = () => {
               </ResponsiveContainer>
 
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-400">
                   Total
                 </span>
-                <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                <span className="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100">
                   ₹{formatLakhs(totalLatestAllHolders)}L
                 </span>
               </div>
             </div>
 
             {/* Compact Multi-Column Legend */}
-            <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 gap-2">
+            <div className="pt-2.5 border-t border-slate-100 dark:border-white/[0.08] grid grid-cols-2 gap-2">
               {holderChartData.map((holder) => {
                 const isSelected = selectedOwner === holder.key;
                 return (
@@ -629,8 +629,8 @@ const AccountBalances = () => {
                     }
                     className={`flex items-center justify-between px-2.5 py-1.5 rounded-md border text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-sky-50/80 dark:bg-sky-500/10 border-sky-300 dark:border-sky-500/40"
-                        : "bg-slate-50/60 dark:bg-[#1C2230]/50 border-slate-200/70 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "bg-sky-50/80 dark:bg-sky-400/[0.08] border-sky-300 dark:border-sky-400/35"
+                        : "bg-slate-50/60 dark:bg-[#16161A] border-slate-200/70 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:border-slate-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
                     }`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0 pr-1">
@@ -638,15 +638,15 @@ const AccountBalances = () => {
                         className="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: holder.color }}
                       />
-                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200 truncate">
                         {holder.name}
                       </span>
                     </div>
                     <div className="flex items-baseline gap-1 shrink-0 font-mono">
-                      <span className="text-[11px] font-bold text-slate-900 dark:text-white tabular-nums">
+                      <span className="text-[11px] font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
                         ₹{formatLakhs(holder.value)}L
                       </span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                      <span className="text-[10px] text-slate-400 dark:text-zinc-400">
                         ({holder.share})
                       </span>
                     </div>

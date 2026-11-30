@@ -165,22 +165,22 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
   };
 
   const inputClass =
-    "w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-[#161B26] border border-slate-200 dark:border-slate-700/90 rounded-md text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500 dark:focus:border-sky-400 focus:ring-2 focus:ring-sky-500/15 transition-all";
+    "w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-md text-sm font-medium text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-sky-500 dark:focus:border-sky-400 focus:ring-2 focus:ring-sky-500/15 transition-all";
 
   const labelClass =
-    "text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 block mb-1.5";
+    "text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 block mb-1.5";
 
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-white dark:bg-[#131720] w-full max-w-5xl rounded-lg border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto flex flex-col">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-5xl rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] shadow-2xl overflow-hidden my-auto flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#161B26] shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#111114] shrink-0">
           <div className="flex items-center gap-3.5">
             <div className="p-2 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-500/20">
               <Shield size={20} strokeWidth={2.2} />
             </div>
             <div>
-              <h3 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+              <h3 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
                 {editingPolicy ? (
                   <>
                     Edit{" "}
@@ -197,7 +197,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                   </>
                 )}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Record policy, health, motor, or pension plan details
               </p>
             </div>
@@ -205,7 +205,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
           <button
             onClick={onClose}
             type="button"
-            className="p-2 rounded-md text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-md text-slate-400 hover:text-slate-800 dark:hover:text-zinc-100 hover:bg-slate-200/60 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <X size={20} />
           </button>
@@ -218,11 +218,11 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
         >
           {/* Section 1: Policy Details */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
               <h4 className="sora-font text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300">
                 1. Policy Details
               </h4>
-              <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded bg-slate-100 dark:bg-[#1C2230] text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
+              <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded bg-slate-100 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-white/[0.09]">
                 {isInvestment
                   ? "ULIP / Pension"
                   : isHealth
@@ -270,7 +270,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                     <option
                       key={pt.id}
                       value={pt.id}
-                      className="dark:bg-[#161B26] text-slate-900 dark:text-white"
+                      className="dark:bg-[#111114] text-slate-900 dark:text-zinc-100"
                     >
                       {pt.label}
                     </option>
@@ -385,7 +385,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }));
                     }}
-                    className={`${inputClass} bg-white dark:bg-[#131720] font-mono`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B] font-mono`}
                   />
                 </div>
 
@@ -412,7 +412,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }));
                     }}
-                    className={`${inputClass} bg-white dark:bg-[#131720] font-mono`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B] font-mono`}
                   />
                 </div>
 
@@ -433,7 +433,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720] border-cyan-300 dark:border-cyan-500/40 font-mono font-bold text-cyan-700 dark:text-cyan-300`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B] border-cyan-300 dark:border-cyan-500/40 font-mono font-bold text-cyan-700 dark:text-cyan-300`}
                   />
                 </div>
 
@@ -452,7 +452,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720] font-mono`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B] font-mono`}
                   />
                 </div>
 
@@ -471,7 +471,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720]`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B]`}
                   />
                 </div>
 
@@ -489,7 +489,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720]`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B]`}
                   />
                 </div>
               </div>
@@ -522,7 +522,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720]`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B]`}
                   />
                 </div>
 
@@ -541,7 +541,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720] font-mono`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B] font-mono`}
                   />
                 </div>
 
@@ -560,7 +560,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720] font-mono`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B] font-mono`}
                   />
                 </div>
 
@@ -579,7 +579,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720]`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B]`}
                   />
                 </div>
 
@@ -600,7 +600,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720] font-mono`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B] font-mono`}
                   />
                 </div>
               </div>
@@ -633,7 +633,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720] font-mono uppercase`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B] font-mono uppercase`}
                   />
                 </div>
 
@@ -652,7 +652,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720]`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B]`}
                   />
                 </div>
 
@@ -671,7 +671,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
                         },
                       }))
                     }
-                    className={`${inputClass} bg-white dark:bg-[#131720] font-mono`}
+                    className={`${inputClass} bg-white dark:bg-[#09090B] font-mono`}
                   />
                 </div>
 
@@ -722,7 +722,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
 
           {/* Section 3: Cover, Premium & Dates */}
           <div className="space-y-4">
-            <div className="pb-2 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
               <h4 className="sora-font text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300">
                 2. Cover, Premium & Dates
               </h4>
@@ -880,7 +880,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
 
           {/* Section 4: Policy Holder & Covered Members */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
               <h4 className="sora-font text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300">
                 3. Policy Holder & Nominee
               </h4>
@@ -983,7 +983,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
 
           {/* Section 5: Agent & Notes */}
           <div className="space-y-4">
-            <div className="pb-2 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
               <h4 className="sora-font text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300">
                 4. Agent & Notes
               </h4>
@@ -1064,11 +1064,11 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
           </div>
 
           {/* Footer Controls */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
             >
               Cancel
             </button>

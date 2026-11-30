@@ -28,17 +28,17 @@ const MonthlyRefill = ({ wallets = [], onRefill, loading }) => {
   return (
     <div className="space-y-6 text-left">
       {/* HEADER SECTION */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
         <div>
-          <h2 className="sora-font text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+          <h2 className="sora-font text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 leading-tight">
             Monthly <span className="font-normal text-sky-600 dark:text-sky-300">Refill</span>
           </h2>
-          <p className="text-xs font-sans text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs font-sans text-slate-500 dark:text-zinc-400 mt-0.5">
             Refill the main cash drawer and distribute monthly pocket allowances to family members.
           </p>
         </div>
 
-        <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 dark:bg-[#1C2230] text-[11px] font-sans font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80">
+        <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 dark:bg-[#111114] text-[11px] font-sans font-medium text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.08]">
           <Coins size={13} className="text-sky-600 dark:text-sky-400" />
           <span>New Month</span>
         </span>
@@ -46,44 +46,44 @@ const MonthlyRefill = ({ wallets = [], onRefill, loading }) => {
 
       {/* 3-CARD SIMPLE SUMMARY */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3.5 rounded-lg bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80">
-          <span className="text-[11px] font-sans font-medium text-slate-400 block">
+        <div className="p-3.5 rounded-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
+          <span className="text-[11px] font-sans font-medium text-slate-400 dark:text-zinc-500 block">
             Money Added to Drawer
           </span>
           <span className="sora-font text-base sm:text-lg font-bold text-sky-600 dark:text-sky-400 block mt-0.5">
             +₹{formatINR(drawerRefillAmount)}
           </span>
-          <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400 mt-0.5 block truncate">
+          <span className="text-[11px] font-sans text-slate-500 dark:text-zinc-400 mt-0.5 block truncate">
             {drawer?.walletName || "Main Drawer"}
           </span>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80">
-          <span className="text-[11px] font-sans font-medium text-slate-400 block">
+        <div className="p-3.5 rounded-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
+          <span className="text-[11px] font-sans font-medium text-slate-400 dark:text-zinc-500 block">
             Given to Family Members
           </span>
           <span className="sora-font text-base sm:text-lg font-bold text-sky-600 dark:text-sky-300 block mt-0.5">
             -₹{formatINR(totalGivenOut)}
           </span>
-          <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400 mt-0.5 block truncate">
+          <span className="text-[11px] font-sans text-slate-500 dark:text-zinc-400 mt-0.5 block truncate">
             Split across {recipients.length} wallet{recipients.length === 1 ? "" : "s"}
           </span>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80">
-          <span className="text-[11px] font-sans font-medium text-slate-400 block">
+        <div className="p-3.5 rounded-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
+          <span className="text-[11px] font-sans font-medium text-slate-400 dark:text-zinc-500 block">
             Left in Main Drawer
           </span>
           <span
             className={`sora-font text-base sm:text-lg font-bold block mt-0.5 ${
               remainingInDrawer >= 0
-                ? "text-slate-900 dark:text-white"
+                ? "text-slate-900 dark:text-zinc-100"
                 : "text-rose-600 dark:text-rose-400"
             }`}
           >
             ₹{formatINR(remainingInDrawer)}
           </span>
-          <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400 mt-0.5 block truncate">
+          <span className="text-[11px] font-sans text-slate-500 dark:text-zinc-400 mt-0.5 block truncate">
             {remainingInDrawer >= 0 ? "Surplus remaining" : "Deficit (Need more cash)"}
           </span>
         </div>
@@ -95,21 +95,21 @@ const MonthlyRefill = ({ wallets = [], onRefill, loading }) => {
           <span className="w-5 h-5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-bold flex items-center justify-center">
             1
           </span>
-          <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+          <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
             Fill the Main Cash Drawer
           </h3>
         </div>
 
-        <div className="p-3 rounded-lg bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
+        <div className="p-3 rounded-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="p-2 rounded-md bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20">
+            <div className="p-2 rounded-md bg-sky-50 dark:bg-sky-400/[0.08] text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-400/35">
               <Landmark size={16} />
             </div>
             <div className="min-w-0">
-              <span className="text-xs sm:text-sm font-sans font-semibold text-slate-900 dark:text-white block truncate">
+              <span className="text-xs sm:text-sm font-sans font-semibold text-slate-900 dark:text-zinc-100 block truncate">
                 {drawer?.walletName || "Main Drawer"}
               </span>
-              <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400 block">
+              <span className="text-[11px] font-sans text-slate-500 dark:text-zinc-400 block">
                 Current balance: ₹{formatINR(drawer?.balance || 0)}
               </span>
             </div>
@@ -130,48 +130,48 @@ const MonthlyRefill = ({ wallets = [], onRefill, loading }) => {
             <span className="w-5 h-5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-bold flex items-center justify-center">
               2
             </span>
-            <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <h3 className="sora-font text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
               Send Allowance to Family Wallets
             </h3>
           </div>
-          <span className="text-[11px] font-sans text-slate-400">
+          <span className="text-[11px] font-sans text-slate-400 dark:text-zinc-500">
             {recipients.length} Person{recipients.length === 1 ? "" : "s"}
           </span>
         </div>
 
-        <div className="w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg overflow-hidden">
+        <div className="w-full bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden">
           {recipients.length > 0 ? (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-700/80 text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1C2230]">
+                <tr className="border-b border-slate-200 dark:border-white/[0.08] text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-white/[0.025]">
                   <th className="py-2 px-3 sm:px-4">Family Member / Wallet</th>
                   <th className="py-2 px-3 sm:px-4 text-right">Current Balance</th>
                   <th className="py-2 px-3 sm:px-4 text-right">Amount to Add</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs font-sans">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-sans">
                 {recipients.map((wallet) => (
                   <tr
                     key={wallet._id}
-                    className="hover:bg-slate-50/70 dark:hover:bg-[#1C2230]/50 transition-colors"
+                    className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors"
                   >
                     <td className="py-2.5 px-3 sm:px-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                        <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-400/[0.08] text-sky-600 dark:text-sky-400">
                           <Wallet size={13} />
                         </div>
                         <div>
-                          <span className="font-semibold text-slate-900 dark:text-slate-100 block">
+                          <span className="font-semibold text-slate-900 dark:text-zinc-100 block">
                             {wallet.walletName}
                           </span>
-                          <span className="text-[11px] text-slate-400 block">
+                          <span className="text-[11px] text-slate-400 dark:text-zinc-500 block">
                             {wallet.user?.name || "Shared"}
                           </span>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-2.5 px-3 sm:px-4 text-right font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    <td className="py-2.5 px-3 sm:px-4 text-right font-mono text-slate-500 dark:text-zinc-400 whitespace-nowrap">
                       ₹{formatINR(wallet.balance || 0)}
                     </td>
 
@@ -183,7 +183,7 @@ const MonthlyRefill = ({ wallets = [], onRefill, loading }) => {
               </tbody>
             </table>
           ) : (
-            <div className="py-6 text-center text-xs font-sans text-slate-400">
+            <div className="py-6 text-center text-xs font-sans text-slate-400 dark:text-zinc-500">
               No members have monthly limits set. Go to the Wallets tab to add targets.
             </div>
           )}
@@ -191,9 +191,9 @@ const MonthlyRefill = ({ wallets = [], onRefill, loading }) => {
       </div>
 
       {/* PLAIN EXPLANATION BOX */}
-      <div className="flex items-start gap-2.5 p-3 bg-slate-50 dark:bg-[#1C2230] rounded-lg border border-slate-200 dark:border-slate-700/80">
-        <AlertCircle size={15} className="text-slate-400 shrink-0 mt-0.5" />
-        <p className="text-xs font-sans text-slate-600 dark:text-slate-400 leading-relaxed">
+      <div className="flex items-start gap-2.5 p-3 bg-slate-50 dark:bg-white/[0.025] rounded-lg border border-slate-200 dark:border-white/[0.08]">
+        <AlertCircle size={15} className="text-slate-400 dark:text-zinc-500 shrink-0 mt-0.5" />
+        <p className="text-xs font-sans text-slate-600 dark:text-zinc-400 leading-relaxed">
           When you click refill, the system will add{" "}
           <strong className="text-sky-600 dark:text-sky-400 font-mono font-semibold">
             ₹{formatINR(drawerRefillAmount)}

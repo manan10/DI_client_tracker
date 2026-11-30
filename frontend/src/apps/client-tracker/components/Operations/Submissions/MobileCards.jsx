@@ -10,12 +10,12 @@ const formatDisplayDate = (dateStr) => {
 
 const MobileCards = ({ data, onRowClick }) => {
   return (
-    <div className="lg:hidden divide-y divide-slate-100 dark:divide-slate-800/60 flex-1 bg-white dark:bg-[#161B26]">
+    <div className="lg:hidden divide-y divide-slate-100 dark:divide-white/[0.06] flex-1 bg-white dark:bg-transparent">
       {data.map((sub) => (
         <div
           key={sub._id}
           onClick={() => onRowClick(sub._id)}
-          className="p-4 active:bg-slate-50 dark:active:bg-[#1C2230]/60 transition-colors flex flex-col gap-3 cursor-pointer relative overflow-hidden"
+          className="p-4 active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors flex flex-col gap-3 cursor-pointer relative overflow-hidden"
         >
           {/* Status color bar indicator */}
           <div className={`absolute left-0 top-0 bottom-0 w-1 ${
@@ -25,19 +25,19 @@ const MobileCards = ({ data, onRowClick }) => {
           {/* TOP ROW: Client & Date */}
           <div className="flex items-start justify-between w-full gap-2 pl-2">
             <div className="flex flex-col min-w-0">
-              <p className="sora-font text-[13px] font-semibold text-slate-900 dark:text-white truncate">
+              <p className="sora-font text-[13px] font-semibold text-slate-900 dark:text-zinc-100 truncate">
                 {sub.client?.name}
               </p>
               {sub.client?.pan && (
                 <div className="flex items-center mt-1">
-                  <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-slate-300 uppercase tracking-wider bg-slate-50 dark:bg-[#1C2230] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-slate-700/70">
+                  <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-zinc-300 uppercase tracking-wider bg-slate-50 dark:bg-white/[0.04] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-white/[0.08]">
                     {sub.client.pan}
                   </span>
                   <CopyBtn text={sub.client.pan} />
                 </div>
               )}
             </div>
-            <span className="text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 shrink-0 bg-slate-50 dark:bg-[#1C2230] border border-slate-200/70 dark:border-slate-700/70 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] font-mono font-medium text-slate-500 dark:text-zinc-400 shrink-0 bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] px-2 py-0.5 rounded-md">
               {formatDisplayDate(sub.creationDate)}
             </span>
           </div>
@@ -45,7 +45,7 @@ const MobileCards = ({ data, onRowClick }) => {
           {/* SECOND ROW: Scheme & Amount */}
           <div className="flex justify-between items-end gap-2 pl-2">
             <div className="min-w-0">
-              <p className="sora-font text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
+              <p className="sora-font text-xs font-medium text-slate-600 dark:text-zinc-300 truncate">
                 {sub.schemeName || sub.subType?.replace(/_/g, ' ')}
               </p>
               <div className="flex flex-col items-start gap-1.5 mt-1.5">
@@ -58,13 +58,13 @@ const MobileCards = ({ data, onRowClick }) => {
                     {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(sub.amount)}
                   </p>
                 ) : (
-                  <p className="text-[11px] font-semibold text-sky-700 dark:text-sky-300 mt-1 border border-sky-200/80 dark:border-sky-500/25 bg-sky-50 dark:bg-sky-500/10 px-2 py-0.5 rounded-md">
+                  <p className="text-[11px] font-semibold text-sky-700 dark:text-sky-300 mt-1 border border-sky-200/80 dark:border-sky-400/35 bg-sky-50 dark:bg-sky-400/[0.08] px-2 py-0.5 rounded-md">
                     Service Request
                   </p>
                 )}
 
                 <div className="flex items-center">
-                  <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-slate-300 uppercase tracking-wider bg-slate-50 dark:bg-[#1C2230] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-slate-700/70">
+                  <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-zinc-300 uppercase tracking-wider bg-slate-50 dark:bg-white/[0.04] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-white/[0.08]">
                     FOLIO: {sub.folioNumber || 'NEW'}
                   </span>
                   {sub.folioNumber && <CopyBtn text={sub.folioNumber} />}
@@ -73,7 +73,7 @@ const MobileCards = ({ data, onRowClick }) => {
             </div>
 
             <div className="flex flex-col items-end gap-1 shrink-0">
-              <ChevronRight size={15} className="text-slate-400 dark:text-slate-500 mb-1" />
+              <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500 mb-1" />
               <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
                 sub.status === 'SETTLED'
                   ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/25'
@@ -88,12 +88,12 @@ const MobileCards = ({ data, onRowClick }) => {
 
           {/* METADATA LIST (Mobile layout vertically stacked for reading) */}
           {sub.metadata && Object.keys(sub.metadata).length > 0 && (
-            <div className="flex flex-col gap-1.5 pt-3 mt-1 pl-2 border-t border-slate-100 dark:border-slate-800/80">
+            <div className="flex flex-col gap-1.5 pt-3 mt-1 pl-2 border-t border-slate-100 dark:border-white/[0.08]">
               {Object.entries(sub.metadata).map(([k, v]) => (
-                <div key={k} className="flex items-start justify-between bg-slate-50 dark:bg-[#1C2230] px-2.5 py-1.5 rounded-md border border-slate-200/70 dark:border-slate-700/70 text-[11px]">
-                  <span className="text-slate-500 dark:text-slate-400 shrink-0 w-1/3 truncate uppercase">{k}:</span>
+                <div key={k} className="flex items-start justify-between bg-slate-50 dark:bg-white/[0.04] px-2.5 py-1.5 rounded-md border border-slate-200/70 dark:border-white/[0.08] text-[11px]">
+                  <span className="text-slate-500 dark:text-zinc-400 shrink-0 w-1/3 truncate uppercase">{k}:</span>
                   <div className="flex items-start gap-1 justify-end w-2/3">
-                    <span className="font-mono font-medium text-slate-900 dark:text-slate-100 text-right break-all">{String(v)}</span>
+                    <span className="font-mono font-medium text-slate-900 dark:text-zinc-100 text-right break-all">{String(v)}</span>
                     <CopyBtn text={String(v)} />
                   </div>
                 </div>
@@ -117,15 +117,15 @@ const MobileCards = ({ data, onRowClick }) => {
               {sub.submissionMode}
             </span>
             {sub.rtaReference && (
-              <div className="shrink-0 flex items-center bg-slate-50 dark:bg-[#1C2230] border border-slate-200/70 dark:border-slate-700/70 rounded-md pr-1">
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-medium text-slate-600 dark:text-slate-300 uppercase tracking-wider px-2 py-0.5">
+              <div className="shrink-0 flex items-center bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] rounded-md pr-1">
+                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-medium text-slate-600 dark:text-zinc-300 uppercase tracking-wider px-2 py-0.5">
                   <Hash size={10} /> RTA: {sub.rtaReference}
                 </span>
                 <CopyBtn text={sub.rtaReference} />
               </div>
             )}
             {sub.paymentStatus !== 'NOT_APPLICABLE' && (
-              <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider bg-slate-50 dark:bg-[#1C2230] border border-slate-200/70 dark:border-slate-700/70 px-2 py-0.5 rounded-md">
+              <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 dark:text-zinc-300 uppercase tracking-wider bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] px-2 py-0.5 rounded-md">
                 <CreditCard size={10} /> {sub.paymentStatus}
               </span>
             )}

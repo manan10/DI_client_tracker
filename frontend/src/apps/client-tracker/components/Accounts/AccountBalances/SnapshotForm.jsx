@@ -127,8 +127,8 @@ const CustomDatePicker = ({ value, onChange }) => {
         onClick={() => setOpen((prev) => !prev)}
         className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border text-left transition-all outline-none cursor-pointer ${
           open
-            ? "bg-white dark:bg-[#1C2230] border-sky-500 ring-2 ring-sky-500/15"
-            : "bg-white dark:bg-[#161B26] border-slate-200 dark:border-slate-700/90 hover:border-slate-300 dark:hover:border-slate-600"
+            ? "bg-white dark:bg-[#09090B] border-sky-500 dark:border-sky-400 ring-2 ring-sky-500/15"
+            : "bg-white dark:bg-[#09090B] border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] hover:border-slate-300 dark:hover:border-white/[0.22]"
         }`}
       >
         <div className="flex items-center gap-2.5">
@@ -136,10 +136,10 @@ const CustomDatePicker = ({ value, onChange }) => {
             <CalendarIcon size={14} strokeWidth={2.2} />
           </div>
           <div>
-            <p className="sora-font text-sm font-semibold text-slate-900 dark:text-white leading-tight">
+            <p className="sora-font text-sm font-semibold text-slate-900 dark:text-zinc-100 leading-tight">
               {displayLabel}
             </p>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500">
+            <p className="text-[11px] text-slate-400 dark:text-zinc-400">
               {weekdayLabel}
             </p>
           </div>
@@ -150,20 +150,20 @@ const CustomDatePicker = ({ value, onChange }) => {
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 mt-2 z-50 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-3.5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute left-0 right-0 mt-2 z-50 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg shadow-xl p-3.5 animate-in fade-in zoom-in-95 duration-150">
           {/* Quick Presets */}
-          <div className="flex items-center gap-1.5 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-1.5 pb-3 mb-3 border-b border-slate-100 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={() => applyPreset(0)}
-              className="flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold bg-slate-50 hover:bg-sky-50 dark:bg-[#161B26] dark:hover:bg-sky-500/15 text-slate-700 dark:text-slate-200 hover:text-sky-700 dark:hover:text-sky-300 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer"
+              className="flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold bg-slate-50 hover:bg-sky-50 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-700 dark:text-zinc-300 hover:text-sky-700 dark:hover:text-sky-300 border border-slate-200/80 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
             >
               Today
             </button>
             <button
               type="button"
               onClick={() => applyPreset(-1)}
-              className="flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold bg-slate-50 hover:bg-sky-50 dark:bg-[#161B26] dark:hover:bg-sky-500/15 text-slate-700 dark:text-slate-200 hover:text-sky-700 dark:hover:text-sky-300 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer"
+              className="flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold bg-slate-50 hover:bg-sky-50 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-700 dark:text-zinc-300 hover:text-sky-700 dark:hover:text-sky-300 border border-slate-200/80 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
             >
               Yesterday
             </button>
@@ -174,17 +174,17 @@ const CustomDatePicker = ({ value, onChange }) => {
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-white/[0.06] text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer"
             >
               <ChevronLeft size={15} />
             </button>
-            <span className="sora-font text-xs font-bold text-slate-900 dark:text-white">
+            <span className="sora-font text-xs font-bold text-slate-900 dark:text-zinc-100">
               {MONTHS[viewMonth]} {viewYear}
             </span>
             <button
               type="button"
               onClick={handleNextMonth}
-              className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-white/[0.06] text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer"
             >
               <ChevronRight size={15} />
             </button>
@@ -195,7 +195,7 @@ const CustomDatePicker = ({ value, onChange }) => {
             {WEEKDAYS.map((day) => (
               <span
                 key={day}
-                className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 py-1"
+                className="text-[10px] font-semibold text-slate-400 dark:text-zinc-400 py-1"
               >
                 {day}
               </span>
@@ -220,7 +220,7 @@ const CustomDatePicker = ({ value, onChange }) => {
                       ? "bg-sky-600 text-white"
                       : isToday
                         ? "bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30"
-                        : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        : "text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-white/[0.06]"
                   }`}
                 >
                   {cellDate.getDate()}
@@ -335,7 +335,7 @@ const SnapshotForm = ({
         ref={drawerRef}
         role="dialog"
         aria-modal="true"
-        className="w-full h-dvh sm:w-212.5 lg:w-237.5 bg-white dark:bg-[#131720] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-[100%] sm:slide-in-from-bottom-0 sm:slide-in-from-right-[100%] duration-300 sm:border-l border-slate-200 dark:border-slate-800"
+        className="w-full h-dvh sm:w-212.5 lg:w-237.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-[100%] sm:slide-in-from-bottom-0 sm:slide-in-from-right-[100%] duration-300 sm:border-l border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]"
       >
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
@@ -345,7 +345,7 @@ const SnapshotForm = ({
         `}</style>
 
         {/* --- HEADER --- */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50/80 dark:bg-[#161B26] shrink-0">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center bg-slate-50/80 dark:bg-[#111114] shrink-0">
           <div className="flex items-center gap-3.5">
             <div
               className={`p-2 rounded-lg border ${
@@ -358,7 +358,7 @@ const SnapshotForm = ({
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h2 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
                   {editingId ? (
                     <>
                       Edit{" "}
@@ -375,11 +375,11 @@ const SnapshotForm = ({
                     </>
                   )}
                 </h2>
-                <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-white dark:bg-[#131720] px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
+                <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-zinc-400 bg-white dark:bg-[#09090B] px-2 py-0.5 rounded-md border border-slate-200 dark:border-white/[0.08]">
                   {filledAccountsCount}/{totalAccountsCount} filled
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                 Enter the current balance for each account
               </p>
             </div>
@@ -390,7 +390,7 @@ const SnapshotForm = ({
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-200/60 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <RotateCcw size={13} />
                 <span>Clear</span>
@@ -399,23 +399,23 @@ const SnapshotForm = ({
             <button
               type="button"
               onClick={onClose}
-              className="group flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors outline-none cursor-pointer"
+              className="group flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-slate-200/60 dark:hover:bg-white/[0.06] transition-colors outline-none cursor-pointer"
             >
-              <kbd className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 border border-slate-200 dark:border-slate-700 rounded text-[10px] font-mono font-semibold text-slate-400 bg-white dark:bg-[#131720]">
+              <kbd className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 border border-slate-200 dark:border-white/[0.11] rounded text-[10px] font-mono font-semibold text-slate-400 dark:text-zinc-400 bg-white dark:bg-[#09090B]">
                 ESC
               </kbd>
               <X
                 size={20}
-                className="text-slate-500 group-hover:text-slate-900 dark:text-slate-400 dark:group-hover:text-white transition-colors"
+                className="text-slate-500 group-hover:text-slate-900 dark:text-zinc-400 dark:group-hover:text-zinc-100 transition-colors"
               />
             </button>
           </div>
         </div>
 
         {/* --- DUAL-COLUMN WORKSPACE --- */}
-        <div className="flex flex-col sm:flex-row flex-1 overflow-y-auto sm:overflow-hidden bg-white dark:bg-[#131720]">
+        <div className="flex flex-col sm:flex-row flex-1 overflow-y-auto sm:overflow-hidden bg-white dark:bg-[#09090B]">
           {/* LEFT COLUMN: Date & Note */}
-          <div className="w-full sm:w-[310px] lg:w-88 shrink-0 border-b sm:border-b-0 sm:border-r border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#161B26]/60 p-6 flex flex-col gap-5 sm:overflow-y-auto custom-scrollbar">
+          <div className="w-full sm:w-[310px] lg:w-88 shrink-0 border-b sm:border-b-0 sm:border-r border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#111114] p-6 flex flex-col gap-5 sm:overflow-y-auto custom-scrollbar">
             {editingId && (
               <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 rounded-lg p-3.5 flex items-start gap-2.5">
                 <Info
@@ -431,7 +431,7 @@ const SnapshotForm = ({
 
             {/* Custom Date Picker */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 block">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 block">
                 Date
               </label>
               <CustomDatePicker value={entryDate} onChange={onDateChange} />
@@ -439,7 +439,7 @@ const SnapshotForm = ({
 
             {/* Note Input */}
             <div className="space-y-2 flex-1 flex flex-col">
-              <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                 <FileText
                   size={13}
                   className="text-sky-600 dark:text-sky-400"
@@ -452,14 +452,14 @@ const SnapshotForm = ({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Add any context or remarks..."
-                className="w-full flex-1 min-h-[110px] bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-700/90 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none resize-none focus:border-sky-500 dark:focus:border-sky-400 focus:ring-2 focus:ring-sky-500/15 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-600"
+                className="w-full flex-1 min-h-[110px] bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-zinc-100 outline-none resize-none focus:border-sky-500 dark:focus:border-sky-400 focus:ring-2 focus:ring-sky-500/15 transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500"
               />
             </div>
 
             {/* Holder Quick Jump List */}
             {groupEntries.length > 1 && (
-              <div className="hidden sm:block space-y-2 pt-3 border-t border-slate-200/70 dark:border-slate-800/80">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+              <div className="hidden sm:block space-y-2 pt-3 border-t border-slate-200/70 dark:border-white/[0.08]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-400 block">
                   Jump to Holder
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -468,7 +468,7 @@ const SnapshotForm = ({
                       key={key}
                       type="button"
                       onClick={() => scrollToGroup(key)}
-                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-[#161B26] hover:bg-sky-50 dark:hover:bg-sky-500/15 text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 border border-slate-200 dark:border-slate-700/80 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-[#16161A] hover:bg-sky-50 dark:hover:bg-[#1D1D23] text-slate-700 dark:text-zinc-300 hover:text-sky-700 dark:hover:text-sky-300 border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
                     >
                       {grp.name}
                     </button>
@@ -477,14 +477,14 @@ const SnapshotForm = ({
               </div>
             )}
 
-            <div className="hidden sm:flex items-center gap-2 pt-3 border-t border-slate-200/70 dark:border-slate-800/80 text-slate-400 dark:text-slate-500 text-xs">
+            <div className="hidden sm:flex items-center gap-2 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] text-slate-400 dark:text-zinc-400 text-xs">
               <Keyboard size={14} />
               <span>Press Tab to move down accounts</span>
             </div>
           </div>
 
           {/* RIGHT COLUMN: Account Inputs */}
-          <div className="flex-1 p-6 sm:p-8 sm:overflow-y-auto custom-scrollbar bg-white dark:bg-[#131720]">
+          <div className="flex-1 p-6 sm:p-8 sm:overflow-y-auto custom-scrollbar bg-white dark:bg-[#09090B]">
             <div className="max-w-3xl mx-auto space-y-8">
               {groupEntries.map(([key, group]) => {
                 const groupSubtotal = group.list.reduce((sum, acc) => {
@@ -503,20 +503,20 @@ const SnapshotForm = ({
                     className="space-y-3 scroll-mt-4"
                   >
                     {/* Holder Group Header + Live Group Subtotal */}
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                    <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/[0.08]">
                       <div className="flex items-center gap-2">
                         <span className="w-1.5 h-3.5 rounded-xs bg-sky-500" />
-                        <h3 className="sora-font text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
+                        <h3 className="sora-font text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wider">
                           {group.name}
                         </h3>
-                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                        <span className="text-[11px] text-slate-400 dark:text-zinc-400">
                           ({group.list.length})
                         </span>
                       </div>
 
-                      <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                      <span className="font-mono text-xs font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
                         Subtotal:{" "}
-                        <strong className="text-slate-900 dark:text-white">
+                        <strong className="text-slate-900 dark:text-zinc-100">
                           ₹
                           {new Intl.NumberFormat("en-IN", {
                             maximumFractionDigits: 2,
@@ -539,31 +539,31 @@ const SnapshotForm = ({
                             key={acc._id}
                             className={`flex flex-col sm:flex-row sm:items-center justify-between px-4 py-3 rounded-lg border transition-all gap-3 ${
                               hasValue
-                                ? "bg-sky-50/35 dark:bg-sky-500/[0.04] border-sky-200/80 dark:border-sky-500/25"
-                                : "bg-slate-50/70 dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800"
-                            } focus-within:bg-white dark:focus-within:bg-[#1C2230] focus-within:border-sky-500 dark:focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-500/15`}
+                                ? "bg-sky-50/35 dark:bg-sky-400/[0.08] border-sky-200/80 dark:border-sky-400/35"
+                                : "bg-slate-50/70 dark:bg-[#111114] border-slate-200/90 dark:border-white/[0.08]"
+                            } focus-within:bg-white dark:focus-within:bg-[#16161A] focus-within:border-sky-500 dark:focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-500/15`}
                           >
                             <div className="min-w-0 pr-3 flex-1">
                               <label
                                 htmlFor={`input-${acc._id}`}
-                                className="text-sm font-semibold text-slate-900 dark:text-slate-100 cursor-pointer block truncate"
+                                className="text-sm font-semibold text-slate-900 dark:text-zinc-100 cursor-pointer block truncate"
                               >
                                 {acc.name}
                               </label>
                               {acc.accountNumber && (
-                                <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 mt-0.5 block">
+                                <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-400 mt-0.5 block">
                                   #{acc.accountNumber}
                                 </span>
                               )}
                             </div>
 
                             <div className="flex items-center justify-end gap-2.5 w-full sm:w-auto shrink-0">
-                              <span className="hidden xl:inline-flex items-center gap-1 text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                              <span className="hidden xl:inline-flex items-center gap-1 text-[10px] font-medium text-slate-400 dark:text-zinc-400">
                                 Tab <CornerDownLeft size={10} />
                               </span>
 
                               <div className="relative w-full sm:w-52">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 font-mono font-semibold text-xs">
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-400 font-mono font-semibold text-xs">
                                   ₹
                                 </span>
                                 <input
@@ -576,7 +576,7 @@ const SnapshotForm = ({
                                     handleInputChange(acc._id, e.target.value)
                                   }
                                   placeholder="0.00"
-                                  className="w-full bg-white dark:bg-[#131720] border border-slate-200 dark:border-slate-700 rounded-md py-2 pl-7 pr-3 text-right font-mono text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors tabular-nums placeholder:text-slate-300 dark:placeholder:text-slate-600"
+                                  className="w-full bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-md py-2 pl-7 pr-3 text-right font-mono text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors tabular-nums placeholder:text-slate-300 dark:placeholder:text-zinc-500"
                                 />
                               </div>
                             </div>
@@ -592,9 +592,9 @@ const SnapshotForm = ({
         </div>
 
         {/* --- STICKY FOOTER --- */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#161B26] shrink-0 flex flex-col sm:flex-row justify-between items-center gap-4 z-10">
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start bg-white dark:bg-[#131720] px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="px-6 py-4 border-t border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-[#111114] shrink-0 flex flex-col sm:flex-row justify-between items-center gap-4 z-10">
+          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start bg-white dark:bg-[#09090B] px-4 py-2.5 rounded-lg border border-slate-200 dark:border-white/[0.11]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               Total Balance
             </span>
             <div className="flex items-baseline gap-1.5">
@@ -602,7 +602,7 @@ const SnapshotForm = ({
                 className={`font-mono text-lg sm:text-xl font-bold tabular-nums ${
                   totalAbsolute > 0
                     ? "text-sky-600 dark:text-sky-300"
-                    : "text-slate-900 dark:text-white"
+                    : "text-slate-900 dark:text-zinc-100"
                 }`}
               >
                 ₹
@@ -611,7 +611,7 @@ const SnapshotForm = ({
                   maximumFractionDigits: 2,
                 })}
               </span>
-              <span className="text-xs font-medium text-slate-400">Lakhs</span>
+              <span className="text-xs font-medium text-slate-400 dark:text-zinc-400">Lakhs</span>
             </div>
           </div>
 
@@ -619,7 +619,7 @@ const SnapshotForm = ({
             <button
               type="button"
               onClick={onClose}
-              className="hidden sm:block px-5 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors outline-none cursor-pointer"
+              className="hidden sm:block px-5 py-2.5 text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 transition-colors outline-none cursor-pointer"
             >
               Cancel
             </button>
@@ -630,7 +630,7 @@ const SnapshotForm = ({
               className={`w-full sm:w-auto px-7 py-3 rounded-lg font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 outline-none ${
                 isFormValid && !saving
                   ? "bg-sky-600 text-white hover:bg-sky-500 active:scale-[0.99] cursor-pointer"
-                  : "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed border border-slate-300/60 dark:border-slate-700/60"
+                  : "bg-slate-200 dark:bg-[#16161A] text-slate-400 dark:text-zinc-500 cursor-not-allowed border border-slate-300/60 dark:border-white/[0.08]"
               }`}
             >
               {saving ? (

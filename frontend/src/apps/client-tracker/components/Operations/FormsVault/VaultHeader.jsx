@@ -40,7 +40,7 @@ const VaultHeader = ({
       />
 
       {/* FULL-WIDTH TAB NAVIGATION RAIL */}
-      <div className="w-full border-b border-slate-200/80 dark:border-slate-800/80">
+      <div className="w-full border-b border-slate-200/80 dark:border-white/[0.08]">
         <nav className="flex items-center gap-6 sm:gap-8 -mb-px overflow-x-auto no-scrollbar">
           {SECTIONS.map((sec) => {
             const isActive = activeSection === sec.id;
@@ -56,8 +56,8 @@ const VaultHeader = ({
                   flex items-center gap-2 pb-3.5 text-xs font-semibold transition-colors relative outline-none cursor-pointer whitespace-nowrap
                   ${
                     isActive
-                      ? "text-slate-900 dark:text-white"
-                      : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "text-slate-900 dark:text-zinc-100"
+                      : "text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                   }
                 `}
               >
@@ -67,7 +67,7 @@ const VaultHeader = ({
                   className={
                     isActive
                       ? "text-sky-600 dark:text-sky-400"
-                      : "text-slate-400 dark:text-slate-500"
+                      : "text-slate-400 dark:text-zinc-500"
                   }
                 />
                 <span className="sora-font">{sec.name}</span>
@@ -76,8 +76,8 @@ const VaultHeader = ({
                 <span
                   className={`text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded-md transition-colors ${
                     isActive
-                      ? "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300 border border-sky-200/80 dark:border-sky-500/25"
-                      : "bg-slate-100 text-slate-500 dark:bg-[#1C2230] dark:text-slate-400 border border-transparent"
+                      ? "bg-sky-50 text-sky-700 dark:bg-sky-400/[0.08] dark:text-sky-300 border border-sky-200/80 dark:border-sky-400/35"
+                      : "bg-slate-100 text-slate-500 dark:bg-[#16161A] dark:text-zinc-400 border border-transparent dark:border-white/[0.08]"
                   }`}
                 >
                   {folderCount}

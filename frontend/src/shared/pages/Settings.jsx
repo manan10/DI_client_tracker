@@ -328,9 +328,9 @@ const Settings = ({ mode, hideTopBar = false, navbar = null }) => {
         label: "Tally Link",
         sub: "Ledger import",
         icon: Terminal,
-        color: "text-slate-600 dark:text-slate-300",
+        color: "text-slate-600 dark:text-zinc-300",
         border:
-          "border-slate-300 dark:border-slate-700/80 hover:border-slate-600 dark:hover:border-slate-300",
+          "border-slate-300 dark:border-white/[0.11] hover:border-slate-600 dark:hover:border-white/[0.22]",
         bgLight: "bg-slate-500/10",
       },
       {
@@ -339,8 +339,8 @@ const Settings = ({ mode, hideTopBar = false, navbar = null }) => {
         label: "Rules",
         sub: "Disclaimers",
         icon: ShieldCheck,
-        color: "text-slate-400 dark:text-slate-500",
-        border: "border-slate-300 dark:border-slate-800 hover:border-slate-500",
+        color: "text-slate-400 dark:text-zinc-500",
+        border: "border-slate-300 dark:border-white/[0.08] hover:border-slate-500",
         bgLight: "bg-slate-500/10",
         isLocked: true,
       },
@@ -411,7 +411,7 @@ const Settings = ({ mode, hideTopBar = false, navbar = null }) => {
         className={`min-h-screen w-full flex items-center justify-center ${
           isExpenseOnly
             ? "bg-[#F5F4F0] dark:bg-[#121315]"
-            : "bg-[#F6F8FB] dark:bg-[#131720]"
+            : "bg-[#F6F8FB] dark:bg-[#09090B]"
         }`}
       >
         <Loader2
@@ -677,7 +677,7 @@ const Settings = ({ mode, hideTopBar = false, navbar = null }) => {
           <button
             type="button"
             onClick={() => setActiveItem(null)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-slate-50 dark:bg-[#161B26] dark:hover:bg-[#1C2230] text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-slate-50 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-700 dark:text-zinc-300 border border-slate-200 transition-colors cursor-pointer"
           >
             <ArrowLeft size={14} className="text-sky-600 dark:text-sky-400" />
             <span>Back to All Settings</span>

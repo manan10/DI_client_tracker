@@ -37,19 +37,19 @@ const Column = ({ id, title, tasks, onTaskClick, onQuickAdd }) => {
   };
 
   return (
-    <div className={`flex flex-col w-full h-full bg-white dark:bg-[#161B26] rounded-lg transition-colors border border-slate-200 dark:border-slate-800/80 border-t-4 ${columnAccents[id] || 'border-t-slate-500'}`}>
+    <div className={`flex flex-col w-full h-full bg-white dark:bg-[#111114] rounded-lg transition-colors border border-slate-200 dark:border-white/[0.08] border-t-4 ${columnAccents[id] || 'border-t-slate-500'}`}>
 
       {/* COLUMN HEADER */}
-      <div className="px-4 py-3.5 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800/80 shrink-0 bg-slate-50/90 dark:bg-[#1C2230] rounded-t-lg">
+      <div className="px-4 py-3.5 flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.08] shrink-0 bg-slate-50/90 dark:bg-white/[0.025] rounded-t-lg">
         <div className="flex items-center gap-2.5">
-          <h3 className="sora-font text-xs font-bold text-slate-900 dark:text-white tracking-tight">
+          <h3 className="sora-font text-xs font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
             {title}
           </h3>
-          <span className={`py-0.5 px-2 rounded-md text-[11px] font-mono tabular-nums font-semibold border ${badgeAccents[id] || 'bg-slate-100 text-slate-600'}`}>
+          <span className={`py-0.5 px-2 rounded-md text-[11px] font-mono tabular-nums font-semibold border ${badgeAccents[id] || 'bg-slate-100 text-slate-600 dark:bg-white/[0.04] dark:text-zinc-300 dark:border-white/[0.08]'}`}>
             {tasks.length}
           </span>
         </div>
-        <button className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-md transition-colors outline-none cursor-pointer hover:bg-slate-200/60 dark:hover:bg-slate-800">
+        <button className="p-1.5 text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 rounded-md transition-colors outline-none cursor-pointer hover:bg-slate-200/60 dark:hover:bg-white/[0.06]">
           <MoreHorizontal size={15} />
         </button>
       </div>
@@ -58,7 +58,7 @@ const Column = ({ id, title, tasks, onTaskClick, onQuickAdd }) => {
       <div
         ref={setNodeRef}
         className={`flex-1 flex flex-col p-3.5 min-h-105 transition-colors rounded-b-lg relative
-          ${isOver ? 'bg-sky-50/60 dark:bg-sky-500/10 ring-2 ring-sky-500/40 ring-inset' : ''}`}
+          ${isOver ? 'bg-sky-50/60 dark:bg-sky-400/[0.08] ring-2 ring-sky-500/40 ring-inset' : ''}`}
       >
         <div className="flex-1 space-y-3 pb-2">
           <SortableContext items={tasks.map(t => t.id || t._id)} strategy={verticalListSortingStrategy}>
@@ -68,34 +68,34 @@ const Column = ({ id, title, tasks, onTaskClick, onQuickAdd }) => {
           </SortableContext>
 
           {tasks.length === 0 && !isAdding && (
-            <div className="h-32 flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50/50 dark:bg-[#1C2230]/40">
-              <span className="sora-font text-xs font-semibold text-slate-500 dark:text-slate-400">No tickets here</span>
-              <span className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Drag tickets or add one below</span>
+            <div className="h-32 flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-200 dark:border-white/[0.08] rounded-lg bg-slate-50/50 dark:bg-white/[0.025]">
+              <span className="sora-font text-xs font-semibold text-slate-500 dark:text-zinc-400">No tickets here</span>
+              <span className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">Drag tickets or add one below</span>
             </div>
           )}
         </div>
 
         {/* QUICK ADD ACTION POD */}
         {id === 'BACKLOG' && (
-          <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800/80">
+          <div className="mt-auto pt-3 border-t border-slate-100 dark:border-white/[0.08]">
             {isAdding ? (
-              <form onSubmit={handleQuickSubmit} className="bg-white dark:bg-[#1C2230] p-3.5 rounded-lg border border-sky-500 shadow-lg animate-in fade-in zoom-in-95 duration-150 space-y-3">
+              <form onSubmit={handleQuickSubmit} className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] p-3.5 rounded-lg border border-sky-500 dark:border-sky-400/50 shadow-lg dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] animate-in fade-in zoom-in-95 duration-150 space-y-3">
                 <textarea
                   autoFocus
                   value={quickAddText}
                   onChange={(e) => setQuickAddText(e.target.value)}
                   onBlur={() => !quickAddText && setIsAdding(false)}
                   placeholder="What task needs fulfillment?"
-                  className="w-full bg-transparent border-none outline-none text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-none leading-relaxed"
+                  className="w-full bg-transparent border-none outline-none text-xs font-medium text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 resize-none leading-relaxed"
                   rows={2}
                 />
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <span className="text-[10px] font-mono font-medium text-slate-400 dark:text-slate-500">Hit Enter ↵</span>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/[0.08]">
+                  <span className="text-[10px] font-mono font-medium text-slate-400 dark:text-zinc-500">Hit Enter ↵</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setIsAdding(false)}
-                      className="px-3 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] rounded-md transition-colors cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -109,7 +109,7 @@ const Column = ({ id, title, tasks, onTaskClick, onQuickAdd }) => {
             ) : (
               <button
                 onClick={() => setIsAdding(true)}
-                className="w-full py-2.5 px-4 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50/50 dark:hover:bg-[#1C2230] rounded-lg transition-colors group border border-dashed border-slate-200 dark:border-slate-800 cursor-pointer"
+                className="w-full py-2.5 px-4 flex items-center justify-center gap-2 text-slate-600 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50/50 dark:hover:bg-[#1D1D23] dark:bg-[#16161A] dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg transition-colors group border border-dashed border-slate-200 cursor-pointer"
               >
                 <Plus size={14} strokeWidth={2.5} className="group-hover:rotate-90 transition-transform duration-300 text-sky-500 dark:text-sky-400" />
                 <span className="text-xs font-semibold">Quick Add Ticket</span>

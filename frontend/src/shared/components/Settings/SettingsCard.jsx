@@ -43,18 +43,18 @@ const SettingsCard = ({ card, variant = "default", onClick }) => {
     <button
       type="button"
       onClick={() => onClick(card.id)}
-      className="group relative flex flex-col items-center text-center p-3 sm:p-4 rounded-lg bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 hover:border-sky-400/70 dark:hover:border-sky-500/50 transition-colors cursor-pointer outline-none active:scale-[0.98]"
+      className="group relative flex flex-col items-center text-center p-3 sm:p-4 rounded-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-sky-400/70 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22] transition-all cursor-pointer outline-none active:scale-[0.98]"
     >
       <div
-        className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 border border-slate-200/70 dark:border-slate-700/70 mb-2.5 ${card.bgLight} ${card.color} group-hover:scale-105 transition-transform`}
+        className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 border border-slate-200/70 dark:border-white/[0.08] mb-2.5 ${card.bgLight} ${card.color} group-hover:scale-105 transition-transform`}
       >
         <card.icon size={18} strokeWidth={2.2} />
       </div>
 
-      <span className="sora-font text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors truncate w-full">
+      <span className="sora-font text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-zinc-100 group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors truncate w-full">
         {card.label}
       </span>
-      <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate w-full mt-0.5">
+      <span className="text-[11px] font-normal text-slate-500 dark:text-zinc-400 truncate w-full mt-0.5">
         {card.sub}
       </span>
     </button>

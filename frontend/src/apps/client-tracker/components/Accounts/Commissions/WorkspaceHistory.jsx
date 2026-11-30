@@ -51,11 +51,11 @@ const WorkspaceHistory = ({ arnId, fiscalYear }) => {
   if (isLoading && history.length === 0) {
     return (
       <div className="space-y-3 mt-4">
-        <div className="h-10 bg-slate-100 dark:bg-[#1C2230] rounded-lg animate-pulse" />
+        <div className="h-10 bg-slate-100 dark:bg-[#16161A] rounded-lg animate-pulse" />
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="animate-pulse h-14 bg-slate-50 dark:bg-[#131720] rounded-lg border border-slate-200/80 dark:border-slate-800"
+            className="animate-pulse h-14 bg-slate-50 dark:bg-[#111114] rounded-lg border border-slate-200/80 dark:border-white/[0.08]"
           />
         ))}
       </div>
@@ -72,17 +72,17 @@ const WorkspaceHistory = ({ arnId, fiscalYear }) => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+              <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">
                 Monthly{" "}
                 <span className="font-normal text-sky-600 dark:text-sky-300">
                   History
                 </span>
               </h4>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-100 dark:bg-[#1C2230] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-100 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.09]">
                 FY {fiscalYear}
               </span>
             </div>
-            <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 mt-0.5">
               {filteredHistory.length} saved{" "}
               {filteredHistory.length === 1 ? "month" : "months"}
             </p>
@@ -101,7 +101,7 @@ const WorkspaceHistory = ({ arnId, fiscalYear }) => {
               placeholder="Search month (YYYY-MM)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-slate-50/80 dark:bg-[#131720] border border-slate-200 dark:border-slate-800 rounded-lg py-2 pl-9 pr-3 text-xs font-mono text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors"
+              className="w-full bg-slate-50/80 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg py-2 pl-9 pr-3 text-xs font-mono text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors"
             />
           </div>
 
@@ -109,7 +109,7 @@ const WorkspaceHistory = ({ arnId, fiscalYear }) => {
             type="button"
             onClick={fetchHistory}
             disabled={isLoading}
-            className="p-2 rounded-lg bg-slate-50 dark:bg-[#131720] border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-sky-600 dark:hover:text-sky-300 transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+            className="p-2 rounded-lg bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] text-slate-500 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-300 transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
             title="Refresh History"
           >
             <RefreshCw
@@ -121,16 +121,16 @@ const WorkspaceHistory = ({ arnId, fiscalYear }) => {
       </div>
 
       {/* 2. History Table */}
-      <div className="bg-white dark:bg-[#131720] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg overflow-hidden">
         {filteredHistory.length === 0 ? (
           <div className="p-12 text-center flex flex-col items-center justify-center">
-            <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 mb-2.5">
+            <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] flex items-center justify-center text-slate-400 mb-2.5">
               <FileSpreadsheet size={18} />
             </div>
-            <p className="sora-font text-xs font-bold text-slate-800 dark:text-slate-200">
+            <p className="sora-font text-xs font-bold text-slate-800 dark:text-zinc-200">
               No Records Found
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm">
               {searchTerm
                 ? `No entries match "${searchTerm}" for FY ${fiscalYear}.`
                 : `No commission entries logged yet for FY ${fiscalYear}.`}
@@ -140,7 +140,7 @@ const WorkspaceHistory = ({ arnId, fiscalYear }) => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-170">
               <thead>
-                <tr className="bg-slate-50/90 dark:bg-[#1C2230] border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <tr className="bg-slate-50/90 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                   <th className="px-5 py-3.5">Month</th>
                   <th className="px-5 py-3.5 text-center">AMC Breakdown</th>
                   <th className="px-5 py-3.5 text-right">Net Commission</th>
@@ -148,7 +148,7 @@ const WorkspaceHistory = ({ arnId, fiscalYear }) => {
                   <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs">
                 {filteredHistory.map((row) => (
                   <HistoryRow
                     key={row._id}

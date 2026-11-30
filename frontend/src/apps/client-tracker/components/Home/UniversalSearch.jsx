@@ -76,7 +76,7 @@ const UniversalSearch = () => {
           type="text"
           placeholder="Search client by Name or PAN..."
           autoComplete="off"
-          className="w-full pl-10 pr-24 py-2.5 bg-white dark:bg-[#131720] text-sm font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-800 rounded-lg outline-none focus:border-sky-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition-all shadow-sm"
+          className="w-full pl-10 pr-24 py-2.5 bg-white dark:bg-[#09090B] text-sm font-semibold text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 border border-slate-200 dark:border-white/[0.12] rounded-lg outline-none focus:border-sky-500 dark:focus:border-white/[0.25] focus:ring-2 focus:ring-sky-500/20 dark:focus:ring-white/[0.08] transition-all shadow-sm dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]"
           value={searchTerm}
           onChange={(e) => {
             setSearchTerm(e.target.value);
@@ -99,7 +99,7 @@ const UniversalSearch = () => {
               <X className="w-4 h-4" strokeWidth={2.5} />
             </button>
           ) : (
-            <div className="hidden sm:flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700 rounded-md pointer-events-none select-none group-focus-within:opacity-0 transition-opacity duration-200">
+            <div className="hidden sm:flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-400 dark:text-zinc-400 bg-slate-50 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] rounded-md pointer-events-none select-none group-focus-within:opacity-0 transition-opacity duration-200">
               <Command className="w-3 h-3" strokeWidth={2} /> K
             </div>
           )}
@@ -108,12 +108,12 @@ const UniversalSearch = () => {
 
       {/* 2. THE RESULTS PALETTE */}
       {isOpen && searchTerm.length > 0 && (
-        <div className="absolute z-50 w-full mt-1.5 bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-800 rounded-lg shadow-xl dark:shadow-[0_12px_40px_-15px_rgba(0,0,0,0.5)] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="absolute z-50 w-full mt-1.5 bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.1] rounded-lg shadow-xl dark:shadow-[0_16px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
           
           {/* Header Bar */}
-          <div className="px-3 py-2 bg-slate-50/80 dark:bg-[#131720]/60 border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5 text-sky-500" strokeWidth={2.5} />
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+          <div className="px-3 py-2 bg-slate-50/80 dark:bg-white/[0.025] border-b border-slate-200/80 dark:border-white/[0.06] flex items-center gap-2">
+            <Activity className="w-3.5 h-3.5 text-sky-500 dark:text-zinc-400" strokeWidth={2.5} />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
               Directory Matches
             </span>
           </div>
@@ -126,25 +126,25 @@ const UniversalSearch = () => {
                   <button 
                     key={c._id} 
                     onClick={() => handleSelect(c)} 
-                    className="group relative flex items-center justify-between w-full p-2 hover:bg-slate-50 dark:hover:bg-white/5 rounded-md cursor-pointer transition-all outline-none focus:bg-slate-50 dark:focus:bg-white/5 text-left border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+                    className="group relative flex items-center justify-between w-full p-2 hover:bg-slate-50 dark:hover:bg-white/[0.05] rounded-md cursor-pointer transition-all outline-none focus:bg-slate-50 dark:focus:bg-white/[0.05] text-left border border-transparent hover:border-slate-200 dark:hover:border-white/[0.08]"
                   >
                     
                     {/* Left: Info Stack */}
                     <div className="flex items-center gap-3 min-w-0">
                       
                       {/* Avatar Square - Interactive Color Swap */}
-                      <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-[#131720] border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 group-hover:bg-sky-600 group-hover:border-sky-600 group-hover:text-white transition-all duration-200 shrink-0">
+                      <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center text-slate-400 group-hover:bg-sky-600 dark:group-hover:bg-zinc-100 group-hover:border-sky-600 dark:group-hover:border-zinc-100 group-hover:text-white dark:group-hover:text-zinc-950 transition-all duration-200 shrink-0">
                         <User className="w-4 h-4" strokeWidth={2.5} />
                       </div>
                       
                       {/* Name & Badge Container */}
                       <div className="flex flex-col items-start min-w-0">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate group-hover:text-sky-600 dark:group-hover:text-white transition-colors">
                           {c.name}
                         </span>
                         
                         {/* Sharp Tech Badge for PAN */}
-                        <span className="mt-0.5 inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold bg-slate-100 dark:bg-[#131720] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-800 tracking-widest">
+                        <span className="mt-0.5 inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold bg-slate-100 dark:bg-white/[0.04] text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-white/[0.07] tracking-widest">
                           {c.pan}
                         </span>
                       </div>

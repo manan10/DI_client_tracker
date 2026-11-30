@@ -51,18 +51,18 @@ const PremiumChartTooltip = ({ active, payload, label, isCurrency = true }) => {
     const color = item.payload?.color || item.fill || item.color || "#0284c7";
 
     return (
-      <div className="bg-white/95 dark:bg-[#1C2230]/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 p-3 rounded-lg shadow-lg space-y-1 z-50 min-w-35">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-1">
+      <div className="bg-white/95 dark:bg-[#121215]/95 backdrop-blur-xs border border-slate-200 dark:border-white/[0.11] p-3 rounded-lg shadow-lg space-y-1 z-50 min-w-35">
+        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-white/[0.08] pb-1">
           <span
             className="w-2 h-2 rounded-full shrink-0"
             style={{ backgroundColor: color }}
           />
-          <p className="font-semibold text-slate-700 dark:text-slate-200 font-mono text-[10px] uppercase tracking-wider truncate">
+          <p className="font-semibold text-slate-700 dark:text-zinc-200 font-mono text-[10px] uppercase tracking-wider truncate">
             {name}
           </p>
         </div>
         <div className="flex items-baseline justify-between gap-3 pt-0.5">
-          <span className="font-bold font-mono text-slate-900 dark:text-white text-xs sm:text-sm">
+          <span className="font-bold font-mono text-slate-900 dark:text-zinc-100 text-xs sm:text-sm">
             {displayVal}
           </span>
           {item.payload?.percentage && (
@@ -103,12 +103,12 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
 
   if ((isSyncing || apiLoading) && !data) {
     return (
-      <div className="h-56 flex flex-col items-center justify-center gap-3 bg-slate-50/50 dark:bg-[#131720] rounded-lg border border-slate-200 dark:border-slate-800">
+      <div className="h-56 flex flex-col items-center justify-center gap-3 bg-slate-50/50 dark:bg-[#111114] rounded-lg border border-slate-200 dark:border-white/[0.08]">
         <Loader2
           className="animate-spin text-sky-600 dark:text-sky-400"
           size={22}
         />
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+        <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">
           Loading workspace analytics...
         </p>
       </div>
@@ -117,12 +117,12 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
 
   if (!data || !data.amcBreakdown || data.amcBreakdown.length === 0) {
     return (
-      <div className="h-44 flex flex-col items-center justify-center gap-2 bg-slate-50/50 dark:bg-[#131720] rounded-lg border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center">
+      <div className="h-44 flex flex-col items-center justify-center gap-2 bg-slate-50/50 dark:bg-[#111114] rounded-lg border border-dashed border-slate-200 dark:border-white/[0.08] p-6 text-center">
         <AlertCircle size={20} className="text-slate-400" />
-        <p className="sora-font text-xs font-bold text-slate-700 dark:text-slate-200">
+        <p className="sora-font text-xs font-bold text-slate-700 dark:text-zinc-200">
           No Data Recorded for FY {fiscalYear}
         </p>
-        <span className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+        <span className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm">
           Log monthly commissions in this workspace to view trends and AMC breakdown.
         </span>
       </div>
@@ -155,12 +155,12 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
     <div className="space-y-5 animate-in fade-in duration-300">
       {/* 1. KPI TILES */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-slate-50/70 dark:bg-[#131720] border border-slate-200/90 dark:border-slate-800 p-4 rounded-lg flex items-center justify-between gap-3">
+        <div className="bg-slate-50/70 dark:bg-[#111114] border border-slate-200/90 dark:border-white/[0.08] p-4 rounded-lg flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block">
               Monthly Average
             </span>
-            <p className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
+            <p className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums mt-0.5">
               {formatINR(data.stats.avgMonthly)}
             </p>
             <span className="text-xs text-sky-600 dark:text-sky-300 font-medium">
@@ -172,12 +172,12 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
           </div>
         </div>
 
-        <div className="bg-slate-50/70 dark:bg-[#131720] border border-slate-200/90 dark:border-slate-800 p-4 rounded-lg flex items-center justify-between gap-3">
+        <div className="bg-slate-50/70 dark:bg-[#111114] border border-slate-200/90 dark:border-white/[0.08] p-4 rounded-lg flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block">
               FY {fiscalYear} Total
             </span>
-            <p className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
+            <p className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums mt-0.5">
               {formatINR(data.stats.allTimeTotal)}
             </p>
             <span className="text-xs text-cyan-600 dark:text-cyan-300 font-medium">
@@ -189,20 +189,20 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
           </div>
         </div>
 
-        <div className="bg-slate-50/70 dark:bg-[#131720] border border-slate-200/90 dark:border-slate-800 p-4 rounded-lg flex items-center justify-between gap-3">
+        <div className="bg-slate-50/70 dark:bg-[#111114] border border-slate-200/90 dark:border-white/[0.08] p-4 rounded-lg flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block">
               Logged Months
             </span>
             <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-white tabular-nums">
+              <span className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
                 {data.stats.monthCount || 0}
               </span>
               <span className="text-xs font-medium text-slate-400 font-mono">
                 / 12 months
               </span>
             </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-slate-500 dark:text-zinc-400">
               Recorded cycles
             </span>
           </div>
@@ -215,20 +215,20 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
       {/* 2. CHARTS GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* CHART 1: MONTHLY PAYOUT TREND */}
-        <div className="bg-slate-50/70 dark:bg-[#131720] border border-slate-200/90 dark:border-slate-800 p-5 rounded-lg flex flex-col justify-between h-88">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800">
+        <div className="bg-slate-50/70 dark:bg-[#111114] border border-slate-200/90 dark:border-white/[0.08] p-5 rounded-lg flex flex-col justify-between h-88">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-white/[0.08]">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-md bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                 <TrendingUp size={15} strokeWidth={2.2} />
               </div>
               <div>
-                <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">
                   Monthly{" "}
                   <span className="font-normal text-sky-600 dark:text-sky-300">
                     Payouts
                   </span>
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                   Monthly trend for FY {fiscalYear}
                 </p>
               </div>
@@ -292,7 +292,7 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
             </ResponsiveContainer>
           </div>
 
-          <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <div className="pt-3 border-t border-slate-200/70 dark:border-white/[0.08] flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-zinc-400">
             <span>{(data.trend || []).length} months logged</span>
             <span className="font-bold text-sky-600 dark:text-sky-300">
               Total: {formatINR(data.stats.allTimeTotal)}
@@ -301,20 +301,20 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
         </div>
 
         {/* CHART 2: AMC SHARE */}
-        <div className="bg-slate-50/70 dark:bg-[#131720] border border-slate-200/90 dark:border-slate-800 p-5 rounded-lg flex flex-col justify-between h-88">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800">
+        <div className="bg-slate-50/70 dark:bg-[#111114] border border-slate-200/90 dark:border-white/[0.08] p-5 rounded-lg flex flex-col justify-between h-88">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-white/[0.08]">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-md bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200/70 dark:border-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
                 <BarChart3 size={15} strokeWidth={2.2} />
               </div>
               <div>
-                <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                <h4 className="sora-font text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">
                   AMC{" "}
                   <span className="font-normal text-sky-600 dark:text-sky-300">
                     Share
                   </span>
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                   Commission split by fund house
                 </p>
               </div>
@@ -359,7 +359,7 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
                     />
                   </div>
 
-                  <span className="text-[9px] font-mono font-semibold text-slate-500 dark:text-slate-400 mt-2 truncate w-full text-center group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+                  <span className="text-[9px] font-mono font-semibold text-slate-500 dark:text-zinc-400 mt-2 truncate w-full text-center group-hover:text-slate-900 dark:group-hover:text-zinc-100 transition-colors">
                     {item.name}
                   </span>
                 </div>
@@ -368,7 +368,7 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
           </div>
 
           {/* Multi-Column AMC Legend */}
-          <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 grid grid-cols-2 gap-x-3 gap-y-1.5 max-h-20 overflow-y-auto no-scrollbar">
+          <div className="pt-3 border-t border-slate-200/70 dark:border-white/[0.08] grid grid-cols-2 gap-x-3 gap-y-1.5 max-h-20 overflow-y-auto no-scrollbar">
             {amcStemData.map((item, idx) => (
               <div
                 key={idx}
@@ -380,13 +380,13 @@ const WorkspaceAnalytics = ({ arnId, fiscalYear }) => {
                     style={{ backgroundColor: item.color }}
                   />
                   <span
-                    className="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate"
+                    className="text-[11px] font-medium text-slate-600 dark:text-zinc-300 truncate"
                     title={item.fullName}
                   >
                     {item.fullName}
                   </span>
                 </div>
-                <span className="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
+                <span className="font-mono text-[10px] font-bold text-slate-500 dark:text-zinc-400 shrink-0">
                   {item.percentage}
                 </span>
               </div>

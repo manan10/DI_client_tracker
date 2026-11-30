@@ -34,6 +34,7 @@ import { TactileSliderInput, CustomDropdown } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
   TAX_SLAB_OPTIONS,
+  SegmentedTabs,
   TaxTreatmentSwitch,
   TwoPlanSelectorDrawer,
   TwoPlanScorecard,
@@ -482,9 +483,9 @@ const CustomSimulationTooltip = ({ active, payload, t, simMode, showComparison, 
   if (!row) return null;
 
   return (
-    <div className="bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-white/15 rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[180px] sm:min-w-[220px] max-w-[260px] font-sans text-xs z-50">
-      <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/15 pb-1.5">
-        <span className="font-bold text-slate-900 dark:text-white">{t.yrShort} {row.year}</span>
+    <div className="bg-white dark:bg-[#141418] border border-slate-300 dark:border-white/[0.11] rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[180px] sm:min-w-[220px] max-w-[260px] font-sans text-xs z-50">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-1.5">
+        <span className="font-bold text-slate-900 dark:text-zinc-100">{t.yrShort} {row.year}</span>
         {!isCompareMode && (
           <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
             {t.colSip}: {formatINR(row.monthlySip)}
@@ -509,7 +510,7 @@ const CustomSimulationTooltip = ({ active, payload, t, simMode, showComparison, 
               <span className="text-slate-500">{t.legendInvested}:</span>
               <span className="font-bold">{formatINRCompact(row.totalInvested)}</span>
             </div>
-            <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/15">
+            <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
               <span className="text-emerald-600">{t.mcOptimistic}:</span>
               <span className="font-bold text-emerald-600">{formatINRCompact(row.optimistic)}</span>
             </div>
@@ -526,10 +527,10 @@ const CustomSimulationTooltip = ({ active, payload, t, simMode, showComparison, 
           <>
             <div className="flex justify-between gap-3">
               <span className="text-slate-500">{t.legendInvested}:</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200">{formatINRCompact(row.totalInvested)}</span>
+              <span className="font-bold text-slate-800 dark:text-zinc-200">{formatINRCompact(row.totalInvested)}</span>
             </div>
-            <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/15">
-              <span className="font-bold text-slate-900 dark:text-white">{t.colTotal}:</span>
+            <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
+              <span className="font-bold text-slate-900 dark:text-zinc-100">{t.colTotal}:</span>
               <span className="font-extrabold text-sky-600 dark:text-sky-400">{formatINRCompact(row.displayEnd)}</span>
             </div>
           </>
@@ -807,7 +808,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       ]
     : [
         { label: t.legendTotal, textClass: "text-sky-700 dark:text-sky-300", dotClass: "bg-sky-600" },
-        { label: t.legendInvested, textClass: "text-slate-600 dark:text-slate-300", dotClass: "bg-slate-400" },
+        { label: t.legendInvested, textClass: "text-slate-600 dark:text-zinc-300", dotClass: "bg-slate-400" },
         ...(showComparison ? [{ label: t.legendFdPost, textClass: "text-amber-700 dark:text-amber-300", dotClass: "bg-amber-500" }] : []),
       ];
 
@@ -819,35 +820,19 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   };
 
   const renderModeSwitcher = () => (
-    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-700">
-      <div className="grid grid-cols-2 sm:inline-flex flex-1 sm:flex-initial items-center bg-slate-100 dark:bg-[#232B3D] p-0.5 rounded-lg sm:rounded-md border border-slate-200 dark:border-slate-600">
-        <button
-          type="button"
-          onClick={() => setEntryMode("sip")}
-          className={`px-2.5 py-1.5 sm:py-1 rounded-md sm:rounded text-[11px] font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
-            entryMode === "sip"
-              ? "bg-white dark:bg-[#1B2230] text-slate-900 dark:text-white shadow-2xs"
-              : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
-          }`}
-        >
-          {t.calcBySip}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setEntryMode("goal");
-            setIsCompareMode(false);
-          }}
-          className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-md sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
-            entryMode === "goal"
-              ? "bg-white dark:bg-[#1B2230] text-sky-700 dark:text-sky-300 shadow-2xs"
-              : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
-          }`}
-        >
-          <Target size={11} />
-          <span>{t.calcByGoal}</span>
-        </button>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
+      <SegmentedTabs
+        value={entryMode}
+        onChange={(val) => {
+          setEntryMode(val);
+          if (val === "goal") setIsCompareMode(false);
+        }}
+        className="flex-1 sm:flex-initial"
+        options={[
+          { value: "sip", label: t.calcBySip },
+          { value: "goal", label: t.calcByGoal, icon: Target },
+        ]}
+      />
 
       {entryMode === "sip" && (
         <button
@@ -858,8 +843,8 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           }}
           className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
             isCompareMode
-              ? "bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900"
-              : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-500/15"
+              ? "bg-slate-800 dark:bg-zinc-100 text-white dark:text-zinc-950"
+              : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-400/[0.08]"
           }`}
         >
           {isCompareMode ? <X size={12} /> : <Scale size={12} />}
@@ -883,22 +868,22 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           type="button"
           onClick={scrollToHero}
           aria-label="Scroll back to full summary"
-          className="w-full text-left rounded-xl bg-white/95 dark:bg-[#161D2B]/95 backdrop-blur-md border border-slate-300/90 dark:border-slate-700 px-3 py-2 shadow-lg shadow-slate-900/10 dark:shadow-black/40 flex items-center justify-between gap-2.5 tabular-nums cursor-pointer active:scale-[0.99]"
+          className="w-full text-left rounded-xl bg-white/95 dark:bg-[#141418]/95 backdrop-blur-md border border-slate-300/90 dark:border-white/[0.11] px-3 py-2 shadow-lg shadow-slate-900/10 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] flex items-center justify-between gap-2.5 tabular-nums cursor-pointer active:scale-[0.99]"
         >
           {isCompareMode && entryMode === "sip" ? (
             <>
               <div className="min-w-0 flex items-center gap-3">
                 <div>
                   <div className="text-[9px] font-bold uppercase text-indigo-600 dark:text-indigo-400">Plan 1</div>
-                  <div className="text-sm font-black text-slate-900 dark:text-white leading-tight">{formatINRCompact(result1.activeCorpus)}</div>
+                  <div className="text-sm font-black text-slate-900 dark:text-zinc-100 leading-tight">{formatINRCompact(result1.activeCorpus)}</div>
                 </div>
                 <span className="text-[10px] font-bold text-slate-400">vs</span>
                 <div>
                   <div className="text-[9px] font-bold uppercase text-sky-600 dark:text-sky-400">Plan 2</div>
-                  <div className="text-sm font-black text-slate-900 dark:text-white leading-tight">{formatINRCompact(result2.activeCorpus)}</div>
+                  <div className="text-sm font-black text-slate-900 dark:text-zinc-100 leading-tight">{formatINRCompact(result2.activeCorpus)}</div>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 px-2 py-1 rounded-md shrink-0">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] px-2 py-1 rounded-md shrink-0">
                 <ArrowUp size={11} />
                 Summary
               </span>
@@ -909,14 +894,14 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                 <div className="text-[9px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 truncate">
                   {entryMode === "goal" ? t.goalSeekHeroBadge : taxView === "post" ? t.heroTitlePost : t.heroTitlePre} ({years} {t.yearsUnit})
                 </div>
-                <div className="text-base font-black text-slate-900 dark:text-white leading-tight truncate">
+                <div className="text-base font-black text-slate-900 dark:text-zinc-100 leading-tight truncate">
                   {entryMode === "goal" ? `${formatINR(monthlySip)}/mo` : formatINRCompact(result.activeCorpus)}
                 </div>
               </div>
               <div className="flex items-center gap-2.5 text-right shrink-0">
                 <div>
-                  <div className="text-[9px] text-slate-500 dark:text-slate-400 uppercase">{t.investedLabel}</div>
-                  <div className="text-[11px] font-bold text-slate-800 dark:text-slate-200">{formatINRCompact(result.totalInvested)}</div>
+                  <div className="text-[9px] text-slate-500 dark:text-zinc-400 uppercase">{t.investedLabel}</div>
+                  <div className="text-[11px] font-bold text-slate-800 dark:text-zinc-200">{formatINRCompact(result.totalInvested)}</div>
                 </div>
                 <div>
                   <div className="text-[9px] text-emerald-600 dark:text-emerald-400 uppercase">
@@ -924,7 +909,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                   </div>
                   <div className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">+{formatINRCompact(result.activeProfit)}</div>
                 </div>
-                <span className="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center">
+                <span className="w-6 h-6 rounded-md bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-300 flex items-center justify-center">
                   <ArrowUp size={12} />
                 </span>
               </div>
@@ -936,14 +921,14 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       {/* ===================================================================== */}
       {/* UNIFIED SHEET ON MOBILE/TABLET, OPEN-CANVAS SPLIT WORKBENCH ON XL     */}
       {/* ===================================================================== */}
-      <div className="bg-white dark:bg-[#1B2230] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3.5 sm:p-5 shadow-2xs xl:bg-transparent xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
         <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
           {/* 1. HERO SUMMARY STAGE (TOP ON MOBILE FOR INSTANT FEEDBACK, TOP-RIGHT ON XL) */}
           <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
             <div className="xl:hidden">{renderModeSwitcher()}</div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 {t.resultHeader}
               </h3>
               <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
@@ -991,7 +976,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           </div>
 
           {/* 2. PARAMETER CONTROLS RAIL (BELOW HERO ON MOBILE, STICKY LEFT RAIL ON XL) */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-slate-700/80 space-y-2.5">
+          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
             <div className="hidden xl:block">{renderModeSwitcher()}</div>
 
             {isCompareMode && entryMode === "sip" && (
@@ -1010,7 +995,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
               />
             )}
 
-            <div className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
               {entryMode === "goal" ? (
                 <TactileSliderInput
                   compact
@@ -1097,7 +1082,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
               {entryMode === "sip" && (
                 <div className="py-3 sm:py-3.5 px-0.5 space-y-1.5">
                   <div className="flex items-center gap-1.5">
-                    <label className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
+                    <label className="text-[13px] font-semibold text-slate-800 dark:text-zinc-100">
                       {t.simModelLabel}
                     </label>
                     <button
@@ -1113,7 +1098,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                     </button>
                   </div>
                   {showSimTip && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-300 leading-snug pb-0.5">
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-300 leading-snug pb-0.5">
                       {simMode === "montecarlo" ? t.modeHintMonteCarlo : simMode === "historical" ? t.modeHintHistorical : t.modeHintStandard}
                     </p>
                   )}
@@ -1131,7 +1116,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
               {simMode === "historical" && entryMode === "sip" ? (
                 <div className="py-3 sm:py-3.5 px-0.5 space-y-1.5">
-                  <label className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 block">
+                  <label className="text-[13px] font-semibold text-slate-800 dark:text-zinc-100 block">
                     {t.historicalCycleLabel}
                   </label>
                   <CustomDropdown
@@ -1175,7 +1160,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
               )}
             </div>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2.5">
               <label className="flex items-center gap-2 cursor-pointer select-none py-0.5">
                 <input
                   type="checkbox"
@@ -1183,7 +1168,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                   onChange={(e) => setShowComparison(e.target.checked)}
                   className="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-sky-600 cursor-pointer"
                 />
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">{t.compareToggle}</span>
+                <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200">{t.compareToggle}</span>
               </label>
 
               {showComparison && (
@@ -1196,7 +1181,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                       step={0.25}
                       value={fdRate}
                       onChange={(e) => setFdRate(Number(e.target.value))}
-                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 text-xs font-bold outline-none tabular-nums"
+                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
                     />
                   </div>
                   <div>
@@ -1207,7 +1192,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                       step={0.5}
                       value={inflationRate}
                       onChange={(e) => setInflationRate(Number(e.target.value))}
-                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#232B3D] border border-slate-300 dark:border-slate-600 text-xs font-bold outline-none tabular-nums"
+                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
                     />
                   </div>
                   <div className="col-span-2 sm:col-span-1">
@@ -1220,7 +1205,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           </aside>
 
           {/* 3. TRAJECTORY CHART / TABLE, INSIGHTS, BENCHMARKS & PROOF */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0">
+          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <ScheduleViewerCard
               chartTitle={t.growthChartTitle}
               tableTitle={t.viewTable}
@@ -1297,13 +1282,13 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
               )}
               renderTable={() => (
                 <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-500/15 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
                     {t.tableInsightBanner(result.crossoverYear)}
                   </div>
 
                   {/* Mobile (< sm): Zero-scroll compact 4-column ledger */}
                   <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
-                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
                       <tr>
                         <th className="py-2 px-2">{t.colYear}</th>
                         <th className="py-2 px-1.5">{t.colInvested}</th>
@@ -1320,20 +1305,20 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                         )}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       {result.yearlySchedule.map((row) => {
                         const isCrossover = row.year === result.crossoverYear;
                         return (
-                          <tr key={row.year} className={isCrossover ? "bg-sky-50/90 dark:bg-sky-500/15" : ""}>
+                          <tr key={row.year} className={isCrossover ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : ""}>
                             <td className="py-2 px-2">
-                              <span className="font-bold text-slate-900 dark:text-white block">
+                              <span className="font-bold text-slate-900 dark:text-zinc-100 block">
                                 {t.yrShort} {row.year}{isCrossover ? " ★" : ""}
                               </span>
-                              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
+                              <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">
                                 {formatINRCompact(row.monthlySip)}/mo
                               </span>
                             </td>
-                            <td className="py-2 px-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                            <td className="py-2 px-1.5 text-slate-600 dark:text-zinc-300 font-medium">
                               {formatINRCompact(row.totalInvested)}
                             </td>
                             {simMode === "montecarlo" && entryMode === "sip" ? (
@@ -1353,7 +1338,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                                   </span>
                                 </td>
                                 <td className="py-2 px-2 text-right">
-                                  <span className="font-extrabold text-slate-900 dark:text-white block">{formatINRCompact(row.displayEnd)}</span>
+                                  <span className="font-extrabold text-slate-900 dark:text-zinc-100 block">{formatINRCompact(row.displayEnd)}</span>
                                   <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 block">{row.displayMultiple}x</span>
                                 </td>
                               </>
@@ -1366,7 +1351,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
                   {/* Desktop (>= sm): Full detailed ledger */}
                   <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
-                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
                       <tr>
                         <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
                         <th className="py-2 px-2.5 whitespace-nowrap">{t.colSip}</th>
@@ -1387,14 +1372,14 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                         )}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       {result.yearlySchedule.map((row) => {
                         const isCrossover = row.year === result.crossoverYear;
                         return (
-                          <tr key={row.year} className={isCrossover ? "bg-sky-50/90 dark:bg-sky-500/15" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
+                          <tr key={row.year} className={isCrossover ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
                             <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}</td>
-                            <td className="py-2 px-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatINR(row.monthlySip)}</td>
-                            <td className="py-2 px-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatINRCompact(row.totalInvested)}</td>
+                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINR(row.monthlySip)}</td>
+                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINRCompact(row.totalInvested)}</td>
                             {simMode === "montecarlo" && entryMode === "sip" ? (
                               <>
                                 <td className="py-2 px-2.5 font-semibold text-amber-700 whitespace-nowrap">{formatINRCompact(row.pessimistic)}</td>
@@ -1433,10 +1418,10 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                   <Sigma size={14} />
                   <span>{t.mcProofTitle}</span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
                   {t.mcFormulaLine(annualReturn, volatility, years, result.mcDetails.profitProbabilityPct)}
                 </p>
-                <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-slate-700 border-y border-slate-200 dark:border-slate-700 py-2 tabular-nums">
+                <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-white/[0.06] border-y border-slate-200 dark:border-white/[0.08] py-2 tabular-nums">
                   {[
                     { title: t.mcP75Title, val: taxView === "post" ? result.mcDetails.optimisticPostTax : result.mcDetails.optimisticFinal, cagr: result.mcDetails.p75Cagr, text: "text-emerald-600" },
                     { title: t.mcP50Title, val: taxView === "post" ? result.mcDetails.expectedPostTax : result.mcDetails.expectedFinal, cagr: result.mcDetails.p50Cagr, text: "text-indigo-600" },
@@ -1444,7 +1429,7 @@ const SipCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                   ].map((c) => (
                     <div key={c.title} className="px-2 sm:px-3 first:pl-0 last:pr-0 min-w-0">
                       <span className={`text-[10px] font-bold ${c.text} block leading-tight`}>{c.title}</span>
-                      <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white block mt-0.5">{formatINRCompact(c.val)}</span>
+                      <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-zinc-100 block mt-0.5">{formatINRCompact(c.val)}</span>
                       <span className="text-[10px] text-slate-500 block">{t.mcImpliedCagr(c.cagr)}</span>
                     </div>
                   ))}

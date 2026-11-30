@@ -41,7 +41,7 @@ const ConfirmationModal = ({
 
       {/* Modal Card: Crisp, clean, non-bubbly geometry */}
       <div
-        className={`relative w-full max-w-sm bg-white dark:bg-[#0B1120] rounded-xl p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-white/10 ${config.accentBorder} animate-in zoom-in-95 duration-200 z-10`}
+        className={`relative w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-xl p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] ${config.accentBorder} animate-in zoom-in-95 duration-200 z-10`}
       >
         {/* Top Header Row with Icon and Close Button */}
         <div className="flex items-start justify-between gap-3 mb-3">
@@ -54,7 +54,7 @@ const ConfirmationModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X size={16} />
@@ -63,24 +63,24 @@ const ConfirmationModal = ({
 
         {/* Title & Explainer */}
         <div className="space-y-1.5 mb-5">
-          <h3 className="text-lg font-serif tracking-tight text-slate-900 dark:text-white leading-tight">
+          <h3 className="text-lg font-serif tracking-tight text-slate-900 dark:text-zinc-100 leading-tight">
             {title}{" "}
             <span className={`italic font-normal ${config.italicAccent}`}>
               Confirmation
             </span>
           </h3>
-          <p className="text-xs font-sans text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs font-sans text-slate-500 dark:text-zinc-400 leading-relaxed">
             {message}
           </p>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-white/5 font-sans">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.08] font-sans">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-3.5 py-1.5 rounded-md text-xs font-sans font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-1.5 rounded-md text-xs font-sans font-medium text-slate-600 dark:text-zinc-300 dark:bg-[#16161A] dark:border dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>

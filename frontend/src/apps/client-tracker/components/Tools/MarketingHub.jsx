@@ -21,7 +21,7 @@ const MarketingHub = () => {
       />
 
       {/* COMING SOON WORKSPACE STAGE */}
-      <div className="relative bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-8 sm:p-14 overflow-hidden">
+      <div className="relative bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-8 sm:p-14 overflow-hidden">
         <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-sky-600 via-cyan-400 to-transparent" />
 
         <div className="max-w-md mx-auto text-center py-8 sm:py-12 space-y-4">
@@ -34,14 +34,14 @@ const MarketingHub = () => {
             <span>Coming Soon</span>
           </div>
 
-          <h3 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h3 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
             Outreach Studio{" "}
             <span className="font-normal text-sky-600 dark:text-sky-300">
               In Development
             </span>
           </h3>
 
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 leading-relaxed">
             Client referral templates, annual portfolio review invites, and branded WhatsApp broadcast notes are being prepared for this module.
           </p>
         </div>

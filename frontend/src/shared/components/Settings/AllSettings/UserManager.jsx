@@ -66,26 +66,26 @@ const ConfirmationModal = ({
         className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-xs"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-sm bg-white dark:bg-[#0B1120] rounded-lg p-5 shadow-xl border border-slate-200 dark:border-white/10">
+      <div className="relative w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg p-5 shadow-xl border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
         <div className="flex items-start gap-3">
           <div className="p-2 rounded-md border shrink-0 bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20">
             <AlertTriangle size={18} />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="text-base font-serif tracking-tight text-slate-900 dark:text-white">
+            <h3 className="text-base font-serif tracking-tight text-slate-900 dark:text-zinc-100">
               {title}
             </h3>
-            <p className="text-xs font-sans text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            <p className="text-xs font-sans text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
               {message}
             </p>
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-100 dark:border-white/5">
+        <div className="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-100 dark:border-white/[0.08]">
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-md text-xs font-sans font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-md text-xs font-sans font-medium text-slate-600 dark:text-zinc-300 dark:bg-[#16161A] dark:border dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -255,12 +255,12 @@ const UserManager = () => {
   return (
     <div className="space-y-5 text-left">
       {/* SECTION TOP BAR */}
-      <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-200 dark:border-white/10">
+      <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
         <div>
-          <h2 className="text-xl sm:text-2xl font-serif tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+          <h2 className="text-xl sm:text-2xl font-serif tracking-tight text-slate-900 dark:text-zinc-100 leading-tight">
             Member <span className="italic font-normal text-emerald-800 dark:text-emerald-400">Access</span>
           </h2>
-          <p className="text-xs font-sans text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs font-sans text-slate-500 dark:text-zinc-400 mt-0.5">
             Configure system user profiles, authentication credentials, and application privileges.
           </p>
         </div>
@@ -283,7 +283,7 @@ const UserManager = () => {
       <div className="hidden md:block w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-white/10 text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+            <tr className="border-b border-slate-200 dark:border-white/[0.08] text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-400">
               <th className="py-2 pr-3">Identity</th>
               <th className="py-2 px-3">Role</th>
               <th className="py-2 px-3">Contact</th>
@@ -291,11 +291,11 @@ const UserManager = () => {
               <th className="py-2 pl-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-xs font-sans">
+          <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-sans">
             {users.map((u) => (
               <tr
                 key={u._id}
-                className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors"
+                className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors"
               >
                 {/* Identity */}
                 <td className="py-2.5 pr-3 whitespace-nowrap">
@@ -304,16 +304,16 @@ const UserManager = () => {
                       className={`w-7 h-7 rounded flex items-center justify-center shrink-0 border ${
                         u.isAdmin
                           ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-white/10"
+                          : "bg-slate-100 dark:bg-white/[0.04] text-slate-500 dark:text-zinc-400 border-slate-200 dark:border-white/[0.08]"
                       }`}
                     >
                       {u.isAdmin ? <ShieldCheck size={14} /> : <User size={14} />}
                     </div>
                     <div className="min-w-0">
-                      <span className="font-semibold text-slate-900 dark:text-slate-100 block truncate">
+                      <span className="font-semibold text-slate-900 dark:text-zinc-100 block truncate">
                         {u.name}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400 block truncate">
+                      <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-500 block truncate">
                         @{u.username}
                       </span>
                     </div>
@@ -327,17 +327,17 @@ const UserManager = () => {
                       <Shield size={10} fill="currentColor" /> Admin
                     </span>
                   ) : (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-white/[0.08]">
                       Standard
                     </span>
                   )}
                 </td>
 
                 {/* Contact (Email & Phone) */}
-                <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                <td className="py-2.5 px-3 text-slate-600 dark:text-zinc-400 whitespace-nowrap">
                   <div className="flex flex-col text-[11px] leading-tight">
-                    <span className="text-slate-800 dark:text-slate-200">{u.email}</span>
-                    <span className="text-slate-400 font-mono text-[10px]">{u.phone || "No phone"}</span>
+                    <span className="text-slate-800 dark:text-zinc-200">{u.email}</span>
+                    <span className="text-slate-400 dark:text-zinc-500 font-mono text-[10px]">{u.phone || "No phone"}</span>
                   </div>
                 </td>
 
@@ -496,10 +496,10 @@ const UserManager = () => {
           />
           <form
             onSubmit={handleSaveUser}
-            className="relative w-full max-w-md bg-white dark:bg-[#0B1120] rounded-lg p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-white/10 overflow-y-auto max-h-[90vh] no-scrollbar text-left"
+            className="relative w-full max-w-md bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] overflow-y-auto max-h-[90vh] no-scrollbar text-left"
           >
-            <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10 mb-4">
-              <h3 className="text-base font-serif tracking-tight text-slate-900 dark:text-white">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/[0.08] mb-4">
+              <h3 className="text-base font-serif tracking-tight text-slate-900 dark:text-zinc-100">
                 {updatingUser ? "Edit" : "New"}{" "}
                 <span className="italic font-normal text-emerald-800 dark:text-emerald-400">
                   Member
@@ -508,7 +508,7 @@ const UserManager = () => {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded cursor-pointer"
+                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-100 rounded cursor-pointer"
               >
                 <X size={15} />
               </button>
@@ -517,14 +517,14 @@ const UserManager = () => {
             <div className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                     Full Name
                   </label>
                   <input
                     required
                     type="text"
                     placeholder="ENTER NAME..."
-                    className="w-full bg-slate-50 dark:bg-slate-900 px-3 py-1.5 rounded border border-slate-200 dark:border-white/10 text-xs font-sans uppercase font-medium text-slate-900 dark:text-white outline-none focus:border-emerald-600"
+                    className="w-full bg-slate-50 dark:bg-[#09090B] px-3 py-1.5 rounded border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-xs font-sans uppercase font-medium text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-emerald-600"
                     value={formData.name}
                     onChange={(e) =>
                       setFormData({ ...formData, name: e.target.value.toUpperCase() })
@@ -532,14 +532,14 @@ const UserManager = () => {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                     Username
                   </label>
                   <input
                     required
                     type="text"
                     placeholder="username"
-                    className="w-full bg-slate-50 dark:bg-slate-900 px-3 py-1.5 rounded border border-slate-200 dark:border-white/10 text-xs font-sans font-medium text-slate-900 dark:text-white outline-none focus:border-emerald-600 lowercase"
+                    className="w-full bg-slate-50 dark:bg-[#09090B] px-3 py-1.5 rounded border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-xs font-sans font-medium text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-emerald-600 lowercase"
                     value={formData.username}
                     onChange={(e) =>
                       setFormData({
@@ -553,7 +553,7 @@ const UserManager = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                     Email Address
                   </label>
                   <div className="relative">
@@ -562,7 +562,7 @@ const UserManager = () => {
                       type="email"
                       required
                       placeholder="name@family.com"
-                      className="w-full bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-white/10 text-xs font-sans text-slate-900 dark:text-white outline-none focus:border-emerald-600"
+                      className="w-full bg-slate-50 dark:bg-[#09090B] pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-xs font-sans text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-emerald-600"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     />
@@ -570,7 +570,7 @@ const UserManager = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                     Contact Phone
                   </label>
                   <div className="relative">
@@ -578,7 +578,7 @@ const UserManager = () => {
                     <input
                       type="tel"
                       placeholder="+91 00000 00000"
-                      className="w-full bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-white/10 text-xs font-sans text-slate-900 dark:text-white outline-none focus:border-emerald-600"
+                      className="w-full bg-slate-50 dark:bg-[#09090B] pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-xs font-sans text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-emerald-600"
                       value={formData.phone}
                       onChange={(e) =>
                         setFormData({
@@ -592,12 +592,12 @@ const UserManager = () => {
               </div>
 
               {/* ADMIN ROLE TOGGLE */}
-              <div className="p-3 bg-slate-50 dark:bg-slate-900/60 rounded border border-slate-200 dark:border-white/5 flex items-center justify-between">
+              <div className="p-3 bg-slate-50 dark:bg-[#111114] rounded border border-slate-200 dark:border-white/[0.08] flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-sans font-semibold text-slate-900 dark:text-white block">
+                  <span className="text-xs font-sans font-semibold text-slate-900 dark:text-zinc-100 block">
                     Administrator Access
                   </span>
-                  <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400 block">
+                  <span className="text-[11px] font-sans text-slate-500 dark:text-zinc-400 block">
                     Grants full system oversight and preference management.
                   </span>
                 </div>
@@ -605,7 +605,7 @@ const UserManager = () => {
                   type="button"
                   onClick={() => setFormData({ ...formData, isAdmin: !formData.isAdmin })}
                   className={`w-9 h-5 rounded-full transition-colors flex items-center p-0.5 cursor-pointer ${
-                    formData.isAdmin ? "bg-emerald-600" : "bg-slate-300 dark:bg-slate-700"
+                    formData.isAdmin ? "bg-emerald-600" : "bg-slate-300 dark:bg-zinc-700"
                   }`}
                 >
                   <div
@@ -618,7 +618,7 @@ const UserManager = () => {
 
               {/* APPLICATION PRIVILEGES SELECTOR */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Application Privileges
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -634,7 +634,7 @@ const UserManager = () => {
                         className={`flex items-center justify-between p-2.5 rounded border text-left transition-all cursor-pointer ${
                           isSelected
                             ? app.activeCard
-                            : "bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-white/5 text-slate-600 dark:text-slate-400 hover:border-slate-300"
+                            : "bg-slate-50 dark:bg-[#111114] border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-white/[0.18]"
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
@@ -647,7 +647,7 @@ const UserManager = () => {
                           className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 text-[10px] ${
                             isSelected
                               ? app.checkBg
-                              : "border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"
+                              : "border-slate-300 dark:border-white/[0.18] bg-white dark:bg-[#09090B]"
                           }`}
                         >
                           {isSelected && <Check size={11} strokeWidth={3} />}
@@ -660,7 +660,7 @@ const UserManager = () => {
 
               {!updatingUser && (
                 <div className="space-y-1">
-                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                  <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                     Initial Security Key (Password)
                   </label>
                   <div className="relative">
@@ -669,7 +669,7 @@ const UserManager = () => {
                       type="password"
                       required
                       placeholder="••••••••"
-                      className="w-full bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-white/10 text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-emerald-600"
+                      className="w-full bg-slate-50 dark:bg-[#09090B] pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-xs font-mono text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-emerald-600"
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     />
@@ -704,21 +704,21 @@ const UserManager = () => {
           />
           <form
             onSubmit={handlePasswordReset}
-            className="relative w-full max-w-sm bg-white dark:bg-[#0B1120] rounded-lg p-5 shadow-xl border border-slate-200 dark:border-white/10 text-left"
+            className="relative w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg p-5 shadow-xl border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] text-left"
           >
-            <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10 mb-4">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/[0.08] mb-4">
               <div>
-                <h3 className="text-base font-serif tracking-tight text-slate-900 dark:text-white">
+                <h3 className="text-base font-serif tracking-tight text-slate-900 dark:text-zinc-100">
                   Reset <span className="italic font-normal text-emerald-800 dark:text-emerald-400">Key</span>
                 </h3>
-                <p className="text-[11px] font-sans text-slate-400 mt-0.5">
+                <p className="text-[11px] font-sans text-slate-400 dark:text-zinc-400 mt-0.5">
                   Updating access key for {editingUser.name}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingUser(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded cursor-pointer"
+                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-100 rounded cursor-pointer"
               >
                 <X size={15} />
               </button>
@@ -726,7 +726,7 @@ const UserManager = () => {
 
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400">
+                <label className="text-[10px] font-sans font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   New Security Key
                 </label>
                 <div className="relative">
@@ -736,7 +736,7 @@ const UserManager = () => {
                     required
                     autoFocus
                     placeholder="••••••••"
-                    className="w-full bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-white/10 text-xs font-mono font-medium text-slate-900 dark:text-white outline-none focus:border-indigo-600"
+                    className="w-full bg-slate-50 dark:bg-[#09090B] pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] text-xs font-mono font-medium text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-indigo-600"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   />
@@ -747,7 +747,7 @@ const UserManager = () => {
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}
-                  className="px-3 py-1.5 rounded text-xs font-sans font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded text-xs font-sans font-medium text-slate-600 dark:text-zinc-300 dark:bg-[#16161A] dark:border dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>

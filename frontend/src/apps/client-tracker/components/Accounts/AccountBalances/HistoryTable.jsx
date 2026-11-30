@@ -83,7 +83,7 @@ const HistoryTable = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search account or #number..."
-              className="w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg py-1.5 pl-8 pr-3 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors"
+              className="w-full bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg py-1.5 pl-8 pr-3 text-xs text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors"
             />
           </div>
 
@@ -93,8 +93,8 @@ const HistoryTable = ({
             onClick={() => setGroupByEntity((prev) => !prev)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5 cursor-pointer ${
               groupByEntity
-                ? "bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30"
-                : "bg-white dark:bg-[#161B26] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800"
+                ? "bg-sky-50 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-400/35"
+                : "bg-white dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
             }`}
           >
             <Layers size={13} />
@@ -105,7 +105,7 @@ const HistoryTable = ({
         {/* Date Columns & Pager */}
         {history.length > 0 && (
           <div className="flex items-center justify-between sm:justify-end gap-2">
-            <div className="hidden md:flex items-center bg-slate-100 dark:bg-[#161B26] p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold">
+            <div className="hidden md:flex items-center bg-slate-100 dark:bg-[#111114] p-0.5 rounded-lg border border-slate-200/80 dark:border-white/[0.08] text-[11px] font-semibold">
               {[3, 5].map((cnt) => (
                 <button
                   key={cnt}
@@ -116,8 +116,8 @@ const HistoryTable = ({
                   }}
                   className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                     columnCount === cnt
-                      ? "bg-white dark:bg-[#1C2230] text-sky-600 dark:text-sky-300 shadow-2xs"
-                      : "text-slate-500 dark:text-slate-400"
+                      ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 shadow-2xs"
+                      : "text-slate-500 dark:text-zinc-400"
                   }`}
                 >
                   {cnt} Dates
@@ -125,17 +125,17 @@ const HistoryTable = ({
               ))}
             </div>
 
-            <div className="flex items-center gap-1 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs">
+            <div className="flex items-center gap-1 bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg px-2 py-1 text-xs">
               <button
                 type="button"
                 onClick={() => setHistoryOffset((o) => Math.max(0, o - 1))}
                 disabled={historyOffset === 0}
                 title="Newer dates"
-                className="p-0.5 rounded text-slate-500 hover:text-sky-600 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                className="p-0.5 rounded text-slate-500 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-400 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronLeft size={15} />
               </button>
-              <span className="font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300 px-1.5">
+              <span className="font-mono text-[11px] font-medium text-slate-600 dark:text-zinc-300 px-1.5">
                 {historyOffset + 1}–
                 {Math.min(historyOffset + columnCount, history.length)} of{" "}
                 {history.length}
@@ -149,7 +149,7 @@ const HistoryTable = ({
                 }
                 disabled={historyOffset + columnCount >= history.length}
                 title="Older dates"
-                className="p-0.5 rounded text-slate-500 hover:text-sky-600 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                className="p-0.5 rounded text-slate-500 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-400 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronRight size={15} />
               </button>
@@ -159,11 +159,11 @@ const HistoryTable = ({
       </div>
 
       {/* DESKTOP ACCOUNT BALANCES TABLE */}
-      <div className="hidden md:block bg-white dark:bg-[#161B26] rounded-lg border border-slate-200 dark:border-slate-800/80 overflow-x-auto">
+      <div className="hidden md:block bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/90 dark:bg-[#1C2230] border-b border-slate-200 dark:border-slate-800/80">
-              <th className="py-4 px-5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 min-w-[240px] border-r border-slate-200/80 dark:border-slate-800/80">
+            <tr className="bg-slate-50/90 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08]">
+              <th className="py-4 px-5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 min-w-[240px] border-r border-slate-200/80 dark:border-white/[0.08]">
                 Account Name
               </th>
               {visibleHistory.map((snap, idx) => {
@@ -171,7 +171,7 @@ const HistoryTable = ({
                 return (
                   <th
                     key={snap._id}
-                    className="py-3.5 px-5 text-right border-r border-slate-200/80 dark:border-slate-800/80 last:border-r-0 min-w-[185px]"
+                    className="py-3.5 px-5 text-right border-r border-slate-200/80 dark:border-white/[0.08] last:border-r-0 min-w-[185px]"
                   >
                     <div className="flex flex-col items-end gap-1.5">
                       <div className="flex items-center justify-end gap-2">
@@ -180,7 +180,7 @@ const HistoryTable = ({
                             Latest
                           </span>
                         )}
-                        <span className="sora-font text-slate-900 dark:text-white text-xs sm:text-sm font-bold tracking-tight">
+                        <span className="sora-font text-slate-900 dark:text-zinc-100 text-xs sm:text-sm font-bold tracking-tight">
                           {new Date(snap.date).toLocaleDateString("en-IN", {
                             day: "2-digit",
                             month: "short",
@@ -193,7 +193,7 @@ const HistoryTable = ({
                         {snap.note && (
                           <span
                             title={snap.note}
-                            className="inline-flex items-center gap-1 text-[11px] font-normal text-slate-400 dark:text-slate-500 max-w-[120px] truncate"
+                            className="inline-flex items-center gap-1 text-[11px] font-normal text-slate-400 dark:text-zinc-400 max-w-[120px] truncate"
                           >
                             <FileText size={10} className="shrink-0" />
                             {snap.note}
@@ -215,12 +215,12 @@ const HistoryTable = ({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-sm">
+          <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-sm">
             {filteredAccounts.length === 0 ? (
               <tr>
                 <td
                   colSpan={visibleHistory.length + 1}
-                  className="py-12 text-center text-xs text-slate-500 dark:text-slate-400"
+                  className="py-12 text-center text-xs text-slate-500 dark:text-zinc-400"
                 >
                   No matching accounts found.
                 </td>
@@ -230,14 +230,14 @@ const HistoryTable = ({
                 <React.Fragment key={section.key}>
                   {/* Holder Group Header Row */}
                   {section.title && (
-                    <tr className="bg-slate-50/80 dark:bg-[#131720]/90">
-                      <td className="py-2.5 px-5 border-r border-slate-200/60 dark:border-slate-800/60">
+                    <tr className="bg-slate-50/80 dark:bg-[#111114]">
+                      <td className="py-2.5 px-5 border-r border-slate-200/60 dark:border-white/[0.08]">
                         <div className="flex items-center gap-2">
                           <span className="w-1.5 h-3.5 rounded-xs bg-sky-500" />
-                          <span className="sora-font text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <span className="sora-font text-xs font-bold text-slate-800 dark:text-zinc-200">
                             {section.title}
                           </span>
-                          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                          <span className="text-[11px] text-slate-400 dark:text-zinc-400">
                             ({section.list.length})
                           </span>
                         </div>
@@ -252,7 +252,7 @@ const HistoryTable = ({
                         return (
                           <td
                             key={`${section.key}-${snap._id}`}
-                            className="py-2.5 px-5 text-right font-mono text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0"
+                            className="py-2.5 px-5 text-right font-mono text-xs font-semibold text-slate-600 dark:text-zinc-300 tabular-nums border-r border-slate-200/60 dark:border-white/[0.08] last:border-r-0"
                           >
                             ₹{formatCurrency(groupTotal)}
                           </td>
@@ -276,15 +276,15 @@ const HistoryTable = ({
                     return (
                       <tr
                         key={acc._id}
-                        className="hover:bg-sky-50/30 dark:hover:bg-white/[0.02] transition-colors group/row"
+                        className="hover:bg-sky-50/30 dark:hover:bg-white/[0.04] transition-colors group/row"
                       >
-                        <td className="py-3.5 px-5 border-r border-slate-100 dark:border-slate-800/60 min-w-0">
+                        <td className="py-3.5 px-5 border-r border-slate-100 dark:border-white/[0.06] min-w-0">
                           <div className="flex items-center justify-between gap-3">
-                            <p className="font-semibold text-slate-800 dark:text-slate-100 truncate">
+                            <p className="font-semibold text-slate-800 dark:text-zinc-100 truncate">
                               {acc.name}
                             </p>
                             {acc.accountNumber && (
-                              <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100/80 dark:bg-slate-800/70 px-1.5 py-0.5 rounded shrink-0">
+                              <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-400 bg-slate-100/80 dark:bg-white/[0.05] px-1.5 py-0.5 rounded shrink-0">
                                 #{acc.accountNumber}
                               </span>
                             )}
@@ -302,7 +302,7 @@ const HistoryTable = ({
                           return (
                             <td
                               key={snap._id}
-                              className="py-3.5 px-5 text-right font-mono text-sm font-medium text-slate-800 dark:text-slate-200 tabular-nums border-r border-slate-100 dark:border-slate-800/60 last:border-r-0 group-hover/row:text-slate-950 dark:group-hover/row:text-white transition-colors"
+                              className="py-3.5 px-5 text-right font-mono text-sm font-medium text-slate-800 dark:text-zinc-200 tabular-nums border-r border-slate-100 dark:border-white/[0.06] last:border-r-0 group-hover/row:text-slate-950 dark:group-hover/row:text-zinc-100 transition-colors"
                             >
                               <div className="flex flex-col items-end">
                                 <span>₹{formatCurrency(amount)}</span>
@@ -334,9 +334,9 @@ const HistoryTable = ({
 
           {/* TOTALS FOOTER */}
           {visibleHistory.length > 0 && (
-            <tfoot className="bg-slate-50 dark:bg-[#1C2230] border-t-2 border-slate-200 dark:border-slate-800">
+            <tfoot className="bg-slate-50 dark:bg-[#111114] border-t-2 border-slate-200 dark:border-white/[0.08]">
               <tr>
-                <td className="py-4 px-5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 border-r border-slate-200/80 dark:border-slate-800/80">
+                <td className="py-4 px-5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-200 border-r border-slate-200/80 dark:border-white/[0.08]">
                   {selectedOwner === "ALL"
                     ? "Total Balance"
                     : `${groupedAccounts[selectedOwner]?.name}'s Total`}
@@ -352,7 +352,7 @@ const HistoryTable = ({
                   return (
                     <td
                       key={`total-${snap._id}`}
-                      className="py-4 px-5 text-right font-mono text-sm sm:text-base font-bold text-sky-600 dark:text-sky-300 tabular-nums border-r border-slate-200/80 dark:border-slate-800/80 last:border-r-0"
+                      className="py-4 px-5 text-right font-mono text-sm sm:text-base font-bold text-sky-600 dark:text-sky-300 tabular-nums border-r border-slate-200/80 dark:border-white/[0.08] last:border-r-0"
                     >
                       ₹{formatCurrency(scopedSnapTotal)}
                     </td>
@@ -377,18 +377,18 @@ const HistoryTable = ({
           return (
             <div
               key={snap._id}
-              className="bg-white dark:bg-[#161B26] rounded-lg border border-slate-200 dark:border-slate-800/80 overflow-hidden flex flex-col"
+              className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col"
             >
               <div className="h-[2px] w-full bg-sky-500" />
 
-              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800/80 flex justify-between items-center bg-slate-50/60 dark:bg-[#1C2230]/60">
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-white/[0.08] flex justify-between items-center bg-slate-50/60 dark:bg-white/[0.025]">
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center gap-2">
                     <Calendar
                       size={14}
                       className="text-sky-600 dark:text-sky-400"
                     />
-                    <span className="sora-font text-xs font-semibold text-slate-900 dark:text-white">
+                    <span className="sora-font text-xs font-semibold text-slate-900 dark:text-zinc-100">
                       {new Date(snap.date).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",
@@ -397,7 +397,7 @@ const HistoryTable = ({
                     </span>
                   </div>
                   {snap.note && (
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[200px]">
+                    <span className="text-[11px] text-slate-500 dark:text-zinc-400 truncate max-w-[200px]">
                       {snap.note}
                     </span>
                   )}
@@ -423,16 +423,16 @@ const HistoryTable = ({
                       className="flex justify-between items-center py-0.5"
                     >
                       <div className="flex flex-col min-w-0 pr-4">
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
+                        <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300 truncate">
                           {acc.name}
                         </span>
                         {acc.accountNumber && (
-                          <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                          <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-400">
                             #{acc.accountNumber}
                           </span>
                         )}
                       </div>
-                      <span className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums shrink-0">
+                      <span className="font-mono text-xs font-semibold text-slate-900 dark:text-zinc-100 tabular-nums shrink-0">
                         ₹{formatCurrency(amount)}
                       </span>
                     </div>
@@ -440,8 +440,8 @@ const HistoryTable = ({
                 })}
               </div>
 
-              <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800/80 flex justify-between items-center bg-slate-50/90 dark:bg-[#1C2230]">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="px-4 py-3 border-t border-slate-200 dark:border-white/[0.08] flex justify-between items-center bg-slate-50/90 dark:bg-[#111114]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                   Total Balance
                 </span>
                 <span className="font-mono text-sm font-bold text-sky-600 dark:text-sky-300 tabular-nums">

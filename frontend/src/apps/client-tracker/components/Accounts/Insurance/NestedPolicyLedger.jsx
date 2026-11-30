@@ -48,15 +48,15 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
 
   if (groupedSections.length === 0) {
     return (
-      <div className="py-16 text-center bg-white dark:bg-[#161B26] rounded-lg border border-slate-200 dark:border-slate-800/80">
+      <div className="py-16 text-center bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
         <ShieldCheck
           size={30}
-          className="mx-auto text-slate-300 dark:text-slate-600 mb-2"
+          className="mx-auto text-slate-300 dark:text-zinc-600 mb-2"
         />
-        <p className="sora-font text-sm font-bold text-slate-800 dark:text-slate-200">
+        <p className="sora-font text-sm font-bold text-slate-800 dark:text-zinc-200">
           No policies found for this member
         </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
           Click Add Policy above to record one.
         </p>
       </div>
@@ -64,12 +64,12 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
   }
 
   return (
-    <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg overflow-hidden">
+    <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[760px]">
           {/* Master Header */}
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/90 dark:bg-[#1C2230] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <tr className="border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.025] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               <th className="py-3.5 px-5">Policy Type</th>
               <th className="py-3.5 px-4 text-center">Policies</th>
               <th className="py-3.5 px-5 text-right">Cover / Fund Value</th>
@@ -78,7 +78,7 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs font-medium">
+          <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-medium">
             {groupedSections.map((group) => {
               const isCollapsed = !!collapsedGroups[group.id];
               const GroupIcon = group.icon;
@@ -88,7 +88,7 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                   {/* Master Category Row */}
                   <tr
                     onClick={() => toggleGroupCollapse(group.id)}
-                    className="cursor-pointer hover:bg-sky-50/35 dark:hover:bg-white/[0.02] transition-colors group select-none"
+                    className="cursor-pointer hover:bg-sky-50/35 dark:hover:bg-white/[0.04] transition-colors group select-none"
                   >
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-3">
@@ -98,10 +98,10 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                           <GroupIcon size={16} strokeWidth={2.2} />
                         </div>
                         <div>
-                          <p className="sora-font font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">
+                          <p className="sora-font font-bold text-slate-900 dark:text-zinc-100 group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">
                             {group.label}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                             {group.subLabel}
                           </p>
                         </div>
@@ -118,10 +118,10 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                     </td>
 
                     <td className="py-3.5 px-5 text-right">
-                      <span className="font-bold font-mono text-sm text-slate-900 dark:text-white tabular-nums block">
+                      <span className="font-bold font-mono text-sm text-slate-900 dark:text-zinc-100 tabular-nums block">
                         {formatCurrency(group.totalValuation)}
                       </span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                      <span className="text-[10px] text-slate-400 dark:text-zinc-400">
                         {group.id === "INVESTMENT_PENSION"
                           ? "Fund value"
                           : "Sum insured"}
@@ -132,13 +132,13 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                       <span className="font-bold font-mono text-sm text-sky-600 dark:text-sky-300 tabular-nums block">
                         {formatCurrency(group.totalPremium)}
                       </span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                      <span className="text-[10px] text-slate-400 dark:text-zinc-400">
                         Per year
                       </span>
                     </td>
 
                     <td className="py-3.5 px-5 text-right">
-                      <div className="inline-flex p-1 rounded text-slate-400 group-hover:text-slate-800 dark:group-hover:text-white transition-colors">
+                      <div className="inline-flex p-1 rounded text-slate-400 group-hover:text-slate-800 dark:group-hover:text-zinc-100 transition-colors">
                         <ChevronDown
                           size={16}
                           className={`transition-transform duration-200 ${
@@ -151,16 +151,16 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
 
                   {/* Nested Policy Rows */}
                   {!isCollapsed && (
-                    <tr className="bg-slate-50/60 dark:bg-[#131720]">
+                    <tr className="bg-slate-50/60 dark:bg-[#09090B]">
                       <td
                         colSpan={5}
-                        className="p-0 border-t border-b border-slate-200 dark:border-slate-800"
+                        className="p-0 border-t border-b border-slate-200 dark:border-white/[0.08]"
                       >
                         <div className="p-3.5 sm:px-5 sm:py-4">
-                          <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-[#161B26]">
+                          <div className="border border-slate-200 dark:border-white/[0.08] rounded-lg overflow-hidden bg-white dark:bg-[#111114]">
                             <table className="w-full text-left border-collapse">
                               <thead>
-                                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#1C2230] text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <tr className="border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.025] text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                                   <th className="py-2.5 px-3.5">
                                     Insurer & Policy #
                                   </th>
@@ -193,22 +193,22 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                                   </th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs font-medium">
+                              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-medium">
                                 {group.items.map((p) => {
                                   const isDueSoon = p.isDueSoon;
 
                                   return (
                                     <tr
                                       key={p._id}
-                                      className="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors"
+                                      className="hover:bg-slate-50/80 dark:hover:bg-white/[0.04] transition-colors"
                                     >
                                       {/* Insurer & Policy # */}
                                       <td className="py-3 px-3.5">
                                         <div className="flex flex-col min-w-0">
-                                          <span className="font-bold text-slate-900 dark:text-white truncate">
+                                          <span className="font-bold text-slate-900 dark:text-zinc-100 truncate">
                                             {p.providerName}
                                           </span>
-                                          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                          <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
                                             {p.policyNumber}
                                           </span>
                                           <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-300 mt-0.5">
@@ -221,11 +221,11 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                                       {/* Holder & Covered */}
                                       <td className="py-3 px-3.5">
                                         <div className="flex flex-col">
-                                          <span className="font-semibold text-slate-900 dark:text-slate-100">
+                                          <span className="font-semibold text-slate-900 dark:text-zinc-100">
                                             {p.policyHolder}
                                           </span>
                                           {p.insuredPersons?.length > 0 && (
-                                            <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+                                            <span className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center gap-1 mt-0.5">
                                               <Users size={11} />
                                               {p.insuredPersons
                                                 .map((m) => m.name)
@@ -242,7 +242,7 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                                           <div className="flex flex-col text-[11px]">
                                             {p.investmentDetails?.unitsHeld >
                                             0 ? (
-                                              <span className="font-mono text-slate-800 dark:text-slate-200 font-semibold">
+                                              <span className="font-mono text-slate-800 dark:text-zinc-200 font-semibold">
                                                 {p.investmentDetails.unitsHeld}{" "}
                                                 units @ ₹
                                                 {p.investmentDetails
@@ -265,7 +265,7 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
 
                                         {group.id === "HEALTH" && (
                                           <div className="flex flex-col text-[11px]">
-                                            <span className="text-slate-800 dark:text-slate-200 font-semibold">
+                                            <span className="text-slate-800 dark:text-zinc-200 font-semibold">
                                               TPA:{" "}
                                               {p.healthDetails?.tpaName ||
                                                 "Direct"}
@@ -286,11 +286,11 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
 
                                         {group.id === "MOTOR_GENERAL" && (
                                           <div className="flex flex-col text-[11px]">
-                                            <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                                            <span className="font-mono font-bold text-slate-900 dark:text-zinc-100">
                                               {p.motorDetails?.vehicleNumber ||
                                                 "No Reg #"}
                                             </span>
-                                            <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                                            <span className="text-[10px] text-slate-500 dark:text-zinc-400">
                                               {p.motorDetails?.makeModel ||
                                                 "Vehicle"}
                                             </span>
@@ -298,7 +298,7 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                                         )}
 
                                         {group.id === "LIFE_TERM" && (
-                                          <span className="text-[11px] text-slate-700 dark:text-slate-300 font-semibold">
+                                          <span className="text-[11px] text-slate-700 dark:text-zinc-300 font-semibold">
                                             Section{" "}
                                             {p.taxBenefitSection || "80C"}
                                           </span>
@@ -316,7 +316,7 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                                             )}
                                           </span>
                                         ) : (
-                                          <span className="font-bold font-mono text-slate-900 dark:text-white text-sm">
+                                          <span className="font-bold font-mono text-slate-900 dark:text-zinc-100 text-sm">
                                             {p.sumAssured
                                               ? formatCurrency(p.sumAssured)
                                               : "—"}
@@ -327,10 +327,10 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                                       {/* Premium */}
                                       <td className="py-3 px-3.5 text-right tabular-nums">
                                         <div className="flex flex-col items-end">
-                                          <span className="font-bold font-mono text-slate-900 dark:text-white">
+                                          <span className="font-bold font-mono text-slate-900 dark:text-zinc-100">
                                             {formatCurrency(p.premiumAmount)}
                                           </span>
-                                          <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 capitalize">
+                                          <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400 capitalize">
                                             {p.premiumFrequency
                                               .toLowerCase()
                                               .replace(/_/g, " ")}{" "}
@@ -355,7 +355,7 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
                                             className={`font-semibold font-mono ${
                                               isDueSoon
                                                 ? "text-amber-600 dark:text-amber-400"
-                                                : "text-slate-800 dark:text-slate-200"
+                                                : "text-slate-800 dark:text-zinc-200"
                                             }`}
                                           >
                                             {new Date(

@@ -126,11 +126,11 @@ const ClientDocumentManager = ({ client, onRefresh }) => {
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
         <button
           onClick={handleBackToList}
-          className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 transition-colors mb-6 cursor-pointer"
+          className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors mb-6 cursor-pointer"
         >
           <ArrowLeft size={14} /> Back to Vault
         </button>
-        <div className="bg-white dark:bg-[#1C2230] rounded-lg p-6 sm:p-10 shadow-sm border border-slate-200 dark:border-slate-800/80">
+        <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg p-6 sm:p-10 shadow-sm border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
           <DocumentUploadForm
             client={client}
             onUploadSuccess={handleUploadSuccess}
@@ -152,15 +152,15 @@ const ClientDocumentManager = ({ client, onRefresh }) => {
           <div className="flex items-center gap-4">
             <button
               onClick={handleBackToList}
-              className="p-2.5 bg-white dark:bg-[#1C2230] text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 rounded-lg transition-all shadow-sm border border-slate-200 dark:border-slate-800 cursor-pointer"
+              className="p-2.5 bg-white dark:bg-[#16161A] text-slate-500 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-zinc-100 rounded-lg transition-all shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] border border-slate-200 dark:border-white/[0.09] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] cursor-pointer"
             >
               <ArrowLeft size={18} />
             </button>
             <div>
-              <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">
+              <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-tight">
                 {selectedDoc.name}
               </h3>
-              <div className="flex items-center gap-3 mt-1 text-[10px] font-semibold text-slate-500 uppercase tracking-widest">
+              <div className="flex items-center gap-3 mt-1 text-[10px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-widest">
                 <span className="text-sky-600 dark:text-sky-400">
                   {selectedDoc.docType}
                 </span>
@@ -178,7 +178,7 @@ const ClientDocumentManager = ({ client, onRefresh }) => {
               href={selectedDoc.downloadUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-[#1C2230] text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 rounded-lg transition-all shadow-sm border border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase tracking-widest"
+              className="flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-zinc-100 rounded-lg transition-all shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] border border-slate-200 dark:border-white/[0.09] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] text-[10px] font-bold uppercase tracking-widest"
             >
               <ExternalLink size={14} /> Open Native
             </a>
@@ -198,10 +198,10 @@ const ClientDocumentManager = ({ client, onRefresh }) => {
         </div>
 
         {/* Iframe Container */}
-        <div className="flex-1 bg-white dark:bg-[#131720] rounded-lg shadow-sm border border-slate-200 dark:border-slate-800/80 overflow-hidden relative">
+        <div className="flex-1 bg-white dark:bg-[#09090B] rounded-lg shadow-sm border border-slate-200 dark:border-white/[0.08] overflow-hidden relative">
           <iframe
             src={selectedDoc.downloadUrl}
-            className="w-full h-full border-none absolute inset-0 bg-slate-50 dark:bg-[#131720]"
+            className="w-full h-full border-none absolute inset-0 bg-slate-50 dark:bg-[#09090B]"
             title="Preview"
           />
         </div>
@@ -215,11 +215,11 @@ const ClientDocumentManager = ({ client, onRefresh }) => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* Action Bar */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-center bg-white dark:bg-[#1C2230] p-2 pl-2 sm:pl-6 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800/80 transition-colors duration-300">
+      <div className="flex flex-col sm:flex-row gap-4 justify-between items-center bg-white dark:bg-[#16161A] p-2 pl-2 sm:pl-6 rounded-lg shadow-sm border border-slate-200 dark:border-white/[0.08] transition-colors duration-300">
         {/* Search */}
         <div className="relative w-full sm:w-72 shrink-0">
           <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
             size={14}
           />
           <input
@@ -227,7 +227,7 @@ const ClientDocumentManager = ({ client, onRefresh }) => {
             placeholder="Search documents..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent border-none pl-10 pr-4 py-3 text-[12px] font-semibold text-slate-900 dark:text-white focus:ring-0 outline-none placeholder:text-slate-400"
+            className="w-full bg-transparent border-none pl-10 pr-4 py-3 text-[12px] font-semibold text-slate-900 dark:text-zinc-100 focus:ring-0 outline-none placeholder:text-slate-400 dark:placeholder:text-zinc-500"
           />
         </div>
 
@@ -237,7 +237,7 @@ const ClientDocumentManager = ({ client, onRefresh }) => {
             <button
               onClick={handleDownloadAll}
               disabled={isZipping}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-slate-100 dark:bg-[#131720] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-slate-100 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] text-slate-600 dark:text-zinc-300 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] hover:text-sky-600 dark:hover:text-zinc-100 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer"
             >
               {isZipping ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -263,22 +263,22 @@ const ClientDocumentManager = ({ client, onRefresh }) => {
             <div
               key={doc._id}
               onClick={() => handleViewDoc(doc)}
-              className="group bg-white dark:bg-[#1C2230] p-5 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800/80 hover:border-sky-500 dark:hover:border-sky-500 hover:shadow-md cursor-pointer transition-all duration-300 flex flex-col"
+              className="group bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] p-5 rounded-lg shadow-sm border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-sky-500 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22] hover:shadow-md cursor-pointer transition-all duration-300 flex flex-col"
             >
               <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-slate-50 dark:bg-[#131720] rounded-md text-slate-400 dark:text-slate-500 group-hover:bg-sky-50 dark:group-hover:bg-sky-500/10 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                <div className="p-3 bg-slate-50 dark:bg-white/[0.04] dark:border dark:border-white/[0.08] rounded-md text-slate-400 dark:text-zinc-300 group-hover:bg-sky-50 dark:group-hover:bg-white/[0.08] group-hover:text-sky-600 dark:group-hover:text-zinc-100 transition-colors">
                   <FileText size={24} strokeWidth={1.5} />
                 </div>
-                <span className="px-2.5 py-1 bg-slate-100 dark:bg-[#131720] border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[9px] font-bold uppercase tracking-widest rounded-md">
+                <span className="px-2.5 py-1 bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-500 dark:text-zinc-400 text-[9px] font-bold uppercase tracking-widest rounded-md">
                   {doc.docType}
                 </span>
               </div>
 
               <div className="mt-auto">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight mb-1 truncate group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-tight mb-1 truncate group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                   {doc.name}
                 </h4>
-                <div className="flex items-center gap-2 text-[10px] font-mono font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+                <div className="flex items-center gap-2 text-[10px] font-mono font-semibold text-slate-400 dark:text-zinc-400 uppercase tracking-widest">
                   <Calendar size={12} />
                   {new Date(doc.uploadedAt).toLocaleDateString("en-IN", {
                     day: "2-digit",
@@ -291,24 +291,24 @@ const ClientDocumentManager = ({ client, onRefresh }) => {
           ))}
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#1C2230] rounded-lg border border-slate-200 dark:border-slate-800/80 border-dashed p-12 text-center flex flex-col items-center justify-center min-h-100">
-          <div className="w-20 h-20 bg-slate-50 dark:bg-[#131720] rounded-full flex items-center justify-center mb-6">
+        <div className="bg-white dark:bg-white/[0.025] rounded-lg border border-slate-200 dark:border-white/[0.08] border-dashed p-12 text-center flex flex-col items-center justify-center min-h-100">
+          <div className="w-20 h-20 bg-slate-50 dark:bg-white/[0.04] dark:border dark:border-white/[0.08] rounded-full flex items-center justify-center mb-6">
             {searchQuery ? (
               <ShieldAlert
                 size={32}
-                className="text-slate-400 dark:text-slate-500"
+                className="text-slate-400 dark:text-zinc-400"
               />
             ) : (
               <UploadCloud
                 size={32}
-                className="text-slate-400 dark:text-slate-500"
+                className="text-slate-400 dark:text-zinc-400"
               />
             )}
           </div>
-          <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-white uppercase tracking-widest mb-2">
+          <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-widest mb-2">
             {searchQuery ? "No Matches Found" : "Vault is Empty"}
           </h3>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-8">
+          <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 max-w-sm mx-auto mb-8">
             {searchQuery
               ? `No documents match the term "${searchQuery}". Try adjusting your filters.`
               : "Upload KYC, mandates, or portfolio reports to securely store them in the client vault."}

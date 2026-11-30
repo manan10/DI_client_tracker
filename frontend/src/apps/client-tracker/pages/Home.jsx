@@ -53,11 +53,11 @@ const Home = () => {
             {/* Quick Actions */}
             <div className="w-full">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0">
+                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-zinc-400 shrink-0">
                   <Zap size={16} strokeWidth={2.25} />
                 </div>
                 <div>
-                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-white leading-none">
+                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-zinc-200 leading-none">
                     Quick Actions
                   </h2>
                 </div>
@@ -75,20 +75,20 @@ const Home = () => {
             {/* Activity Feed */}
             <div className="w-full flex flex-col">
               <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0">
+                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-zinc-400 shrink-0">
                   <Activity size={16} strokeWidth={2.25} />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-white leading-none truncate">
+                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-zinc-200 leading-none truncate">
                     Global Activity Log
                   </h2>
-                  <p className="text-[11px] font-medium text-slate-500 mt-1 truncate">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 mt-1 truncate">
                     Real-time chronological feed of all client interactions
                   </p>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg p-4 sm:p-6 min-h-96 shadow-xs">
+              <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg p-4 sm:p-6 min-h-96 shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
                 <InteractionTimeline refreshKey={refreshKey} />
               </div>
             </div>
@@ -102,11 +102,11 @@ const Home = () => {
 
             <div className="w-full flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0">
+                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-zinc-400 shrink-0">
                   <Compass size={16} strokeWidth={2.25} />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-white leading-none truncate">
+                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-zinc-200 leading-none truncate">
                     Actionable Intelligence
                   </h2>
                 </div>
@@ -117,17 +117,6 @@ const Home = () => {
             </div>
 
             <div className="w-full flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0">
-                  <Layers size={16} strokeWidth={2.25} />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-white leading-none truncate">
-                    Active Operations
-                  </h2>
-                </div>
-              </div>
-
               <ActiveTasksWidget refreshKey={refreshKey} />
             </div>
           </aside>

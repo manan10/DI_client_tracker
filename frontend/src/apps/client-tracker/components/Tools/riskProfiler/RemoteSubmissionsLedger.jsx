@@ -113,12 +113,12 @@ const RemoteSubmissionsLedger = ({
   };
 
   return (
-    <div className="pt-8 mt-4 border-t border-slate-200 dark:border-slate-700/80 space-y-4">
+    <div className="pt-8 mt-4 border-t border-slate-200 dark:border-white/[0.08] space-y-4">
       {/* Section Header & Filter Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-zinc-100">
               Remote Client Assessments
             </h3>
             {counts.receivedNew > 0 && (
@@ -127,13 +127,13 @@ const RemoteSubmissionsLedger = ({
               </span>
             )}
           </div>
-          <p className="text-xs font-normal text-slate-500 dark:text-slate-300/80 mt-0.5">
+          <p className="text-xs font-normal text-slate-500 dark:text-zinc-400 mt-0.5">
             Track sent links, inspect submitted client risk reports, and sync directly to CRM.
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="inline-flex rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#232B3D] p-0.5 text-xs">
+          <div className="inline-flex rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-0.5 text-xs">
             {[
               { id: "all", label: `All (${counts.all})` },
               { id: "received", label: `Received (${counts.receivedNew})` },
@@ -146,8 +146,8 @@ const RemoteSubmissionsLedger = ({
                 onClick={() => setFilterTab(t.id)}
                 className={`px-2.5 py-1 rounded font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   filterTab === t.id
-                    ? "bg-sky-600 dark:bg-sky-500 text-white"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-sky-600 dark:bg-zinc-100 text-white dark:text-zinc-950"
+                    : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                 }`}
               >
                 {t.label}
@@ -160,7 +160,7 @@ const RemoteSubmissionsLedger = ({
             onClick={onRefresh}
             disabled={loading}
             title="Refresh submissions"
-            className="p-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#232B3D] text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            className="p-2 rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           </button>
@@ -169,16 +169,16 @@ const RemoteSubmissionsLedger = ({
 
       {/* Ledger Table */}
       {filteredInvites.length === 0 ? (
-        <div className="py-10 text-center border border-dashed border-slate-300 dark:border-slate-600 bg-white/50 dark:bg-[#1B2230] rounded-md">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-300">
+        <div className="py-10 text-center border border-dashed border-slate-300 dark:border-white/[0.11] bg-white/50 dark:bg-[#111114] rounded-md">
+          <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
             No remote assessment links in this view yet.
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto border border-slate-200 dark:border-slate-700/80 rounded-md">
+        <div className="overflow-x-auto border border-slate-200 dark:border-white/[0.11] rounded-md dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
           <table className="w-full text-left border-collapse whitespace-nowrap">
             <thead>
-              <tr className="bg-slate-50 dark:bg-[#232B3D] border-b border-slate-200 dark:border-slate-700/80 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+              <tr className="bg-slate-50 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 <th className="py-3 px-4">Investor / Client</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Assessed Result</th>
@@ -186,7 +186,7 @@ const RemoteSubmissionsLedger = ({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/80 dark:divide-slate-700/80 text-xs bg-white dark:bg-[#1B2230]">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-white/[0.06] text-xs bg-white dark:bg-[#141418]">
               {filteredInvites.map((inv) => {
                 const isCompleted = inv.status === "completed";
                 const isBusy = processingId === inv._id;
@@ -198,25 +198,25 @@ const RemoteSubmissionsLedger = ({
                     key={inv._id}
                     className={`transition-colors ${
                       isCompleted && !inv.isReviewed
-                        ? "bg-sky-50/60 dark:bg-sky-500/10"
-                        : "hover:bg-slate-50/80 dark:hover:bg-[#232B3D]/70"
+                        ? "bg-sky-50/60 dark:bg-sky-400/[0.06]"
+                        : "hover:bg-slate-50/80 dark:hover:bg-white/[0.04]"
                     }`}
                   >
                     {/* Investor */}
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <div className="font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-1.5">
                         <span>{inv.investorName}</span>
                         {linkedClient && (
                           <span
                             title="Linked to CRM Client"
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-500/20 dark:text-sky-200 dark:border-sky-400/30"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-400/[0.08] dark:text-sky-200 dark:border-sky-400/35"
                           >
                             <UserCheck className="w-3 h-3" />
                             CRM
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-300/80 mt-0.5">
+                      <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
                         {inv.pan || "Walk-in Prospect"} • {inv.lang?.toUpperCase()}
                       </div>
                     </td>
@@ -224,17 +224,17 @@ const RemoteSubmissionsLedger = ({
                     {/* Status */}
                     <td className="py-3.5 px-4">
                       {!isCompleted ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/35">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/35">
                           <Clock className="w-3 h-3" />
                           Pending Client
                         </span>
                       ) : inv.isReviewed ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-[#232B3D] dark:text-slate-200 dark:border-slate-600">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-white/[0.05] dark:text-zinc-300 dark:border-white/[0.1]">
                           <CheckCheck className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
                           {inv.syncedToCrm ? "Synced & Completed" : "Reviewed"}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-300 dark:bg-sky-500/25 dark:text-sky-200 dark:border-sky-400/45">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-300 dark:bg-sky-400/[0.12] dark:text-sky-200 dark:border-sky-400/35">
                           <CheckCircle2 className="w-3 h-3" />
                           Submission Received
                         </span>
@@ -245,22 +245,22 @@ const RemoteSubmissionsLedger = ({
                     <td className="py-3.5 px-4">
                       {isCompleted && snap ? (
                         <div>
-                          <span className="font-bold text-slate-900 dark:text-white">
+                          <span className="font-bold text-slate-900 dark:text-zinc-100">
                             {snap.riskTier || snap.riskProfile}
                           </span>
-                          <span className="ml-2 tabular-nums text-[11px] font-semibold text-slate-500 dark:text-slate-300">
+                          <span className="ml-2 tabular-nums text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
                             ({snap.riskScore}/100)
                           </span>
                         </div>
                       ) : (
-                        <span className="text-slate-400 dark:text-slate-400 italic">
+                        <span className="text-slate-400 dark:text-zinc-500 italic">
                           Awaiting response
                         </span>
                       )}
                     </td>
 
                     {/* Date */}
-                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 tabular-nums text-[11px]">
+                    <td className="py-3.5 px-4 text-slate-600 dark:text-zinc-300 tabular-nums text-[11px]">
                       {isCompleted
                         ? `Recd: ${formatDate(inv.completedAt)}`
                         : `Sent: ${formatDate(inv.createdAt)}`}
@@ -275,7 +275,7 @@ const RemoteSubmissionsLedger = ({
                               type="button"
                               onClick={() => handleCopyLink(inv.token)}
                               title="Copy Form Link"
-                              className="px-2.5 py-1.5 rounded text-xs font-semibold bg-white hover:bg-slate-100 dark:bg-[#232B3D] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-100 border border-slate-300 dark:border-slate-600 inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded text-xs font-semibold bg-white hover:bg-slate-100 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Copy className="w-3 h-3" />
                               Copy
@@ -285,7 +285,7 @@ const RemoteSubmissionsLedger = ({
                               type="button"
                               onClick={() => handleResendWhatsapp(inv)}
                               title="Send Reminder on WhatsApp"
-                              className="px-2.5 py-1.5 rounded text-xs font-semibold bg-white hover:bg-sky-50 dark:bg-[#232B3D] dark:hover:bg-slate-700 text-sky-700 dark:text-sky-300 border border-slate-300 dark:border-slate-600 inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded text-xs font-semibold bg-white hover:bg-sky-50 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-sky-700 dark:text-sky-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Share2 className="w-3 h-3" />
                               Remind
@@ -296,7 +296,7 @@ const RemoteSubmissionsLedger = ({
                               target="_blank"
                               rel="noopener noreferrer"
                               title="Open Form Preview"
-                              className="p-1.5 rounded text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700"
+                              className="p-1.5 rounded text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06]"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
                             </a>
@@ -306,7 +306,7 @@ const RemoteSubmissionsLedger = ({
                             <button
                               type="button"
                               onClick={() => onInspectInvite(inv)}
-                              className="px-2.5 py-1.5 rounded text-xs font-semibold bg-white hover:bg-sky-50 dark:bg-[#232B3D] dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded text-xs font-semibold bg-white hover:bg-sky-50 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-800 dark:text-zinc-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                               Inspect Report

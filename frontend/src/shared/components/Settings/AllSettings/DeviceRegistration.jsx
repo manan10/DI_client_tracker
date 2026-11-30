@@ -61,12 +61,12 @@ const DeviceRegistration = () => {
       />
 
       {/* Main Card */}
-      <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg shadow-xs overflow-hidden flex flex-col md:flex-row min-w-0">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg shadow-xs overflow-hidden flex flex-col md:flex-row min-w-0">
         
         {/* Left Side: Visual Overview */}
-        <div className="md:w-5/12 bg-slate-50 dark:bg-[#1C2230] p-6 sm:p-8 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800/80 flex flex-col justify-center items-center text-center">
+        <div className="md:w-5/12 bg-slate-50 dark:bg-white/[0.025] p-6 sm:p-8 border-b md:border-b-0 md:border-r border-slate-200 dark:border-white/[0.08] flex flex-col justify-center items-center text-center">
           <div className="relative mb-5">
-            <div className="w-20 h-20 bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20 rounded-md flex items-center justify-center text-sky-600 dark:text-sky-400">
+            <div className="w-20 h-20 bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200 dark:border-sky-400/35 rounded-md flex items-center justify-center text-sky-600 dark:text-sky-400">
               <Laptop size={34} />
             </div>
             <div className="absolute -bottom-2 -right-2 w-9 h-9 bg-sky-600 text-white rounded-md flex items-center justify-center shadow-md">
@@ -74,10 +74,10 @@ const DeviceRegistration = () => {
             </div>
           </div>
 
-          <h3 className="text-sm font-bold sora-font text-slate-900 dark:text-white tracking-wide mb-2">
+          <h3 className="text-sm font-bold sora-font text-slate-900 dark:text-zinc-100 tracking-wide mb-2">
             One-Tap Sign In
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs">
+          <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-xs">
             Skip typing your password every time. Use your device's built-in fingerprint reader or face scanner instead.
           </p>
         </div>
@@ -86,35 +86,35 @@ const DeviceRegistration = () => {
         <div className="md:w-7/12 p-6 sm:p-8 flex flex-col justify-between min-w-0">
           <div className="space-y-4">
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                 Current Device Setup
               </span>
-              <h4 className="text-base font-bold sora-font text-slate-900 dark:text-white mt-0.5">
+              <h4 className="text-base font-bold sora-font text-slate-900 dark:text-zinc-100 mt-0.5">
                 Link This Phone or PC
               </h4>
             </div>
 
             {/* Explanation Points */}
             <div className="space-y-3">
-              <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 flex items-start gap-3">
+              <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] flex items-start gap-3">
                 <ShieldCheck size={18} className="text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">
                     Safe & Private
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-normal">
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-normal">
                     Your fingerprint or face scan stays strictly on your device and is never shared or stored on the server.
                   </p>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 flex items-start gap-3">
-                <Smartphone size={18} className="text-slate-700 dark:text-slate-300 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] flex items-start gap-3">
+                <Smartphone size={18} className="text-slate-700 dark:text-zinc-300 shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">
                     Works on Multiple Devices
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-normal">
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-normal">
                     You can set up your phone, laptop, and work computer separately for effortless access everywhere.
                   </p>
                 </div>
@@ -131,14 +131,14 @@ const DeviceRegistration = () => {
           </div>
 
           {/* Action Button */}
-          <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800/60">
+          <div className="pt-6 mt-6 border-t border-slate-100 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={handleRegisterDevice}
               disabled={isRegistering || success}
               className={`w-full py-3.5 px-4 rounded-lg font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2.5 shadow-xs cursor-pointer active:scale-[0.99]
                 ${success 
-                  ? 'bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-500/30 cursor-default' 
+                  ? 'bg-sky-50 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-400/35 cursor-default' 
                   : 'bg-sky-600 hover:bg-sky-500 text-white disabled:opacity-50 disabled:cursor-not-allowed shadow-sm'
                 }`}
             >

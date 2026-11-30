@@ -39,16 +39,16 @@ const SettingsSection = ({
           </span>
         </div>
       ) : (
-        <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
             <div className={`p-1.5 rounded-md border ${iconBg} ${iconColor}`}>
               <Icon size={15} />
             </div>
-            <h2 className="sora-font text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+            <h2 className="sora-font text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-100">
               {title}
             </h2>
           </div>
-          <span className="text-[11px] font-mono font-medium text-slate-400 dark:text-slate-500">
+          <span className="text-[11px] font-mono font-medium text-slate-400 dark:text-zinc-400">
             {visibleCards.length} Modules
           </span>
         </div>

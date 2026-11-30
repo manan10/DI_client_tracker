@@ -122,7 +122,7 @@ const WorkflowManagement = () => {
         {/* LEFT NAVIGATION: Task Procedure Selector */}
         <aside className="w-full lg:w-80 shrink-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
           <div className="col-span-full pb-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
               Select Procedure
             </span>
           </div>
@@ -139,14 +139,14 @@ const WorkflowManagement = () => {
                 onClick={() => handleSelect(wf)}
                 className={`flex items-start gap-3.5 p-3.5 rounded-lg border transition-all text-left shadow-2xs cursor-pointer active:scale-[0.99]
                   ${isActive 
-                    ? "bg-sky-600 dark:bg-sky-500 text-white border-sky-600 dark:border-sky-500 shadow-sm" 
-                    : "bg-white dark:bg-[#161B26] border-slate-200 dark:border-slate-800/80 text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700"
+                    ? "bg-sky-600 dark:bg-sky-400/[0.08] text-white dark:text-sky-300 border-sky-600 dark:border-sky-400/35 shadow-sm" 
+                    : "bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] text-slate-800 dark:text-zinc-200 hover:border-slate-300 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22]"
                   }`}
               >
                 <div className={`w-9 h-9 rounded-md shrink-0 flex items-center justify-center transition-colors ${
                   isActive 
-                    ? "bg-white/20 text-white" 
-                    : "bg-slate-100 dark:bg-[#1C2230] text-slate-600 dark:text-slate-400"
+                    ? "bg-white/20 dark:bg-sky-400/15 text-white dark:text-sky-400" 
+                    : "bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 border border-transparent dark:border-white/[0.08]"
                 }`}>
                   <Icon size={18} />
                 </div>
@@ -155,7 +155,7 @@ const WorkflowManagement = () => {
                   <span className="text-xs font-semibold tracking-wide truncate">
                     {config.label}
                   </span>
-                  <span className={`text-[11px] truncate mt-0.5 ${isActive ? "text-sky-100" : "text-slate-400 dark:text-slate-500"}`}>
+                  <span className={`text-[11px] truncate mt-0.5 ${isActive ? "text-sky-100 dark:text-sky-300/80" : "text-slate-400 dark:text-zinc-500"}`}>
                     {wf.defaultSteps?.length || 0} checklist items
                   </span>
                 </div>
@@ -165,20 +165,20 @@ const WorkflowManagement = () => {
         </aside>
 
         {/* RIGHT EDITOR PANEL: Steps Reordering & Editing */}
-        <main className="flex-1 w-full bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg overflow-hidden shadow-xs flex flex-col min-h-[460px]">
+        <main className="flex-1 w-full bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden shadow-xs flex flex-col min-h-[460px]">
           {activeWf ? (
             <>
               {/* Header Bar */}
-              <div className="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#1C2230] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.025] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-md bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200/60 dark:border-sky-500/20 shrink-0">
+                  <div className="p-2 rounded-md bg-sky-50 dark:bg-sky-400/[0.08] text-sky-600 dark:text-sky-400 border border-sky-200/60 dark:border-sky-400/35 shrink-0">
                     <ListOrdered size={18} />
                   </div>
                   <div>
-                    <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+                    <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
                       {activeConfig?.label} Checklist
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                       {activeConfig?.desc}
                     </p>
                   </div>
@@ -209,10 +209,10 @@ const WorkflowManagement = () => {
                 {draftSteps.map((step, idx) => (
                   <div 
                     key={idx} 
-                    className="flex items-start gap-3 bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg p-3 shadow-2xs focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/10 transition-all"
+                    className="flex items-start gap-3 bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg p-3 shadow-2xs focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/10 transition-all"
                   >
                     {/* Index & Order Buttons */}
-                    <div className="flex flex-col items-center bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-700/80 rounded-md p-1 shrink-0">
+                    <div className="flex flex-col items-center bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] rounded-md p-1 shrink-0">
                       <button 
                         type="button"
                         onClick={() => moveStep(idx, "UP")} 
@@ -222,7 +222,7 @@ const WorkflowManagement = () => {
                       >
                         <ChevronUp size={14} />
                       </button>
-                      <span className="text-[11px] font-mono font-bold text-slate-500 my-0.5">
+                      <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-zinc-400 my-0.5">
                         {idx + 1}
                       </span>
                       <button 
@@ -243,7 +243,7 @@ const WorkflowManagement = () => {
                         onChange={(e) => updateStepText(idx, e.target.value)} 
                         placeholder="Describe what the employee needs to do (e.g. Check client signature on physical form)..." 
                         rows={2}
-                        className="w-full bg-transparent text-xs sm:text-sm font-medium text-slate-900 dark:text-white outline-none resize-none placeholder:text-slate-400 leading-relaxed" 
+                        className="w-full bg-transparent text-xs sm:text-sm font-medium text-slate-900 dark:text-zinc-100 outline-none resize-none placeholder:text-slate-400 dark:placeholder:text-zinc-500 leading-relaxed" 
                       />
                     </div>
 
@@ -260,7 +260,7 @@ const WorkflowManagement = () => {
                 ))}
 
                 {draftSteps.length === 0 && (
-                  <div className="text-center py-12 text-slate-400 dark:text-slate-500 border-2 border-dashed border-slate-200 dark:border-slate-700/80 rounded-lg">
+                  <div className="text-center py-12 text-slate-400 dark:text-zinc-500 border-2 border-dashed border-slate-200 dark:border-white/[0.08] rounded-lg">
                     <CheckCircle2 size={28} className="mx-auto mb-2 opacity-30" />
                     <p className="text-xs font-semibold">No steps created yet for this checklist.</p>
                   </div>
@@ -270,7 +270,7 @@ const WorkflowManagement = () => {
                 <button 
                   type="button"
                   onClick={addStep} 
-                  className="w-full py-3.5 border-2 border-dashed border-slate-200 hover:border-sky-500 dark:border-slate-700/80 dark:hover:border-sky-400 rounded-lg text-xs font-semibold text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 transition-colors flex items-center justify-center gap-2 cursor-pointer mt-2"
+                  className="w-full py-3.5 border-2 border-dashed border-slate-200 hover:border-sky-500 dark:border-white/[0.11] dark:hover:border-sky-400/50 rounded-lg text-xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors flex items-center justify-center gap-2 cursor-pointer mt-2"
                 >
                   <Plus size={16} />
                   <span>Add Checklist Step</span>
@@ -278,10 +278,10 @@ const WorkflowManagement = () => {
               </div>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 p-12 text-center">
+            <div className="flex-1 flex flex-col items-center justify-center text-slate-400 dark:text-zinc-500 p-12 text-center">
               <GitBranch size={32} className="mb-3 opacity-25" />
               <p className="sora-font text-xs font-bold uppercase tracking-wider">No Task Selected</p>
-              <p className="text-xs mt-1 max-w-xs text-slate-500">Pick a procedure from the left side to customize its checklist.</p>
+              <p className="text-xs mt-1 max-w-xs text-slate-500 dark:text-zinc-400">Pick a procedure from the left side to customize its checklist.</p>
             </div>
           )}
         </main>
@@ -292,15 +292,15 @@ const WorkflowManagement = () => {
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-xs flex justify-center items-start p-4 sm:p-6 sm:py-16 animate-in fade-in duration-150">
           <div onClick={() => setDeleteIndex(null)} className="fixed inset-0" />
           
-          <div className="relative z-10 w-full max-w-sm bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 p-6 rounded-lg shadow-xl text-center">
+          <div className="relative z-10 w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-6 rounded-lg shadow-xl text-center">
             <div className="w-12 h-12 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-md flex items-center justify-center mx-auto mb-3 border border-rose-200 dark:border-rose-500/20">
               <AlertTriangle size={22} strokeWidth={2.4} />
             </div>
             
-            <h3 className="sora-font text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="sora-font text-base font-bold text-slate-900 dark:text-zinc-100">
               Delete Step #{deleteIndex + 1}?
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 mb-5">
+            <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 mb-5">
               This task will be removed from the checklist once you save your changes.
             </p>
             
@@ -308,7 +308,7 @@ const WorkflowManagement = () => {
               <button 
                 type="button"
                 onClick={() => setDeleteIndex(null)} 
-                className="py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#1C2230] dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                className="py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#16161A] dark:border dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] text-slate-700 dark:text-zinc-300 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
               >
                 Cancel
               </button>

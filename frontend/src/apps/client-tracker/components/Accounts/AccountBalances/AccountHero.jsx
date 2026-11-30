@@ -30,7 +30,7 @@ const AccountHero = ({
     : null;
 
   return (
-    <div className="w-full pb-8 border-b border-slate-200 dark:border-slate-800/80 flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
+    <div className="w-full pb-8 border-b border-slate-200 dark:border-white/[0.08] flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
       {/* Left: Liquidity Core */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2.5">
@@ -40,8 +40,8 @@ const AccountHero = ({
           </span>
           {formattedDate && (
             <>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-slate-300 dark:text-zinc-600">•</span>
+              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
                 As of {formattedDate}
               </span>
             </>
@@ -49,7 +49,7 @@ const AccountHero = ({
         </div>
 
         <div className="flex items-baseline gap-2.5">
-          <h2 className="sora-font text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums leading-none">
+          <h2 className="sora-font text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums leading-none">
             ₹{formatValue(displayTotal)}
           </h2>
           <span className="sora-font text-sm sm:text-base font-medium text-sky-600 dark:text-sky-300">
@@ -74,7 +74,7 @@ const AccountHero = ({
               {isPositive ? "+" : "-"}₹{formatValue(displayGrowth)}L
             </span>
           </div>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-slate-500 dark:text-zinc-400">
             vs. previous snapshot
           </span>
         </div>
@@ -86,7 +86,7 @@ const AccountHero = ({
           onClick={setIsEntryOpen}
           className={`w-full lg:w-auto px-5 py-3 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-2 outline-none cursor-pointer select-none ${
             isEntryOpen
-              ? "bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 border border-slate-700"
+              ? "bg-slate-900 text-white dark:bg-[#16161A] dark:text-zinc-100 border border-slate-700 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
               : "bg-sky-600 hover:bg-sky-500 text-white shadow-xs active:scale-[0.99]"
           }`}
         >

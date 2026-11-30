@@ -58,7 +58,7 @@ const WorkspaceShell = ({
       : "grid-cols-3";
 
   return (
-    <div className="workspace-sora-shell min-h-screen bg-[#F6F8FB] dark:bg-[#131720] text-slate-900 dark:text-slate-100 transition-colors duration-300 relative overflow-x-hidden">
+    <div className="workspace-sora-shell min-h-screen bg-[#F6F8FB] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300 relative overflow-x-hidden">
       {/* Global Sora Font Enforcement for WorkspaceShell (preserving font-mono) */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
@@ -76,9 +76,9 @@ const WorkspaceShell = ({
       {customHeader ? (
         customHeader
       ) : (
-        <header className="relative bg-white dark:bg-[#1B202C] border-b border-slate-200/90 dark:border-white/[0.08] shadow-[0_4px_20px_-12px_rgba(15,23,42,0.05)] dark:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.35)] transition-colors duration-300">
+        <header className="relative bg-white dark:bg-gradient-to-b dark:from-[#121216] dark:to-[#0C0C0E] border-b border-slate-200/90 dark:border-white/[0.09] shadow-[0_4px_20px_-12px_rgba(15,23,42,0.05)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_12px_32px_-12px_rgba(0,0,0,0.85)] transition-colors duration-300">
           {/* Specular Top Horizon Line */}
-          <div className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-sky-500/70 to-transparent" />
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-sky-500/45 dark:via-sky-400/35 to-transparent" />
 
           <div
             className={`w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-14 pt-6 ${
@@ -95,7 +95,7 @@ const WorkspaceShell = ({
               {/* Left: Optional Eyebrow Badge + Standard PageHeader */}
               <div className={hasRightContent ? "lg:col-span-5 xl:col-span-5" : "w-full"}>
                 {badge && (
-                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-400/20 text-sky-700 dark:text-sky-300 text-[10px] font-semibold uppercase tracking-widest mb-3">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/20 text-sky-700 dark:text-sky-300/85 text-[10px] font-semibold uppercase tracking-widest mb-3">
                     {BadgeIcon && <BadgeIcon size={11} />}
                     <span>{badge}</span>
                   </div>
@@ -111,7 +111,7 @@ const WorkspaceShell = ({
               {/* Right Option A: Adaptive Interactive Navigation Deck (Desktop & Tablet) */}
               {hasTabs && (
                 <div
-                  className={`hidden sm:grid lg:col-span-7 xl:col-span-7 ${desktopDeckCols} gap-2.5 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-[#151923] border border-slate-200/80 dark:border-white/[0.07]`}
+                  className={`hidden sm:grid lg:col-span-7 xl:col-span-7 ${desktopDeckCols} gap-2.5 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-[#09090B] border border-slate-200/80 dark:border-white/[0.11] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]`}
                 >
                   {tabs.map((tab) => {
                     const isActive = activeTab === tab.id;
@@ -125,18 +125,18 @@ const WorkspaceShell = ({
                         onClick={() => onTabChange?.(tab.id, tab)}
                         className={`p-3.5 rounded-xl text-left transition-all duration-200 flex flex-col justify-between gap-2.5 border ${
                           isLocked
-                            ? "bg-transparent border-transparent text-slate-400 dark:text-slate-600 opacity-60 cursor-not-allowed"
+                            ? "bg-transparent border-transparent text-slate-400 dark:text-zinc-600 opacity-60 cursor-not-allowed"
                             : isActive
-                            ? "bg-white border-sky-300/80 shadow-[0_6px_16px_-6px_rgba(14,165,233,0.16)] dark:bg-[#232A3B] dark:border-sky-400/40 dark:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.45)] cursor-pointer"
-                            : "bg-transparent hover:bg-white/60 border-transparent text-slate-600 dark:hover:bg-white/[0.04] dark:text-slate-300 cursor-pointer"
+                            ? "bg-white border-sky-300/80 shadow-[0_6px_16px_-6px_rgba(14,165,233,0.16)] dark:bg-gradient-to-b dark:from-[#1E1E24] dark:to-[#15151A] dark:border-sky-400/35 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.10),0_8px_20px_-6px_rgba(0,0,0,0.75)] cursor-pointer"
+                            : "bg-transparent hover:bg-white/60 border-transparent text-slate-600 dark:hover:bg-white/[0.04] dark:hover:border-white/[0.08] dark:text-zinc-400 cursor-pointer"
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <div
                             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors border ${
                               isActive && !isLocked
-                                ? "bg-sky-50 text-sky-600 border-sky-200/80 dark:bg-sky-400/15 dark:text-sky-300 dark:border-sky-400/30"
-                                : "bg-white/80 text-slate-500 border-slate-200/70 dark:bg-white/[0.04] dark:text-slate-400 dark:border-white/[0.07]"
+                                ? "bg-sky-50 text-sky-600 border-sky-200/80 dark:bg-sky-400/12 dark:text-sky-300 dark:border-sky-400/25"
+                                : "bg-white/80 text-slate-500 border-slate-200/70 dark:bg-white/[0.04] dark:text-zinc-400 dark:border-white/[0.08]"
                             }`}
                           >
                             {Icon && <Icon size={16} strokeWidth={2.2} />}
@@ -150,8 +150,8 @@ const WorkspaceShell = ({
                           <div
                             className={`text-xs font-semibold tracking-tight truncate transition-colors ${
                               isActive && !isLocked
-                                ? "text-slate-900 dark:text-white"
-                                : "text-slate-600 dark:text-slate-300"
+                                ? "text-slate-900 dark:text-zinc-100"
+                                : "text-slate-600 dark:text-zinc-300"
                             }`}
                           >
                             {tab.name}
@@ -161,7 +161,7 @@ const WorkspaceShell = ({
                               className={`text-[10px] truncate mt-0.5 transition-colors ${
                                 isActive && !isLocked
                                   ? "text-sky-700/80 dark:text-sky-300/80 font-medium"
-                                  : "text-slate-400 dark:text-slate-500"
+                                  : "text-slate-400 dark:text-zinc-500"
                               }`}
                             >
                               {tab.subtitle}

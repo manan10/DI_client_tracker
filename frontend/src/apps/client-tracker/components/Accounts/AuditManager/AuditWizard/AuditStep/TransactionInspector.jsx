@@ -116,10 +116,10 @@ const TransactionInspector = ({
   const weekdayStr = txDate.toLocaleDateString('en-IN', { weekday: 'short' }).toUpperCase();
 
   return (
-    <div className="relative flex-1 flex flex-col justify-between h-full min-w-0 overflow-hidden bg-slate-50 dark:bg-[#131720]">
+    <div className="relative flex-1 flex flex-col justify-between h-full min-w-0 overflow-hidden bg-slate-50 dark:bg-[#09090B]">
       
       {/* 1. TOP PROGRESS & BROWSE QUEUE BAR */}
-      <div className="px-5 py-2.5 border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#161B26] flex items-center justify-between gap-3 shrink-0">
+      <div className="px-5 py-2.5 border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] flex items-center justify-between gap-3 shrink-0">
         
         {/* Counter & Progress Track */}
         <div className="flex items-center gap-3 min-w-0">
@@ -131,7 +131,7 @@ const TransactionInspector = ({
           </div>
 
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-24 sm:w-36 h-2 bg-slate-200 dark:bg-slate-800 rounded-md overflow-hidden">
+            <div className="w-24 sm:w-36 h-2 bg-slate-200 dark:bg-[#09090B] rounded-md overflow-hidden">
               <div 
                 className="h-full bg-sky-500 transition-all duration-300 rounded-md" 
                 style={{ width: `${percent}%` }}
@@ -163,7 +163,7 @@ const TransactionInspector = ({
             className={`cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold uppercase tracking-wider transition-all ${
               isJumpMenuOpen 
                 ? 'bg-sky-600 text-white border-sky-600' 
-                : 'bg-slate-50 dark:bg-[#1C2230] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800'
+                : 'bg-slate-50 dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/[0.09] hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]'
             }`}
           >
             <ListFilter size={12} />
@@ -182,16 +182,16 @@ const TransactionInspector = ({
       {isJumpMenuOpen && (
         <div 
           ref={popoverRef}
-          className="absolute top-12 left-5 right-5 z-50 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800/80 rounded-lg shadow-xl overflow-hidden animate-in fade-in duration-150 p-3 space-y-2.5 max-h-80 flex flex-col"
+          className="absolute top-12 left-5 right-5 z-50 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] overflow-hidden animate-in fade-in duration-150 p-3 space-y-2.5 max-h-80 flex flex-col"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/60 pb-2">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] pb-2">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Search size={12} className="text-sky-500" /> Direct Jump
             </span>
             <button
               type="button"
               onClick={() => setIsJumpMenuOpen(false)}
-              className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-md cursor-pointer"
+              className="p-1 text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded-md cursor-pointer"
             >
               <X size={14} />
             </button>
@@ -205,7 +205,7 @@ const TransactionInspector = ({
               placeholder="SEARCH NARRATION, AMOUNT OR LEDGER..."
               value={jumpSearch}
               onChange={(e) => setJumpSearch(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg pl-8 pr-3 py-1.5 text-xs font-semibold uppercase outline-none focus:border-sky-500 text-slate-900 dark:text-white placeholder:text-slate-400"
+              className="w-full bg-slate-50 dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg pl-8 pr-3 py-1.5 text-xs font-semibold uppercase outline-none focus:border-sky-500 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
           </div>
 
@@ -234,7 +234,7 @@ const TransactionInspector = ({
                         ? 'bg-sky-600 text-white border-sky-600 font-bold' 
                         : isChecked 
                           ? 'bg-emerald-500/10 text-emerald-900 dark:text-emerald-300 border-emerald-500/20 hover:bg-emerald-500/20' 
-                          : 'bg-slate-50 dark:bg-[#1C2230] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:border-slate-300'
+                          : 'bg-slate-50 dark:bg-[#111114] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:bg-white/[0.04]'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -243,7 +243,7 @@ const TransactionInspector = ({
                           ? 'bg-white/20 text-white' 
                           : isChecked 
                             ? 'bg-emerald-500 text-white' 
-                            : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                            : 'bg-slate-200 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300'
                       }`}>
                         {isChecked ? <Check size={10} strokeWidth={3.5} /> : `#${originalIndex + 1}`}
                       </span>
@@ -267,19 +267,19 @@ const TransactionInspector = ({
         {/* ========================================================================= */}
         {/* CONSOLIDATED LEDGER PANEL (SaaS Enterprise Grid Aesthetic)               */}
         {/* ========================================================================= */}
-        <div className={`rounded-lg border bg-white dark:bg-[#161B26] shadow-xs overflow-hidden ${
+        <div className={`rounded-lg border bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] overflow-hidden ${
           isReceipt ? 'border-emerald-500/40' : 'border-rose-500/40'
         }`}>
           
           {/* HEADER ROW: HIGH-PRECISION DATE BADGE + TAGS + CURRENCY HERO */}
-          <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#1C2230]">
+          <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.025]">
             
             {/* Left: Financial Date Block & Voucher Identity */}
             <div className="flex items-center gap-3.5 min-w-0">
               
               {/* Refined Terminal Date Block */}
-              <div className="flex items-stretch rounded-md bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-700/80 shadow-xs overflow-hidden shrink-0">
-                <div className="px-3 py-1.5 bg-slate-900 dark:bg-slate-800 text-white flex flex-col items-center justify-center min-w-10">
+              <div className="flex items-stretch rounded-md bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] shadow-xs overflow-hidden shrink-0">
+                <div className="px-3 py-1.5 bg-slate-900 dark:bg-[#16161A] text-white flex flex-col items-center justify-center min-w-10">
                   <span className="text-base font-bold font-mono leading-none tracking-tight">
                     {dayStr}
                   </span>
@@ -287,11 +287,11 @@ const TransactionInspector = ({
                     {weekdayStr}
                   </span>
                 </div>
-                <div className="px-3 py-1.5 flex flex-col justify-center bg-white dark:bg-[#161B26]">
-                  <span className="text-xs font-bold font-mono uppercase text-slate-800 dark:text-slate-100 leading-none">
+                <div className="px-3 py-1.5 flex flex-col justify-center bg-white dark:bg-[#111114]">
+                  <span className="text-xs font-bold font-mono uppercase text-slate-800 dark:text-zinc-100 leading-none">
                     {monthStr}
                   </span>
-                  <span className="text-[10px] font-mono font-semibold text-slate-400 leading-none mt-0.5">
+                  <span className="text-[10px] font-mono font-semibold text-slate-400 dark:text-zinc-400 leading-none mt-0.5">
                     {yearStr}
                   </span>
                 </div>
@@ -328,15 +328,15 @@ const TransactionInspector = ({
           </div>
 
           {/* FLUSH REVIEW AREA: STATEMENT NARRATION + ATTACHED LEDGER DROPDOWN */}
-          <div className="p-4 sm:p-4.5 space-y-3 bg-white dark:bg-[#161B26]">
+          <div className="p-4 sm:p-4.5 space-y-3 bg-white dark:bg-transparent">
             
             {/* 1. Bank Narration Extract */}
             <div className="space-y-1">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <FileText size={13} className="text-sky-500" /> Source Bank Narration
               </span>
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80">
-                <p className="text-xs sm:text-sm font-mono font-semibold uppercase leading-relaxed text-slate-900 dark:text-slate-100 wrap-break-word">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08]">
+                <p className="text-xs sm:text-sm font-mono font-semibold uppercase leading-relaxed text-slate-900 dark:text-zinc-100 wrap-break-word">
                   <HighlightedNarration narration={activeTx.narration} ledgerName={activeTx.suggestedLedger} />
                 </p>
               </div>
@@ -345,7 +345,7 @@ const TransactionInspector = ({
             {/* 2. Structured Destination Ledger Dropdown Input */}
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 flex items-center gap-1.5">
                   <Landmark size={13} className="text-sky-600 dark:text-sky-400" />
                   Target Tally Ledger
                 </label>
@@ -362,7 +362,7 @@ const TransactionInspector = ({
                 onClick={onOpenLedgerModal}
                 className={`cursor-pointer w-full h-12 px-3.5 rounded-lg border text-left flex items-center justify-between transition-all group shadow-xs ${
                   activeTx.suggestedLedger 
-                    ? 'bg-sky-500/5 dark:bg-sky-500/10 border-sky-500 hover:border-sky-600 hover:bg-sky-500/10' 
+                    ? 'bg-sky-500/5 dark:bg-sky-400/[0.08] border-sky-500 dark:border-sky-400/35 hover:border-sky-600 hover:bg-sky-500/10' 
                     : 'bg-rose-50/60 dark:bg-rose-500/10 border-dashed border-rose-400 hover:border-rose-500'
                 }`}
               >
@@ -377,12 +377,12 @@ const TransactionInspector = ({
                   <div className="flex flex-col min-w-0">
                     <span className={`text-xs sm:text-sm font-bold sora-font uppercase truncate ${
                       activeTx.suggestedLedger 
-                        ? 'text-slate-900 dark:text-white' 
+                        ? 'text-slate-900 dark:text-zinc-100' 
                         : 'text-rose-700 dark:text-rose-300'
                     }`}>
                       {activeTx.suggestedLedger || "Select destination Tally ledger..."}
                     </span>
-                    <span className="text-[9px] font-mono text-slate-400 uppercase">
+                    <span className="text-[9px] font-mono text-slate-400 dark:text-zinc-400 uppercase">
                       {activeTx.suggestedLedger ? "Mapped Voucher Account" : "Press (L) or click to map account"}
                     </span>
                   </div>
@@ -391,8 +391,8 @@ const TransactionInspector = ({
                 {/* Dropdown Chevron Controls */}
                 <div className="flex items-center gap-1.5 shrink-0 text-slate-400 group-hover:text-sky-500 transition-colors">
                   <Edit3 size={13} className="opacity-60 hidden sm:block" />
-                  <div className="w-6 h-6 rounded-md bg-slate-50 dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 flex items-center justify-center">
-                    <ChevronDown size={14} className="text-slate-600 dark:text-slate-300 group-hover:text-sky-500 transition-colors" />
+                  <div className="w-6 h-6 rounded-md bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] flex items-center justify-center">
+                    <ChevronDown size={14} className="text-slate-600 dark:text-zinc-300 group-hover:text-sky-500 transition-colors" />
                   </div>
                 </div>
               </button>
@@ -417,7 +417,7 @@ const TransactionInspector = ({
                 className={`cursor-pointer px-3 py-1.5 rounded-md border text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
                   activeTx.isSales 
                     ? 'bg-sky-600 border-sky-600 text-white font-bold shadow-xs' 
-                    : 'bg-white dark:bg-[#161B26] border-slate-200 dark:border-slate-800/80 text-slate-600 dark:text-slate-300 hover:border-slate-300'
+                    : 'bg-white dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 hover:border-slate-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]'
                 }`}
               >
                 <Tag size={12} className={activeTx.isSales ? 'text-white' : 'opacity-40'} />
@@ -430,7 +430,7 @@ const TransactionInspector = ({
                 className={`cursor-pointer px-3 py-1.5 rounded-md border text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
                   activeTx.isCommission 
                     ? 'bg-sky-600 border-sky-600 text-white font-bold shadow-xs' 
-                    : 'bg-white dark:bg-[#161B26] border-slate-200 dark:border-slate-800/80 text-slate-600 dark:text-slate-300 hover:border-slate-300'
+                    : 'bg-white dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 hover:border-slate-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]'
                 }`}
               >
                 <FileText size={12} className={activeTx.isCommission ? 'text-white' : 'opacity-40'} />
@@ -443,7 +443,7 @@ const TransactionInspector = ({
                 className={`cursor-pointer px-3 py-1.5 rounded-md border text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
                   activeTx.isMarkedForManualEntry 
                     ? 'bg-amber-600 border-amber-600 text-white font-bold shadow-xs' 
-                    : 'bg-white dark:bg-[#161B26] border-slate-200 dark:border-slate-800/80 text-slate-600 dark:text-slate-300 hover:border-slate-300'
+                    : 'bg-white dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-600 dark:text-zinc-300 hover:border-slate-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]'
                 }`}
               >
                 <ShieldAlert size={12} className={activeTx.isMarkedForManualEntry ? 'text-white' : 'opacity-40'} />
@@ -457,7 +457,7 @@ const TransactionInspector = ({
                 value={activeTx.customNarration || ""}
                 onChange={(e) => onCustomNarrationChange(e.target.value)}
                 placeholder="Add voucher remark / internal note..."
-                className="w-full bg-white dark:bg-[#1C2230] border border-slate-200 dark:border-slate-700/80 rounded-lg px-3 py-1.5 text-xs font-semibold uppercase outline-none focus:border-sky-500 text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:normal-case shadow-2xs"
+                className="w-full bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] rounded-lg px-3 py-1.5 text-xs font-semibold uppercase outline-none focus:border-sky-500 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 placeholder:normal-case shadow-2xs"
               />
             </div>
           </div>
@@ -466,12 +466,12 @@ const TransactionInspector = ({
       </div>
 
       {/* 4. PINNED BOTTOM ACTION FOOTER */}
-      <footer className="px-5 py-2.5 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#161B26] flex items-center justify-between gap-3 shrink-0">
+      <footer className="px-5 py-2.5 border-t border-slate-200 dark:border-white/[0.08] bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] flex items-center justify-between gap-3 shrink-0">
         <button
           type="button"
           onClick={onPrev}
           disabled={currentIndex === 0}
-          className="cursor-pointer px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1C2230] text-slate-700 dark:text-slate-300 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-all shadow-2xs"
+          className="cursor-pointer px-3.5 py-2 rounded-md border border-slate-200 dark:border-white/[0.09] bg-slate-50 dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-700 dark:text-zinc-300 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] disabled:opacity-30 transition-all shadow-2xs"
         >
           <ChevronLeft size={14} strokeWidth={2.5} />
           <span>Prev</span>
@@ -499,7 +499,7 @@ const TransactionInspector = ({
           type="button"
           onClick={onNext}
           disabled={currentIndex === totalItems - 1}
-          className="cursor-pointer px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1C2230] text-slate-700 dark:text-slate-300 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-all shadow-2xs"
+          className="cursor-pointer px-3.5 py-2 rounded-md border border-slate-200 dark:border-white/[0.09] bg-slate-50 dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-700 dark:text-zinc-300 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] disabled:opacity-30 transition-all shadow-2xs"
         >
           <span>Skip</span>
           <ChevronRight size={14} strokeWidth={2.5} />

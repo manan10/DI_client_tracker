@@ -229,12 +229,12 @@ const Insurance = () => {
 
       {/* 3. MAIN LEDGER VIEW */}
       {loading ? (
-        <div className="py-16 flex flex-col items-center justify-center gap-2.5 bg-white dark:bg-[#161B26] rounded-lg border border-slate-200 dark:border-slate-800/80">
+        <div className="py-16 flex flex-col items-center justify-center gap-2.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
           <Loader2
             size={22}
             className="text-sky-600 dark:text-sky-400 animate-spin"
           />
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
             Loading policies...
           </span>
         </div>

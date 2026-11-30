@@ -449,12 +449,12 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
         ]}
       />
 
-      <div className="bg-white dark:bg-[#1B2230] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3.5 sm:p-5 shadow-2xs xl:bg-transparent xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
         <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
           {/* 1. HERO SUMMARY STAGE */}
           <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 {t.resultHeader}
               </h3>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
@@ -484,40 +484,40 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
             />
 
             {/* Editorial Hairline 2-Regime Strip */}
-            <div className="grid grid-cols-2 divide-x divide-slate-200 dark:divide-slate-700 border-y border-slate-200 dark:border-slate-700 py-2.5 tabular-nums">
+            <div className="grid grid-cols-2 divide-x divide-slate-200 dark:divide-white/[0.06] border-y border-slate-200 dark:border-white/[0.08] py-2.5 tabular-nums">
               <div className="pr-3 min-w-0">
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300 truncate">{t.newRegimeTitle}</span>
-                  {result.winner === "New Regime" && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300">BEST</span>}
+                  {result.winner === "New Regime" && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-400/[0.12] text-sky-700 dark:text-sky-300">BEST</span>}
                 </div>
-                <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5">{formatINR(result.newTotalTax)}</div>
-                <div className="text-[10px] text-slate-500 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.newTaxable)}</div>
+                <div className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100 mt-0.5">{formatINR(result.newTotalTax)}</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.newTaxable)}</div>
               </div>
               <div className="pl-3 min-w-0">
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 truncate">{t.oldRegimeTitle}</span>
                   {result.winner === "Old Regime" && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">BEST</span>}
                 </div>
-                <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5">{formatINR(result.oldTotalTax)}</div>
-                <div className="text-[10px] text-slate-500 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.oldTaxable)}</div>
+                <div className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100 mt-0.5">{formatINR(result.oldTotalTax)}</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.oldTaxable)}</div>
               </div>
             </div>
           </div>
 
           {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-slate-700/80 space-y-2.5">
-            <div className="grid grid-cols-2 gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-700">
+          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+            <div className="grid grid-cols-2 gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
               <div>
-                <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">{t.taxpayerTypeLabel}</label>
+                <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">{t.taxpayerTypeLabel}</label>
                 <CustomDropdown value={taxpayerType} options={TAXPAYER_OPTIONS} onChange={setTaxpayerType} />
               </div>
               <div>
-                <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">{t.ageGroupLabel}</label>
+                <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">{t.ageGroupLabel}</label>
                 <CustomDropdown value={ageGroup} options={AGE_OPTIONS} onChange={setAgeGroup} />
               </div>
             </div>
 
-            <div className="divide-y divide-slate-200/80 dark:divide-slate-700/70">
+            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
               <TactileSliderInput
                 compact
                 label={t.incomeLabel}
@@ -617,7 +617,7 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
           </aside>
 
           {/* 3. CHART, LEDGER & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-slate-700/70 xl:pt-0 xl:border-t-0">
+          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <ScheduleViewerCard
               chartTitle={t.chartTitle}
               tableTitle={t.viewTable}
@@ -643,50 +643,50 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
               )}
               renderTable={() => (
                 <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-500/15 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
                     {t.tableInsightBanner(result.winner, result.netSavings)}
                   </div>
                   <table className="w-full text-left border-collapse text-[11px] sm:text-xs tabular-nums">
-                    <thead className="bg-slate-100 dark:bg-[#131C31] border-b border-slate-300 dark:border-white/15 font-extrabold text-slate-800 dark:text-slate-200">
+                    <thead className="bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
                       <tr>
                         <th className="py-2 px-3">{t.colMetric}</th>
                         <th className="py-2 px-3 text-right text-sky-700 dark:text-sky-300 whitespace-nowrap">{t.colNew}</th>
                         <th className="py-2 px-3 text-right text-indigo-700 dark:text-indigo-300 whitespace-nowrap">{t.colOld}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/10">
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowGross}</td>
-                        <td className="py-2 px-3 text-right font-semibold">{formatINR(result.gross)}</td>
-                        <td className="py-2 px-3 text-right font-semibold">{formatINR(result.gross)}</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowStdDed}</td>
-                        <td className="py-2 px-3 text-right text-sky-600">-{formatINR(result.newStdDed)}</td>
-                        <td className="py-2 px-3 text-right text-indigo-600">-{formatINR(result.oldStdDed)}</td>
+                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowGross}</td>
+                        <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.gross)}</td>
+                        <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.gross)}</td>
                       </tr>
                       <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowChapter6}</td>
-                        <td className="py-2 px-3 text-right text-slate-400">₹0 (N/A)</td>
-                        <td className="py-2 px-3 text-right text-indigo-600">-{formatINR(result.totalOldDeductions)}</td>
-                      </tr>
-                      <tr className="bg-slate-50 dark:bg-white/[0.03] font-bold">
-                        <td className="py-2 px-3 text-slate-900 dark:text-white">{t.rowTaxable}</td>
-                        <td className="py-2 px-3 text-right">{formatINR(result.newTaxable)}</td>
-                        <td className="py-2 px-3 text-right">{formatINR(result.oldTaxable)}</td>
+                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowStdDed}</td>
+                        <td className="py-2 px-3 text-right text-sky-600 dark:text-sky-400">-{formatINR(result.newStdDed)}</td>
+                        <td className="py-2 px-3 text-right text-indigo-600 dark:text-indigo-400">-{formatINR(result.oldStdDed)}</td>
                       </tr>
                       <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowBaseTax}</td>
-                        <td className="py-2 px-3 text-right">{formatINR(result.newBaseTax)}</td>
-                        <td className="py-2 px-3 text-right">{formatINR(result.oldBaseTax)}</td>
+                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowChapter6}</td>
+                        <td className="py-2 px-3 text-right text-slate-400 dark:text-zinc-500">₹0 (N/A)</td>
+                        <td className="py-2 px-3 text-right text-indigo-600 dark:text-indigo-400">-{formatINR(result.totalOldDeductions)}</td>
+                      </tr>
+                      <tr className="bg-slate-50 dark:bg-white/[0.025] font-bold">
+                        <td className="py-2 px-3 text-slate-900 dark:text-zinc-100">{t.rowTaxable}</td>
+                        <td className="py-2 px-3 text-right dark:text-zinc-100">{formatINR(result.newTaxable)}</td>
+                        <td className="py-2 px-3 text-right dark:text-zinc-100">{formatINR(result.oldTaxable)}</td>
                       </tr>
                       <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">{t.rowCess}</td>
-                        <td className="py-2 px-3 text-right">{formatINR(result.newCess)}</td>
-                        <td className="py-2 px-3 text-right">{formatINR(result.oldCess)}</td>
+                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowBaseTax}</td>
+                        <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.newBaseTax)}</td>
+                        <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.oldBaseTax)}</td>
                       </tr>
-                      <tr className="bg-sky-50/70 dark:bg-sky-500/15 font-extrabold">
-                        <td className="py-2.5 px-3 text-slate-900 dark:text-white">{t.rowFinalTax}</td>
+                      <tr>
+                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowCess}</td>
+                        <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.newCess)}</td>
+                        <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.oldCess)}</td>
+                      </tr>
+                      <tr className="bg-sky-50/70 dark:bg-sky-400/[0.08] font-extrabold">
+                        <td className="py-2.5 px-3 text-slate-900 dark:text-zinc-100">{t.rowFinalTax}</td>
                         <td className="py-2.5 px-3 text-right text-sky-700 dark:text-sky-300">{formatINR(result.newTotalTax)}</td>
                         <td className="py-2.5 px-3 text-right text-indigo-700 dark:text-indigo-300">{formatINR(result.oldTotalTax)}</td>
                       </tr>

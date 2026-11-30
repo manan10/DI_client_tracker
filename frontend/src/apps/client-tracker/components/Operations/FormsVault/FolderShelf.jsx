@@ -14,11 +14,11 @@ const FolderShelf = ({
       <div className="flex items-center justify-between px-0.5">
         <div className="flex items-center gap-2">
           <FolderOpen size={15} className="text-sky-600 dark:text-sky-400" />
-          <span className="sora-font text-xs font-bold text-slate-700 dark:text-slate-200">
+          <span className="sora-font text-xs font-bold text-slate-700 dark:text-zinc-200">
             Folders Shelf
           </span>
         </div>
-        <span className="text-xs font-mono text-slate-400 dark:text-slate-500">
+        <span className="text-xs font-mono text-slate-400 dark:text-zinc-500">
           {sectionFolders.length} {sectionFolders.length === 1 ? "Folder" : "Folders"}
         </span>
       </div>
@@ -34,8 +34,8 @@ const FolderShelf = ({
               onClick={() => onSelectFolder(f.id)}
               className={`group relative rounded-lg p-3.5 transition-colors cursor-pointer flex flex-col justify-between min-h-26 border ${
                 isSelected
-                  ? "bg-sky-50/80 dark:bg-sky-500/10 border-sky-300 dark:border-sky-500/40"
-                  : "bg-white dark:bg-[#161B26] border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700"
+                  ? "bg-sky-50/80 dark:bg-sky-400/[0.08] border-sky-300 dark:border-sky-400/35"
+                  : "bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] hover:border-slate-300 dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22]"
               }`}
             >
               <div className="flex items-start justify-between">
@@ -43,7 +43,7 @@ const FolderShelf = ({
                   className={`w-9 h-8 rounded-md flex items-center justify-center border transition-colors ${
                     isSelected
                       ? "bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-400"
-                      : "bg-slate-50 dark:bg-[#1C2230] text-sky-600 dark:text-sky-400 border-slate-200/70 dark:border-slate-700/70"
+                      : "bg-slate-50 dark:bg-[#16161A] text-sky-600 dark:text-sky-400 border-slate-200/70 dark:border-white/[0.09]"
                   }`}
                 >
                   {isSelected ? (
@@ -60,7 +60,7 @@ const FolderShelf = ({
                     onDeleteFolder(f);
                   }}
                   title="Delete folder"
-                  className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-all cursor-pointer"
+                  className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-slate-400 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-all cursor-pointer"
                 >
                   <Trash2 size={13} />
                 </button>
@@ -70,13 +70,13 @@ const FolderShelf = ({
                 <h4
                   className={`sora-font text-xs leading-tight line-clamp-1 ${
                     isSelected
-                      ? "text-slate-900 dark:text-white font-bold"
-                      : "text-slate-700 dark:text-slate-200 font-semibold"
+                      ? "text-slate-900 dark:text-zinc-100 font-bold"
+                      : "text-slate-700 dark:text-zinc-200 font-semibold"
                   }`}
                 >
                   {f.name}
                 </h4>
-                <p className="text-[11px] font-mono text-slate-400 dark:text-slate-500 mt-1">
+                <p className="text-[11px] font-mono text-slate-400 dark:text-zinc-500 mt-1">
                   {docCount} {docCount === 1 ? "doc" : "docs"}
                 </p>
               </div>
@@ -88,7 +88,7 @@ const FolderShelf = ({
         <button
           type="button"
           onClick={onOpenNewFolderModal}
-          className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 hover:border-sky-500 dark:hover:border-sky-400 p-4 flex flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 transition-colors cursor-pointer min-h-26 bg-slate-50/50 dark:bg-[#161B26]/60"
+          className="rounded-lg border border-dashed border-slate-200 dark:border-white/[0.08] hover:border-sky-500 dark:hover:border-sky-400/50 p-4 flex flex-col items-center justify-center text-center text-slate-500 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-300 transition-colors cursor-pointer min-h-26 bg-slate-50/50 dark:bg-white/[0.025]"
         >
           <FolderPlus size={20} className="mb-1.5 opacity-80" />
           <span className="text-xs font-semibold">New Folder</span>

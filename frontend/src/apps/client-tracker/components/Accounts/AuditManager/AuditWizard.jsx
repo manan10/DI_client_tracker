@@ -500,27 +500,27 @@ const AuditWizard = ({
       />
 
       <div className="fixed inset-0 z-50 flex animate-in fade-in duration-200 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs">
-        <div className="w-full h-full flex flex-col overflow-hidden text-left bg-[#F6F8FB] dark:bg-[#131720] min-w-0">
+        <div className="w-full h-full flex flex-col overflow-hidden text-left bg-[#F6F8FB] dark:bg-[#09090B] min-w-0">
           {/* TOP WIZARD HEADER */}
-          <header className="px-4 lg:px-8 py-3.5 bg-white dark:bg-[#161B26] border-b border-slate-200 dark:border-slate-800 flex flex-col gap-3 shrink-0 z-30">
+          <header className="px-4 lg:px-8 py-3.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-b border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] flex flex-col gap-3 shrink-0 z-30">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/35 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                   <Layers size={18} strokeWidth={2.2} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="sora-font text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                    <h2 className="sora-font text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight truncate">
                       Tally Batch{" "}
                       <span className="font-normal text-sky-600 dark:text-sky-300">
                         Wizard
                       </span>
                     </h2>
-                    <span className="hidden sm:inline-flex px-2 py-0.5 rounded bg-slate-100 dark:bg-[#1C2230] text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    <span className="hidden sm:inline-flex px-2 py-0.5 rounded bg-slate-100 dark:bg-[#16161A] text-[10px] font-mono font-semibold text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.09]">
                       Step {step} of 6
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 truncate">
                     {steps[step - 1]?.label} • {steps[step - 1]?.subtitle}
                   </p>
                 </div>
@@ -529,7 +529,7 @@ const AuditWizard = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer"
+                className="p-2 text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] rounded-md transition-colors border border-slate-200 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shrink-0 cursor-pointer"
                 title="Close Wizard"
               >
                 <X size={16} strokeWidth={2.2} />
@@ -537,7 +537,7 @@ const AuditWizard = ({
             </div>
 
             {/* DESKTOP 6-STEP PROGRESS TRACK */}
-            <div className="hidden lg:grid grid-cols-6 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="hidden lg:grid grid-cols-6 gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
               {steps.map((s) => {
                 const isActive = step === s.id;
                 const isDone = step > s.id;
@@ -547,10 +547,10 @@ const AuditWizard = ({
                     key={s.id}
                     className={`flex items-center gap-2.5 p-2 rounded-md transition-colors ${
                       isActive
-                        ? "bg-sky-50/80 dark:bg-sky-500/10 border border-sky-300/80 dark:border-sky-500/30 text-sky-800 dark:text-sky-300"
+                        ? "bg-sky-50/80 dark:bg-sky-400/[0.08] border border-sky-300/80 dark:border-sky-400/35 text-sky-800 dark:text-sky-300"
                         : isDone
-                          ? "bg-slate-50 dark:bg-[#1C2230]/60 text-slate-700 dark:text-slate-300 border border-transparent"
-                          : "opacity-45 text-slate-400 border border-transparent"
+                          ? "bg-slate-50 dark:bg-[#111114] text-slate-700 dark:text-zinc-300 border border-transparent dark:border-white/[0.06]"
+                          : "opacity-45 text-slate-400 dark:text-zinc-500 border border-transparent"
                     }`}
                   >
                     <div
@@ -558,8 +558,8 @@ const AuditWizard = ({
                         isActive
                           ? "bg-sky-600 text-white"
                           : isDone
-                            ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
-                            : "bg-slate-200 dark:bg-slate-800 text-slate-500"
+                            ? "bg-slate-800 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                            : "bg-slate-200 dark:bg-[#16161A] text-slate-500 dark:text-zinc-400"
                       }`}
                     >
                       {isDone ? <Check size={11} strokeWidth={3} /> : s.id}
@@ -588,10 +588,10 @@ const AuditWizard = ({
                     key={s.id}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md shrink-0 text-[11px] font-semibold border ${
                       isActive
-                        ? "bg-sky-50 dark:bg-sky-500/10 border-sky-300 dark:border-sky-500/30 text-sky-700 dark:text-sky-300"
+                        ? "bg-sky-50 dark:bg-sky-400/[0.08] border-sky-300 dark:border-sky-400/35 text-sky-700 dark:text-sky-300"
                         : isDone
-                          ? "bg-slate-100 dark:bg-[#1C2230] border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
-                          : "border-transparent text-slate-400 opacity-60"
+                          ? "bg-slate-100 dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] text-slate-800 dark:text-zinc-200"
+                          : "border-transparent text-slate-400 dark:text-zinc-500 opacity-60"
                     }`}
                   >
                     <span
@@ -599,8 +599,8 @@ const AuditWizard = ({
                         isActive
                           ? "bg-sky-600 text-white"
                           : isDone
-                            ? "bg-slate-700 text-white"
-                            : "bg-slate-200 dark:bg-slate-800"
+                            ? "bg-slate-700 dark:bg-zinc-100 text-white dark:text-zinc-950"
+                            : "bg-slate-200 dark:bg-[#16161A]"
                       }`}
                     >
                       {isDone ? <Check size={9} strokeWidth={3} /> : s.id}
@@ -664,13 +664,13 @@ const AuditWizard = ({
           </main>
 
           {/* BOTTOM ACTION BAR */}
-          <footer className="px-4 lg:px-8 py-3.5 bg-white dark:bg-[#161B26] border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3 shrink-0 z-30">
+          <footer className="px-4 lg:px-8 py-3.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t border-slate-200 dark:border-white/[0.11] flex flex-col sm:flex-row justify-between items-center gap-3 shrink-0 z-30">
             <div className="flex items-center gap-3 w-full sm:w-auto min-w-0">
               <div
                 className={`px-2.5 py-1 rounded-md flex items-center gap-1.5 border text-[11px] font-mono font-semibold uppercase shrink-0 ${
                   isTallyOnline
-                    ? "bg-sky-50 dark:bg-sky-500/10 border-sky-200/80 dark:border-sky-500/25 text-sky-700 dark:text-sky-300"
-                    : "bg-slate-100 dark:bg-[#1C2230] border-slate-200 dark:border-slate-700 text-slate-500"
+                    ? "bg-sky-50 dark:bg-sky-400/[0.08] border-sky-200/80 dark:border-sky-400/35 text-sky-700 dark:text-sky-300"
+                    : "bg-slate-100 dark:bg-[#16161A] border-slate-200 dark:border-white/[0.09] text-slate-500 dark:text-zinc-400"
                 }`}
               >
                 <span
@@ -683,13 +683,13 @@ const AuditWizard = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 min-w-0 border-l border-slate-200 dark:border-slate-800 pl-3">
+              <div className="flex items-center gap-2 min-w-0 border-l border-slate-200 dark:border-white/[0.08] pl-3">
                 <Building2 size={13} className="text-slate-400 shrink-0" />
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 truncate">
                   {selection.tallyCompany || "No Company Selected"}
                 </span>
                 {selection.month && (
-                  <span className="hidden md:inline text-[11px] font-mono text-slate-400 shrink-0">
+                  <span className="hidden md:inline text-[11px] font-mono text-slate-400 dark:text-zinc-500 shrink-0">
                     ({selection.month}/{selection.year})
                   </span>
                 )}
@@ -702,7 +702,7 @@ const AuditWizard = ({
                   type="button"
                   onClick={() => setStep(step - 1)}
                   disabled={isProcessing}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-[#1C2230] hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-zinc-300 bg-slate-100 dark:bg-[#16161A] hover:bg-slate-200/70 dark:hover:bg-[#1D1D23] border border-slate-200 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <ArrowLeft size={13} className="inline mr-1" /> Back
                 </button>
@@ -714,7 +714,7 @@ const AuditWizard = ({
                 onClick={footerConfig.action}
                 className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-semibold text-xs tracking-wide transition-all cursor-pointer active:scale-98 select-none ${
                   footerConfig.disabled
-                    ? "opacity-50 cursor-not-allowed bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500 border border-slate-200 dark:border-slate-700"
+                    ? "opacity-50 cursor-not-allowed bg-slate-100 text-slate-400 dark:bg-[#16161A] dark:text-zinc-500 border border-slate-200 dark:border-white/[0.09]"
                     : "bg-sky-600 text-white hover:bg-sky-500"
                 }`}
               >
