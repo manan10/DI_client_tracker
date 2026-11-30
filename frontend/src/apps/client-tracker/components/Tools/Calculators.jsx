@@ -2,8 +2,7 @@ import React, { useState, useCallback, useEffect, useMemo } from "react";
 import {
   TrendingUp,
   Wallet,
-  Target,
-  Repeat,
+  Scale,
   ArrowDownCircle,
   Layers,
   Compass,
@@ -27,25 +26,24 @@ import CalculatorExportHeader from "./calculators/CalculatorExportHeader";
 
 import SipCalculator from "./calculators/SipCalculator";
 import LumpsumCalculator from "./calculators/LumpsumCalculator";
-import TargetCorpusCalculator from "./calculators/TargetCorpusCalculator";
-import SipSwpCalculator from "./calculators/SipSwpCalculator";
-import StpCalculator from "./calculators/StpCalculator";
-import SwpCalculator from "./calculators/SwpCalculator";
-import StepUpStpCalculator from "./calculators/StepUpStpCalculator";
-import CapitalGainsCalculator from "./calculators/CapitalGainsCalculator";
+import CapitalDeploymentCalculator from "./calculators/CapitalDeploymentCalculator";
 import GoalPlannerCalculator from "./calculators/GoalPlannerCalculator";
+import SipSwpCalculator from "./calculators/SipSwpCalculator";
+import SwpCalculator from "./calculators/SwpCalculator";
 import EmergencyFundCalculator from "./calculators/EmergencyFundCalculator";
+import EmiCalculator from "./calculators/EmiCalculator";
 import DelayCostCalculator from "./calculators/DelayCostCalculator";
 import InsuranceCalculator from "./calculators/InsuranceCalculator";
-import EmiCalculator from "./calculators/EmiCalculator";
+import CapitalGainsCalculator from "./calculators/CapitalGainsCalculator";
 import TaxEstimatorCalculator from "./calculators/TaxEstimatorCalculator";
 
 const CALCULATOR_CATALOG = [
+  // 1. WEALTH CREATION (4)
   {
     id: "sip",
     category: "wealth",
-    name: "SIP & Step-Up",
-    shortDesc: "Monthly wealth & step-up",
+    name: "SIP Calculator",
+    shortDesc: "Monthly SIP & Step-Up SIP",
     subtitle: "Project long-term wealth creation through disciplined monthly SIPs and yearly step-ups.",
     icon: TrendingUp,
     component: SipCalculator,
@@ -56,7 +54,7 @@ const CALCULATOR_CATALOG = [
   {
     id: "lumpsum",
     category: "wealth",
-    name: "Lumpsum",
+    name: "Lumpsum Calculator",
     shortDesc: "One-time MF vs FD",
     subtitle: "Compare one-time mutual fund compounding against post-tax bank fixed deposits.",
     icon: Wallet,
@@ -66,35 +64,40 @@ const CALCULATOR_CATALOG = [
     hoverBorder: "hover:border-cyan-400 dark:hover:border-cyan-400/60",
   },
   {
-    id: "target-corpus",
+    id: "capital-deployment",
     category: "wealth",
-    name: "Target Corpus",
-    shortDesc: "Reverse SIP for goals",
-    subtitle: "Reverse-calculate the exact monthly SIP needed to achieve any ₹50L–₹10 Cr+ wealth goal.",
-    icon: Target,
-    component: TargetCorpusCalculator,
+    name: "Capital Deployment",
+    shortDesc: "Lumpsum vs STP vs SIP",
+    subtitle:
+      "Compare deploying idle cash today via Day-1 Lumpsum, Liquid-to-Equity STP, or Bank-Account SIP.",
+    icon: Scale,
+    component: CapitalDeploymentCalculator,
     badgeClass:
-      "bg-rose-50 text-rose-600 border border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/30 group-hover:bg-rose-600 group-hover:text-white group-hover:border-rose-600",
-    hoverBorder: "hover:border-rose-400 dark:hover:border-rose-400/60",
+      "bg-emerald-50 text-emerald-600 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/30 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600",
+    hoverBorder: "hover:border-emerald-400 dark:hover:border-emerald-400/60",
   },
   {
-    id: "capital-gains",
+    id: "goals",
     category: "wealth",
-    name: "Capital Gains",
-    shortDesc: "LTCG / STCG & harvesting",
-    subtitle: "Calculate mutual fund LTCG / STCG tax liability and check ₹1.25L tax-free profit harvesting.",
-    icon: Coins,
-    component: CapitalGainsCalculator,
+    name: "Life Goals & Target",
+    shortDesc: "Target corpus, education, home",
+    subtitle:
+      "Reverse-calculate the exact monthly SIP for round target corpuses or inflation-adjusted life goals.",
+    icon: Compass,
+    component: GoalPlannerCalculator,
     badgeClass:
-      "bg-amber-50 text-amber-600 border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/30 group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600",
-    hoverBorder: "hover:border-amber-400 dark:hover:border-amber-400/60",
+      "bg-violet-50 text-violet-600 border border-violet-200/80 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-400/30 group-hover:bg-violet-600 group-hover:text-white group-hover:border-violet-600",
+    hoverBorder: "hover:border-violet-400 dark:hover:border-violet-400/60",
   },
+
+  // 2. RETIREMENT & CASHFLOW (4)
   {
     id: "sip-swp",
     category: "cashflow",
-    name: "SIP + SWP",
-    shortDesc: "Build & withdraw plan",
-    subtitle: "Model a complete 2-phase journey: build a corpus via SIP, then draw monthly income via SWP.",
+    name: "Retirement (Build + SWP)",
+    shortDesc: "SIP / Lumpsum → Monthly SWP",
+    subtitle:
+      "Model a complete 2-phase retirement journey: build corpus via SIP & Lumpsum, then draw monthly pension via SWP.",
     icon: Layers,
     component: SipSwpCalculator,
     badgeClass:
@@ -102,35 +105,11 @@ const CALCULATOR_CATALOG = [
     hoverBorder: "hover:border-purple-400 dark:hover:border-purple-400/60",
   },
   {
-    id: "stp",
-    category: "cashflow",
-    name: "STP Planner",
-    shortDesc: "Liquid to equity transfer",
-    subtitle: "Model systematic transfers from liquid/debt funds into equity over time.",
-    icon: Repeat,
-    component: StpCalculator,
-    badgeClass:
-      "bg-indigo-50 text-indigo-600 border border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-400/30 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600",
-    hoverBorder: "hover:border-indigo-400 dark:hover:border-indigo-400/60",
-  },
-  {
-    id: "stepup-stp",
-    category: "cashflow",
-    name: "Step-Up STP",
-    shortDesc: "Escalating vs fixed STP",
-    subtitle: "Compare regular fixed STP against annual step-up STP for aggressive equity accumulation.",
-    icon: Repeat,
-    component: StepUpStpCalculator,
-    badgeClass:
-      "bg-blue-50 text-blue-600 border border-blue-200/80 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-400/30 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600",
-    hoverBorder: "hover:border-blue-400 dark:hover:border-blue-400/60",
-  },
-  {
     id: "swp",
     category: "cashflow",
     name: "SWP Cashflow",
-    shortDesc: "Monthly pension income",
-    subtitle: "Plan regular monthly retirement cashflows and check corpus longevity.",
+    shortDesc: "Immediate monthly pension",
+    subtitle: "Plan regular monthly retirement cashflows from an existing lumpsum and check corpus longevity.",
     icon: ArrowDownCircle,
     component: SwpCalculator,
     badgeClass:
@@ -150,20 +129,22 @@ const CALCULATOR_CATALOG = [
     hoverBorder: "hover:border-red-400 dark:hover:border-red-400/60",
   },
   {
-    id: "goals",
-    category: "goals",
-    name: "Life Goals",
-    shortDesc: "Education, home & more",
-    subtitle: "Plan inflation-adjusted funds for Retirement, Education, Marriage, Home, Car, or Vacation.",
-    icon: Compass,
-    component: GoalPlannerCalculator,
+    id: "emi",
+    category: "cashflow",
+    name: "Loan EMI",
+    shortDesc: "EMI & SIP interest offset",
+    subtitle: "Calculate monthly loan EMIs and see how a parallel SIP recovers your interest.",
+    icon: CreditCard,
+    component: EmiCalculator,
     badgeClass:
-      "bg-violet-50 text-violet-600 border border-violet-200/80 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-400/30 group-hover:bg-violet-600 group-hover:text-white group-hover:border-violet-600",
-    hoverBorder: "hover:border-violet-400 dark:hover:border-violet-400/60",
+      "bg-fuchsia-50 text-fuchsia-600 border border-fuchsia-200/80 dark:bg-fuchsia-500/15 dark:text-fuchsia-300 dark:border-fuchsia-400/30 group-hover:bg-fuchsia-600 group-hover:text-white group-hover:border-fuchsia-600",
+    hoverBorder: "hover:border-fuchsia-400 dark:hover:border-fuchsia-400/60",
   },
+
+  // 3. ADVISORY, RISK & TAX (4)
   {
     id: "delay",
-    category: "goals",
+    category: "advisory",
     name: "Cost of Delay",
     shortDesc: "Impact of starting late",
     subtitle: "See the exact wealth impact of postponing your investment start date.",
@@ -175,7 +156,7 @@ const CALCULATOR_CATALOG = [
   },
   {
     id: "insurance",
-    category: "goals",
+    category: "advisory",
     name: "Life Insurance",
     shortDesc: "Term cover (HLV)",
     subtitle: "Determine adequate term insurance cover based on income, loans, and goals.",
@@ -186,20 +167,20 @@ const CALCULATOR_CATALOG = [
     hoverBorder: "hover:border-sky-400 dark:hover:border-sky-400/60",
   },
   {
-    id: "emi",
-    category: "goals",
-    name: "Loan EMI",
-    shortDesc: "EMI & SIP interest offset",
-    subtitle: "Calculate monthly loan EMIs and see how a parallel SIP recovers your interest.",
-    icon: CreditCard,
-    component: EmiCalculator,
+    id: "capital-gains",
+    category: "advisory",
+    name: "MF Capital Gains",
+    shortDesc: "LTCG / STCG & harvesting",
+    subtitle: "Calculate mutual fund LTCG / STCG tax liability and check ₹1.25L tax-free profit harvesting.",
+    icon: Coins,
+    component: CapitalGainsCalculator,
     badgeClass:
-      "bg-fuchsia-50 text-fuchsia-600 border border-fuchsia-200/80 dark:bg-fuchsia-500/15 dark:text-fuchsia-300 dark:border-fuchsia-400/30 group-hover:bg-fuchsia-600 group-hover:text-white group-hover:border-fuchsia-600",
-    hoverBorder: "hover:border-fuchsia-400 dark:hover:border-fuchsia-400/60",
+      "bg-amber-50 text-amber-600 border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/30 group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600",
+    hoverBorder: "hover:border-amber-400 dark:hover:border-amber-400/60",
   },
   {
     id: "tax",
-    category: "goals",
+    category: "advisory",
     name: "Tax Estimator",
     shortDesc: "FY 26–27 New vs Old",
     subtitle: "Quick side-by-side comparison of New vs. Old Income Tax Regimes.",
@@ -221,15 +202,15 @@ const SIDEBAR_GROUPS = [
   },
   {
     id: "cashflow",
-    label: "STP & SWP Cashflow",
-    icon: Repeat,
+    label: "Retirement & Cashflow",
+    icon: Layers,
     badgeBg:
       "bg-indigo-100/90 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-300/80 dark:border-indigo-400/35",
   },
   {
-    id: "goals",
-    label: "Goals, Risk & Tax",
-    icon: Compass,
+    id: "advisory",
+    label: "Advisory, Risk & Tax",
+    icon: Shield,
     badgeBg:
       "bg-amber-100/90 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300/80 dark:border-amber-400/35",
   },
@@ -398,7 +379,7 @@ const Calculators = () => {
         kicker="Client Planning & Modeling"
         title="Financial"
         accent="Calculators"
-        description="Run SIP, SWP, STP, goal planning, loan EMI, and tax projections with instant WhatsApp, PNG, and PDF exports."
+        description="Run SIP, Lumpsum, Capital Deployment, Retirement SWP, goal planning, loan EMI, and tax projections with instant WhatsApp, PNG, and PDF exports."
         actions={
           mobileHubView ? (
             <div className="relative w-full sm:w-72 lg:hidden">

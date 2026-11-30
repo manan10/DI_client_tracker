@@ -19,7 +19,7 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from "recharts";
-import { calculateSipSwp, formatINR, formatINRCompact } from "./mathUtils";
+import { formatINR, formatINRCompact } from "./mathUtils";
 import { TactileSliderInput } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
@@ -36,51 +36,57 @@ import {
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
-    phase1Tab: "1. SIP Build",
-    phase2Tab: "2. SWP Income",
+    phase1Tab: "1. Build Corpus",
+    phase2Tab: "2. Monthly Pension (SWP)",
+    existingLumpsumLabel: "Existing Retirement Corpus / Lumpsum",
+    existingLumpsumTip: "Existing savings invested today (set Monthly SIP to ₹0 for pure Lumpsum → SWP).",
     sipAmountLabel: "Monthly SIP Amount",
-    sipAmountTip: "Monthly investment during your wealth accumulation years.",
+    sipAmountTip: "Ongoing monthly SIP during working years (set ₹0 if only compounding an existing lumpsum).",
     sipStepUpLabel: "Annual SIP Step-Up (%)",
     sipStepUpTip: "Increase SIP yearly as income grows (0% = fixed).",
-    sipYearsLabel: "SIP Investing Years",
-    sipYearsTip: "Duration of the accumulation phase before withdrawals begin.",
-    sipReturnLabel: "SIP Growth Rate (% p.a.)",
-    sipReturnTip: "Expected annual return during the equity accumulation phase.",
-    swpAmountLabel: "Starting Monthly Withdrawal",
-    swpAmountTip: "Initial monthly pension/income withdrawn once SIP ends.",
-    swpStepUpLabel: "Annual Withdrawal Increase (%)",
-    swpStepUpTip: "Step up monthly payouts yearly to counter inflation (0% = fixed).",
-    swpYearsLabel: "Withdrawal Duration",
-    swpYearsTip: "Number of years you draw monthly cashflows.",
-    swpReturnLabel: "SWP Return Rate (% p.a.)",
-    swpReturnTip: "Conservative hybrid return expected during retirement withdrawal.",
-    resultHeader: "Build & Withdraw Projections",
-    corpusAtSwitchTitle: "Corpus at Switch",
-    totalWithdrawnTitle: "Total Withdrawn",
+    sipYearsLabel: "Years Until Retirement",
+    sipYearsTip: "Accumulation years before monthly pension withdrawals begin.",
+    sipReturnLabel: "Pre-Retirement Return (% p.a.)",
+    sipReturnTip: "Expected annual return during your wealth-building phase.",
+    swpAmountLabel: "Starting Monthly Pension (SWP)",
+    swpAmountTip: "Initial monthly retirement income withdrawn once accumulation ends.",
+    swpStepUpLabel: "Annual Pension Step-Up (Inflation %)",
+    swpStepUpTip: "Increase monthly pension annually to beat inflation (0% = fixed).",
+    swpYearsLabel: "Retirement Duration (SWP Years)",
+    swpYearsTip: "Number of years you draw monthly retirement cashflows.",
+    swpReturnLabel: "Post-Retirement Return (% p.a.)",
+    swpReturnTip: "Conservative hybrid/balanced return expected during retirement.",
+    resultHeader: "Retirement Accumulation & Pension Plan",
+    corpusAtSwitchTitle: "Corpus at Retirement",
+    totalWithdrawnTitle: "Total Pension Drawn",
     finalLegacyTitle: "Remaining Legacy Corpus",
-    totalPocketInvested: "SIP Put In",
-    depletionAlert: (yr) => `Depletes in SWP Yr ${yr} — reduce SWP or extend SIP`,
-    sustainableBadge: "Sustainable Full Tenure",
-    takeawaySentence: (sipAmt, sipYrs, builtCorpus, swpAmt, swpYrs, totalWithdrawn, finalCorpus) =>
-      `Invest ${sipAmt}/mo for ${sipYrs} yrs to build ${builtCorpus}, then draw ${swpAmt}/mo for ${swpYrs} yrs (receiving ${totalWithdrawn} total) and still leave behind ${finalCorpus}.`,
+    totalPocketInvested: "Total Capital Put In",
+    depletionAlert: (yr) => `Depletes in Retirement Yr ${yr} — reduce SWP or extend build yrs`,
+    sustainableBadge: "Sustainable Full Retirement",
+    takeawayHybrid: (lumpAmt, sipAmt, sipYrs, builtCorpus, swpAmt, swpYrs, totalWithdrawn, finalCorpus) =>
+      lumpAmt > 0 && sipAmt > 0
+        ? `Combine ${formatINRCompact(lumpAmt)} today + ${sipAmt}/mo SIP for ${sipYrs} yrs to build ${builtCorpus}, then draw ${swpAmt}/mo pension for ${swpYrs} yrs (${totalWithdrawn} total) and still leave ${finalCorpus}.`
+        : lumpAmt > 0
+        ? `Let ${formatINRCompact(lumpAmt)} compound for ${sipYrs} yrs to reach ${builtCorpus}, then draw ${swpAmt}/mo pension for ${swpYrs} yrs (${totalWithdrawn} total) and still leave ${finalCorpus}.`
+        : `Invest ${sipAmt}/mo for ${sipYrs} yrs to build ${builtCorpus}, then draw ${swpAmt}/mo pension for ${swpYrs} yrs (${totalWithdrawn} total) and still leave ${finalCorpus}.`,
     insightBuildTitle: "Accumulation Multiple",
     insightBuildBody: (invested, switchCorpus, mult) =>
-      `Your ${invested} out-of-pocket SIP multiplies ${mult}x to ${switchCorpus} before Phase 2 starts.`,
-    insightSustainTitle: "Withdrawal Rate Check",
+      `Your ${invested} total capital multiplies ${mult}x to ${switchCorpus} by retirement.`,
+    insightSustainTitle: "Safe Withdrawal Check",
     insightSustainBody: (ratePct, swpRet) =>
-      `Initial annual draw is ${ratePct}% of your switch corpus vs. ${swpRet}% assumed SWP return (≤ 6–7% is safest).`,
-    insightTotalTitle: "Total Wealth Created",
+      `Initial annual pension is ${ratePct}% of your retirement corpus vs. ${swpRet}% assumed return (≤ 6–7% is safest).`,
+    insightTotalTitle: "Total Retirement Value",
     insightTotalBody: (totalOut, legacy, totalBenefit) =>
-      `Combines ${totalOut} in cash payouts + ${legacy} legacy corpus = ${totalBenefit} total value.`,
-    chartTitle: "2-Phase Wealth Journey (SIP → SWP)",
-    chartSub: "Corpus accumulation followed by systematic monthly income",
+      `Combines ${totalOut} in pension payouts + ${legacy} legacy corpus = ${totalBenefit} total value.`,
+    chartTitle: "Retirement Journey (Build → Pension SWP)",
+    chartSub: "Corpus accumulation followed by systematic monthly retirement income",
     legendBalance: "Fund Balance",
-    legendInvested: "SIP Put In",
-    legendWithdrawn: "SWP Withdrawn",
-    switchMarker: (yr) => `Yr ${yr}: SWP Starts`,
+    legendInvested: "Total Put In",
+    legendWithdrawn: "Pension Drawn",
+    switchMarker: (yr) => `Yr ${yr}: Pension Starts`,
     viewChart: "Journey Chart",
     colPhase: "Phase",
-    phaseSipTag: "SIP",
+    phaseSipTag: "BUILD",
     phaseSwpTag: "SWP",
     colMonthlyFlow: "Cashflow/mo",
     colCumInvested: "Total In",
@@ -88,206 +94,293 @@ const TRANSLATIONS = {
     colEndBalance: "Balance",
     tableInsightBanner: (sipYrs, depletedYr) =>
       depletedYr
-        ? `Highlighted Row (Year ${sipYrs}): Transition from SIP to SWP. Note: Corpus depletes in SWP Year ${depletedYr}.`
-        : `Highlighted Row (Year ${sipYrs}): Transition point where SIP accumulation switches to SWP income.`,
-    metricSwitchCorpus: "Corpus at Switch",
-    metricTotalWithdrawn: "Total SWP Withdrawn",
+        ? `Highlighted Row (Year ${sipYrs}): Transition to retirement SWP. Note: Corpus depletes in SWP Year ${depletedYr}.`
+        : `Highlighted Row (Year ${sipYrs}): Retirement transition point where monthly SWP pension begins.`,
+    metricSwitchCorpus: "Corpus at Retirement",
+    metricTotalWithdrawn: "Total Pension Drawn",
     metricLegacy: "Remaining Legacy Corpus",
     metricTotalValue: "Total Benefit (Out + Legacy)",
     verdictBetter: (planName, diff) =>
-      `${planName} delivers ${diff} more in combined total benefit (cash withdrawn + remaining legacy).`,
-    waIntro: "Here is your personalized *SIP + SWP (Build & Withdraw) Wealth Plan* prepared by *Dalal Investments*:",
-    waPhase1Header: "1️⃣ *Phase 1 — Wealth Creation (SIP)*",
+      `${planName} delivers ${diff} more in combined total benefit (pension withdrawn + remaining legacy).`,
+    waIntro: "Here is your personalized *Retirement & Pension Plan (Build + SWP)* prepared by *Dalal Investments*:",
+    waPhase1Header: "1️⃣ *Phase 1 — Retirement Corpus Building*",
+    waExistingLump: "Existing Lumpsum Today",
     waSip: "Monthly SIP",
     waSipStepUp: "Annual SIP Step-Up",
-    waSipDuration: "SIP Tenure",
-    waTotalInvested: "Total SIP Invested",
-    waCorpusBuilt: "Corpus Built at Switch",
-    waPhase2Header: "2️⃣ *Phase 2 — Monthly Income (SWP)*",
-    waSwp: "Starting Monthly Withdrawal",
-    waSwpStepUp: "Annual Withdrawal Step-Up",
-    waSwpDuration: "Withdrawal Tenure",
-    waTotalWithdrawn: "Total Cash Withdrawn",
+    waSipDuration: "Years to Retirement",
+    waTotalInvested: "Total Capital Put In",
+    waCorpusBuilt: "Corpus at Retirement",
+    waPhase2Header: "2️⃣ *Phase 2 — Monthly Pension (SWP)*",
+    waSwp: "Starting Monthly Pension",
+    waSwpStepUp: "Annual Pension Step-Up",
+    waSwpDuration: "Retirement Duration",
+    waTotalWithdrawn: "Total Pension Drawn",
     waFinalCorpus: "Remaining Legacy Corpus",
-    pdfTitle: "SIP + SWP Build & Withdraw Wealth Plan",
+    pdfTitle: "Retirement & Monthly Pension Plan (Build + SWP)",
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
-    phase1Tab: "1. SIP निर्माण",
-    phase2Tab: "2. SWP इनकम",
+    phase1Tab: "1. फंड निर्माण",
+    phase2Tab: "2. मासिक पेंशन (SWP)",
+    existingLumpsumLabel: "मौजूदा रिटायरमेंट बचत (Lumpsum)",
+    existingLumpsumTip: "आज निवेशित एकमुश्त राशि (केवल Lumpsum → SWP के लिए SIP को ₹0 रखें)।",
     sipAmountLabel: "मासिक SIP राशि",
-    sipAmountTip: "वेल्थ निर्माण के दौरान हर महीने निवेश की जाने वाली राशि।",
+    sipAmountTip: "रिटायरमेंट तक हर महीने निवेश की जाने वाली राशि।",
     sipStepUpLabel: "सालाना SIP स्टेप-अप (%)",
     sipStepUpTip: "आय बढ़ने के साथ हर साल SIP बढ़ाएं (0% = समान)।",
-    sipYearsLabel: "SIP निवेश के साल",
-    sipYearsTip: "निकासी शुरू करने से पहले निवेश की अवधि।",
-    sipReturnLabel: "SIP ग्रोथ दर (% p.a.)",
-    sipReturnTip: "इक्विटी चरण के दौरान अनुमानित वार्षिक रिटर्न।",
-    swpAmountLabel: "शुरुआती मासिक निकासी (SWP)",
-    swpAmountTip: "SIP पूरा होने के बाद हर महीने मिलने वाली पेंशन/इनकम।",
-    swpStepUpLabel: "सालाना निकासी बढ़ोतरी (%)",
-    swpStepUpTip: "महंगाई से बचने के लिए हर साल निकासी बढ़ाएं (0% = समान)।",
-    swpYearsLabel: "निकासी की अवधि",
-    swpYearsTip: "आप कितने सालों तक मासिक इनकम चाहते हैं।",
-    swpReturnLabel: "SWP रिटर्न दर (% p.a.)",
+    sipYearsLabel: "रिटायरमेंट तक के साल",
+    sipYearsTip: "मासिक पेंशन शुरू होने से पहले निवेश के कुल वर्ष।",
+    sipReturnLabel: "रिटायरमेंट से पहले रिटर्न (% p.a.)",
+    sipReturnTip: "वेल्थ निर्माण चरण के दौरान अनुमानित वार्षिक रिटर्न।",
+    swpAmountLabel: "शुरुआती मासिक पेंशन (SWP)",
+    swpAmountTip: "रिटायरमेंट के बाद हर महीने मिलने वाली पेंशन राशि।",
+    swpStepUpLabel: "सालाना पेंशन बढ़ोतरी (महंगाई %)",
+    swpStepUpTip: "महंगाई से बचने के लिए हर साल पेंशन बढ़ाएं (0% = समान)।",
+    swpYearsLabel: "रिटायरमेंट अवधि (SWP साल)",
+    swpYearsTip: "आप कितने सालों तक मासिक पेंशन चाहते हैं।",
+    swpReturnLabel: "रिटायरमेंट के बाद रिटर्न (% p.a.)",
     swpReturnTip: "रिटायरमेंट चरण में हाइब्रिड फंड का अनुमानित रिटर्न।",
-    resultHeader: "निवेश और इनकम प्रोजेक्शन",
-    corpusAtSwitchTitle: "स्विच पर फंड",
-    totalWithdrawnTitle: "कुल निकासी (SWP)",
+    resultHeader: "रिटायरमेंट फंड और पेंशन योजना",
+    corpusAtSwitchTitle: "रिटायरमेंट पर फंड",
+    totalWithdrawnTitle: "कुल पेंशन प्राप्त",
     finalLegacyTitle: "शेष लीगेसी फंड",
-    totalPocketInvested: "कुल SIP निवेश",
-    depletionAlert: (yr) => `SWP के ${yr}वें साल में फंड समाप्त — SWP कम करें या SIP बढ़ाएं`,
+    totalPocketInvested: "कुल निवेशित पूंजी",
+    depletionAlert: (yr) => `रिटायरमेंट के ${yr}वें साल में फंड समाप्त — SWP कम करें`,
     sustainableBadge: "पूरी अवधि तक सुरक्षित",
-    takeawaySentence: (sipAmt, sipYrs, builtCorpus, swpAmt, swpYrs, totalWithdrawn, finalCorpus) =>
-      `${sipYrs} साल तक ${sipAmt}/माह SIP करके ${builtCorpus} बनाएं, फिर ${swpYrs} साल तक ${swpAmt}/माह निकालें (कुल ${totalWithdrawn} पाएं) और ${finalCorpus} शेष रखें।`,
+    takeawayHybrid: (lumpAmt, sipAmt, sipYrs, builtCorpus, swpAmt, swpYrs, totalWithdrawn, finalCorpus) =>
+      lumpAmt > 0 && sipAmt > 0
+        ? `आज ${formatINRCompact(lumpAmt)} + ${sipAmt}/माह SIP को ${sipYrs} साल चलाकर ${builtCorpus} बनाएं, फिर ${swpYrs} साल तक ${swpAmt}/माह पेंशन (कुल ${totalWithdrawn}) लें और ${finalCorpus} शेष रखें।`
+        : lumpAmt > 0
+        ? `आज के ${formatINRCompact(lumpAmt)} को ${sipYrs} साल बढ़ाकर ${builtCorpus} बनाएं, फिर ${swpYrs} साल तक ${swpAmt}/माह पेंशन (कुल ${totalWithdrawn}) लें और ${finalCorpus} शेष रखें।`
+        : `${sipYrs} साल तक ${sipAmt}/माह SIP करके ${builtCorpus} बनाएं, फिर ${swpYrs} साल तक ${swpAmt}/माह पेंशन (कुल ${totalWithdrawn}) लें और ${finalCorpus} शेष रखें।`,
     insightBuildTitle: "निर्माण चरण गुणांक",
     insightBuildBody: (invested, switchCorpus, mult) =>
-      `आपका ${invested} का SIP निवेश चरण 2 से पहले ${mult}x बढ़कर ${switchCorpus} हो जाता है।`,
-    insightSustainTitle: "निकासी दर जांच",
+      `आपकी ${invested} कुल पूंजी रिटायरमेंट तक ${mult}x बढ़कर ${switchCorpus} हो जाती है।`,
+    insightSustainTitle: "सुरक्षित निकासी जांच",
     insightSustainBody: (ratePct, swpRet) =>
-      `शुरुआती सालाना निकासी फंड का ${ratePct}% है (अनुमानित रिटर्न ${swpRet}% — ≤6-7% सुरक्षित है)।`,
-    insightTotalTitle: "कुल वेल्थ सृजन",
+      `शुरुआती सालाना पेंशन फंड का ${ratePct}% है (अनुमानित रिटर्न ${swpRet}% — ≤6-7% सुरक्षित है)।`,
+    insightTotalTitle: "कुल रिटायरमेंट लाभ",
     insightTotalBody: (totalOut, legacy, totalBenefit) =>
-      `${totalOut} कुल नकद इनकम + ${legacy} शेष फंड = ${totalBenefit} कुल लाभ।`,
-    chartTitle: "2-चरणीय वेल्थ यात्रा (SIP → SWP)",
-    chartSub: "फंड निर्माण और उसके बाद नियमित मासिक इनकम",
+      `${totalOut} कुल पेंशन + ${legacy} शेष फंड = ${totalBenefit} कुल लाभ।`,
+    chartTitle: "रिटायरमेंट यात्रा (निर्माण → पेंशन SWP)",
+    chartSub: "फंड निर्माण और उसके बाद नियमित मासिक पेंशन",
     legendBalance: "फंड बैलेंस",
-    legendInvested: "कुल SIP निवेश",
-    legendWithdrawn: "कुल SWP निकासी",
-    switchMarker: (yr) => `वर्ष ${yr}: SWP शुरू`,
+    legendInvested: "कुल निवेशित",
+    legendWithdrawn: "कुल पेंशन निकासी",
+    switchMarker: (yr) => `वर्ष ${yr}: पेंशन शुरू`,
     viewChart: "यात्रा चार्ट",
     colPhase: "चरण",
-    phaseSipTag: "SIP",
+    phaseSipTag: "BUILD",
     phaseSwpTag: "SWP",
     colMonthlyFlow: "मासिक राशि",
     colCumInvested: "कुल जमा",
-    colCumWithdrawn: "कुल निकासी",
+    colCumWithdrawn: "कुल पेंशन",
     colEndBalance: "बैलेंस",
     tableInsightBanner: (sipYrs, depletedYr) =>
       depletedYr
-        ? `हाइलाइटेड पंक्ति (वर्ष ${sipYrs}): SIP से SWP में बदलाव। ध्यान दें: SWP वर्ष ${depletedYr} में फंड समाप्त होता है।`
-        : `हाइलाइटेड पंक्ति (वर्ष ${sipYrs}): यह वह वर्ष है जब निवेश समाप्त होकर मासिक इनकम शुरू होती है।`,
-    metricSwitchCorpus: "स्विच पर फंड",
-    metricTotalWithdrawn: "कुल SWP निकासी",
+        ? `हाइलाइटेड पंक्ति (वर्ष ${sipYrs}): पेंशन चरण शुरू। ध्यान दें: SWP वर्ष ${depletedYr} में फंड समाप्त होता है।`
+        : `हाइलाइटेड पंक्ति (वर्ष ${sipYrs}): इस वर्ष से रिटायरमेंट और मासिक पेंशन शुरू होती है।`,
+    metricSwitchCorpus: "रिटायरमेंट पर फंड",
+    metricTotalWithdrawn: "कुल पेंशन प्राप्त",
     metricLegacy: "शेष लीगेसी फंड",
-    metricTotalValue: "कुल लाभ (निकासी + शेष)",
+    metricTotalValue: "कुल लाभ (पेंशन + शेष)",
     verdictBetter: (planName, diff) =>
-      `${planName} कुल संयुक्त लाभ (निकासी + शेष फंड) में ${diff} अधिक देता है।`,
-    waIntro: "*Dalal Investments* की ओर से आपकी *SIP + SWP (निवेश और इनकम) योजना* नीचे प्रस्तुत है:",
-    waPhase1Header: "1️⃣ *चरण 1 — फंड निर्माण (SIP)*",
+      `${planName} कुल संयुक्त लाभ (पेंशन + शेष फंड) में ${diff} अधिक देता है।`,
+    waIntro: "*Dalal Investments* की ओर से आपकी *रिटायरमेंट और मासिक पेंशन योजना* नीचे प्रस्तुत है:",
+    waPhase1Header: "1️⃣ *चरण 1 — रिटायरमेंट फंड निर्माण*",
+    waExistingLump: "मौजूदा एकमुश्त बचत",
     waSip: "मासिक SIP",
     waSipStepUp: "सालाना SIP स्टेप-अप",
-    waSipDuration: "SIP अवधि",
-    waTotalInvested: "कुल SIP निवेश",
-    waCorpusBuilt: "स्विच पर तैयार फंड",
-    waPhase2Header: "2️⃣ *चरण 2 — मासिक इनकम (SWP)*",
-    waSwp: "शुरुआती मासिक निकासी",
-    waSwpStepUp: "सालाना निकासी बढ़ोतरी",
-    waSwpDuration: "निकासी अवधि",
-    waTotalWithdrawn: "कुल निकाली गई राशि",
-    waFinalCorpus: "अंत में शेष फंड",
-    pdfTitle: "SIP + SWP वेल्थ और मासिक इनकम योजना",
+    waSipDuration: "रिटायरमेंट तक अवधि",
+    waTotalInvested: "कुल निवेशित पूंजी",
+    waCorpusBuilt: "रिटायरमेंट पर तैयार फंड",
+    waPhase2Header: "2️⃣ *चरण 2 — मासिक पेंशन (SWP)*",
+    waSwp: "शुरुआती मासिक पेंशन",
+    waSwpStepUp: "सालाना पेंशन बढ़ोतरी",
+    waSwpDuration: "पेंशन अवधि",
+    waTotalWithdrawn: "कुल प्राप्त पेंशन",
+    waFinalCorpus: "अंत में शेष लीगेसी फंड",
+    pdfTitle: "रिटायरमेंट और मासिक पेंशन योजना (Build + SWP)",
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
-    phase1Tab: "1. SIP નિર્માણ",
-    phase2Tab: "2. SWP આવક",
+    phase1Tab: "1. ફંડ નિર્માણ",
+    phase2Tab: "2. માસિક પેન્શન (SWP)",
+    existingLumpsumLabel: "હાલની નિવૃત્તિ બચત (Lumpsum)",
+    existingLumpsumTip: "આજે રોકેલી એકસાથે રકમ (માત્ર Lumpsum → SWP માટે SIP ₹0 રાખો).",
     sipAmountLabel: "માસિક SIP રકમ",
-    sipAmountTip: "વેલ્થ નિર્માણ દરમિયાન દર મહિને રોકવામાં આવતી રકમ.",
+    sipAmountTip: "નિવૃત્તિ સુધી દર મહિને રોકવામાં આવતી રકમ.",
     sipStepUpLabel: "વાર્ષિક SIP સ્ટેપ-અપ (%)",
     sipStepUpTip: "આવક વધવા સાથે દર વર્ષે SIP વધારો (0% = એકસરખી).",
-    sipYearsLabel: "SIP રોકાણના વર્ષ",
-    sipYearsTip: "ઉપાડ શરૂ કરતા પહેલા રોકાણનો સમયગાળો.",
-    sipReturnLabel: "SIP ગ્રોથ દર (% p.a.)",
-    sipReturnTip: "ઇક્વિટી તબક્કા દરમિયાન અંદાજિત વાર્ષિક વળતર.",
-    swpAmountLabel: "શરૂઆતનો માસિક ઉપાડ (SWP)",
-    swpAmountTip: "SIP પૂર્ણ થયા પછી દર મહિને મળતી નિયમિત આવક.",
-    swpStepUpLabel: "વાર્ષિક ઉપાડ વધારો (%)",
-    swpStepUpTip: "મોંઘવારી મુજબ દર વર્ષે ઉપાડ વધારો (0% = એકસરખી).",
-    swpYearsLabel: "ઉપાડનો સમયગાળો",
-    swpYearsTip: "તમે કેટલા વર્ષ સુધી માસિક આવક ઈચ્છો છો.",
-    swpReturnLabel: "SWP વળતર દર (% p.a.)",
+    sipYearsLabel: "નિવૃત્તિ સુધીના વર્ષ",
+    sipYearsTip: "માસિક પેન્શન શરૂ થતા પહેલા રોકાણના કુલ વર્ષ.",
+    sipReturnLabel: "નિવૃત્તિ પહેલા વળતર (% p.a.)",
+    sipReturnTip: "વેલ્થ નિર્માણ તબક્કા દરમિયાન અંદાજિત વાર્ષિક વળતર.",
+    swpAmountLabel: "શરૂઆતનું માસિક પેન્શન (SWP)",
+    swpAmountTip: "નિવૃત્તિ પછી દર મહિને મળતી પેન્શન રકમ.",
+    swpStepUpLabel: "વાર્ષિક પેન્શન વધારો (મોંઘવારી %)",
+    swpStepUpTip: "મોંઘવારી મુજબ દર વર્ષે પેન્શન વધારો (0% = એકસરખું).",
+    swpYearsLabel: "નિવૃત્તિ સમયગાળો (SWP વર્ષ)",
+    swpYearsTip: "તમે કેટલા વર્ષ સુધી માસિક પેન્શન ઈચ્છો છો.",
+    swpReturnLabel: "નિવૃત્તિ પછી વળતર (% p.a.)",
     swpReturnTip: "નિવૃત્તિ તબક્કામાં હાઇબ્રિડ ફંડનું અંદાજિત વળતર.",
-    resultHeader: "રોકાણ અને આવક પ્રોજેક્શન",
-    corpusAtSwitchTitle: "સ્વિચ પર ફંડ",
-    totalWithdrawnTitle: "કુલ ઉપાડ (SWP)",
+    resultHeader: "નિવૃત્તિ ફંડ અને પેન્શન યોજના",
+    corpusAtSwitchTitle: "નિવૃત્તિ પર ફંડ",
+    totalWithdrawnTitle: "કુલ પેન્શન પ્રાપ્ત",
     finalLegacyTitle: "શેષ લીગસી ફંડ",
-    totalPocketInvested: "કુલ SIP રોકાણ",
-    depletionAlert: (yr) => `SWP ના ${yr}મા વર્ષે ફંડ પૂરું — SWP ઘટાડો અથવા SIP વધારો`,
+    totalPocketInvested: "કુલ રોકાયેલી મૂડી",
+    depletionAlert: (yr) => `નિવૃત્તિના ${yr}મા વર્ષે ફંડ પૂરું — SWP ઘટાડો`,
     sustainableBadge: "સમગ્ર સમયગાળા માટે સુરક્ષિત",
-    takeawaySentence: (sipAmt, sipYrs, builtCorpus, swpAmt, swpYrs, totalWithdrawn, finalCorpus) =>
-      `${sipYrs} વર્ષ સુધી ${sipAmt}/માસ SIP કરીને ${builtCorpus} બનાવો, પછી ${swpYrs} વર્ષ સુધી ${swpAmt}/માસ ઉપાડો (કુલ ${totalWithdrawn} મેળવો) અને ${finalCorpus} બાકી રાખો.`,
+    takeawayHybrid: (lumpAmt, sipAmt, sipYrs, builtCorpus, swpAmt, swpYrs, totalWithdrawn, finalCorpus) =>
+      lumpAmt > 0 && sipAmt > 0
+        ? `આજે ${formatINRCompact(lumpAmt)} + ${sipAmt}/માસ SIP ને ${sipYrs} વર્ષ ચલાવીને ${builtCorpus} બનાવો, પછી ${swpYrs} વર્ષ સુધી ${swpAmt}/માસ પેન્શન (કુલ ${totalWithdrawn}) લો અને ${finalCorpus} બાકી રાખો.`
+        : lumpAmt > 0
+        ? `આજના ${formatINRCompact(lumpAmt)} ને ${sipYrs} વર્ષ વધારીને ${builtCorpus} બનાવો, પછી ${swpYrs} વર્ષ સુધી ${swpAmt}/માસ પેન્શન (કુલ ${totalWithdrawn}) લો અને ${finalCorpus} બાકી રાખો.`
+        : `${sipYrs} વર્ષ સુધી ${sipAmt}/માસ SIP કરીને ${builtCorpus} બનાવો, પછી ${swpYrs} વર્ષ સુધી ${swpAmt}/માસ પેન્શન (કુલ ${totalWithdrawn}) લો અને ${finalCorpus} બાકી રાખો.`,
     insightBuildTitle: "નિર્માણ તબક્કો ગુણાંક",
     insightBuildBody: (invested, switchCorpus, mult) =>
-      `તમારું ${invested} નું SIP રોકાણ તબક્કા 2 પહેલા ${mult}x વધીને ${switchCorpus} થાય છે.`,
-    insightSustainTitle: "ઉપાડ દર ચકાસણી",
+      `તમારી ${invested} કુલ મૂડી નિવૃત્તિ સુધી ${mult}x વધીને ${switchCorpus} થાય છે.`,
+    insightSustainTitle: "સુરક્ષિત ઉપાડ ચકાસણી",
     insightSustainBody: (ratePct, swpRet) =>
-      `શરૂઆતનો વાર્ષિક ઉપાડ ફંડના ${ratePct}% છે (અંદાજિત વળતર ${swpRet}% — ≤6-7% સુરક્ષિત).`,
-    insightTotalTitle: "કુલ વેલ્થ સર્જન",
+      `શરૂઆતનું વાર્ષિક પેન્શન ફંડના ${ratePct}% છે (અંદાજિત વળતર ${swpRet}% — ≤6-7% સુરક્ષિત).`,
+    insightTotalTitle: "કુલ નિવૃત્તિ લાભ",
     insightTotalBody: (totalOut, legacy, totalBenefit) =>
-      `${totalOut} કુલ રોકડ આવક + ${legacy} બાકી ફંડ = ${totalBenefit} કુલ મૂલ્ય.`,
-    chartTitle: "2-તબક્કાની વેલ્થ સફર (SIP → SWP)",
-    chartSub: "ફંડ નિર્માણ અને ત્યારબાદ નિયમિત માસિક આવક",
+      `${totalOut} કુલ પેન્શન + ${legacy} બાકી ફંડ = ${totalBenefit} કુલ મૂલ્ય.`,
+    chartTitle: "નિવૃત્તિ સફર (નિર્માણ → પેન્શન SWP)",
+    chartSub: "ફંડ નિર્માણ અને ત્યારબાદ નિયમિત માસિક પેન્શન",
     legendBalance: "ફંડ બેલેન્સ",
-    legendInvested: "કુલ SIP રોકાણ",
-    legendWithdrawn: "કુલ SWP ઉપાડ",
-    switchMarker: (yr) => `વર્ષ ${yr}: SWP શરૂ`,
+    legendInvested: "કુલ રોકાણ",
+    legendWithdrawn: "કુલ પેન્શન ઉપાડ",
+    switchMarker: (yr) => `વર્ષ ${yr}: પેન્શન શરૂ`,
     viewChart: "સફર ચાર્ટ",
     colPhase: "તબક્કો",
-    phaseSipTag: "SIP",
+    phaseSipTag: "BUILD",
     phaseSwpTag: "SWP",
     colMonthlyFlow: "માસિક રકમ",
     colCumInvested: "કુલ જમા",
-    colCumWithdrawn: "કુલ ઉપાડ",
+    colCumWithdrawn: "કુલ પેન્શન",
     colEndBalance: "બેલેન્સ",
     tableInsightBanner: (sipYrs, depletedYr) =>
       depletedYr
-        ? `હાઇલાઇટ કરેલ હરોળ (વર્ષ ${sipYrs}): SIP થી SWP માં ફેરફાર. નોંધ: SWP વર્ષ ${depletedYr} માં ફંડ પૂરું થાય છે.`
-        : `હાઇલાઇટ કરેલ હરોળ (વર્ષ ${sipYrs}): આ વર્ષથી રોકાણ પૂરું થઈને માસિક આવક શરૂ થાય છે.`,
-    metricSwitchCorpus: "સ્વિચ પર ફંડ",
-    metricTotalWithdrawn: "કુલ SWP ઉપાડ",
+        ? `હાઇલાઇટ કરેલ હરોળ (વર્ષ ${sipYrs}): પેન્શન તબક્કો શરૂ. નોંધ: SWP વર્ષ ${depletedYr} માં ફંડ પૂરું થાય છે.`
+        : `હાઇલાઇટ કરેલ હરોળ (વર્ષ ${sipYrs}): આ વર્ષથી નિવૃત્તિ અને માસિક પેન્શન શરૂ થાય છે.`,
+    metricSwitchCorpus: "નિવૃત્તિ પર ફંડ",
+    metricTotalWithdrawn: "કુલ પેન્શન પ્રાપ્ત",
     metricLegacy: "શેષ લીગસી ફંડ",
-    metricTotalValue: "કુલ લાભ (ઉપાડ + બાકી)",
+    metricTotalValue: "કુલ લાભ (પેન્શન + બાકી)",
     verdictBetter: (planName, diff) =>
-      `${planName} કુલ સંયુક્ત લાભ (ઉપાડ + શેષ ફંડ) માં ${diff} વધુ આપે છે.`,
-    waIntro: "*Dalal Investments* તરફથી તમારું *SIP + SWP (રોકાણ અને આવક) આયોજન* નીચે મુજબ છે:",
-    waPhase1Header: "1️⃣ *તબક્કો 1 — ફંડ નિર્માણ (SIP)*",
+      `${planName} કુલ સંયુક્ત લાભ (પેન્શન + શેષ ફંડ) માં ${diff} વધુ આપે છે.`,
+    waIntro: "*Dalal Investments* તરફથી તમારું *નિવૃત્તિ અને માસિક પેન્શન આયોજન* નીચે મુજબ છે:",
+    waPhase1Header: "1️⃣ *તબક્કો 1 — નિવૃત્તિ ફંડ નિર્માણ*",
+    waExistingLump: "હાલની એકસાથે બચત",
     waSip: "માસિક SIP",
     waSipStepUp: "વાર્ષિક SIP સ્ટેપ-અપ",
-    waSipDuration: "SIP સમયગાળો",
-    waTotalInvested: "કુલ SIP રોકાણ",
-    waCorpusBuilt: "સ્વિચ પર તૈયાર ફંડ",
-    waPhase2Header: "2️⃣ *તબક્કો 2 — માસિક આવક (SWP)*",
-    waSwp: "શરૂઆતનો માસિક ઉપાડ",
-    waSwpStepUp: "વાર્ષિક ઉપાડ વધારો",
-    waSwpDuration: "ઉપાડ સમયગાળો",
-    waTotalWithdrawn: "કુલ ઉપાડેલી રકમ",
-    waFinalCorpus: "અંતે શેષ ફંડ",
-    pdfTitle: "SIP + SWP વેલ્થ અને માસિક આવક આયોજન",
+    waSipDuration: "નિવૃત્તિ સુધીનો સમય",
+    waTotalInvested: "કુલ રોકાયેલી મૂડી",
+    waCorpusBuilt: "નિવૃત્તિ પર તૈયાર ફંડ",
+    waPhase2Header: "2️⃣ *તબક્કો 2 — માસિક પેન્શન (SWP)*",
+    waSwp: "શરૂઆતનું માસિક પેન્શન",
+    waSwpStepUp: "વાર્ષિક પેન્શન વધારો",
+    waSwpDuration: "પેન્શન સમયગાળો",
+    waTotalWithdrawn: "કુલ પ્રાપ્ત પેન્શન",
+    waFinalCorpus: "અંતે શેષ લીગસી ફંડ",
+    pdfTitle: "નિવૃત્તિ અને માસિક પેન્શન આયોજન (Build + SWP)",
   },
 };
 
 const DEFAULT_PLAN_1 = {
+  existingLumpsum: 500000,
   monthlySip: 20000,
   sipStepUpPct: 10,
   sipYears: 15,
   sipReturnPct: 12,
   monthlySwp: 75000,
   swpStepUpPct: 5,
-  swpYears: 15,
+  swpYears: 20,
   swpReturnPct: 9,
 };
 
-const DEFAULT_PLAN_2 = { ...DEFAULT_PLAN_1, monthlySip: 30000, sipYears: 18 };
+const DEFAULT_PLAN_2 = { ...DEFAULT_PLAN_1, existingLumpsum: 1500000, monthlySip: 25000 };
 
-function evaluateComboPlan(plan) {
-  const res = calculateSipSwp(plan);
-  const totalBenefit = Math.round(res.totalWithdrawn + res.finalLegacyCorpus);
-  const switchMult = res.totalInvested > 0 ? (res.corpusAtSwitch / res.totalInvested).toFixed(2) : "1.00";
+function evaluateRetirementPlan(plan) {
+  const initLump = Math.max(0, Number(plan.existingLumpsum) || 0);
+  const sipStart = Math.max(0, Number(plan.monthlySip) || 0);
+  const sipStep = Number(plan.sipStepUpPct) || 0;
+  const yrs1 = Math.max(1, Number(plan.sipYears) || 1);
+  const rate1 = (Number(plan.sipReturnPct) || 0) / 100 / 12;
+
+  const swpStart = Math.max(0, Number(plan.monthlySwp) || 0);
+  const swpStep = Number(plan.swpStepUpPct) || 0;
+  const yrs2 = Math.max(1, Number(plan.swpYears) || 1);
+  const rate2 = (Number(plan.swpReturnPct) || 0) / 100 / 12;
+
+  let corpus = initLump;
+  let cumInvested = initLump;
+  let cumWithdrawn = 0;
+  let currentSip = sipStart;
+  const schedule = [];
+
+  for (let yr = 1; yr <= yrs1; yr++) {
+    for (let m = 1; m <= 12; m++) {
+      cumInvested += currentSip;
+      corpus = (corpus + currentSip) * (1 + rate1);
+    }
+    schedule.push({
+      year: yr,
+      phase: "BUILD",
+      monthlyFlow: Math.round(currentSip),
+      cumInvested: Math.round(cumInvested),
+      cumWithdrawn: 0,
+      endBalance: Math.round(corpus),
+    });
+    currentSip *= 1 + sipStep / 100;
+  }
+
+  const corpusAtSwitch = Math.round(corpus);
+  let currentSwp = swpStart;
+  let depletedAtSwpYear = null;
+
+  for (let swpYr = 1; swpYr <= yrs2; swpYr++) {
+    for (let m = 1; m <= 12; m++) {
+      if (corpus <= 0) {
+        corpus = 0;
+        continue;
+      }
+      corpus *= 1 + rate2;
+      const actualDraw = Math.min(corpus, currentSwp);
+      cumWithdrawn += actualDraw;
+      corpus -= actualDraw;
+      if (corpus <= 0 && depletedAtSwpYear === null) {
+        depletedAtSwpYear = swpYr;
+      }
+    }
+    schedule.push({
+      year: yrs1 + swpYr,
+      phase: "SWP",
+      monthlyFlow: Math.round(currentSwp),
+      cumInvested: Math.round(cumInvested),
+      cumWithdrawn: Math.round(cumWithdrawn),
+      endBalance: Math.round(corpus),
+    });
+    currentSwp *= 1 + swpStep / 100;
+  }
+
+  const totalInvested = Math.round(cumInvested);
+  const totalWithdrawn = Math.round(cumWithdrawn);
+  const finalLegacyCorpus = Math.round(corpus);
+  const totalBenefit = Math.round(totalWithdrawn + finalLegacyCorpus);
+  const switchMult =
+    totalInvested > 0 ? (corpusAtSwitch / totalInvested).toFixed(2) : "1.00";
   const initDrawRatePct =
-    res.corpusAtSwitch > 0 ? (((plan.monthlySwp * 12) / res.corpusAtSwitch) * 100).toFixed(1) : "0.0";
+    corpusAtSwitch > 0 ? (((swpStart * 12) / corpusAtSwitch) * 100).toFixed(1) : "0.0";
+
   return {
-    ...res,
+    totalInvested,
+    corpusAtSwitch,
+    totalWithdrawn,
+    finalLegacyCorpus,
+    depletedAtSwpYear,
+    schedule,
     totalBenefit,
     switchMult,
     initDrawRatePct,
@@ -302,10 +395,12 @@ const CustomComboTooltip = ({ active, payload, t, isCompareMode }) => {
   return (
     <div className="bg-white dark:bg-[#141418] border border-slate-300 dark:border-white/[0.11] rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[190px] sm:min-w-[225px] font-sans text-xs z-50">
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-1.5">
-        <span className="font-bold text-slate-900 dark:text-zinc-100">{t.yrShort} {row.year}</span>
+        <span className="font-bold text-slate-900 dark:text-zinc-100">
+          {t.yrShort} {row.year}
+        </span>
         {!isCompareMode && (
           <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-400/[0.12] text-sky-700 dark:text-sky-300 text-[10px] font-bold">
-            {row.phase === "SIP" ? t.phaseSipTag : t.phaseSwpTag}: {formatINR(row.monthlyFlow)}/mo
+            {row.phase === "BUILD" ? t.phaseSipTag : t.phaseSwpTag}: {formatINR(row.monthlyFlow)}/mo
           </span>
         )}
       </div>
@@ -314,28 +409,40 @@ const CustomComboTooltip = ({ active, payload, t, isCompareMode }) => {
           <>
             <div className="flex justify-between gap-3">
               <span className="text-indigo-600 font-semibold">{t.plan1Label}:</span>
-              <span className="font-extrabold text-indigo-600">{formatINRCompact(row.plan1Bal)}</span>
+              <span className="font-extrabold text-indigo-600">
+                {formatINRCompact(row.plan1Bal)}
+              </span>
             </div>
             <div className="flex justify-between gap-3">
               <span className="text-sky-600 font-semibold">{t.plan2Label}:</span>
-              <span className="font-extrabold text-sky-600">{formatINRCompact(row.plan2Bal)}</span>
+              <span className="font-extrabold text-sky-600">
+                {formatINRCompact(row.plan2Bal)}
+              </span>
             </div>
           </>
         ) : (
           <>
             <div className="flex justify-between gap-3">
               <span className="text-slate-500">{t.legendInvested}:</span>
-              <span className="font-bold text-slate-800 dark:text-zinc-200">{formatINRCompact(row.cumInvested)}</span>
+              <span className="font-bold text-slate-800 dark:text-zinc-200">
+                {formatINRCompact(row.cumInvested)}
+              </span>
             </div>
             {row.cumWithdrawn > 0 && (
               <div className="flex justify-between gap-3">
                 <span className="text-amber-600">{t.legendWithdrawn}:</span>
-                <span className="font-bold text-amber-600">{formatINRCompact(row.cumWithdrawn)}</span>
+                <span className="font-bold text-amber-600">
+                  {formatINRCompact(row.cumWithdrawn)}
+                </span>
               </div>
             )}
             <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
-              <span className="font-bold text-slate-900 dark:text-zinc-100">{t.colEndBalance}:</span>
-              <span className="font-extrabold text-sky-600 dark:text-sky-400">{formatINRCompact(row.endBalance)}</span>
+              <span className="font-bold text-slate-900 dark:text-zinc-100">
+                {t.colEndBalance}:
+              </span>
+              <span className="font-extrabold text-sky-600 dark:text-sky-400">
+                {formatINRCompact(row.endBalance)}
+              </span>
             </div>
           </>
         )}
@@ -360,12 +467,13 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     else setPlan1((prev) => ({ ...prev, ...patch }));
   };
 
-  const result1 = useMemo(() => evaluateComboPlan(plan1), [plan1]);
-  const result2 = useMemo(() => evaluateComboPlan(plan2), [plan2]);
+  const result1 = useMemo(() => evaluateRetirementPlan(plan1), [plan1]);
+  const result2 = useMemo(() => evaluateRetirementPlan(plan2), [plan2]);
 
   const result = isCompareMode && activePlanSlot === 2 ? result2 : result1;
   const activePlanObj = isCompareMode && activePlanSlot === 2 ? plan2 : plan1;
   const {
+    existingLumpsum,
     monthlySip,
     sipStepUpPct,
     sipYears,
@@ -377,7 +485,9 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   } = activePlanObj;
 
   const withdrawnRatio =
-    result.totalBenefit > 0 ? Math.min(100, Math.round((result.totalWithdrawn / result.totalBenefit) * 100)) : 0;
+    result.totalBenefit > 0
+      ? Math.min(100, Math.round((result.totalWithdrawn / result.totalBenefit) * 100))
+      : 0;
   const legacyRatio = 100 - withdrawnRatio;
 
   const twoPlanChartData = useMemo(() => {
@@ -421,7 +531,8 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
   const takeawaySentence = useMemo(
     () =>
-      t.takeawaySentence(
+      t.takeawayHybrid(
+        existingLumpsum,
         formatINR(monthlySip),
         sipYears,
         formatINRCompact(result.corpusAtSwitch),
@@ -430,14 +541,20 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         formatINRCompact(result.totalWithdrawn),
         formatINRCompact(result.finalLegacyCorpus)
       ),
-    [t, monthlySip, sipYears, monthlySwp, swpYears, result]
+    [t, existingLumpsum, monthlySip, sipYears, monthlySwp, swpYears, result]
   );
 
   useEffect(() => {
     const text =
       `${t.waGreeting(clientName?.trim())}\n\n${t.waIntro}\n\n` +
       `${t.waPhase1Header}\n` +
-      `• ${t.waSip}: *${formatINR(monthlySip)}/mo* (+${sipStepUpPct}%/yr, ${sipYears} ${t.yearsUnit} @ ${sipReturnPct}%)\n` +
+      (existingLumpsum > 0
+        ? `• ${t.waExistingLump}: *${formatINRCompact(existingLumpsum)}*\n`
+        : "") +
+      (monthlySip > 0
+        ? `• ${t.waSip}: *${formatINR(monthlySip)}/mo* (+${sipStepUpPct}%/yr)\n`
+        : "") +
+      `• ${t.waSipDuration}: *${sipYears} ${t.yearsUnit}* @ *${sipReturnPct}% p.a.*\n` +
       `• ${t.waTotalInvested}: *${formatINRCompact(result.totalInvested)}*\n` +
       `• *${t.waCorpusBuilt}: ${formatINRCompact(result.corpusAtSwitch)}*\n\n` +
       `${t.waPhase2Header}\n` +
@@ -450,24 +567,37 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     const totalYears = sipYears + swpYears;
     const step = totalYears <= 10 ? 2 : 5;
     const milestones = result.schedule
-      .filter((r) => r.year === 1 || r.year === sipYears || r.year % step === 0 || r.year === totalYears)
+      .filter(
+        (r) =>
+          r.year === 1 || r.year === sipYears || r.year % step === 0 || r.year === totalYears
+      )
       .map((r) => ({
         year: `${r.year} (${r.phase})`,
         sip: `${formatINR(r.monthlyFlow)}/mo`,
         invested: formatINRCompact(r.cumInvested),
-        profit: r.phase === "SIP" ? `+${formatINRCompact(Math.max(0, r.endBalance - r.cumInvested))}` : `Out: ${formatINRCompact(r.cumWithdrawn)}`,
+        profit:
+          r.phase === "BUILD"
+            ? `+${formatINRCompact(Math.max(0, r.endBalance - r.cumInvested))}`
+            : `Out: ${formatINRCompact(r.cumWithdrawn)}`,
         total: formatINRCompact(r.endBalance),
       }));
 
     const fullTable = {
-      title: `${t.viewTable} (${sipYears}Y SIP + ${swpYears}Y SWP)`,
-      headers: [t.colYear, t.colPhase, t.colMonthlyFlow, t.colCumInvested, t.colCumWithdrawn, t.colEndBalance],
+      title: `${t.viewTable} (${sipYears}Y Build + ${swpYears}Y SWP)`,
+      headers: [
+        t.colYear,
+        t.colPhase,
+        t.colMonthlyFlow,
+        t.colCumInvested,
+        t.colCumWithdrawn,
+        t.colEndBalance,
+      ],
       rows: result.schedule.map((row) => ({
         highlight: row.year === sipYears,
         cells: [
           `${t.yrShort} ${row.year}${row.year === sipYears ? " ★" : ""}`,
           row.phase,
-          `${row.phase === "SIP" ? "+" : "-"}${formatINR(row.monthlyFlow)}/mo`,
+          `${row.phase === "BUILD" ? "+" : "-"}${formatINR(row.monthlyFlow)}/mo`,
           formatINRCompact(row.cumInvested),
           row.cumWithdrawn > 0 ? formatINRCompact(row.cumWithdrawn) : "—",
           formatINRCompact(row.endBalance),
@@ -477,19 +607,43 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
     onSummaryChange({
       title: t.pdfTitle,
-      subtitle: `${sipYears}Y SIP (${formatINR(monthlySip)}/mo) → ${swpYears}Y SWP (${formatINR(monthlySwp)}/mo)`,
+      subtitle: `${sipYears}Y Build (${
+        existingLumpsum > 0 ? `${formatINRCompact(existingLumpsum)} + ` : ""
+      }${formatINR(monthlySip)}/mo) → ${swpYears}Y SWP (${formatINR(monthlySwp)}/mo)`,
       takeaway: takeawaySentence,
       whatsappText: text,
       assumptions: [
-        { label: `${t.waSip} (${sipYears}y)`, value: `${formatINR(monthlySip)} (+${sipStepUpPct}%)` },
-        { label: "SIP Rate", value: `${sipReturnPct}% p.a.` },
-        { label: `${t.waSwp} (${swpYears}y)`, value: `${formatINR(monthlySwp)} (+${swpStepUpPct}%)` },
+        {
+          label: t.waExistingLump,
+          value: existingLumpsum > 0 ? formatINRCompact(existingLumpsum) : "₹0",
+        },
+        {
+          label: `${t.waSip} (${sipYears}y)`,
+          value: `${formatINR(monthlySip)} (+${sipStepUpPct}%) @ ${sipReturnPct}%`,
+        },
+        {
+          label: `${t.waSwp} (${swpYears}y)`,
+          value: `${formatINR(monthlySwp)} (+${swpStepUpPct}%)`,
+        },
         { label: "SWP Rate", value: `${swpReturnPct}% p.a.` },
       ],
       highlights: [
-        { label: t.corpusAtSwitchTitle, sub: `Built at Year ${sipYears}`, value: formatINRCompact(result.corpusAtSwitch) },
-        { label: t.totalWithdrawnTitle, sub: `Received over ${swpYears} ${t.yearsUnit}`, value: formatINRCompact(result.totalWithdrawn) },
-        { label: t.finalLegacyTitle, sub: `At end of Year ${totalYears}`, value: formatINRCompact(result.finalLegacyCorpus), isHero: true },
+        {
+          label: t.corpusAtSwitchTitle,
+          sub: `Built at Year ${sipYears}`,
+          value: formatINRCompact(result.corpusAtSwitch),
+        },
+        {
+          label: t.totalWithdrawnTitle,
+          sub: `Drawn over ${swpYears} ${t.yearsUnit}`,
+          value: formatINRCompact(result.totalWithdrawn),
+        },
+        {
+          label: t.finalLegacyTitle,
+          sub: `At end of Year ${totalYears}`,
+          value: formatINRCompact(result.finalLegacyCorpus),
+          isHero: true,
+        },
       ],
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
@@ -512,9 +666,21 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       disclaimer: t.waDisclaimer,
     });
   }, [
-    clientName, monthlySip, sipStepUpPct, sipYears, sipReturnPct,
-    monthlySwp, swpStepUpPct, swpYears, swpReturnPct, result,
-    advisoryInsights, takeawaySentence, t, onSummaryChange,
+    clientName,
+    existingLumpsum,
+    monthlySip,
+    sipStepUpPct,
+    sipYears,
+    sipReturnPct,
+    monthlySwp,
+    swpStepUpPct,
+    swpYears,
+    swpReturnPct,
+    result,
+    advisoryInsights,
+    takeawaySentence,
+    t,
+    onSummaryChange,
   ]);
 
   const chartLegends = isCompareMode
@@ -523,24 +689,62 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         { label: t.plan2Label, textClass: "text-sky-600", dotClass: "bg-sky-600" },
       ]
     : [
-        { label: t.legendBalance, textClass: "text-sky-700 dark:text-sky-300", dotClass: "bg-sky-600" },
-        { label: t.legendInvested, textClass: "text-slate-600 dark:text-zinc-300", dotClass: "bg-slate-400" },
-        { label: t.legendWithdrawn, textClass: "text-amber-700 dark:text-amber-300", dotClass: "bg-amber-500" },
+        {
+          label: t.legendBalance,
+          textClass: "text-sky-700 dark:text-sky-300",
+          dotClass: "bg-sky-600",
+        },
+        {
+          label: t.legendInvested,
+          textClass: "text-slate-600 dark:text-zinc-300",
+          dotClass: "bg-slate-400",
+        },
+        {
+          label: t.legendWithdrawn,
+          textClass: "text-amber-700 dark:text-amber-300",
+          dotClass: "bg-amber-500",
+        },
       ];
 
-  const plan1Summary = `${formatINRCompact(plan1.monthlySip)}/mo (${plan1.sipYears}y) → ${formatINRCompact(plan1.monthlySwp)}/mo (${plan1.swpYears}y)`;
-  const plan2Summary = `${formatINRCompact(plan2.monthlySip)}/mo (${plan2.sipYears}y) → ${formatINRCompact(plan2.monthlySwp)}/mo (${plan2.swpYears}y)`;
+  const plan1Summary = `${
+    plan1.existingLumpsum > 0 ? `${formatINRCompact(plan1.existingLumpsum)}+` : ""
+  }${formatINRCompact(plan1.monthlySip)}/m (${plan1.sipYears}y) → ${formatINRCompact(
+    plan1.monthlySwp
+  )}/m (${plan1.swpYears}y)`;
+  const plan2Summary = `${
+    plan2.existingLumpsum > 0 ? `${formatINRCompact(plan2.existingLumpsum)}+` : ""
+  }${formatINRCompact(plan2.monthlySip)}/m (${plan2.sipYears}y) → ${formatINRCompact(
+    plan2.monthlySwp
+  )}/m (${plan2.swpYears}y)`;
   const benefitDiff = result2.totalBenefit - result1.totalBenefit;
 
   const compareRows = [
-    { label: t.metricSwitchCorpus, v1: formatINRCompact(result1.corpusAtSwitch), v2: formatINRCompact(result2.corpusAtSwitch), diff: null },
-    { label: t.metricTotalWithdrawn, v1: formatINRCompact(result1.totalWithdrawn), v2: formatINRCompact(result2.totalWithdrawn), diff: null },
-    { label: t.metricLegacy, v1: formatINRCompact(result1.finalLegacyCorpus), v2: formatINRCompact(result2.finalLegacyCorpus), diff: null },
+    {
+      label: t.metricSwitchCorpus,
+      v1: formatINRCompact(result1.corpusAtSwitch),
+      v2: formatINRCompact(result2.corpusAtSwitch),
+      diff: null,
+    },
+    {
+      label: t.metricTotalWithdrawn,
+      v1: formatINRCompact(result1.totalWithdrawn),
+      v2: formatINRCompact(result2.totalWithdrawn),
+      diff: null,
+    },
+    {
+      label: t.metricLegacy,
+      v1: formatINRCompact(result1.finalLegacyCorpus),
+      v2: formatINRCompact(result2.finalLegacyCorpus),
+      diff: null,
+    },
     {
       label: t.metricTotalValue,
       v1: formatINRCompact(result1.totalBenefit),
       v2: formatINRCompact(result2.totalBenefit),
-      diff: benefitDiff === 0 ? "—" : `${benefitDiff > 0 ? "+" : "-"}${formatINRCompact(Math.abs(benefitDiff))}`,
+      diff:
+        benefitDiff === 0
+          ? "—"
+          : `${benefitDiff > 0 ? "+" : "-"}${formatINRCompact(Math.abs(benefitDiff))}`,
       diffClass: "text-emerald-700 dark:text-emerald-300 font-extrabold",
       highlight: true,
     },
@@ -600,7 +804,10 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
         <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
           {/* 1. HERO SUMMARY STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
+          <div
+            ref={heroAnchorRef}
+            className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4"
+          >
             <div className="xl:hidden">{renderModeSwitcher()}</div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -641,9 +848,21 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                 futureValue={result.finalLegacyCorpus}
                 subtitleNote={takeawaySentence}
                 kpis={[
-                  { label: t.totalPocketInvested, value: formatINRCompact(result.totalInvested), sub: `${sipYears}Y SIP` },
-                  { label: t.corpusAtSwitchTitle, value: formatINRCompact(result.corpusAtSwitch), sub: `At Year ${sipYears}` },
-                  { label: t.totalWithdrawnTitle, value: formatINRCompact(result.totalWithdrawn), sub: `${swpYears}Y SWP` },
+                  {
+                    label: t.totalPocketInvested,
+                    value: formatINRCompact(result.totalInvested),
+                    sub: `${sipYears}Y Build`,
+                  },
+                  {
+                    label: t.corpusAtSwitchTitle,
+                    value: formatINRCompact(result.corpusAtSwitch),
+                    sub: `At Year ${sipYears}`,
+                  },
+                  {
+                    label: t.totalWithdrawnTitle,
+                    value: formatINRCompact(result.totalWithdrawn),
+                    sub: `${swpYears}Y SWP`,
+                  },
                 ]}
                 splitBar={{
                   leftPct: withdrawnRatio,
@@ -682,39 +901,60 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                 <>
                   <TactileSliderInput
                     compact
+                    label={t.existingLumpsumLabel}
+                    tooltip={t.existingLumpsumTip}
+                    value={existingLumpsum}
+                    onChange={(val) => updateCurrentPlan({ existingLumpsum: val })}
+                    min={0}
+                    max={50000000}
+                    sliderMax={10000000}
+                    step={100000}
+                    prefix="₹"
+                    quickChips={[
+                      { label: "₹0", value: 0 },
+                      { label: "₹10L", value: 1000000 },
+                      { label: "₹25L", value: 2500000 },
+                      { label: "₹50L", value: 5000000 },
+                      { label: "₹1Cr", value: 10000000 },
+                    ]}
+                  />
+                  <TactileSliderInput
+                    compact
                     label={t.sipAmountLabel}
                     tooltip={t.sipAmountTip}
                     value={monthlySip}
                     onChange={(val) => updateCurrentPlan({ monthlySip: val })}
-                    min={1000}
+                    min={0}
                     max={500000}
                     sliderMax={150000}
                     step={1000}
                     prefix="₹"
                     quickChips={[
-                      { label: "₹10k", value: 10000 },
-                      { label: "₹20k", value: 20000 },
-                      { label: "₹35k", value: 35000 },
+                      { label: "₹0 (Lump Only)", value: 0 },
+                      { label: "₹15k", value: 15000 },
+                      { label: "₹25k", value: 25000 },
                       { label: "₹50k", value: 50000 },
                     ]}
                   />
-                  <TactileSliderInput
-                    compact
-                    label={t.sipStepUpLabel}
-                    tooltip={t.sipStepUpTip}
-                    value={sipStepUpPct}
-                    onChange={(val) => updateCurrentPlan({ sipStepUpPct: val })}
-                    min={0}
-                    max={25}
-                    step={1}
-                    suffix="%"
-                    quickChips={[
-                      { label: "0%", value: 0 },
-                      { label: "5%", value: 5 },
-                      { label: "10%", value: 10 },
-                      { label: "15%", value: 15 },
-                    ]}
-                  />
+                  {monthlySip > 0 && (
+                    <TactileSliderInput
+                      compact
+                      label={t.sipStepUpLabel}
+                      tooltip={t.sipStepUpTip}
+                      value={sipStepUpPct}
+                      onChange={(val) => updateCurrentPlan({ sipStepUpPct: val })}
+                      min={0}
+                      max={25}
+                      step={1}
+                      suffix="%"
+                      quickChips={[
+                        { label: "0%", value: 0 },
+                        { label: "5%", value: 5 },
+                        { label: "10%", value: 10 },
+                        { label: "15%", value: 15 },
+                      ]}
+                    />
+                  )}
                   <TactileSliderInput
                     compact
                     label={t.sipYearsLabel}
@@ -844,7 +1084,11 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                           <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        stroke="rgba(148, 163, 184, 0.22)"
+                      />
                       <XAxis
                         dataKey="year"
                         tickFormatter={(v) => `${t.yrShort} ${v}`}
@@ -871,19 +1115,58 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                           x={sipYears}
                           stroke="#0284c7"
                           strokeDasharray="4 4"
-                          label={{ value: t.switchMarker(sipYears), position: "top", fill: "#0284c7", fontSize: 10, fontWeight: 700 }}
+                          label={{
+                            value: t.switchMarker(sipYears),
+                            position: "top",
+                            fill: "#0284c7",
+                            fontSize: 10,
+                            fontWeight: 700,
+                          }}
                         />
                       )}
                       {isCompareMode ? (
                         <>
-                          <Area type="monotone" dataKey="plan1Bal" stroke="#4f46e5" strokeWidth={2.2} fill="#4f46e5" fillOpacity={0.12} />
-                          <Area type="monotone" dataKey="plan2Bal" stroke="#0284c7" strokeWidth={2.5} fill="url(#comboBalGrad)" />
+                          <Area
+                            type="monotone"
+                            dataKey="plan1Bal"
+                            stroke="#4f46e5"
+                            strokeWidth={2.2}
+                            fill="#4f46e5"
+                            fillOpacity={0.12}
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="plan2Bal"
+                            stroke="#0284c7"
+                            strokeWidth={2.5}
+                            fill="url(#comboBalGrad)"
+                          />
                         </>
                       ) : (
                         <>
-                          <Area type="monotone" dataKey="endBalance" stroke="#0284c7" strokeWidth={2.5} fill="url(#comboBalGrad)" />
-                          <Area type="monotone" dataKey="cumInvested" stroke="#64748b" strokeWidth={1.6} fill="#64748b" fillOpacity={0.06} />
-                          <Area type="monotone" dataKey="cumWithdrawn" stroke="#d97706" strokeWidth={2} strokeDasharray="5 3" fillOpacity={0} />
+                          <Area
+                            type="monotone"
+                            dataKey="endBalance"
+                            stroke="#0284c7"
+                            strokeWidth={2.5}
+                            fill="url(#comboBalGrad)"
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="cumInvested"
+                            stroke="#64748b"
+                            strokeWidth={1.6}
+                            fill="#64748b"
+                            fillOpacity={0.06}
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="cumWithdrawn"
+                            stroke="#d97706"
+                            strokeWidth={2}
+                            strokeDasharray="5 3"
+                            fillOpacity={0}
+                          />
                         </>
                       )}
                     </AreaChart>
@@ -909,18 +1192,37 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                     <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       {result.schedule.map((row) => {
                         const isSwitch = row.year === sipYears;
-                        const isSip = row.phase === "SIP";
+                        const isBuild = row.phase === "BUILD";
                         return (
-                          <tr key={row.year} className={isSwitch ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : ""}>
+                          <tr
+                            key={row.year}
+                            className={isSwitch ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : ""}
+                          >
                             <td className="py-2 px-2">
-                              <span className="font-bold text-slate-900 dark:text-zinc-100 block">{t.yrShort} {row.year}{isSwitch ? " ★" : ""}</span>
-                              <span className={`text-[10px] font-bold ${isSip ? "text-sky-600" : "text-amber-600"}`}>{row.phase}</span>
+                              <span className="font-bold text-slate-900 dark:text-zinc-100 block">
+                                {t.yrShort} {row.year}
+                                {isSwitch ? " ★" : ""}
+                              </span>
+                              <span
+                                className={`text-[10px] font-bold ${
+                                  isBuild ? "text-sky-600" : "text-amber-600"
+                                }`}
+                              >
+                                {row.phase}
+                              </span>
                             </td>
-                            <td className={`py-2 px-1.5 font-semibold ${isSip ? "text-sky-700" : "text-amber-700"}`}>
-                              {isSip ? "+" : "-"}{formatINRCompact(row.monthlyFlow)}
+                            <td
+                              className={`py-2 px-1.5 font-semibold ${
+                                isBuild ? "text-sky-700" : "text-amber-700"
+                              }`}
+                            >
+                              {isBuild ? "+" : "-"}
+                              {formatINRCompact(row.monthlyFlow)}
                             </td>
                             <td className="py-2 px-1.5 text-slate-600 dark:text-zinc-300">
-                              {row.cumWithdrawn > 0 ? formatINRCompact(row.cumWithdrawn) : formatINRCompact(row.cumInvested)}
+                              {row.cumWithdrawn > 0
+                                ? formatINRCompact(row.cumWithdrawn)
+                                : formatINRCompact(row.cumInvested)}
                             </td>
                             <td className="py-2 px-2 text-right font-extrabold text-slate-900 dark:text-zinc-100">
                               {formatINRCompact(row.endBalance)}
@@ -940,27 +1242,56 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                         <th className="py-2 px-2.5 whitespace-nowrap">{t.colMonthlyFlow}</th>
                         <th className="py-2 px-2.5 whitespace-nowrap">{t.colCumInvested}</th>
                         <th className="py-2 px-2.5 whitespace-nowrap">{t.colCumWithdrawn}</th>
-                        <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colEndBalance}</th>
+                        <th className="py-2 px-2.5 text-right whitespace-nowrap">
+                          {t.colEndBalance}
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                       {result.schedule.map((row) => {
                         const isSwitch = row.year === sipYears;
-                        const isSip = row.phase === "SIP";
+                        const isBuild = row.phase === "BUILD";
                         return (
-                          <tr key={row.year} className={isSwitch ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
-                            <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}{isSwitch ? " ★" : ""}</td>
+                          <tr
+                            key={row.year}
+                            className={
+                              isSwitch
+                                ? "bg-sky-50/90 dark:bg-sky-400/[0.08]"
+                                : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"
+                            }
+                          >
+                            <td className="py-2 px-2.5 font-bold whitespace-nowrap">
+                              {t.yrShort} {row.year}
+                              {isSwitch ? " ★" : ""}
+                            </td>
                             <td className="py-2 px-2.5 whitespace-nowrap">
-                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${isSip ? "bg-sky-50 text-sky-700 dark:bg-sky-400/[0.12] dark:text-sky-300" : "bg-amber-50 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"}`}>
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                  isBuild
+                                    ? "bg-sky-50 text-sky-700 dark:bg-sky-400/[0.12] dark:text-sky-300"
+                                    : "bg-amber-50 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
+                                }`}
+                              >
                                 {row.phase}
                               </span>
                             </td>
-                            <td className={`py-2 px-2.5 font-semibold whitespace-nowrap ${isSip ? "text-sky-700" : "text-amber-700"}`}>
-                              {isSip ? "+" : "-"}{formatINR(row.monthlyFlow)}/mo
+                            <td
+                              className={`py-2 px-2.5 font-semibold whitespace-nowrap ${
+                                isBuild ? "text-sky-700" : "text-amber-700"
+                              }`}
+                            >
+                              {isBuild ? "+" : "-"}
+                              {formatINR(row.monthlyFlow)}/mo
                             </td>
-                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINRCompact(row.cumInvested)}</td>
-                            <td className="py-2 px-2.5 text-amber-700 dark:text-amber-300 whitespace-nowrap">{row.cumWithdrawn > 0 ? formatINRCompact(row.cumWithdrawn) : "—"}</td>
-                            <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">{formatINRCompact(row.endBalance)}</td>
+                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">
+                              {formatINRCompact(row.cumInvested)}
+                            </td>
+                            <td className="py-2 px-2.5 text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                              {row.cumWithdrawn > 0 ? formatINRCompact(row.cumWithdrawn) : "—"}
+                            </td>
+                            <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">
+                              {formatINRCompact(row.endBalance)}
+                            </td>
                           </tr>
                         );
                       })}
