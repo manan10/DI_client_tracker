@@ -23,15 +23,35 @@ import { TactileSliderInput, CustomDropdown } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
   AdvisoryInsightsGrid,
-  HeroResultBanner,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
   useFloatingHeroPill,
+  AddonTogglePill,
+  StoryHeaderBar,
+  StoryHeroSection,
+  StoryChaptersTimeline,
+  CalculationProofModal,
 } from "./CalculatorShared";
 
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
+    storyBadge: "Your Safety Net Story",
+    step1Tag: "Chapter 1 • Monthly Fixed Burn",
+    step1Title: "Essential Household Outflow",
+    step1Desc: (exp, emi, ann) =>
+      `Combines ${exp}/mo living expenses + ${emi}/mo EMIs + ${ann}/mo prorated annual commitments.`,
+    step2Tag: "Chapter 2 • Target Safety Buffer",
+    step2Title: "Required Emergency Reserve",
+    step2Desc: (burn, months, target) =>
+      `Keeping ${months} months of your ${burn}/mo burn rate builds a ${target} safety shield.`,
+    step3Tag: "Chapter 3 • Liquidity Runway",
+    step3Title: "Current Reserves & Next Step",
+    step3Desc: (liquid, currMos, shortfall, sixMoSip) =>
+      shortfall !== "₹0"
+        ? `Your ${liquid} liquid cash covers ${currMos} months. Save ${sixMoSip}/mo in Liquid Funds to bridge the ${shortfall} gap in 6 months.`
+        : `Your ${liquid} liquid cash covers ${currMos} months — 100% funded and ready for emergencies.`,
+    addonAnnual: "Annual Commitments",
     monthlyExpenseLabel: "Monthly Living Expenses",
     monthlyExpenseTip: "Essential monthly costs: groceries, utilities, rent, and medical.",
     monthlyEmiLabel: "Monthly Debt EMIs",
@@ -42,7 +62,6 @@ const TRANSLATIONS = {
     targetBufferTip: "Financial planners recommend at least 6 months of fixed expenses.",
     liquidAssetsLabel: "Current Liquid Assets",
     liquidAssetsTip: "Savings accounts, sweep-in FDs, or Liquid Mutual Funds available immediately.",
-    resultHeader: "Emergency Fund Health & Liquidity",
     heroTitle: "Target Emergency Reserve",
     monthlyBurnLabel: "Monthly Burn",
     currentLiquidLabel: "Current Liquid",
@@ -51,7 +70,7 @@ const TRANSLATIONS = {
     deficitAlert: (shortfall, months) => `${shortfall} Shortfall (${months}m cover)`,
     surplusBadge: (months) => `Strong Safety Net (${months}m cover)`,
     takeawaySentence: (burn, targetMonths, targetFund, liquid, shortfall) =>
-      shortfall > 0
+      shortfall !== "₹0"
         ? `At ${burn}/mo total burn, your ${targetMonths}-month target is ${targetFund}. With ${liquid} liquid today, build ${shortfall} more in safe reserves.`
         : `At ${burn}/mo total burn, your ${targetMonths}-month target of ${targetFund} is fully covered by your ${liquid} liquid reserve.`,
     insightRunwayTitle: "Liquidity Runway",
@@ -64,7 +83,7 @@ const TRANSLATIONS = {
         : "Zero EMI burden gives your household strong fixed-cost flexibility.",
     insightActionTitle: "Advisor Action Plan",
     insightActionBody: (shortfall, sixMoSip) =>
-      shortfall > 0
+      shortfall !== "₹0"
         ? `Park ${sixMoSip}/mo into a Liquid/Arbitrage fund to close the ${shortfall} gap within 6 months.`
         : "Surplus exceeds target; redeploy excess cash above emergency needs into Equity/Hybrid SIPs.",
     chartTitle: "Target Reserve vs. Current Liquid Cash",
@@ -94,6 +113,22 @@ const TRANSLATIONS = {
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
+    storyBadge: "आपकी सेफ्टी नेट स्टोरी",
+    step1Tag: "अध्याय 1 • मासिक फिक्स खर्च",
+    step1Title: "आवश्यक घरेलू मासिक खर्च",
+    step1Desc: (exp, emi, ann) =>
+      `${exp}/माह जीवनयापन खर्च + ${emi}/माह लोन EMI + ${ann}/माह वार्षिक खर्चों का हिस्सा।`,
+    step2Tag: "अध्याय 2 • लक्ष्य सेफ्टी बफर",
+    step2Title: "आवश्यक आपातकालीन फंड",
+    step2Desc: (burn, months, target) =>
+      `${burn}/माह के खर्च को ${months} महीनों के लिए सुरक्षित रखने हेतु ${target} का रिजर्व जरूरी है।`,
+    step3Tag: "अध्याय 3 • लिक्विडिटी रनवे",
+    step3Title: "मौजूदा कैश और अगला कदम",
+    step3Desc: (liquid, currMos, shortfall, sixMoSip) =>
+      shortfall !== "₹0"
+        ? `आपकी ${liquid} तरल नकदी ${currMos} महीने संभालती है। 6 महीनों में ${shortfall} की कमी पूरी करने हेतु लिक्विड फंड में ${sixMoSip}/माह जमा करें।`
+        : `आपकी ${liquid} तरल नकदी ${currMos} महीने संभालती है — इमरजेंसी फंड 100% सुरक्षित है।`,
+    addonAnnual: "वार्षिक खर्चे जोड़ें",
     monthlyExpenseLabel: "मासिक जीवनयापन खर्च",
     monthlyExpenseTip: "आवश्यक मासिक खर्च: राशन, बिजली, किराया और चिकित्सा।",
     monthlyEmiLabel: "मासिक लोन EMI",
@@ -104,7 +139,6 @@ const TRANSLATIONS = {
     targetBufferTip: "वित्तीय सलाहकार कम से कम 6 महीने के खर्च का रिजर्व रखने की सलाह देते हैं।",
     liquidAssetsLabel: "वर्तमान तरल संपत्ति (Liquid)",
     liquidAssetsTip: "सेविंग्स अकाउंट, FD या लिक्विड म्यूचुअल फंड जो तुरंत उपलब्ध हों।",
-    resultHeader: "इमरजेंसी फंड स्वास्थ्य और तरलता",
     heroTitle: "आवश्यक आपातकालीन फंड",
     monthlyBurnLabel: "मासिक खर्च",
     currentLiquidLabel: "उपलब्ध तरल कैश",
@@ -113,7 +147,9 @@ const TRANSLATIONS = {
     deficitAlert: (shortfall, months) => `${shortfall} की कमी (${months} माह कवर)`,
     surplusBadge: (months) => `मजबूत सेफ्टी नेट (${months} माह कवर)`,
     takeawaySentence: (burn, targetMonths, targetFund, liquid, shortfall) =>
-      `${burn}/माह के कुल खर्च पर ${targetMonths} महीने का लक्ष्य ${targetFund} है। मौजूदा ${liquid} के बाद, ${shortfall} और सुरक्षित रिजर्व जोड़ें।`,
+      shortfall !== "₹0"
+        ? `${burn}/माह के कुल खर्च पर ${targetMonths} महीने का लक्ष्य ${targetFund} है। मौजूदा ${liquid} के बाद, ${shortfall} और सुरक्षित रिजर्व जोड़ें।`
+        : `${burn}/माह के कुल खर्च पर ${targetMonths} महीने का लक्ष्य (${targetFund}) आपकी ${liquid} तरल संपत्ति से 100% सुरक्षित है।`,
     insightRunwayTitle: "लिक्विडिटी रनवे",
     insightRunwayBody: (currMos, targetMos) =>
       `आपकी मौजूदा तरल संपत्ति ${targetMos} महीने के लक्ष्य के मुकाबले ${currMos} महीने का खर्च संभाल सकती है।`,
@@ -124,7 +160,7 @@ const TRANSLATIONS = {
         : "शून्य EMI होने से आपके परिवार के खर्चों में मजबूत लचीलापन है।",
     insightActionTitle: "सलाहकार कार्ययोजना",
     insightActionBody: (shortfall, sixMoSip) =>
-      shortfall > 0
+      shortfall !== "₹0"
         ? `6 महीनों में ${shortfall} की कमी पूरी करने के लिए लिक्विड फंड में ${sixMoSip}/माह जमा करें।`
         : "इमरजेंसी लक्ष्य पूरा है; अतिरिक्त कैश को इक्विटी/हाइब्रिड SIP में निवेश किया जा सकता है।",
     chartTitle: "लक्ष्य रिजर्व बनाम वर्तमान तरल कैश",
@@ -153,6 +189,22 @@ const TRANSLATIONS = {
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
+    storyBadge: "તમારી સેફ્ટી નેટ સ્ટોરી",
+    step1Tag: "પ્રકરણ 1 • માસિક ફિક્સ ખર્ચ",
+    step1Title: "જરૂરી ઘરેલું માસિક ખર્ચ",
+    step1Desc: (exp, emi, ann) =>
+      `${exp}/માસ જીવનનિર્વાહ ખર્ચ + ${emi}/માસ લોન EMI + ${ann}/માસ વાર્ષિક ખર્ચનો હિસ્સો.`,
+    step2Tag: "પ્રકરણ 2 • લક્ષ્ય સેફ્ટી બફર",
+    step2Title: "જરૂરી ઇમરજન્સી રિઝર્વ",
+    step2Desc: (burn, months, target) =>
+      `${burn}/માસ ના ખર્ચને ${months} મહિના સુધી સુરક્ષિત રાખવા ${target} નું રિઝર્વ જરૂરી છે.`,
+    step3Tag: "પ્રકરણ 3 • લિક્વિડિટી રનવે",
+    step3Title: "હાલની રોકડ અને આગળનું પગલું",
+    step3Desc: (liquid, currMos, shortfall, sixMoSip) =>
+      shortfall !== "₹0"
+        ? `તમારી ${liquid} લિક્વિડ રોકડ ${currMos} મહિના સંભાળે છે. 6 મહિનામાં ${shortfall} ની ઘટ પૂરી કરવા લિક્વિડ ફંડમાં ${sixMoSip}/માસ જમા કરો.`
+        : `તમારી ${liquid} લિક્વિડ રોકડ ${currMos} મહિના સંભાળે છે — ઇમરજન્સી ફંડ 100% સુરક્ષિત છે.`,
+    addonAnnual: "વાર્ષિક ખર્ચા ઉમેરો",
     monthlyExpenseLabel: "માસિક જીવનનિર્વાહ ખર્ચ",
     monthlyExpenseTip: "જરૂરી માસિક ખર્ચ: કિરાણા, વીજળી, ભાડું અને તબીબી.",
     monthlyEmiLabel: "માસિક લોન EMI",
@@ -163,7 +215,6 @@ const TRANSLATIONS = {
     targetBufferTip: "નાણાકીય સલાહકારો ઓછામાં ઓછા 6 મહિનાના ખર્ચનું રિઝર્વ રાખવાની ભલામણ કરે છે.",
     liquidAssetsLabel: "હાલની લિક્વિડ એસેટ્સ",
     liquidAssetsTip: "સેવિંગ્સ અકાઉન્ટ, FD અથવા લિક્વિડ મ્યુચ્યુઅલ ફંડ જે તુરંત ઉપલબ્ધ હોય.",
-    resultHeader: "ઇમરજન્સી ફંડ સ્વાસ્થ્ય અને લિક્વિડિટી",
     heroTitle: "જરૂરી ઇમરજન્સી રિઝર્વ",
     monthlyBurnLabel: "માસિક ખર્ચ",
     currentLiquidLabel: "ઉપલબ્ધ લિક્વિડ કેશ",
@@ -172,7 +223,7 @@ const TRANSLATIONS = {
     deficitAlert: (shortfall, months) => `${shortfall} ની ઘટ (${months} માસ કવર)`,
     surplusBadge: (months) => `મજબૂત સેફ્ટી નેટ (${months} માસ કવર)`,
     takeawaySentence: (burn, targetMonths, targetFund, liquid, shortfall) =>
-      shortfall > 0
+      shortfall !== "₹0"
         ? `${burn}/માસના કુલ ખર્ચ પર ${targetMonths} મહિનાનું લક્ષ્ય ${targetFund} છે. હાલની ${liquid} પછી, ${shortfall} વધુ સુરક્ષિત રિઝર્વ ઉમેરો.`
         : `${burn}/માસના કુલ ખર્ચ પર ${targetMonths} મહિનાનું લક્ષ્ય (${targetFund}) તમારી ${liquid} લિક્વિડ એસેટ્સથી સંપૂર્ણપણે સુરક્ષિત છે.`,
     insightRunwayTitle: "લિક્વિડિટી રનવે",
@@ -185,7 +236,7 @@ const TRANSLATIONS = {
         : "શૂન્ય EMI હોવાથી તમારા પરિવારના ખર્ચમાં મજબૂત લવચીકતા છે.",
     insightActionTitle: "સલાહકાર કાર્યયોજના",
     insightActionBody: (shortfall, sixMoSip) =>
-      shortfall > 0
+      shortfall !== "₹0"
         ? `6 મહિનામાં ${shortfall} ની ઘટ પૂરી કરવા લિક્વિડ ફંડમાં ${sixMoSip}/માસ જમા કરો.`
         : "ઇમરજન્સી લક્ષ્ય પૂરું છે; વધારાની કેશ ઇક્વિટી/હાઇબ્રિડ SIP માં રોકી શકાય છે.",
     chartTitle: "લક્ષ્ય રિઝર્વ વિ. હાલની લિક્વિડ કેશ",
@@ -229,6 +280,8 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
   const [targetBufferMonths, setTargetBufferMonths] = useState(6);
   const [liquidAssets, setLiquidAssets] = useState(300000);
   const [showBufferTip, setShowBufferTip] = useState(false);
+  const [showAnnualPanel, setShowAnnualPanel] = useState(false);
+  const [showStoryMathModal, setShowStoryMathModal] = useState(false);
 
   const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
@@ -253,6 +306,7 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
     return {
       monthlyExpense: Math.round(exp),
       monthlyEmi: Math.round(emi),
+      annualCommitments: Math.round(ann),
       proratedAnnual: Math.round(proratedAnnual),
       totalMonthlyBurn,
       targetMonths,
@@ -277,6 +331,63 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
       : 100;
   const gapPct = 100 - fundedPct;
 
+  const unifiedStoryProof = useMemo(() => {
+    const steps = [
+      {
+        label: "Monthly Living Expenses + Debt EMIs",
+        detail: `${formatINR(result.monthlyExpense)}/mo living + ${formatINR(result.monthlyEmi)}/mo EMIs`,
+        value: `${formatINR(result.monthlyExpense + result.monthlyEmi)}/mo`,
+      },
+      {
+        label: "Prorated Annual Commitments",
+        detail: `${formatINR(result.annualCommitments)}/yr ÷ 12 months`,
+        value: `+${formatINR(result.proratedAnnual)}/mo`,
+      },
+      {
+        label: "Total Monthly Burn Rate",
+        detail: `${formatINR(result.monthlyExpense)} + ${formatINR(result.monthlyEmi)} + ${formatINR(result.proratedAnnual)}`,
+        value: `${formatINR(result.totalMonthlyBurn)}/mo`,
+      },
+      {
+        label: `Target Safety Reserve (${result.targetMonths} Months)`,
+        detail: `${formatINR(result.totalMonthlyBurn)}/mo × ${result.targetMonths} months`,
+        value: formatINR(result.targetEmergencyCorpus),
+      },
+      {
+        label: result.shortfall > 0 ? "Net Shortfall to Bridge" : "Net Surplus Above Target",
+        detail: `${formatINR(result.currentLiquid)} liquid − ${formatINR(result.targetEmergencyCorpus)} target`,
+        value:
+          result.shortfall > 0
+            ? `-${formatINR(result.shortfall)}`
+            : `+${formatINR(Math.abs(result.netSurplusOrDeficit))}`,
+      },
+    ];
+
+    const auditTable = {
+      title: "Emergency Reserve Addition Breakdown",
+      headers: ["Component", "Monthly Rate", "Target Impact"],
+      rows: [
+        ["Living Expenses", `${formatINR(result.monthlyExpense)}/mo`, formatINRCompact(result.monthlyExpense * result.targetMonths)],
+        ["Monthly Debt EMIs", `${formatINR(result.monthlyEmi)}/mo`, formatINRCompact(result.monthlyEmi * result.targetMonths)],
+        ["Annual Commitments (÷12)", `${formatINR(result.proratedAnnual)}/mo`, formatINRCompact(result.proratedAnnual * result.targetMonths)],
+        ["Total Required Reserve", `${formatINR(result.totalMonthlyBurn)}/mo`, formatINR(result.targetEmergencyCorpus)],
+        ["Current Liquid Assets", `${result.currentBufferMonths}m runway`, formatINR(result.currentLiquid)],
+      ],
+    };
+
+    return {
+      title: `Simple Liquidity Arithmetic (${result.targetMonths}-Month Buffer)`,
+      resultValue: formatINRCompact(result.targetEmergencyCorpus),
+      exactValue:
+        result.shortfall > 0
+          ? `Shortfall: -${formatINR(result.shortfall)} (${result.currentBufferMonths}m covered)`
+          : `Surplus: +${formatINR(Math.abs(result.netSurplusOrDeficit))} (${result.currentBufferMonths}m covered)`,
+      rule: "Your target reserve is simply Total Monthly Outflow × Safety Buffer Months, compared against cash available within 24–48 hours.",
+      steps,
+      auditTable,
+    };
+  }, [result]);
+
   const advisoryInsights = useMemo(
     () => [
       {
@@ -292,7 +403,10 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
       {
         icon: Wallet,
         title: t.insightActionTitle,
-        body: t.insightActionBody(formatINRCompact(result.shortfall), formatINR(result.sixMoSip)),
+        body: t.insightActionBody(
+          result.shortfall > 0 ? formatINRCompact(result.shortfall) : "₹0",
+          formatINR(result.sixMoSip)
+        ),
       },
     ],
     [t, result]
@@ -305,12 +419,54 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
         result.targetMonths,
         formatINRCompact(result.targetEmergencyCorpus),
         formatINRCompact(result.currentLiquid),
-        formatINRCompact(result.shortfall)
+        result.shortfall > 0 ? formatINRCompact(result.shortfall) : "₹0"
       ),
     [t, result]
   );
 
   useEffect(() => {
+    const shortfallStr = result.shortfall > 0 ? formatINRCompact(result.shortfall) : "₹0";
+    const storyChapters = [
+      {
+        tag: t.step1Tag,
+        title: t.step1Title,
+        amount: `${formatINR(result.totalMonthlyBurn)}/mo`,
+        body: t.step1Desc(
+          formatINR(result.monthlyExpense),
+          formatINR(result.monthlyEmi),
+          formatINR(result.proratedAnnual)
+        ),
+      },
+      {
+        tag: t.step2Tag,
+        title: t.step2Title,
+        amount: formatINRCompact(result.targetEmergencyCorpus),
+        body: t.step2Desc(
+          formatINR(result.totalMonthlyBurn),
+          result.targetMonths,
+          formatINRCompact(result.targetEmergencyCorpus)
+        ),
+      },
+      {
+        tag: t.step3Tag,
+        title: t.step3Title,
+        amount:
+          result.shortfall > 0
+            ? `-${formatINRCompact(result.shortfall)}`
+            : `+${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`,
+        amountClass:
+          result.shortfall > 0
+            ? "text-rose-600 dark:text-rose-400"
+            : "text-emerald-600 dark:text-emerald-400",
+        body: t.step3Desc(
+          formatINRCompact(result.currentLiquid),
+          result.currentBufferMonths,
+          shortfallStr,
+          formatINR(result.sixMoSip)
+        ),
+      },
+    ];
+
     const text =
       `${t.waGreeting(clientName?.trim())}\n\n${t.waIntro}\n\n` +
       `• *${t.waTotalBurn}: ${formatINR(result.totalMonthlyBurn)}/mo*\n` +
@@ -349,6 +505,8 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
       title: t.pdfTitle,
       subtitle: `${result.targetMonths}-Month Safety Buffer • ${formatINR(result.totalMonthlyBurn)}/mo Burn`,
       takeaway: takeawaySentence,
+      storyChapters,
+      mathBreakdownSteps: unifiedStoryProof.steps,
       whatsappText: text,
       assumptions: [
         { label: t.monthlyExpenseLabel, value: `${formatINR(result.monthlyExpense)}/mo` },
@@ -371,10 +529,15 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
       milestones: [],
       disclaimer: t.waDisclaimer,
     });
-  }, [clientName, result, advisoryInsights, takeawaySentence, t, onSummaryChange]);
+  }, [clientName, result, advisoryInsights, takeawaySentence, unifiedStoryProof, t, onSummaryChange]);
 
   return (
     <div className="w-full font-sans">
+      <CalculationProofModal
+        proof={showStoryMathModal ? unifiedStoryProof : null}
+        onClose={() => setShowStoryMathModal(false)}
+      />
+
       <FloatingLiveSummaryPill
         show={showFloatingPill}
         onClick={scrollToHero}
@@ -394,57 +557,10 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
         ]}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
-        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
-          {/* 1. HERO SUMMARY STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                {t.resultHeader}
-              </h3>
-              {result.shortfall > 0 ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
-                  <AlertTriangle size={12} />
-                  <span>{t.deficitAlert(formatINRCompact(result.shortfall), result.currentBufferMonths)}</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-                  <ShieldCheck size={12} />
-                  <span>{t.surplusBadge(result.currentBufferMonths)}</span>
-                </span>
-              )}
-            </div>
-
-            <HeroResultBanner
-              badgeIcon={ShieldAlert}
-              badgeText={`${t.heroTitle} (${result.targetMonths} Months)`}
-              futureValue={result.targetEmergencyCorpus}
-              subtitleNote={takeawaySentence}
-              kpis={[
-                { label: t.monthlyBurnLabel, value: `${formatINR(result.totalMonthlyBurn)}/mo`, sub: `${result.emiPct}% EMI share` },
-                { label: t.currentLiquidLabel, value: formatINRCompact(result.currentLiquid), sub: `${result.currentBufferMonths}m runway` },
-                {
-                  label: result.shortfall > 0 ? t.shortfallLabel : t.surplusLabel,
-                  value:
-                    result.shortfall > 0
-                      ? `-${formatINRCompact(result.shortfall)}`
-                      : `+${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`,
-                  sub: result.shortfall > 0 ? "Gap to bridge" : "Fully funded",
-                },
-              ]}
-              splitBar={{
-                leftPct: fundedPct,
-                rightPct: gapPct,
-                leftLabel: t.currentLiquidLabel,
-                leftValue: formatINRCompact(result.currentLiquid),
-                rightLabel: result.shortfall > 0 ? t.shortfallLabel : "Buffer Met",
-                rightValue: result.shortfall > 0 ? formatINRCompact(result.shortfall) : "100%",
-              }}
-            />
-          </div>
-
-          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
+          {/* STICKY PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
               <div className="py-3 sm:py-3.5 px-0.5 space-y-1.5">
                 <div className="flex items-center gap-1.5">
@@ -510,24 +626,6 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
 
               <TactileSliderInput
                 compact
-                label={t.annualCommitmentsLabel}
-                tooltip={t.annualCommitmentsTip}
-                value={annualCommitments}
-                onChange={setAnnualCommitments}
-                min={0}
-                max={1000000}
-                sliderMax={300000}
-                step={10000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹50k", value: 50000 },
-                  { label: "₹1.2L", value: 120000 },
-                  { label: "₹2.5L", value: 250000 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
                 label={t.liquidAssetsLabel}
                 tooltip={t.liquidAssetsTip}
                 value={liquidAssets}
@@ -544,11 +642,146 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
                   { label: "₹15L", value: 1500000 },
                 ]}
               />
+
+              {(showAnnualPanel || annualCommitments > 0) && (
+                <TactileSliderInput
+                  compact
+                  label={t.annualCommitmentsLabel}
+                  tooltip={t.annualCommitmentsTip}
+                  value={annualCommitments}
+                  onChange={setAnnualCommitments}
+                  min={0}
+                  max={1000000}
+                  sliderMax={300000}
+                  step={10000}
+                  prefix="₹"
+                  quickChips={[
+                    { label: "₹50k", value: 50000 },
+                    { label: "₹1.2L", value: 120000 },
+                    { label: "₹2.5L", value: 250000 },
+                  ]}
+                />
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                {t.addonsLabel}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <AddonTogglePill
+                  active={showAnnualPanel || annualCommitments > 0}
+                  onClick={() => {
+                    const next = !(showAnnualPanel || annualCommitments > 0);
+                    setShowAnnualPanel(next);
+                    setAnnualCommitments(next ? annualCommitments || 120000 : 0);
+                  }}
+                  label={t.addonAnnual}
+                />
+              </div>
             </div>
           </aside>
 
-          {/* 3. CHART, LEDGER & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          {/* STORY HERO, TIMELINE, INSIGHTS, CHART & TABLE */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4">
+            <StoryHeaderBar
+              badge={t.storyBadge}
+              rightSlot={
+                result.shortfall > 0 ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
+                    <AlertTriangle size={12} />
+                    <span>{t.deficitAlert(formatINRCompact(result.shortfall), result.currentBufferMonths)}</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                    <ShieldCheck size={12} />
+                    <span>{t.surplusBadge(result.currentBufferMonths)}</span>
+                  </span>
+                )
+              }
+            />
+
+            <StoryHeroSection
+              headline={takeawaySentence}
+              heroValue={formatINRCompact(result.targetEmergencyCorpus)}
+              badge={{
+                icon: result.shortfall > 0 ? AlertTriangle : ShieldAlert,
+                text: `${result.targetMonths} Months • ${result.currentBufferMonths}m covered`,
+                tone: result.shortfall > 0 ? "amber" : "emerald",
+              }}
+              howMathWorksLabel={t.howMathWorksBtn}
+              onShowMath={() => setShowStoryMathModal(true)}
+              breakdownStrip={
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-sky-50/70 dark:bg-sky-400/[0.06] border border-sky-200/70 dark:border-sky-400/20 text-xs tabular-nums">
+                  <span className="text-slate-600 dark:text-zinc-300">
+                    {t.monthlyBurnLabel}: <strong>{formatINR(result.totalMonthlyBurn)}/mo</strong>
+                  </span>
+                  <span className="text-sky-700 dark:text-sky-300 font-bold">
+                    • {t.currentLiquidLabel}: <strong>{formatINRCompact(result.currentLiquid)}</strong>
+                  </span>
+                  <span className={`font-extrabold ${result.shortfall > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-300"}`}>
+                    • {result.shortfall > 0 ? `${t.shortfallLabel}: -${formatINRCompact(result.shortfall)}` : `${t.surplusLabel}: +${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`}
+                  </span>
+                </div>
+              }
+              splitBar={{
+                leftPct: fundedPct,
+                rightPct: gapPct,
+                leftLabel: t.currentLiquidLabel,
+                leftValue: formatINRCompact(result.currentLiquid),
+                rightLabel: result.shortfall > 0 ? t.shortfallLabel : "Buffer Met",
+                rightValue: result.shortfall > 0 ? formatINRCompact(result.shortfall) : "100%",
+                leftBarClass: "bg-emerald-500",
+                rightBarClass: result.shortfall > 0 ? "bg-amber-500" : "bg-sky-500",
+                rightTextClass: result.shortfall > 0 ? "text-amber-700 dark:text-amber-300" : "text-emerald-700 dark:text-emerald-400",
+              }}
+            />
+
+            <StoryChaptersTimeline
+              chapters={[
+                {
+                  tag: t.step1Tag,
+                  title: t.step1Title,
+                  amount: `${formatINR(result.totalMonthlyBurn)}/mo`,
+                  body: t.step1Desc(
+                    formatINR(result.monthlyExpense),
+                    formatINR(result.monthlyEmi),
+                    formatINR(result.proratedAnnual)
+                  ),
+                },
+                {
+                  tag: t.step2Tag,
+                  title: t.step2Title,
+                  amount: formatINRCompact(result.targetEmergencyCorpus),
+                  body: t.step2Desc(
+                    formatINR(result.totalMonthlyBurn),
+                    result.targetMonths,
+                    formatINRCompact(result.targetEmergencyCorpus)
+                  ),
+                },
+                {
+                  tag: t.step3Tag,
+                  title: t.step3Title,
+                  amount:
+                    result.shortfall > 0
+                      ? `-${formatINRCompact(result.shortfall)}`
+                      : `+${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`,
+                  amountClass:
+                    result.shortfall > 0
+                      ? "text-rose-600 dark:text-rose-400"
+                      : "text-emerald-600 dark:text-emerald-400",
+                  body: t.step3Desc(
+                    formatINRCompact(result.currentLiquid),
+                    result.currentBufferMonths,
+                    result.shortfall > 0 ? formatINRCompact(result.shortfall) : "₹0",
+                    formatINR(result.sixMoSip)
+                  ),
+                },
+              ]}
+            />
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+
             <ScheduleViewerCard
               chartTitle={t.chartTitle}
               tableTitle={t.viewTable}
@@ -622,8 +855,6 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
                 </div>
               )}
             />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
           </div>
         </div>
       </div>

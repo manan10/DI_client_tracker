@@ -32,6 +32,7 @@ const wrapText = (ctx, text, maxWidth) => {
 
 /**
  * Draws an editorial vector-style trajectory chart directly on the 2x Canvas
+ * Supports Standard, Monte Carlo, and Two-Plan Comparison modes.
  */
 const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
   if (!chartConfig || !Array.isArray(chartConfig.data) || chartConfig.data.length < 2) {
@@ -40,29 +41,32 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
 
   const { data, mode = "standard", showFd = false, crossoverYear = null, labels = {} } = chartConfig;
 
-  // Clean hairline frame
   ctx.strokeStyle = "#cbd5e1";
   ctx.lineWidth = 1;
   ctx.strokeRect(x, y, w, h);
 
-  // Top Header + Legend
   ctx.fillStyle = "#334155";
   ctx.font = "800 12px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText((labels.chartTitle || "WEALTH GROWTH TRAJECTORY").toUpperCase(), x + 16, y + 24);
+  ctx.fillText((labels.chartTitle || "WEALTH GROWTH JOURNEY").toUpperCase(), x + 16, y + 24);
 
   const legendItems =
-    mode === "montecarlo"
+    mode === "compare"
       ? [
-          { label: labels.optimistic || "Optimistic (P75)", color: "#059669" },
+          { label: labels.plan1 || "Plan 1", color: "#4f46e5" },
+          { label: labels.plan2 || "Plan 2", color: "#0284c7" },
+        ]
+      : mode === "montecarlo"
+      ? [
+          { label: labels.optimistic || "Good Market (P75)", color: "#059669" },
           { label: labels.expected || "Expected (P50)", color: "#4f46e5" },
-          { label: labels.pessimistic || "Conservative (P25)", color: "#d97706" },
+          { label: labels.pessimistic || "Weak Market (P25)", color: "#d97706" },
         ]
       : [
-          { label: labels.total || "MF Corpus", color: "#059669" },
+          { label: labels.total || "Total Wealth", color: "#059669" },
           { label: labels.invested || "Invested", color: "#0284c7" },
         ];
 
-  if (showFd) {
+  if (showFd && mode !== "compare") {
     legendItems.push({ label: labels.fd || "Bank FD (Post-Tax)", color: "#d97706" });
   }
 
@@ -74,10 +78,9 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
     ctx.fillRect(legX, legY - 7, 10, 3);
     ctx.fillStyle = "#475569";
     ctx.fillText(item.label, legX + 14, legY - 2);
-    legX += ctx.measureText(item.label).width + 28;
+    legX += ctx.measureText(item.label).width + 26;
   });
 
-  // Plot area
   const padL = 68;
   const padR = 18;
   const padT = 62;
@@ -89,7 +92,9 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
 
   const allVals = [0];
   data.forEach((d) => {
-    if (mode === "montecarlo") {
+    if (mode === "compare") {
+      allVals.push(d.plan1Corpus || 0, d.plan2Corpus || 0);
+    } else if (mode === "montecarlo") {
       allVals.push(d.optimistic || 0, d.expected || 0, d.pessimistic || 0);
     } else {
       allVals.push(d.endBalance || 0, d.totalInvested || 0);
@@ -102,7 +107,6 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
   const xAt = (idx) => plotX + (n === 1 ? plotW / 2 : (idx / (n - 1)) * plotW);
   const yAt = (val) => plotY + plotH - ((val || 0) / maxY) * plotH;
 
-  // Horizontal gridlines & Y labels
   [0, 0.5, 1].forEach((frac) => {
     const val = maxY * frac;
     const gy = yAt(val);
@@ -123,7 +127,6 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
     ctx.textAlign = "left";
   });
 
-  // X-axis year ticks
   const xIndices = Array.from(new Set([0, Math.floor((n - 1) / 2), n - 1]));
   ctx.textAlign = "center";
   ctx.fillStyle = "#64748b";
@@ -133,8 +136,7 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
   });
   ctx.textAlign = "left";
 
-  // Inflection marker line
-  if (crossoverYear) {
+  if (crossoverYear && mode !== "compare") {
     const cIdx = data.findIndex((d) => d.year === crossoverYear);
     if (cIdx >= 0) {
       const cx = xAt(cIdx);
@@ -151,7 +153,7 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
       ctx.textAlign = "center";
       ctx.fillStyle = "#0284c7";
       ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(`Yr ${crossoverYear}: Inflection`, cx, plotY - 5);
+      ctx.fillText(`Yr ${crossoverYear}: Turning Point`, cx, plotY - 5);
       ctx.textAlign = "left";
     }
   }
@@ -185,7 +187,10 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
     ctx.restore();
   };
 
-  if (mode === "montecarlo") {
+  if (mode === "compare") {
+    drawSeries((d) => d.plan2Corpus, "#0284c7", 0.14, false, 2.6);
+    drawSeries((d) => d.plan1Corpus, "#4f46e5", 0.1, false, 2.2);
+  } else if (mode === "montecarlo") {
     drawSeries((d) => d.optimistic, "#059669", 0.1, false, 2);
     drawSeries((d) => d.expected, "#4f46e5", 0.14, false, 2.6);
     drawSeries((d) => d.pessimistic, "#d97706", 0, true, 1.8);
@@ -194,7 +199,7 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
     drawSeries((d) => d.totalInvested, "#0284c7", 0.1, false, 2);
   }
 
-  if (showFd) {
+  if (showFd && mode !== "compare") {
     drawSeries((d) => d.fdPostTax, "#d97706", 0, true, 1.8);
   }
 };
@@ -214,6 +219,10 @@ export const generateBrandedPngCard = async ({
   const assumptions = (sharePayload?.assumptions || []).slice(0, 4);
   const hasChart =
     Boolean(sharePayload?.printChart?.data) && sharePayload.printChart.data.length >= 2;
+  const storyChapters = Array.isArray(sharePayload?.storyChapters)
+    ? sharePayload.storyChapters.slice(0, 3)
+    : [];
+  const hasStory = storyChapters.length > 0;
   const insights = Array.isArray(sharePayload?.insights) ? sharePayload.insights.slice(0, 3) : [];
   const hasInsights = insights.length > 0;
   const extraNote = sharePayload?.printExtraNote || "";
@@ -222,21 +231,21 @@ export const generateBrandedPngCard = async ({
   const milestones = Array.isArray(sharePayload?.milestones)
     ? sharePayload.milestones.slice(0, 6)
     : [];
-  const hasMilestones = milestones.length >= 2;
+  const hasMilestones = milestones.length >= 2 && sharePayload?.printChart?.mode !== "compare";
 
-  // Measure dynamic height accurately so there is zero clipping or dead whitespace
-  let estimatedHeight = 145; // Masthead
-  estimatedHeight += 76; // Title + Subtitle
-  if (hasTakeaway) estimatedHeight += 64;
-  if (assumptions.length > 0) estimatedHeight += 84;
-  estimatedHeight += hasChart ? 268 : 195; // Split KPI + Chart stage
+  let estimatedHeight = 148;
+  estimatedHeight += 78;
+  if (hasTakeaway) estimatedHeight += 66;
+  if (assumptions.length > 0) estimatedHeight += 86;
+  estimatedHeight += hasChart ? 268 : 195;
+  if (hasStory) estimatedHeight += 156;
   if (hasInsights) estimatedHeight += 136;
-  if (hasExtraNote) estimatedHeight += 58;
+  if (hasExtraNote) estimatedHeight += 62;
   if (hasPlanA) estimatedHeight += 135;
-  if (hasMilestones) estimatedHeight += 155;
-  estimatedHeight += 72; // Footer disclaimer
+  if (hasMilestones) estimatedHeight += 160;
+  estimatedHeight += 74;
 
-  const height = Math.max(820, estimatedHeight);
+  const height = Math.max(840, estimatedHeight);
   const scale = 2;
 
   const canvas = document.createElement("canvas");
@@ -245,16 +254,13 @@ export const generateBrandedPngCard = async ({
   const ctx = canvas.getContext("2d");
   ctx.scale(scale, scale);
 
-  // Crisp White Editorial Sheet Background
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle Outer Document Border
   ctx.strokeStyle = "#cbd5e1";
   ctx.lineWidth = 2;
   ctx.strokeRect(24, 24, width - 48, height - 48);
 
-  // Top Institutional Accent Bar
   ctx.fillStyle = "#0f172a";
   ctx.fillRect(24, 24, width - 48, 8);
 
@@ -295,7 +301,6 @@ export const generateBrandedPngCard = async ({
 
   cursorY += 62;
 
-  // Heavy Masthead Divider Rule
   ctx.strokeStyle = "#0f172a";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -331,19 +336,21 @@ export const generateBrandedPngCard = async ({
   cursorY += 24;
 
   // =========================================================================
-  // 3. EXECUTIVE TAKEAWAY LEAD (LEFT ACCENT RULE, NO HEAVY BOX)
+  // 3. STORY HEADLINE LEAD
   // =========================================================================
   if (hasTakeaway) {
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(padX, cursorY, contentW, 46);
     ctx.fillStyle = "#0284c7";
-    ctx.fillRect(padX, cursorY, 4, 42);
+    ctx.fillRect(padX, cursorY, 4, 46);
 
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "500 14px -apple-system, BlinkMacSystemFont, sans-serif";
-    const lines = wrapText(ctx, sharePayload.takeaway, contentW - 22).slice(0, 2);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 14px -apple-system, BlinkMacSystemFont, sans-serif";
+    const lines = wrapText(ctx, sharePayload.takeaway, contentW - 24).slice(0, 2);
     lines.forEach((line, i) => {
-      ctx.fillText(line, padX + 16, cursorY + 16 + i * 20);
+      ctx.fillText(line, padX + 16, cursorY + 18 + i * 20);
     });
-    cursorY += 58;
+    cursorY += 62;
   }
 
   // =========================================================================
@@ -378,8 +385,8 @@ export const generateBrandedPngCard = async ({
       ctx.fillText((a.label || "").toUpperCase().slice(0, 22), cx + 14, cursorY + 22);
 
       ctx.fillStyle = "#0f172a";
-      ctx.font = "800 15px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(String(a.value || "").slice(0, 22), cx + 14, cursorY + 44);
+      ctx.font = "800 14.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(String(a.value || "").slice(0, 24), cx + 14, cursorY + 44);
     });
 
     cursorY += barH + 22;
@@ -396,7 +403,6 @@ export const generateBrandedPngCard = async ({
   const leftW = hasChart ? 400 : contentW;
   const rightW = contentW - leftW - 20;
 
-  // Left Column: Clean Typographic Metric Ledger
   const orderedMetrics = [...secondaryItems, ...(heroItem ? [heroItem] : [])];
   const rowH = stageH / Math.max(1, orderedMetrics.length);
 
@@ -434,7 +440,7 @@ export const generateBrandedPngCard = async ({
     if (m.sub) {
       ctx.fillStyle = "#64748b";
       ctx.font = "500 11px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(String(m.sub).slice(0, 32), padX + 14, ry + rowH * 0.72);
+      ctx.fillText(String(m.sub).slice(0, 34), padX + 14, ry + rowH * 0.72);
     }
 
     ctx.textAlign = "right";
@@ -446,7 +452,6 @@ export const generateBrandedPngCard = async ({
     ctx.textAlign = "left";
   });
 
-  // Right Column: Trajectory Chart
   if (hasChart) {
     drawCanvasChart(ctx, padX + leftW + 20, cursorY, rightW, stageH, sharePayload.printChart);
   }
@@ -454,12 +459,62 @@ export const generateBrandedPngCard = async ({
   cursorY += stageH + 22;
 
   // =========================================================================
-  // 6. ADVISORY INSIGHTS 3-COLUMN STRIP
+  // 6. THE 3-CHAPTER WEALTH STORY CARDS
+  // =========================================================================
+  if (hasStory) {
+    ctx.fillStyle = "#475569";
+    ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("THE 3-CHAPTER WEALTH STORY", padX, cursorY);
+    cursorY += 10;
+
+    const storyH = 114;
+    const gap = 14;
+    const cardW = (contentW - gap * (storyChapters.length - 1)) / storyChapters.length;
+    const themes = [
+      { bg: "#f8fafc", border: "#64748b", tag: "#475569" },
+      { bg: "#f0fdf4", border: "#059669", tag: "#047857" },
+      { bg: "#f0f9ff", border: "#0284c7", tag: "#0369a1" },
+    ];
+
+    storyChapters.forEach((ch, idx) => {
+      const cx = padX + idx * (cardW + gap);
+      const th = themes[idx % themes.length];
+
+      ctx.fillStyle = th.bg;
+      ctx.fillRect(cx, cursorY, cardW, storyH);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx, cursorY, cardW, storyH);
+
+      ctx.fillStyle = th.border;
+      ctx.fillRect(cx, cursorY, cardW, 4);
+
+      ctx.fillStyle = th.tag;
+      ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText((ch.tag || "").toUpperCase().slice(0, 32), cx + 12, cursorY + 22);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 13px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(String(ch.title || "").slice(0, 34), cx + 12, cursorY + 42);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "500 11px -apple-system, BlinkMacSystemFont, sans-serif";
+      const bodyLines = wrapText(ctx, ch.body, cardW - 24).slice(0, 3);
+      bodyLines.forEach((line, lIdx) => {
+        ctx.fillText(line, cx + 12, cursorY + 61 + lIdx * 16);
+      });
+    });
+
+    cursorY += storyH + 20;
+  }
+
+  // =========================================================================
+  // 7. KEY PLANNING INSIGHTS 3-COLUMN STRIP
   // =========================================================================
   if (hasInsights) {
     ctx.fillStyle = "#475569";
     ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("ADVISORY INSIGHTS & KEY TAKEAWAYS", padX, cursorY);
+    ctx.fillText("KEY PLANNING INSIGHTS", padX, cursorY);
     cursorY += 10;
 
     const insH = 98;
@@ -499,13 +554,13 @@ export const generateBrandedPngCard = async ({
   }
 
   // =========================================================================
-  // 7. PROOF / BENCHMARK STRIP (Monte Carlo / FD / Two-Plan Proof)
+  // 8. TAX / FD / MONTE CARLO PROOF STRIP
   // =========================================================================
   if (hasExtraNote) {
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(padX, cursorY, contentW, 42);
-    ctx.fillStyle = "#4f46e5";
-    ctx.fillRect(padX, cursorY, 4, 42);
+    ctx.fillStyle = "#fefce8";
+    ctx.fillRect(padX, cursorY, contentW, 44);
+    ctx.fillStyle = "#d97706";
+    ctx.fillRect(padX, cursorY, 4, 44);
 
     ctx.fillStyle = "#1e293b";
     ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -513,11 +568,11 @@ export const generateBrandedPngCard = async ({
     noteLines.forEach((line, idx) => {
       ctx.fillText(line, padX + 14, cursorY + 17 + idx * 16);
     });
-    cursorY += 56;
+    cursorY += 58;
   }
 
   // =========================================================================
-  // 8. OPTIONAL LEGACY PLAN A VS PLAN B STRIP (For other calculators)
+  // 9. OPTIONAL LEGACY PLAN A VS PLAN B STRIP
   // =========================================================================
   if (hasPlanA && pinnedPlanA) {
     const heroA =
@@ -552,7 +607,7 @@ export const generateBrandedPngCard = async ({
   }
 
   // =========================================================================
-  // 9. MILESTONE LEDGER TABLE
+  // 10. MILESTONE LEDGER TABLE
   // =========================================================================
   if (hasMilestones) {
     ctx.fillStyle = "#475569";
@@ -560,7 +615,6 @@ export const generateBrandedPngCard = async ({
     ctx.fillText("GROWTH MILESTONE SCHEDULE", padX, cursorY);
     cursorY += 10;
 
-    // Header row
     ctx.fillStyle = "#f1f5f9";
     ctx.fillRect(padX, cursorY, contentW, 28);
     ctx.strokeStyle = "#94a3b8";
@@ -618,7 +672,7 @@ export const generateBrandedPngCard = async ({
   }
 
   // =========================================================================
-  // 10. EDITORIAL FOOTER DISCLAIMER
+  // 11. EDITORIAL FOOTER DISCLAIMER
   // =========================================================================
   const cleanDisc = (
     sharePayload.disclaimer ||

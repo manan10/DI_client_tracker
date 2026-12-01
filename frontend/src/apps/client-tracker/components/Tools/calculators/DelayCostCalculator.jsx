@@ -21,7 +21,11 @@ import {
   COMMON_TRANSLATIONS,
   TaxTreatmentSwitch,
   AdvisoryInsightsGrid,
-  HeroResultBanner,
+  AddonTogglePill,
+  StoryHeaderBar,
+  StoryHeroSection,
+  StoryChaptersTimeline,
+  CalculationProofModal,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
   useFloatingHeroPill,
@@ -40,12 +44,27 @@ const TRANSLATIONS = {
     returnTip: "Diversified equity funds have averaged 11%–13% p.a. over 10+ years.",
     stepUpLabel: "Annual SIP Step-Up (%)",
     stepUpTip: "Optional yearly increase in your SIP (0% = fixed SIP).",
-    resultHeader: "True Cost of Procrastination",
+    addonStepUp: "Annual SIP Step-Up",
+    storyBadge: "Cost of Waiting Story",
+    storyHeadlinePre: (delay) => `Waiting ${delay} ${delay === 1 ? "year" : "years"} permanently costs you`,
+    storyHeadlinePost: (delay) => `After tax, waiting ${delay} ${delay === 1 ? "year" : "years"} permanently costs`,
     heroTitlePre: "Wealth Lost Due to Waiting",
     heroTitlePost: "Post-Tax Wealth Lost",
     startTodayLabel: "Start Today",
     startDelayedLabel: (d) => `Wait ${d} ${d === 1 ? "Yr" : "Yrs"}`,
     catchUpLabel: "Catch-Up SIP",
+    step1Tag: "Chapter 1 • The Baseline",
+    step1Title: (yrs) => `If you start today (${yrs} years)`,
+    step1Desc: (sip, invested, corpus, isPost) =>
+      `Starting a ${sip}/mo SIP right away builds ${corpus}${isPost ? " (post-tax)" : ""} from ${invested} invested across the full horizon.`,
+    step2Tag: "Chapter 2 • The Delay",
+    step2Title: (delay, remYrs) => `If you wait ${delay} ${delay === 1 ? "year" : "years"} (${remYrs} yrs left)`,
+    step2Desc: (saved, corpus) =>
+      `Postponing saves ${saved} in SIP installments, but cuts your final wealth down to ${corpus} because early years never compound.`,
+    step3Tag: "Chapter 3 • Catch-Up Reality",
+    step3Title: "Cost of delay & catch-up effort",
+    step3Desc: (loss, catchUp, extraSip, dailyLoss) =>
+      `You lose ${loss} permanently (~${dailyLoss}/day). Catching up later requires raising your SIP by +${extraSip}/mo to ${catchUp}/mo.`,
     takeawaySentence: (sip, delay, totalYrs, todayCorpus, delayedCorpus, loss, catchUpSip, isPost) =>
       `Waiting ${delay} ${delay === 1 ? "yr" : "yrs"} on a ${sip}/mo SIP shrinks your ${totalYrs}-yr ${isPost ? "post-tax " : ""}corpus from ${todayCorpus} to ${delayedCorpus} — costing ${loss} (or requiring ${catchUpSip}/mo to catch up).`,
     insightDailyTitle: "Daily Cost of Waiting",
@@ -92,12 +111,27 @@ const TRANSLATIONS = {
     returnTip: "10+ वर्षों में इक्विटी फंड औसतन 11%–13% p.a. रिटर्न देते हैं।",
     stepUpLabel: "सालाना SIP स्टेप-अप (%)",
     stepUpTip: "हर साल SIP में वैकल्पिक बढ़ोतरी (0% = समान)।",
-    resultHeader: "इंतजार करने की असली कीमत",
+    addonStepUp: "सालाना SIP स्टेप-अप",
+    storyBadge: "देरी की कीमत की कहानी",
+    storyHeadlinePre: (delay) => `${delay} साल इंतजार करने की स्थायी कीमत`,
+    storyHeadlinePost: (delay) => `टैक्स के बाद, ${delay} साल देरी की स्थायी कीमत`,
     heroTitlePre: "देरी के कारण हुआ नुकसान",
     heroTitlePost: "पोस्ट-टैक्स वेल्थ नुकसान",
     startTodayLabel: "आज शुरुआत",
     startDelayedLabel: (d) => `${d} साल देरी`,
     catchUpLabel: "कैच-अप SIP",
+    step1Tag: "अध्याय 1 • आधार योजना",
+    step1Title: (yrs) => `यदि आप आज शुरू करते हैं (${yrs} साल)`,
+    step1Desc: (sip, invested, corpus, isPost) =>
+      `आज ही ${sip}/माह की SIP शुरू करने से कुल ${invested} निवेश पर ${corpus}${isPost ? " (टैक्स के बाद)" : ""} बनता है।`,
+    step2Tag: "अध्याय 2 • देरी का असर",
+    step2Title: (delay, remYrs) => `यदि आप ${delay} साल इंतजार करते हैं (${remYrs} साल शेष)`,
+    step2Desc: (saved, corpus) =>
+      `देरी से केवल ${saved} का निवेश बचता है, लेकिन शुरुआती कंपाउंडिंग छूटने से फंड घटकर ${corpus} रह जाता है।`,
+    step3Tag: "अध्याय 3 • बराबरी की कीमत",
+    step3Title: "स्थायी नुकसान और कैच-अप SIP",
+    step3Desc: (loss, catchUp, extraSip, dailyLoss) =>
+      `आपको ${loss} (~${dailyLoss}/दिन) का स्थायी नुकसान होता है। बराबरी के लिए +${extraSip}/माह बढ़ाकर ${catchUp}/माह निवेश करना होगा।`,
     takeawaySentence: (sip, delay, totalYrs, todayCorpus, delayedCorpus, loss, catchUpSip, isPost) =>
       `${sip}/माह की SIP में ${delay} साल की देरी से आपका ${totalYrs} साल का ${isPost ? "पोस्ट-टैक्स " : ""}फंड ${todayCorpus} से घटकर ${delayedCorpus} रह जाता है — यानी ${loss} का नुकसान (या बराबरी के लिए ${catchUpSip}/माह की जरूरत)।`,
     insightDailyTitle: "हर दिन देरी की लागत",
@@ -144,12 +178,27 @@ const TRANSLATIONS = {
     returnTip: "10+ વર્ષમાં ઇક્વિટી ફંડ્સ સરેરાશ 11%–13% p.a. વળતર આપે છે.",
     stepUpLabel: "વાર્ષિક SIP સ્ટેપ-અપ (%)",
     stepUpTip: "દર વર્ષે SIP માં વૈકલ્પિક વધારો (0% = એકસરખી).",
-    resultHeader: "રાહ જોવાની અસલી કિંમત",
+    addonStepUp: "વાર્ષિક SIP સ્ટેપ-અપ",
+    storyBadge: "વિલંબની કિંમતની વાર્તા",
+    storyHeadlinePre: (delay) => `${delay} વર્ષ રાહ જોવાની કાયમી કિંમત`,
+    storyHeadlinePost: (delay) => `ટેક્સ પછી, ${delay} વર્ષ વિલંબની કાયમી કિંમત`,
     heroTitlePre: "વિલંબને કારણે થયેલું નુકસાન",
     heroTitlePost: "પોસ્ટ-ટેક્સ વેલ્થ નુકસાન",
     startTodayLabel: "આજે શરૂઆત",
     startDelayedLabel: (d) => `${d} વર્ષ વિલંબ`,
     catchUpLabel: "કેચ-અપ SIP",
+    step1Tag: "પ્રકરણ 1 • મૂળ યોજના",
+    step1Title: (yrs) => `જો તમે આજે શરૂ કરો (${yrs} વર્ષ)`,
+    step1Desc: (sip, invested, corpus, isPost) =>
+      `આજે જ ${sip}/માસ ની SIP શરૂ કરવાથી કુલ ${invested} રોકાણ પર ${corpus}${isPost ? " (ટેક્સ પછી)" : ""} બને છે.`,
+    step2Tag: "પ્રકરણ 2 • વિલંબની અસર",
+    step2Title: (delay, remYrs) => `જો તમે ${delay} વર્ષ રાહ જુઓ (${remYrs} વર્ષ બાકી)`,
+    step2Desc: (saved, corpus) =>
+      `રાહ જોવાથી ફક્ત ${saved} નું રોકાણ બચે છે, પણ શરૂઆતના કમ્પાઉન્ડિંગ વિના ફંડ ઘટીને ${corpus} રહી જાય છે.`,
+    step3Tag: "પ્રકરણ 3 • બરાબરીની કિંમત",
+    step3Title: "કાયમી નુકસાન અને કેચ-અપ SIP",
+    step3Desc: (loss, catchUp, extraSip, dailyLoss) =>
+      `તમને ${loss} (~${dailyLoss}/દિવસ) નું કાયમી નુકસાન થાય છે. બરાબરી માટે +${extraSip}/માસ વધારીને ${catchUp}/માસ રોકવા પડશે.`,
     takeawaySentence: (sip, delay, totalYrs, todayCorpus, delayedCorpus, loss, catchUpSip, isPost) =>
       `${sip}/માસ ની SIP માં ${delay} વર્ષના વિલંબથી તમારું ${totalYrs} વર્ષનું ${isPost ? "પોસ્ટ-ટેક્સ " : ""}ફંડ ${todayCorpus} થી ઘટીને ${delayedCorpus} રહે છે — એટલે ${loss} નું નુકસાન (અથવા બરાબરી માટે ${catchUpSip}/માસ ની જરૂર).`,
     insightDailyTitle: "દરરોજના વિલંબની કિંમત",
@@ -222,7 +271,9 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const [delayYears, setDelayYears] = useState(3);
   const [annualReturn, setAnnualReturn] = useState(12);
   const [stepUpPct, setStepUpPct] = useState(0);
+  const [showStepUpPanel, setShowStepUpPanel] = useState(false);
   const [taxView, setTaxView] = useState("pre");
+  const [showStoryMathModal, setShowStoryMathModal] = useState(false);
 
   const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
   const effectiveDelay = Math.min(Math.max(1, delayYears), Math.max(1, totalYears - 1));
@@ -286,6 +337,10 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     return {
       todayCorpus: todayVal,
       delayedCorpus: delayedVal,
+      todayInvested: todaySim.totalInvested,
+      delayedInvested: delayedSim.totalInvested,
+      todayPreTax: todaySim.futureValue,
+      delayedPreTax: delayedSim.futureValue,
       remainingYrs,
       effectiveDelay: delay,
       costOfDelay,
@@ -337,6 +392,91 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       ),
     [t, monthlySip, result, totalYears, taxView]
   );
+
+  const storyChapters = useMemo(
+    () => [
+      {
+        tag: t.step1Tag,
+        title: t.step1Title(totalYears),
+        amount: formatINRCompact(result.todayCorpus),
+        body: t.step1Desc(
+          formatINR(monthlySip),
+          formatINRCompact(result.todayInvested),
+          formatINRCompact(result.todayCorpus),
+          taxView === "post"
+        ),
+        dotClass: "bg-slate-900 dark:bg-zinc-100",
+        tagClass: "text-slate-400 dark:text-zinc-500",
+        amountClass: "text-slate-900 dark:text-zinc-100",
+      },
+      {
+        tag: t.step2Tag,
+        title: t.step2Title(result.effectiveDelay, result.remainingYrs),
+        amount: formatINRCompact(result.delayedCorpus),
+        body: t.step2Desc(
+          formatINRCompact(result.savedPrincipal),
+          formatINRCompact(result.delayedCorpus)
+        ),
+        dotClass: "bg-amber-500",
+        tagClass: "text-amber-600 dark:text-amber-400",
+        amountClass: "text-amber-600 dark:text-amber-400",
+      },
+      {
+        tag: t.step3Tag,
+        title: t.step3Title,
+        amount: `-${formatINRCompact(result.costOfDelay)}`,
+        body: t.step3Desc(
+          formatINRCompact(result.costOfDelay),
+          formatINR(result.catchUpMonthlySip),
+          formatINR(result.extraSipNeeded),
+          formatINR(result.dailyLoss)
+        ),
+        dotClass: "bg-rose-500",
+        tagClass: "text-rose-600 dark:text-rose-400",
+        amountClass: "text-rose-600 dark:text-rose-400",
+      },
+    ],
+    [t, totalYears, monthlySip, result, taxView]
+  );
+
+  const unifiedStoryProof = useMemo(() => {
+    const isPost = taxView === "post";
+    const steps = [
+      {
+        label: t.startTodayLabel,
+        detail: `${totalYears} ${t.yearsUnit} • ${formatINRCompact(result.todayInvested)} ${t.invested?.toLowerCase?.() || "invested"} @ ${annualReturn}%`,
+        value: formatINR(result.todayCorpus),
+      },
+      {
+        label: t.startDelayedLabel(result.effectiveDelay),
+        detail: `${result.remainingYrs} ${t.yearsUnit} • ${formatINRCompact(result.delayedInvested)} ${t.invested?.toLowerCase?.() || "invested"} (saves ${formatINRCompact(result.savedPrincipal)} principal)`,
+        value: `− ${formatINR(result.delayedCorpus)}`,
+      },
+      {
+        label: isPost ? t.heroTitlePost : t.heroTitlePre,
+        detail: `${t.catchUpLabel}: ${formatINR(result.catchUpMonthlySip)}/mo (+${result.pctHigher}% SIP needed)`,
+        value: formatINR(result.costOfDelay),
+      },
+    ];
+
+    return {
+      title: t.storyBadge,
+      resultValue: `-${formatINRCompact(result.costOfDelay)}`,
+      exactValue: `Permanent loss: -${formatINR(result.costOfDelay)} (${formatINR(result.dailyLoss)}/day)`,
+      rule: `${totalYears}Y horizon minus ${result.effectiveDelay}Y wait @ ${annualReturn}% p.a.${stepUpPct > 0 ? ` + ${stepUpPct}%/yr step-up` : ""}${isPost ? " • Post-Tax (12.5% LTCG > ₹1.25L)" : " • Pre-Tax"}`,
+      steps,
+      auditTable: {
+        title: `${t.chartTitle} (${totalYears} ${t.yearsUnit})`,
+        headers: [t.colYear, t.colTodayBal, t.colDelayedBal, t.colGap],
+        rows: result.yearlySchedule.map((row) => [
+          `${t.yrShort} ${row.year}`,
+          formatINRCompact(row.todayBalance),
+          row.delayedBalance > 0 ? formatINRCompact(row.delayedBalance) : "—",
+          `-${formatINRCompact(row.wealthGap)}`,
+        ]),
+      },
+    };
+  }, [t, taxView, totalYears, annualReturn, stepUpPct, result]);
 
   useEffect(() => {
     const isPost = taxView === "post";
@@ -394,6 +534,9 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         { label: t.startDelayedLabel(result.effectiveDelay), sub: `${result.remainingYrs} yrs left`, value: formatINRCompact(result.delayedCorpus) },
         { label: isPost ? t.heroTitlePost : t.heroTitlePre, sub: `Catch-up: ${formatINR(result.catchUpMonthlySip)}/mo`, value: `-${formatINRCompact(result.costOfDelay)}`, isHero: true },
       ],
+      storyChapters: storyChapters.map(({ tag, title, amount, body }) => ({ tag, title, amount, body })),
+      mathBreakdownSteps: unifiedStoryProof.steps,
+      printExtraNote: `Delaying ${result.effectiveDelay} ${t.yearsUnit} only saves ${formatINRCompact(result.savedPrincipal)} in installments, but permanently costs ${formatINRCompact(result.costOfDelay)}. Catching up requires ${formatINR(result.catchUpMonthlySip)}/mo (+${result.pctHigher}%).`,
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
       printChart: {
@@ -416,7 +559,7 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     });
   }, [
     clientName, monthlySip, totalYears, annualReturn, stepUpPct, taxView,
-    result, advisoryInsights, takeawaySentence, t, onSummaryChange,
+    result, advisoryInsights, takeawaySentence, storyChapters, unifiedStoryProof, t, onSummaryChange,
   ]);
 
   const chartLegends = [
@@ -443,39 +586,9 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       />
 
       <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
-        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
-          {/* 1. HERO SUMMARY STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                {t.resultHeader}
-              </h3>
-              <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
-            </div>
-
-            <HeroResultBanner
-              badgeIcon={AlertTriangle}
-              badgeText={`${taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${result.effectiveDelay} ${t.yearsUnit})`}
-              futureValue={result.costOfDelay}
-              subtitleNote={takeawaySentence}
-              kpis={[
-                { label: t.startTodayLabel, value: formatINRCompact(result.todayCorpus), sub: `${totalYears}Y full` },
-                { label: t.startDelayedLabel(result.effectiveDelay), value: formatINRCompact(result.delayedCorpus), sub: `${result.remainingYrs}Y left` },
-                { label: t.catchUpLabel, value: `${formatINR(result.catchUpMonthlySip)}/mo`, sub: `+${result.pctHigher}% SIP` },
-              ]}
-              splitBar={{
-                leftPct: delayedPct,
-                rightPct: lostPct,
-                leftLabel: t.startDelayedLabel(result.effectiveDelay),
-                leftValue: formatINRCompact(result.delayedCorpus),
-                rightLabel: t.colGap,
-                rightValue: formatINRCompact(result.costOfDelay),
-              }}
-            />
-          </div>
-
-          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
+          {/* 1. PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08]">
             <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
               <TactileSliderInput
                 compact
@@ -551,28 +664,117 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                   { label: "14%", value: 14 },
                 ]}
               />
+            </div>
 
-              <TactileSliderInput
-                compact
-                label={t.stepUpLabel}
-                tooltip={t.stepUpTip}
-                value={stepUpPct}
-                onChange={setStepUpPct}
-                min={0}
-                max={20}
-                step={1}
-                suffix="%"
-                quickChips={[
-                  { label: "0%", value: 0 },
-                  { label: "5%", value: 5 },
-                  { label: "10%", value: 10 },
-                ]}
-              />
+            {/* Progressive disclosure add-ons */}
+            <div className="pt-2 space-y-2.5 border-t border-slate-200/80 dark:border-white/[0.08]">
+              <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                {t.addonsLabel}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                <AddonTogglePill
+                  active={showStepUpPanel || stepUpPct > 0}
+                  onClick={() => {
+                    if (showStepUpPanel || stepUpPct > 0) {
+                      setShowStepUpPanel(false);
+                      setStepUpPct(0);
+                    } else {
+                      setShowStepUpPanel(true);
+                      if (stepUpPct === 0) setStepUpPct(10);
+                    }
+                  }}
+                  label={t.addonStepUp}
+                />
+              </div>
+
+              {(showStepUpPanel || stepUpPct > 0) && (
+                <div className="pt-1 border-t border-slate-200/60 dark:border-white/[0.05]">
+                  <TactileSliderInput
+                    compact
+                    label={t.stepUpLabel}
+                    tooltip={t.stepUpTip}
+                    value={stepUpPct}
+                    onChange={setStepUpPct}
+                    min={0}
+                    max={20}
+                    step={1}
+                    suffix="%"
+                    quickChips={[
+                      { label: "0%", value: 0 },
+                      { label: "5%", value: 5 },
+                      { label: "10%", value: 10 },
+                    ]}
+                  />
+                </div>
+              )}
             </div>
           </aside>
 
-          {/* 3. CHART, TABLE & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          {/* 2. CLIENT STORY & INSIGHTS STAGE */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 order-1 xl:order-2 min-w-0 scroll-mt-4">
+            <StoryHeaderBar
+              badge={t.storyBadge}
+              rightSlot={<TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />}
+            />
+
+            <StoryHeroSection
+              headline={
+                taxView === "post"
+                  ? t.storyHeadlinePost(result.effectiveDelay)
+                  : t.storyHeadlinePre(result.effectiveDelay)
+              }
+              heroValue={`-${formatINRCompact(result.costOfDelay)}`}
+              badge={{
+                icon: AlertTriangle,
+                tone: "amber",
+                text: `${result.effectiveDelay} ${t.yearsUnit} delay (${result.remainingYrs} ${t.yearsUnit} left)`,
+              }}
+              howMathWorksLabel={t.howMathWorksBtn}
+              onShowMath={() => setShowStoryMathModal(true)}
+              breakdownStrip={
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs tabular-nums">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-slate-800 dark:bg-zinc-300" />
+                    <span className="text-slate-500 dark:text-zinc-400">{t.startTodayLabel}:</span>
+                    <span className="font-bold text-slate-900 dark:text-zinc-100">
+                      {formatINRCompact(result.todayCorpus)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    <span className="text-slate-500 dark:text-zinc-400">
+                      {t.startDelayedLabel(result.effectiveDelay)}:
+                    </span>
+                    <span className="font-bold text-amber-600 dark:text-amber-400">
+                      {formatINRCompact(result.delayedCorpus)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-rose-500" />
+                    <span className="text-slate-500 dark:text-zinc-400">{t.catchUpLabel}:</span>
+                    <span className="font-extrabold text-rose-600 dark:text-rose-400">
+                      {formatINR(result.catchUpMonthlySip)}/mo
+                    </span>
+                  </div>
+                </div>
+              }
+              splitBar={{
+                leftPct: delayedPct,
+                rightPct: lostPct,
+                leftLabel: t.startDelayedLabel(result.effectiveDelay),
+                leftValue: formatINRCompact(result.delayedCorpus),
+                rightLabel: t.colGap,
+                rightValue: formatINRCompact(result.costOfDelay),
+                leftBarClass: "bg-slate-800 dark:bg-zinc-200",
+                rightBarClass: "bg-rose-500 dark:bg-rose-400",
+                rightTextClass: "text-rose-600 dark:text-rose-400",
+              }}
+            />
+
+            <StoryChaptersTimeline chapters={storyChapters} />
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+
             <ScheduleViewerCard
               chartTitle={t.chartTitle}
               tableTitle={t.viewTable}
@@ -639,11 +841,16 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                 </div>
               )}
             />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
           </div>
         </div>
       </div>
+
+      {showStoryMathModal && (
+        <CalculationProofModal
+          proof={unifiedStoryProof}
+          onClose={() => setShowStoryMathModal(false)}
+        />
+      )}
     </div>
   );
 };

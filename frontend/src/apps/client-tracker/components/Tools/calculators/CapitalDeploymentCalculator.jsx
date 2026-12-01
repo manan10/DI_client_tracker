@@ -4,6 +4,10 @@ import {
   ShieldAlert,
   Sparkles,
   Repeat,
+  BarChart3,
+  ListOrdered,
+  CalendarRange,
+  Info,
 } from "lucide-react";
 import {
   AreaChart,
@@ -21,15 +25,35 @@ import {
   COMMON_TRANSLATIONS,
   TaxTreatmentSwitch,
   AdvisoryInsightsGrid,
-  HeroResultBanner,
-  ScheduleViewerCard,
+  SegmentedTabs,
   FloatingLiveSummaryPill,
   useFloatingHeroPill,
+  AddonTogglePill,
+  StoryHeaderBar,
+  StoryHeroSection,
+  StoryChaptersTimeline,
+  CalculationProofModal,
 } from "./CalculatorShared";
 
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
+    storyBadge: "Your Deployment Story",
+    storyHeadline: (reason, winnerName, yrs, val, leadDiff) =>
+      `In ${reason}, ${winnerName} leads at ${val} over ${yrs} years (+${leadDiff} ahead).`,
+    step1Tag: "Chapter 1 • Idle Capital Pool",
+    step1Title: "3 Ways to Deploy Your Cash",
+    step1Desc: (pool, months, inst) =>
+      `Comparing Day-1 Lumpsum of ${pool} vs. staggering ${inst}/mo over ${months} months via Liquid → Equity STP or Bank Savings SIP.`,
+    step2Tag: "Chapter 2 • Waiting Cash & Timing",
+    step2Title: "Liquid Yield Advantage During Stagger",
+    step2Desc: (liqRate, savRate, stpEdge, reason) =>
+      `During ${reason}, waiting STP cash earns ${liqRate}% in Liquid/Arbitrage vs. ${savRate}% in Bank Savings — adding +${stpEdge} over plain SIP.`,
+    step3Tag: "Chapter 3 • Best Strategy Outcome",
+    step3Title: "Your Winning Deployment Strategy",
+    step3Desc: (winnerName, val, mult, runnerName, leadDiff, isPost) =>
+      `${winnerName} finishes highest at ${val} (${mult}x${isPost ? " post-tax" : ""}) — beating ${runnerName} by +${leadDiff}.`,
+    addonYields: "Liquid & Savings Rates",
     marketRegimeLabel: "Market Timing Scenario",
     regimeSteady: "1. Steady Bull Market (Smooth Growth)",
     regimeSideways: "2. Sideways Consolidation (Flat 2 Yrs → Breakout)",
@@ -60,7 +84,6 @@ const TRANSLATIONS = {
     lumpsumWinsBadge: "100% Day-1 Lumpsum Wins",
     stpWinsBadge: "Liquid → Equity STP Wins",
     sipWinsBadge: "Bank Savings SIP Wins",
-    tieBadge: "Equal Maturity Outcome",
     lumpsumLabel: "Day-1 Lumpsum",
     stpLabel: "Liquid → Equity STP",
     sipLabel: "Savings A/c → SIP",
@@ -83,13 +106,34 @@ const TRANSLATIONS = {
     insight3Title: "When Day-1 Lumpsum Wins",
     insight3Body:
       "Lumpsum wins when markets rally early (Years 1–2) without a near-term pullback, putting 100% of capital to work from Day 1.",
-    chartTitle: "Capital Deployment Growth Trajectory",
-    chartSub: "Toggle Market Timing Scenarios on the left to see when Lumpsum vs. STP wins",
-    staggerEndMarker: (yr) => `Yr ${yr}: Fully Deployed`,
+
+    // Views & Monthly Breakdown
+    viewMonthlyChart: "Story Chart",
+    viewMonthlyTable: "Monthly Ledger",
+    viewYearlyTable: "Yearly Summary",
+    scopeDeployOnly: (m) => `Deployment Phase (M1–M${m})`,
+    scopeFullJourney: (totalM) => `Full Journey (M1–M${totalM})`,
+    assumptionsStripTitle: "Assumed Return Sequence Used in This Calculation:",
+    monthlyChartTitle: (m) => `How Capital Moves & Grows (${m}-Month Deployment → Compounding)`,
+    monthlyChartSub: "Watch Liquid Source fund equity purchases during early market moves",
+    monthlyTableTitle: "Month-by-Month Audit Ledger",
+    monthlyTableSub: "Click any month row below to inspect its exact interest & equity math",
+    legendStpSource: "STP Liquid Left",
+    legendStpEquity: "STP Equity Bucket",
+    legendStpCombined: "STP Total Corpus",
+    legendLumpsum: "Day-1 Lumpsum",
+    colMonth: "Month (Eq %)",
+    colTransfer: "STP Shift",
+    colStpSource: "Liquid Left",
+    colStpEquity: "STP Equity",
+    colStpTotal: "STP Total",
     colLumpsum: "Day-1 Lumpsum",
+    colStpEdge: "STP vs Lump",
     colStp: "Liquid → Eq STP",
     colSip: "Savings → SIP",
     colWinner: "Leader",
+    yrTableTitle: "Full Holding Horizon (Year-by-Year)",
+    yrTableSub: "Annual compounding trajectory across the entire holding period",
     tableInsightBanner: (winnerName, val, stpEdge) =>
       `${winnerName} finishes highest at ${val}. Liquid-to-Equity STP beats bank-account SIP by +${stpEdge}.`,
     waIntro: () =>
@@ -104,6 +148,22 @@ const TRANSLATIONS = {
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
+    storyBadge: "आपकी डिप्लॉयमेंट स्टोरी",
+    storyHeadline: (reason, winnerName, yrs, val, leadDiff) =>
+      `${reason} में ${yrs} वर्षों में ${winnerName} सर्वाधिक ${val} देता है (+${leadDiff} आगे)।`,
+    step1Tag: "अध्याय 1 • उपलब्ध कुल पूंजी",
+    step1Title: "पूंजी लगाने के 3 तरीके",
+    step1Desc: (pool, months, inst) =>
+      `पहले दिन ${pool} Lumpsum लगाने की तुलना ${months} महीनों तक ${inst}/माह की Liquid → Equity STP और बैंक SIP से।`,
+    step2Tag: "अध्याय 2 • प्रतीक्षारत राशि पर ब्याज",
+    step2Title: "STP का लिक्विड रिटर्न लाभ",
+    step2Desc: (liqRate, savRate, stpEdge, reason) =>
+      `${reason} के दौरान बची हुई STP राशि ${liqRate}% लिक्विड रिटर्न कमाती है बनाम बैंक बचत में ${savRate}% — बैंक SIP से +${stpEdge} अधिक।`,
+    step3Tag: "अध्याय 3 • सर्वश्रेष्ठ रणनीति",
+    step3Title: "विजेता पूंजी निवेश रणनीति",
+    step3Desc: (winnerName, val, mult, runnerName, leadDiff, isPost) =>
+      `${winnerName} सर्वाधिक ${val} (${mult}x${isPost ? " पोस्ट-टैक्स" : ""}) तक पहुँचता है — ${runnerName} से +${leadDiff} आगे।`,
+    addonYields: "लिक्विड और बचत दरें",
     marketRegimeLabel: "बाजार परिदृश्य (Market Timing)",
     regimeSteady: "1. स्थिर बुल मार्केट (लगातार ग्रोथ)",
     regimeSideways: "2. साइडवेज बाजार (पहले 2 साल फ्लैट → फिर तेजी)",
@@ -132,7 +192,6 @@ const TRANSLATIONS = {
     lumpsumWinsBadge: "100% Day-1 Lumpsum जीतता है",
     stpWinsBadge: "Liquid → Equity STP जीतता है",
     sipWinsBadge: "Savings A/c SIP जीतता है",
-    tieBadge: "समान परिणाम",
     lumpsumLabel: "Day-1 Lumpsum",
     stpLabel: "Liquid → Equity STP",
     sipLabel: "Savings A/c → SIP",
@@ -155,13 +214,33 @@ const TRANSLATIONS = {
     insight3Title: "Day-1 Lumpsum कब जीतता है?",
     insight3Body:
       "जब निवेश के तुरंत बाद बाजार में बिना बड़ी गिरावट के तेजी आती है, तो पहले दिन पूरा निवेश करने पर अधिकतम लाभ मिलता है।",
-    chartTitle: "पूंजी निवेश ग्रोथ चार्ट",
-    chartSub: "बाजार परिदृश्य बदलकर देखें कि कब Lumpsum और कब STP जीतता है",
-    staggerEndMarker: (yr) => `वर्ष ${yr}: पूर्ण निवेशित`,
+
+    viewMonthlyChart: "स्टोरी चार्ट",
+    viewMonthlyTable: "मासिक लेजर",
+    viewYearlyTable: "वार्षिक रिपोर्ट",
+    scopeDeployOnly: (m) => `निवेश चरण (M1–M${m})`,
+    scopeFullJourney: (totalM) => `संपूर्ण यात्रा (M1–M${totalM})`,
+    assumptionsStripTitle: "इस गणना में उपयोग की गई वार्षिक रिटर्न दरें:",
+    monthlyChartTitle: (m) => `पूंजी ट्रांसफर और ग्रोथ (${m}-महीने STP → कंपाउंडिंग)`,
+    monthlyChartSub: "देखें कि कैसे लिक्विड फंड से पैसा इक्विटी में जाता है",
+    monthlyTableTitle: "महीना-दर-महीना ऑडिट लेजर",
+    monthlyTableSub: "किसी भी महीने की पंक्ति पर क्लिक करके उसकी सटीक गणना देखें",
+    legendStpSource: "STP लिक्विड शेष",
+    legendStpEquity: "STP इक्विटी फंड",
+    legendStpCombined: "STP कुल फंड",
+    legendLumpsum: "Day-1 Lumpsum",
+    colMonth: "महीना (Eq %)",
+    colTransfer: "STP किस्त",
+    colStpSource: "लिक्विड शेष",
+    colStpEquity: "STP इक्विटी",
+    colStpTotal: "STP कुल",
     colLumpsum: "Day-1 Lumpsum",
+    colStpEdge: "STP बढ़त",
     colStp: "Liquid → Eq STP",
     colSip: "Savings → SIP",
     colWinner: "अग्रणी",
+    yrTableTitle: "संपूर्ण निवेश अवधि (वार्षिक)",
+    yrTableSub: "निवेश पूरा होने के बाद लंबी अवधि की ग्रोथ",
     tableInsightBanner: (winnerName, val, stpEdge) =>
       `अवधि के अंत में ${winnerName} (${val}) सबसे आगे रहता है। STP, बैंक SIP से +${stpEdge} बेहतर है।`,
     waIntro: () =>
@@ -176,6 +255,22 @@ const TRANSLATIONS = {
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
+    storyBadge: "તમારી ડિપ્લોયમેન્ટ સ્ટોરી",
+    storyHeadline: (reason, winnerName, yrs, val, leadDiff) =>
+      `${reason} માં ${yrs} વર્ષમાં ${winnerName} સૌથી વધુ ${val} આપે છે (+${leadDiff} આગળ).`,
+    step1Tag: "પ્રકરણ 1 • ઉપલબ્ધ કુલ મૂડી",
+    step1Title: "મૂડી રોકાણની 3 રીતો",
+    step1Desc: (pool, months, inst) =>
+      `પ્રથમ દિવસે ${pool} Lumpsum ની સરખામણી ${months} મહિના સુધી ${inst}/માસ ના Liquid → Equity STP અને બેંક SIP સાથે.`,
+    step2Tag: "પ્રકરણ 2 • બાકી રહેલી રકમ પર વળતર",
+    step2Title: "STP નો લિક્વિડ વળતર ફાયદો",
+    step2Desc: (liqRate, savRate, stpEdge, reason) =>
+      `${reason} દરમિયાન બાકી રહેલી STP રકમ ${liqRate}% લિક્વિડ વળતર કમાય છે વિ. બેંક બચતમાં ${savRate}% — બેંક SIP કરતાં +${stpEdge} વધુ.`,
+    step3Tag: "પ્રકરણ 3 • શ્રેષ્ઠ વ્યૂહરચના",
+    step3Title: "વિજેતા મૂડી રોકાણ વ્યૂહરચના",
+    step3Desc: (winnerName, val, mult, runnerName, leadDiff, isPost) =>
+      `${winnerName} સૌથી વધુ ${val} (${mult}x${isPost ? " પોસ્ટ-ટેક્સ" : ""}) સુધી પહોંચે છે — ${runnerName} કરતાં +${leadDiff} આગળ.`,
+    addonYields: "લિક્વિડ અને બચત દર",
     marketRegimeLabel: "બજાર પરિસ્થિતિ (Market Timing)",
     regimeSteady: "1. સ્થિર બુલ માર્કેટ (સતત ગ્રોથ)",
     regimeSideways: "2. સાઇડવેઝ બજાર (પ્રથમ 2 વર્ષ ફ્લેટ → પછી તેજી)",
@@ -204,7 +299,6 @@ const TRANSLATIONS = {
     lumpsumWinsBadge: "100% Day-1 Lumpsum જીતે છે",
     stpWinsBadge: "Liquid → Equity STP જીતે છે",
     sipWinsBadge: "Savings A/c SIP જીતે છે",
-    tieBadge: "સમાન પરિણામ",
     lumpsumLabel: "Day-1 Lumpsum",
     stpLabel: "Liquid → Equity STP",
     sipLabel: "Savings A/c → SIP",
@@ -227,13 +321,33 @@ const TRANSLATIONS = {
     insight3Title: "Day-1 Lumpsum ક્યારે જીતે છે?",
     insight3Body:
       "જ્યારે રોકાણ પછી તરત જ બજારમાં મોટા ઘટાડા વિના તેજી આવે, ત્યારે પ્રથમ દિવસે પૂરું રોકાણ કરવાથી મહત્તમ લાભ મળે છે.",
-    chartTitle: "મૂડી રોકાણ ગ્રોથ ચાર્ટ",
-    chartSub: "બજાર પરિસ્થિતિ બદલીને જુઓ કે ક્યારે Lumpsum અને ક્યારે STP જીતે છે",
-    staggerEndMarker: (yr) => `વર્ષ ${yr}: પૂર્ણ રોકાયેલ`,
+
+    viewMonthlyChart: "સ્ટોરી ચાર્ટ",
+    viewMonthlyTable: "માસિક લેજર",
+    viewYearlyTable: "વાર્ષિક રિપોર્ટ",
+    scopeDeployOnly: (m) => `રોકાણ તબક્કો (M1–M${m})`,
+    scopeFullJourney: (totalM) => `સંપૂર્ણ સફર (M1–M${totalM})`,
+    assumptionsStripTitle: "આ ગણતરીમાં વપરાયેલ વાર્ષિક વળતર દર:",
+    monthlyChartTitle: (m) => `મૂડી ટ્રાન્સફર અને ગ્રોથ (${m}-મહિના STP → કમ્પાઉન્ડિંગ)`,
+    monthlyChartSub: "જુઓ કે કેવી રીતે લિક્વિડ ફંડમાંથી પૈસા ઇક્વિટીમાં જાય છે",
+    monthlyTableTitle: "મહિના-દર-મહિના ઓડિટ લેજર",
+    monthlyTableSub: "કોઈપણ મહિનાની હરોળ પર ક્લિક કરીને તેની ચોક્કસ ગણતરી જુઓ",
+    legendStpSource: "STP લિક્વિડ બાકી",
+    legendStpEquity: "STP ઇક્વિટી ફંડ",
+    legendStpCombined: "STP કુલ ફંડ",
+    legendLumpsum: "Day-1 Lumpsum",
+    colMonth: "મહિનો (Eq %)",
+    colTransfer: "STP હપ્તો",
+    colStpSource: "લિક્વિડ બાકી",
+    colStpEquity: "STP ઇક્વિટી",
+    colStpTotal: "STP કુલ",
     colLumpsum: "Day-1 Lumpsum",
+    colStpEdge: "STP સરસાઈ",
     colStp: "Liquid → Eq STP",
     colSip: "Savings → SIP",
     colWinner: "અગ્રેસર",
+    yrTableTitle: "સંપૂર્ણ રોકાણ સમયગાળો (વાર્ષિક)",
+    yrTableSub: "રોકાણ પૂર્ણ થયા પછી લાંબા ગાળાની ગ્રોથ",
     tableInsightBanner: (winnerName, val, stpEdge) =>
       `સમયગાળાના અંતે ${winnerName} (${val}) સૌથી આગળ રહે છે. STP, બેંક SIP કરતાં +${stpEdge} વધુ ફાયદાકારક છે.`,
     waIntro: () =>
@@ -293,34 +407,54 @@ function getAnnualReturnForYear({ year, regime, expectedReturn }) {
   return expectedReturn;
 }
 
-const CustomDeploymentTooltip = ({ active, payload, t }) => {
+const CustomMonthlyTooltip = ({ active, payload, t }) => {
   if (!active || !payload?.length) return null;
   const row = payload[0]?.payload;
   if (!row) return null;
 
+  const edge = row.stpCombined - row.lumpsumBal;
+
   return (
-    <div className="bg-white dark:bg-[#141418] border border-slate-300 dark:border-white/[0.11] rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[215px] max-w-[275px] font-sans text-xs z-50">
+    <div className="bg-white dark:bg-[#141418] border border-slate-300 dark:border-white/[0.11] rounded-xl p-2.5 sm:p-3 shadow-xl space-y-1.5 min-w-[235px] max-w-[295px] font-sans text-xs z-50">
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-1.5">
         <span className="font-bold text-slate-900 dark:text-zinc-100">
-          {t.yrShort} {row.year} ({row.annualReturnUsed > 0 ? "+" : ""}
-          {row.annualReturnUsed}%)
+          M{row.month} ({t.yrShort} {row.year} • Eq {row.yrEquityRetPct > 0 ? "+" : ""}
+          {row.yrEquityRetPct}%/yr)
         </span>
-        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-          {row.winnerShort}
+        <span
+          className={`text-[10px] font-extrabold ${
+            edge >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-sky-600 dark:text-sky-400"
+          }`}
+        >
+          {edge >= 0 ? `STP +${formatINRCompact(edge)}` : `Lump +${formatINRCompact(Math.abs(edge))}`}
         </span>
       </div>
       <div className="space-y-1.5 tabular-nums">
+        {row.stpTransfer > 0 && (
+          <div className="flex justify-between gap-3 text-[11px]">
+            <span className="text-slate-500">Monthly STP Shift:</span>
+            <span className="font-semibold text-slate-700 dark:text-zinc-300">
+              {formatINR(row.stpTransfer)}
+            </span>
+          </div>
+        )}
         <div className="flex justify-between gap-3">
-          <span className="text-sky-600 font-semibold">{t.lumpsumLabel}:</span>
-          <span className="font-extrabold text-sky-600">{formatINRCompact(row.lumpsumDisplay)}</span>
+          <span className="text-amber-600 font-semibold">{t.legendStpSource}:</span>
+          <span className="font-bold text-amber-600">{formatINRCompact(row.stpSourceBal)}</span>
         </div>
         <div className="flex justify-between gap-3">
-          <span className="text-emerald-600 font-semibold">{t.stpLabel}:</span>
-          <span className="font-extrabold text-emerald-600">{formatINRCompact(row.stpDisplay)}</span>
+          <span className="text-indigo-600 font-semibold">{t.legendStpEquity}:</span>
+          <span className="font-bold text-indigo-600">{formatINRCompact(row.stpEquityBal)}</span>
+        </div>
+        <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
+          <span className="text-emerald-700 dark:text-emerald-300 font-bold">{t.legendStpCombined}:</span>
+          <span className="font-extrabold text-emerald-700 dark:text-emerald-300">
+            {formatINRCompact(row.stpCombined)}
+          </span>
         </div>
         <div className="flex justify-between gap-3">
-          <span className="text-indigo-600 font-semibold">{t.sipLabel}:</span>
-          <span className="font-extrabold text-indigo-600">{formatINRCompact(row.sipDisplay)}</span>
+          <span className="text-sky-600 font-semibold">{t.legendLumpsum}:</span>
+          <span className="font-bold text-sky-600">{formatINRCompact(row.lumpsumBal)}</span>
         </div>
       </div>
     </div>
@@ -330,7 +464,7 @@ const CustomDeploymentTooltip = ({ active, payload, t }) => {
 const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
-  const [regime, setRegime] = useState("sideways"); // Default to Sideways so STP vs Lumpsum trade-off is immediately clear
+  const [regime, setRegime] = useState("sideways");
   const [totalPool, setTotalPool] = useState(1200000);
   const [staggerMonths, setStaggerMonths] = useState(12);
   const [liquidReturnPct, setLiquidReturnPct] = useState(6.5);
@@ -338,6 +472,12 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
   const [annualReturn, setAnnualReturn] = useState(12);
   const [years, setYears] = useState(10);
   const [taxView, setTaxView] = useState("pre");
+
+  const [activeScheduleView, setActiveScheduleView] = useState("monthlyChart");
+  const [monthlyScope, setMonthlyScope] = useState("journey"); // 'deploy' | 'journey'
+  const [inspectedMonth, setInspectedMonth] = useState(1);
+  const [showYieldSettings, setShowYieldSettings] = useState(false);
+  const [showStoryMathModal, setShowStoryMathModal] = useState(false);
 
   const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
@@ -356,6 +496,7 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
     // 2. Liquid -> Equity STP (Waiting cash earns Liquid/Arbitrage yield)
     let stpSourceBal = poolCap;
     let stpTargetBal = 0;
+    let totalStpShifted = 0;
     const mLiqRate = Math.pow(1 + (Number(liquidReturnPct) || 0) / 100, 1 / 12) - 1;
 
     // 3. Savings A/c -> SIP (Waiting cash earns Bank Savings yield)
@@ -364,7 +505,9 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
     const mSavRate = Math.pow(1 + (Number(savingsReturnPct) || 0) / 100, 1 / 12) - 1;
 
     let monthsRemaining = effectiveStaggerMonths;
+    let monthCounter = 0;
     const yearlySchedule = [];
+    const fullMonthlySchedule = [];
 
     for (let yr = 1; yr <= yrs; yr++) {
       const yrEquityRetPct = getAnnualReturnForYear({
@@ -375,30 +518,67 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
       const mEqRate = Math.pow(1 + yrEquityRetPct / 100, 1 / 12) - 1;
 
       for (let m = 1; m <= 12; m++) {
+        monthCounter += 1;
+
+        const prevLump = lumpEquityBal;
+        const prevStpSource = stpSourceBal;
+        const prevStpTarget = stpTargetBal;
+
         lumpEquityBal *= 1 + mEqRate;
 
         // STP
-        stpSourceBal *= 1 + mLiqRate;
+        const liquidInterestEarned = stpSourceBal * mLiqRate;
+        stpSourceBal += liquidInterestEarned;
+        let actualStpTransfer = 0;
         if (monthsRemaining > 0) {
-          const transfer =
+          actualStpTransfer =
             monthsRemaining === 1 ? stpSourceBal : Math.min(stpSourceBal, monthlyInstallment);
-          stpSourceBal = Math.max(0, stpSourceBal - transfer);
-          stpTargetBal = (stpTargetBal + transfer) * (1 + mEqRate);
+          stpSourceBal = Math.max(0, stpSourceBal - actualStpTransfer);
+          stpTargetBal = (stpTargetBal + actualStpTransfer) * (1 + mEqRate);
+          totalStpShifted += actualStpTransfer;
         } else {
           stpTargetBal *= 1 + mEqRate;
         }
 
         // Bank Savings SIP
         sipBankBal *= 1 + mSavRate;
+        let actualSipTransfer = 0;
         if (monthsRemaining > 0) {
-          const transfer =
+          actualSipTransfer =
             monthsRemaining === 1 ? sipBankBal : Math.min(sipBankBal, monthlyInstallment);
-          sipBankBal = Math.max(0, sipBankBal - transfer);
-          sipEquityBal = (sipEquityBal + transfer) * (1 + mEqRate);
+          sipBankBal = Math.max(0, sipBankBal - actualSipTransfer);
+          sipEquityBal = (sipEquityBal + actualSipTransfer) * (1 + mEqRate);
           monthsRemaining -= 1;
         } else {
           sipEquityBal *= 1 + mEqRate;
         }
+
+        const stpCombined = Math.round(stpSourceBal + stpTargetBal);
+        const lumpsumBal = Math.round(lumpEquityBal);
+
+        fullMonthlySchedule.push({
+          month: monthCounter,
+          year: yr,
+          monthInYear: m,
+          yrEquityRetPct,
+          mEqRatePct: (mEqRate * 100).toFixed(3),
+          mLiqRatePct: (mLiqRate * 100).toFixed(3),
+          prevLump: Math.round(prevLump),
+          prevStpSource: Math.round(prevStpSource),
+          prevStpTarget: Math.round(prevStpTarget),
+          liquidInterestEarned: Math.round(liquidInterestEarned),
+          stpTransfer: Math.round(actualStpTransfer),
+          stpSourceBal: Math.round(stpSourceBal),
+          stpEquityBal: Math.round(stpTargetBal),
+          stpCombined,
+          sipBankBal: Math.round(sipBankBal),
+          sipEquityBal: Math.round(sipEquityBal),
+          sipCombined: Math.round(sipBankBal + sipEquityBal),
+          lumpsumBal,
+          stpOverLumpEdge: stpCombined - lumpsumBal,
+          isDeploying: monthCounter <= effectiveStaggerMonths,
+          isFinalInstallment: monthCounter === effectiveStaggerMonths,
+        });
       }
 
       const stpCombinedGross = stpSourceBal + stpTargetBal;
@@ -440,8 +620,14 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
     const leadDiff = Math.max(0, winner.val - runnerUp.val);
     const stpOverSipDiff = Math.max(0, finalRow.stpDisplay - finalRow.sipDisplay);
 
+    // Chart data: all months during deployment + quarterly checkpoints thereafter so the whole story (deployment + breakout) is visible without overcrowding
+    const storyChartSeries = fullMonthlySchedule.filter(
+      (row) => row.month <= effectiveStaggerMonths || row.month % 3 === 0 || row.month === yrs * 12
+    );
+
     return {
       poolInvested: finalRow.poolInvested,
+      totalStpShifted: Math.round(totalStpShifted),
       lumpsumFinal: finalRow.lumpsumDisplay,
       stpFinal: finalRow.stpDisplay,
       sipFinal: finalRow.sipDisplay,
@@ -462,6 +648,8 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
       leadDiff,
       stpOverSipDiff,
       yearlySchedule,
+      fullMonthlySchedule,
+      storyChartSeries,
     };
   }, [
     regime,
@@ -475,6 +663,35 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
     taxView,
     t,
   ]);
+
+  // Visible monthly rows based on scope toggle
+  const displayedMonthlyRows = useMemo(() => {
+    if (monthlyScope === "deploy") {
+      return simulation.fullMonthlySchedule.slice(0, effectiveStaggerMonths);
+    }
+    return simulation.fullMonthlySchedule;
+  }, [monthlyScope, simulation.fullMonthlySchedule, effectiveStaggerMonths]);
+
+  const inspectedRow = useMemo(() => {
+    return (
+      simulation.fullMonthlySchedule.find((r) => r.month === inspectedMonth) ||
+      simulation.fullMonthlySchedule[0]
+    );
+  }, [simulation.fullMonthlySchedule, inspectedMonth]);
+
+  // Build explicit Year-by-Year Return Sequence badges so client sees the exact assumptions
+  const returnSequenceBadges = useMemo(() => {
+    const sampleYears = Math.min(years, 4);
+    const badges = [];
+    for (let y = 1; y <= sampleYears; y++) {
+      const ret = getAnnualReturnForYear({ year: y, regime, expectedReturn: annualReturn });
+      badges.push({
+        label: y === 4 && years > 4 ? `Yr 4–${years}` : `Yr ${y}`,
+        ret,
+      });
+    }
+    return badges;
+  }, [years, regime, annualReturn]);
 
   const reasonText = useMemo(() => {
     const map = {
@@ -538,6 +755,91 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
     [t, effectiveStaggerMonths, simulation.stpOverSipDiff, liquidReturnPct, savingsReturnPct]
   );
 
+  const winnerMult =
+    simulation.poolInvested > 0
+      ? (simulation.winner.val / simulation.poolInvested).toFixed(2)
+      : "1.00";
+  const winnerProfit = Math.max(0, simulation.winner.val - simulation.poolInvested);
+  const poolSharePct =
+    simulation.winner.val > 0
+      ? Math.min(100, Math.round((simulation.poolInvested / simulation.winner.val) * 100))
+      : 0;
+  const winnerProfitPct = 100 - poolSharePct;
+
+  const storyHeadlineText = useMemo(
+    () =>
+      t.storyHeadline(
+        reasonText,
+        simulation.winner.label,
+        years,
+        formatINRCompact(simulation.winner.val),
+        formatINRCompact(simulation.leadDiff)
+      ),
+    [t, reasonText, simulation.winner, simulation.leadDiff, years]
+  );
+
+  const unifiedStoryProof = useMemo(() => {
+    const isPost = taxView === "post";
+    const steps = [
+      {
+        label: "Idle Capital Available on Day 1",
+        detail: `Deployed either 100% upfront or staggered at ${formatINR(monthlyInstallment)}/mo over ${effectiveStaggerMonths} months`,
+        value: formatINR(simulation.poolInvested),
+      },
+      {
+        label: "Strategy 1: 100% Day-1 Lumpsum",
+        detail: `Entire ${formatINRCompact(simulation.poolInvested)} rides equity returns from Month 1 (${simulation.lumpsumMultiple}x)`,
+        value: formatINR(simulation.lumpsumFinal),
+      },
+      {
+        label: `Strategy 2: Liquid → Equity STP (${liquidReturnPct}% source yield)`,
+        detail: `Waiting cash earns ${liquidReturnPct}% p.a. in Liquid/Arbitrage while shifting ${formatINR(monthlyInstallment)}/mo (${simulation.stpMultiple}x)`,
+        value: formatINR(simulation.stpFinal),
+      },
+      {
+        label: `Strategy 3: Bank Savings → SIP (${savingsReturnPct}% savings yield)`,
+        detail: `Waiting cash earns ${savingsReturnPct}% p.a. in Bank Savings — trails STP by ${formatINR(simulation.stpOverSipDiff)}`,
+        value: formatINR(simulation.sipFinal),
+      },
+      {
+        label: `Best Strategy (${simulation.winner.label})`,
+        detail: `Outperforms ${simulation.runnerUp.label} by +${formatINR(simulation.leadDiff)}${isPost ? " (after LTCG tax)" : " (pre-tax)"}`,
+        value: formatINR(simulation.winner.val),
+      },
+    ];
+
+    const auditTable = {
+      title: `Year-by-Year 3-Strategy Comparison (${isPost ? t.taxPostLabel : t.taxPreLabel})`,
+      headers: ["Year (Eq %)", "Day-1 Lumpsum", "Liquid → Eq STP", "Savings → SIP", "Leader"],
+      rows: simulation.yearlySchedule.map((r) => [
+        `Yr ${r.year} (${r.annualReturnUsed > 0 ? "+" : ""}${r.annualReturnUsed}%)`,
+        formatINRCompact(r.lumpsumDisplay),
+        formatINRCompact(r.stpDisplay),
+        formatINRCompact(r.sipDisplay),
+        r.winnerShort,
+      ]),
+    };
+
+    return {
+      title: `Simple Deployment Comparison (${effectiveStaggerMonths}m Stagger • ${years}Y)`,
+      resultValue: formatINRCompact(simulation.winner.val),
+      exactValue: `${simulation.winner.label}: ${formatINR(simulation.winner.val)} (${winnerMult}x)`,
+      rule: "Every month, waiting STP cash earns Liquid yield before a fixed installment shifts into Equity. Inspect the exact year-by-year numbers below.",
+      steps,
+      auditTable,
+    };
+  }, [
+    taxView,
+    monthlyInstallment,
+    effectiveStaggerMonths,
+    simulation,
+    liquidReturnPct,
+    savingsReturnPct,
+    years,
+    winnerMult,
+    t,
+  ]);
+
   useEffect(() => {
     const isPost = taxView === "post";
     const regimeMap = {
@@ -549,6 +851,43 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
       lateDip: t.regimeLateDip,
     };
     const regimeText = regimeMap[regime] || t.regimeSteady;
+
+    const storyChapters = [
+      {
+        tag: t.step1Tag,
+        title: t.step1Title,
+        amount: formatINRCompact(simulation.poolInvested),
+        body: t.step1Desc(
+          formatINRCompact(simulation.poolInvested),
+          effectiveStaggerMonths,
+          formatINR(monthlyInstallment)
+        ),
+      },
+      {
+        tag: t.step2Tag,
+        title: t.step2Title,
+        amount: `+${formatINRCompact(simulation.stpOverSipDiff)} STP Edge`,
+        body: t.step2Desc(
+          liquidReturnPct,
+          savingsReturnPct,
+          formatINRCompact(simulation.stpOverSipDiff),
+          reasonText
+        ),
+      },
+      {
+        tag: t.step3Tag,
+        title: t.step3Title,
+        amount: formatINRCompact(simulation.winner.val),
+        body: t.step3Desc(
+          simulation.winner.label,
+          formatINRCompact(simulation.winner.val),
+          winnerMult,
+          simulation.runnerUp.label,
+          formatINRCompact(simulation.leadDiff),
+          isPost
+        ),
+      },
+    ];
 
     const text =
       `${t.waGreeting(clientName?.trim())}\n\n${t.waIntro()}\n\n` +
@@ -578,7 +917,7 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
       }));
 
     const fullTable = {
-      title: `${t.viewTable} — ${isPost ? t.taxPostLabel : t.taxPreLabel}`,
+      title: `${t.yrTableTitle} — ${isPost ? t.taxPostLabel : t.taxPreLabel}`,
       headers: [t.colYear, t.colLumpsum, t.colStp, t.colSip, t.colWinner],
       rows: simulation.yearlySchedule.map((r) => ({
         highlight: r.year === years,
@@ -596,6 +935,9 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
       title: t.pdfTitle,
       subtitle: `${isPost ? t.taxPostLabel : t.taxPreLabel} • ${regimeText} • ${years} ${t.yearsUnit}`,
       takeaway: takeawaySentence,
+      storyChapters,
+      mathBreakdownSteps: unifiedStoryProof.steps,
+      printExtraNote: `Liquid → Equity STP beats Bank Savings SIP by +${formatINRCompact(simulation.stpOverSipDiff)} (${liquidReturnPct}% liquid vs. ${savingsReturnPct}% bank savings).`,
       whatsappText: text,
       assumptions: [
         { label: t.waPool, value: formatINRCompact(simulation.poolInvested) },
@@ -631,6 +973,21 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
       ],
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
+      printChart: {
+        mode: "compare",
+        data: simulation.yearlySchedule.map((r) => ({
+          year: r.year,
+          plan1Corpus: r.lumpsumDisplay,
+          plan2Corpus: r.stpDisplay,
+        })),
+        showFd: false,
+        crossoverYear: null,
+        labels: {
+          chartTitle: "Day-1 Lumpsum vs. Liquid → Equity STP",
+          plan1: t.lumpsumLabel,
+          plan2: t.stpLabel,
+        },
+      },
       milestones,
       disclaimer: t.waDisclaimer,
     });
@@ -645,13 +1002,14 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
     years,
     annualReturn,
     taxView,
+    reasonText,
+    winnerMult,
     takeawaySentence,
     advisoryInsights,
+    unifiedStoryProof,
     t,
     onSummaryChange,
   ]);
-
-  const staggerCompletionYear = Math.ceil(effectiveStaggerMonths / 12);
 
   const winnerBadgeText =
     simulation.winner.key === "lumpsum"
@@ -660,10 +1018,11 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
       ? `${t.stpWinsBadge} (+${formatINRCompact(simulation.leadDiff)})`
       : `${t.sipWinsBadge} (+${formatINRCompact(simulation.leadDiff)})`;
 
-  const chartLegends = [
-    { label: t.lumpsumLabel, textClass: "text-sky-700 dark:text-sky-300", dotClass: "bg-sky-600" },
-    { label: t.stpLabel, textClass: "text-emerald-700 dark:text-emerald-300", dotClass: "bg-emerald-600" },
-    { label: t.sipLabel, textClass: "text-indigo-700 dark:text-indigo-300", dotClass: "bg-indigo-600" },
+  const monthlyChartLegends = [
+    { label: t.legendStpCombined, textClass: "text-emerald-700 dark:text-emerald-300", dotClass: "bg-emerald-600" },
+    { label: t.legendLumpsum, textClass: "text-sky-700 dark:text-sky-300", dotClass: "bg-sky-600" },
+    { label: t.legendStpEquity, textClass: "text-indigo-700 dark:text-indigo-300", dotClass: "bg-indigo-600" },
+    { label: t.legendStpSource, textClass: "text-amber-700 dark:text-amber-300", dotClass: "bg-amber-500" },
   ];
 
   const scenarioQuickChips = [
@@ -676,6 +1035,11 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
 
   return (
     <div className="w-full font-sans">
+      <CalculationProofModal
+        proof={showStoryMathModal ? unifiedStoryProof : null}
+        onClose={() => setShowStoryMathModal(false)}
+      />
+
       <FloatingLiveSummaryPill
         show={showFloatingPill}
         onClick={scrollToHero}
@@ -684,47 +1048,10 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
         compareRight={{ label: "STP", value: formatINRCompact(simulation.stpFinal) }}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
-        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
-          {/* 1. HERO SUMMARY STAGE */}
-          <div
-            ref={heroAnchorRef}
-            className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                {t.resultHeader}
-              </h3>
-              <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
-            </div>
-
-            <HeroResultBanner
-              badgeIcon={Sparkles}
-              badgeText={winnerBadgeText}
-              futureValue={simulation.winner.val}
-              subtitleNote={takeawaySentence}
-              kpis={[
-                {
-                  label: t.lumpsumLabel,
-                  value: formatINRCompact(simulation.lumpsumFinal),
-                  sub: `${simulation.lumpsumMultiple}x (Day 1 Equity)`,
-                },
-                {
-                  label: t.stpLabel,
-                  value: formatINRCompact(simulation.stpFinal),
-                  sub: `${simulation.stpMultiple}x (+${formatINRCompact(simulation.stpOverSipDiff)} vs SIP)`,
-                },
-                {
-                  label: t.sipLabel,
-                  value: formatINRCompact(simulation.sipFinal),
-                  sub: `${simulation.sipMultiple}x (Bank Savings)`,
-                },
-              ]}
-            />
-          </div>
-
-          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
+          {/* STICKY PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             {/* Market Timing Scenario Selector + Instant Toggle Chips */}
             <div className="pb-2.5 space-y-2 border-b border-slate-200/80 dark:border-white/[0.06]">
               <label className="text-[12px] font-semibold text-slate-700 dark:text-zinc-300 block">
@@ -799,39 +1126,6 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
                 />
               </div>
 
-              <div className="py-3 grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
-                    {t.liquidReturnLabel}
-                  </label>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step={0.25}
-                    min={3}
-                    max={10}
-                    value={liquidReturnPct}
-                    onChange={(e) => setLiquidReturnPct(Number(e.target.value))}
-                    className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
-                    {t.savingsReturnLabel}
-                  </label>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step={0.25}
-                    min={0}
-                    max={7}
-                    value={savingsReturnPct}
-                    onChange={(e) => setSavingsReturnPct(Number(e.target.value))}
-                    className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
-                  />
-                </div>
-              </div>
-
               {regime !== "crash2008" && (
                 <TactileSliderInput
                   compact
@@ -871,102 +1165,557 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
                 ]}
               />
             </div>
-          </aside>
 
-          {/* 3. CHART, TABLE & ADVISORY INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
-            <ScheduleViewerCard
-              chartTitle={t.chartTitle}
-              tableTitle={t.viewTable}
-              subtitle={t.chartSub}
-              viewChartLabel={t.viewChart}
-              viewTableLabel={t.viewTable}
-              legends={chartLegends}
-              renderChart={() => (
-                <div className="w-full h-[220px] sm:h-[265px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                      data={simulation.yearlySchedule}
-                      margin={{ top: 22, right: 8, left: -12, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient id="cdLumpGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#0284c7" stopOpacity={0.2} />
-                          <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
-                        </linearGradient>
-                        <linearGradient id="cdStpGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#059669" stopOpacity={0.18} />
-                          <stop offset="95%" stopColor="#059669" stopOpacity={0.01} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        vertical={false}
-                        stroke="rgba(148, 163, 184, 0.22)"
-                      />
-                      <XAxis
-                        dataKey="year"
-                        tickFormatter={(v) => `${t.yrShort} ${v}`}
-                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                        axisLine={false}
-                        tickLine={false}
-                        minTickGap={24}
-                        interval="preserveStartEnd"
-                      />
-                      <YAxis
-                        tickFormatter={(v) => formatINRCompact(v)}
-                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                        axisLine={false}
-                        tickLine={false}
-                        width={54}
-                        tickCount={5}
-                      />
-                      <Tooltip
-                        cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }}
-                        content={<CustomDeploymentTooltip t={t} />}
-                      />
-                      {staggerCompletionYear && staggerCompletionYear < years && (
-                        <ReferenceLine
-                          x={staggerCompletionYear}
-                          stroke="#059669"
-                          strokeDasharray="4 4"
-                          label={{
-                            value: t.staggerEndMarker(staggerCompletionYear),
-                            position: "top",
-                            fill: "#059669",
-                            fontSize: 10,
-                            fontWeight: 700,
-                          }}
-                        />
-                      )}
-                      <Area
-                        type="monotone"
-                        dataKey="lumpsumDisplay"
-                        stroke="#0284c7"
-                        strokeWidth={2.5}
-                        fill="url(#cdLumpGrad)"
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="stpDisplay"
-                        stroke="#059669"
-                        strokeWidth={2.3}
-                        fill="url(#cdStpGrad)"
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="sipDisplay"
-                        stroke="#4f46e5"
-                        strokeWidth={2}
-                        strokeDasharray="5 3"
-                        fillOpacity={0}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                {t.addonsLabel}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <AddonTogglePill
+                  active={showYieldSettings}
+                  onClick={() => setShowYieldSettings((prev) => !prev)}
+                  label={t.addonYields}
+                />
+              </div>
+
+              {showYieldSettings && (
+                <div className="grid grid-cols-2 gap-2.5 pt-2 animate-in fade-in duration-150">
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
+                      {t.liquidReturnLabel}
+                    </label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step={0.25}
+                      min={3}
+                      max={10}
+                      value={liquidReturnPct}
+                      onChange={(e) => setLiquidReturnPct(Number(e.target.value))}
+                      className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
+                      {t.savingsReturnLabel}
+                    </label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step={0.25}
+                      min={0}
+                      max={7}
+                      value={savingsReturnPct}
+                      onChange={(e) => setSavingsReturnPct(Number(e.target.value))}
+                      className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
+                    />
+                  </div>
                 </div>
               )}
-              renderTable={() => (
-                <div className="space-y-0">
+            </div>
+          </aside>
+
+          {/* STORY HERO, TIMELINE, INSIGHTS, ASSUMPTION STRIP & SCHEDULE */}
+          <div
+            ref={heroAnchorRef}
+            className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4"
+          >
+            <StoryHeaderBar
+              badge={t.storyBadge}
+              rightSlot={<TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />}
+            />
+
+            <StoryHeroSection
+              headline={storyHeadlineText}
+              heroValue={formatINRCompact(simulation.winner.val)}
+              badge={{ icon: Sparkles, text: winnerBadgeText, tone: "emerald" }}
+              howMathWorksLabel={t.howMathWorksBtn}
+              onShowMath={() => setShowStoryMathModal(true)}
+              breakdownStrip={
+                <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] rounded-lg bg-slate-50/70 dark:bg-white/[0.02] py-2 px-1 tabular-nums text-center">
+                  <div className="px-2 min-w-0">
+                    <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 block truncate">
+                      {t.lumpsumLabel}
+                    </span>
+                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                      {formatINRCompact(simulation.lumpsumFinal)}
+                    </span>
+                  </div>
+                  <div className="px-2 min-w-0">
+                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 block truncate">
+                      {t.stpLabel}
+                    </span>
+                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                      {formatINRCompact(simulation.stpFinal)}
+                    </span>
+                  </div>
+                  <div className="px-2 min-w-0">
+                    <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 block truncate">
+                      {t.sipLabel}
+                    </span>
+                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                      {formatINRCompact(simulation.sipFinal)}
+                    </span>
+                  </div>
+                </div>
+              }
+              splitBar={{
+                leftPct: poolSharePct,
+                rightPct: winnerProfitPct,
+                leftLabel: "Capital Deployed",
+                leftValue: formatINRCompact(simulation.poolInvested),
+                rightLabel: `${simulation.winner.label} Gain`,
+                rightValue: `+${formatINRCompact(winnerProfit)}`,
+              }}
+            />
+
+            <StoryChaptersTimeline
+              chapters={[
+                {
+                  tag: t.step1Tag,
+                  title: t.step1Title,
+                  amount: formatINRCompact(simulation.poolInvested),
+                  body: t.step1Desc(
+                    formatINRCompact(simulation.poolInvested),
+                    effectiveStaggerMonths,
+                    formatINR(monthlyInstallment)
+                  ),
+                },
+                {
+                  tag: t.step2Tag,
+                  title: t.step2Title,
+                  amount: `+${formatINRCompact(simulation.stpOverSipDiff)}`,
+                  body: t.step2Desc(
+                    liquidReturnPct,
+                    savingsReturnPct,
+                    formatINRCompact(simulation.stpOverSipDiff),
+                    reasonText
+                  ),
+                },
+                {
+                  tag: t.step3Tag,
+                  title: t.step3Title,
+                  amount: formatINRCompact(simulation.winner.val),
+                  body: t.step3Desc(
+                    simulation.winner.label,
+                    formatINRCompact(simulation.winner.val),
+                    winnerMult,
+                    simulation.runnerUp.label,
+                    formatINRCompact(simulation.leadDiff),
+                    taxView === "post"
+                  ),
+                },
+              ]}
+            />
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+
+            {/* Explicit Return Sequence & Rate Transparency Bar */}
+            <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50/90 dark:bg-[#16161A] border border-slate-200/90 dark:border-white/[0.08] space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span className="font-bold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5">
+                  <Info size={13} className="text-sky-600 dark:text-sky-400 shrink-0" />
+                  <span>{t.assumptionsStripTitle}</span>
+                </span>
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
+                  STP Liquid: <strong className="text-amber-700 dark:text-amber-300">{liquidReturnPct}% p.a.</strong> • Bank SIP:{" "}
+                  <strong className="text-indigo-700 dark:text-indigo-300">{savingsReturnPct}% p.a.</strong>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
+                {returnSequenceBadges.map((b) => (
+                  <span
+                    key={b.label}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                      b.ret < 0
+                        ? "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/25"
+                        : b.ret <= 3
+                        ? "bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/25"
+                        : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
+                    }`}
+                  >
+                    {b.label} Equity: {b.ret > 0 ? "+" : ""}
+                    {b.ret}%/yr
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Schedule Header & View Switcher */}
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">
+                    {activeScheduleView === "monthlyChart"
+                      ? t.monthlyChartTitle(effectiveStaggerMonths)
+                      : activeScheduleView === "monthlyTable"
+                      ? t.monthlyTableTitle
+                      : t.yrTableTitle}
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    {activeScheduleView === "monthlyChart"
+                      ? t.monthlyChartSub
+                      : activeScheduleView === "monthlyTable"
+                      ? t.monthlyTableSub
+                      : t.yrTableSub}
+                  </p>
+                </div>
+
+                <SegmentedTabs
+                  value={activeScheduleView}
+                  onChange={setActiveScheduleView}
+                  size="sm"
+                  className="w-full sm:w-auto !grid-cols-3"
+                  options={[
+                    { value: "monthlyChart", label: t.viewMonthlyChart, icon: BarChart3 },
+                    { value: "monthlyTable", label: t.viewMonthlyTable, icon: ListOrdered },
+                    { value: "yearlyTable", label: t.viewYearlyTable, icon: CalendarRange },
+                  ]}
+                />
+              </div>
+
+              {/* VIEW 1: FULL STORY CHART (DEPLOYMENT + POST-DEPLOYMENT COMPOUNDING) */}
+              {activeScheduleView === "monthlyChart" && (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-3.5 text-[11px] font-semibold">
+                    {monthlyChartLegends.map((item, i) => (
+                      <span key={i} className={`inline-flex items-center gap-1.5 ${item.textClass}`}>
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${item.dotClass}`} />
+                        {item.label}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="w-full h-[235px] sm:h-[275px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart
+                        data={simulation.storyChartSeries}
+                        margin={{ top: 22, right: 8, left: -12, bottom: 0 }}
+                      >
+                        <defs>
+                          <linearGradient id="cdMonthlyStpGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#059669" stopOpacity={0.22} />
+                            <stop offset="95%" stopColor="#059669" stopOpacity={0.01} />
+                          </linearGradient>
+                          <linearGradient id="cdMonthlyEqGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.14} />
+                            <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.01} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          vertical={false}
+                          stroke="rgba(148, 163, 184, 0.22)"
+                        />
+                        <XAxis
+                          dataKey="month"
+                          tickFormatter={(m) => (m % 12 === 0 ? `Yr ${m / 12}` : `M${m}`)}
+                          tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+                          axisLine={false}
+                          tickLine={false}
+                          minTickGap={22}
+                          interval="preserveStartEnd"
+                        />
+                        <YAxis
+                          tickFormatter={(v) => formatINRCompact(v)}
+                          tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+                          axisLine={false}
+                          tickLine={false}
+                          width={54}
+                          tickCount={5}
+                        />
+                        <Tooltip
+                          cursor={{ stroke: "#059669", strokeWidth: 1.5, strokeDasharray: "4 4" }}
+                          content={<CustomMonthlyTooltip t={t} />}
+                        />
+                        {effectiveStaggerMonths < years * 12 && (
+                          <ReferenceLine
+                            x={effectiveStaggerMonths}
+                            stroke="#059669"
+                            strokeDasharray="4 4"
+                            label={{
+                              value: `M${effectiveStaggerMonths}: 100% Deployed`,
+                              position: "top",
+                              fill: "#059669",
+                              fontSize: 10,
+                              fontWeight: 700,
+                            }}
+                          />
+                        )}
+                        <Area
+                          type="monotone"
+                          dataKey="stpCombined"
+                          stroke="#059669"
+                          strokeWidth={2.5}
+                          fill="url(#cdMonthlyStpGrad)"
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="lumpsumBal"
+                          stroke="#0284c7"
+                          strokeWidth={2.3}
+                          fillOpacity={0}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="stpEquityBal"
+                          stroke="#4f46e5"
+                          strokeWidth={1.8}
+                          fill="url(#cdMonthlyEqGrad)"
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="stpSourceBal"
+                          stroke="#d97706"
+                          strokeWidth={1.8}
+                          strokeDasharray="4 3"
+                          fillOpacity={0}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW 2: MONTH-BY-MONTH AUDIT LEDGER WITH LIVE ROW FORMULA INSPECTOR */}
+              {activeScheduleView === "monthlyTable" && (
+                <div className="space-y-2">
+                  {/* Scope Pill Switcher: Deployment Phase vs Full Journey */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-[#16161A] p-0.5 rounded-lg border border-slate-200 dark:border-white/[0.08]">
+                      <button
+                        type="button"
+                        onClick={() => setMonthlyScope("deploy")}
+                        className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                          monthlyScope === "deploy"
+                            ? "bg-white dark:bg-[#1E1E24] text-sky-700 dark:text-sky-300 shadow-2xs"
+                            : "text-slate-500 dark:text-zinc-400"
+                        }`}
+                      >
+                        {t.scopeDeployOnly(effectiveStaggerMonths)}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMonthlyScope("journey")}
+                        className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                          monthlyScope === "journey"
+                            ? "bg-white dark:bg-[#1E1E24] text-sky-700 dark:text-sky-300 shadow-2xs"
+                            : "text-slate-500 dark:text-zinc-400"
+                        }`}
+                      >
+                        {t.scopeFullJourney(years * 12)}
+                      </button>
+                    </div>
+
+                    <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                      Click any row to verify its exact calculation
+                    </span>
+                  </div>
+
+                  {/* Interactive Single-Month Calculation Breakdown Strip */}
+                  {inspectedRow && (
+                    <div className="p-2.5 sm:p-3 rounded-lg bg-sky-50/80 dark:bg-sky-400/[0.07] border border-sky-200/90 dark:border-sky-400/25 text-[11px] space-y-1 tabular-nums">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-extrabold text-sky-900 dark:text-sky-200">
+                        <span>
+                          Math Breakdown for Month {inspectedRow.month} (Year {inspectedRow.year})
+                        </span>
+                        <span
+                          className={
+                            inspectedRow.stpOverLumpEdge >= 0
+                              ? "text-emerald-700 dark:text-emerald-300"
+                              : "text-sky-700 dark:text-sky-300"
+                          }
+                        >
+                          {inspectedRow.stpOverLumpEdge >= 0
+                            ? `STP Ahead by +${formatINR(inspectedRow.stpOverLumpEdge)}`
+                            : `Lumpsum Ahead by +${formatINR(Math.abs(inspectedRow.stpOverLumpEdge))}`}
+                        </span>
+                      </div>
+                      <p className="text-slate-700 dark:text-zinc-300 leading-relaxed">
+                        • <strong>STP Liquid Source:</strong> {formatINR(inspectedRow.prevStpSource)} earned{" "}
+                        <span className="text-amber-700 dark:text-amber-300 font-semibold">
+                          +{formatINR(inspectedRow.liquidInterestEarned)}
+                        </span>{" "}
+                        ({liquidReturnPct}% p.a.)
+                        {inspectedRow.stpTransfer > 0
+                          ? `, then shifted ${formatINR(inspectedRow.stpTransfer)} to Equity → ${formatINR(
+                              inspectedRow.stpSourceBal
+                            )} left.`
+                          : " (100% already shifted to Equity)."}
+                      </p>
+                      <p className="text-slate-700 dark:text-zinc-300 leading-relaxed">
+                        • <strong>STP Equity vs. Day-1 Lumpsum (@ {inspectedRow.yrEquityRetPct}%/yr Eq):</strong>{" "}
+                        STP Equity grew to <strong>{formatINR(inspectedRow.stpEquityBal)}</strong> (Total STP:{" "}
+                        <strong className="text-emerald-700 dark:text-emerald-300">
+                          {formatINR(inspectedRow.stpCombined)}
+                        </strong>
+                        ) vs. Day-1 Lumpsum at{" "}
+                        <strong className="text-sky-700 dark:text-sky-300">
+                          {formatINR(inspectedRow.lumpsumBal)}
+                        </strong>
+                        .
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="max-h-[340px] overflow-y-auto overflow-x-auto no-scrollbar border-y border-slate-200 dark:border-white/[0.08]">
+                    {/* Mobile (< sm): Compact 4-column monthly breakdown */}
+                    <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
+                      <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
+                        <tr>
+                          <th className="py-2 px-2">{t.colMonth}</th>
+                          <th className="py-2 px-1.5 text-amber-700">{t.colStpSource}</th>
+                          <th className="py-2 px-1.5 text-emerald-700">{t.colStpTotal}</th>
+                          <th className="py-2 px-2 text-right text-sky-700">{t.colLumpsum}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+                        {displayedMonthlyRows.map((row) => {
+                          const isSelected = row.month === inspectedMonth;
+                          return (
+                            <tr
+                              key={row.month}
+                              onClick={() => setInspectedMonth(row.month)}
+                              className={`cursor-pointer ${
+                                isSelected
+                                  ? "bg-sky-100/80 dark:bg-sky-400/[0.14]"
+                                  : row.isFinalInstallment
+                                  ? "bg-emerald-50/80 dark:bg-emerald-400/[0.08]"
+                                  : ""
+                              }`}
+                            >
+                              <td className="py-2 px-2">
+                                <span className="font-bold text-slate-900 dark:text-zinc-100 block">
+                                  M{row.month} ({row.yrEquityRetPct > 0 ? "+" : ""}
+                                  {row.yrEquityRetPct}%)
+                                </span>
+                                <span className="text-[10px] text-slate-500 block">
+                                  {row.stpTransfer > 0 ? `Shift ${formatINRCompact(row.stpTransfer)}` : "Compounding"}
+                                </span>
+                              </td>
+                              <td className="py-2 px-1.5 font-semibold text-amber-700 dark:text-amber-300">
+                                {formatINRCompact(row.stpSourceBal)}
+                              </td>
+                              <td className="py-2 px-1.5">
+                                <span className="font-extrabold text-emerald-700 dark:text-emerald-300 block">
+                                  {formatINRCompact(row.stpCombined)}
+                                </span>
+                                <span className="text-[10px] text-indigo-600 dark:text-indigo-300 block">
+                                  Eq: {formatINRCompact(row.stpEquityBal)}
+                                </span>
+                              </td>
+                              <td className="py-2 px-2 text-right">
+                                <span className="font-extrabold text-sky-700 dark:text-sky-300 block">
+                                  {formatINRCompact(row.lumpsumBal)}
+                                </span>
+                                <span
+                                  className={`text-[10px] font-bold block ${
+                                    row.stpOverLumpEdge >= 0 ? "text-emerald-600" : "text-slate-500"
+                                  }`}
+                                >
+                                  {row.stpOverLumpEdge >= 0
+                                    ? `STP +${formatINRCompact(row.stpOverLumpEdge)}`
+                                    : `Lump +${formatINRCompact(Math.abs(row.stpOverLumpEdge))}`}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+
+                    {/* Desktop (>= sm): Complete 7-column monthly ledger with Eq % & STP vs Lumpsum Edge */}
+                    <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
+                      <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
+                        <tr>
+                          <th className="py-2 px-2.5 whitespace-nowrap">{t.colMonth}</th>
+                          <th className="py-2 px-2.5 whitespace-nowrap">{t.colTransfer}</th>
+                          <th className="py-2 px-2.5 text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                            {t.colStpSource}
+                          </th>
+                          <th className="py-2 px-2.5 text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+                            {t.colStpEquity}
+                          </th>
+                          <th className="py-2 px-2.5 text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                            {t.colStpTotal}
+                          </th>
+                          <th className="py-2 px-2.5 text-sky-700 dark:text-sky-300 whitespace-nowrap">
+                            {t.colLumpsum}
+                          </th>
+                          <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colStpEdge}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+                        {displayedMonthlyRows.map((row) => {
+                          const isSelected = row.month === inspectedMonth;
+                          return (
+                            <tr
+                              key={row.month}
+                              onClick={() => setInspectedMonth(row.month)}
+                              className={`cursor-pointer transition-colors ${
+                                isSelected
+                                  ? "bg-sky-100/80 dark:bg-sky-400/[0.14]"
+                                  : row.isFinalInstallment
+                                  ? "bg-emerald-50/90 dark:bg-emerald-400/[0.09] font-semibold"
+                                  : row.monthInYear === 12
+                                  ? "bg-slate-50/90 dark:bg-white/[0.03]"
+                                  : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"
+                              }`}
+                            >
+                              <td className="py-2 px-2.5 font-bold text-slate-900 dark:text-zinc-100 whitespace-nowrap">
+                                M{row.month}{" "}
+                                <span
+                                  className={`text-[10px] font-semibold ${
+                                    row.yrEquityRetPct < 0
+                                      ? "text-rose-600"
+                                      : row.yrEquityRetPct <= 3
+                                      ? "text-amber-600"
+                                      : "text-emerald-600"
+                                  }`}
+                                >
+                                  ({row.yrEquityRetPct > 0 ? "+" : ""}
+                                  {row.yrEquityRetPct}%)
+                                </span>
+                              </td>
+                              <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-300 whitespace-nowrap">
+                                {row.stpTransfer > 0 ? formatINR(row.stpTransfer) : "—"}
+                              </td>
+                              <td className="py-2 px-2.5 font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                                {formatINRCompact(row.stpSourceBal)}
+                              </td>
+                              <td className="py-2 px-2.5 font-semibold text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+                                {formatINRCompact(row.stpEquityBal)}
+                              </td>
+                              <td className="py-2 px-2.5 font-extrabold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                                {formatINRCompact(row.stpCombined)}
+                              </td>
+                              <td className="py-2 px-2.5 font-extrabold text-sky-700 dark:text-sky-300 whitespace-nowrap">
+                                {formatINRCompact(row.lumpsumBal)}
+                              </td>
+                              <td
+                                className={`py-2 px-2.5 text-right font-extrabold whitespace-nowrap ${
+                                  row.stpOverLumpEdge >= 0
+                                    ? "text-emerald-600 dark:text-emerald-400"
+                                    : "text-sky-600 dark:text-sky-400"
+                                }`}
+                              >
+                                {row.stpOverLumpEdge >= 0
+                                  ? `STP +${formatINRCompact(row.stpOverLumpEdge)}`
+                                  : `Lump +${formatINRCompact(Math.abs(row.stpOverLumpEdge))}`}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW 3: YEAR-BY-YEAR SUMMARY */}
+              {activeScheduleView === "yearlyTable" && (
+                <div className="max-h-[340px] overflow-y-auto overflow-x-auto no-scrollbar border-y border-slate-200 dark:border-white/[0.08]">
                   <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
                     {t.tableInsightBanner(
                       simulation.winner.label,
@@ -1037,9 +1786,7 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
                   </table>
                 </div>
               )}
-            />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
+            </div>
           </div>
         </div>
       </div>

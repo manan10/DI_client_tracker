@@ -39,12 +39,16 @@ import {
   SegmentedTabs,
   TaxTreatmentSwitch,
   TwoPlanSelectorDrawer,
-  TwoPlanScorecard,
+  TwoPlanComparisonCards,
   AdvisoryInsightsGrid,
-  HeroResultBanner,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
   useFloatingHeroPill,
+  AddonTogglePill,
+  StoryHeaderBar,
+  StoryHeroSection,
+  StoryChaptersTimeline,
+  CalculationProofModal,
 } from "./CalculatorShared";
 
 const GOAL_PRESETS = [
@@ -173,6 +177,28 @@ const GOAL_PRESETS = [
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
+    storyBadge: "Your Goal Roadmap",
+    step1Tag: "Chapter 1 • Future Target",
+    step1TagTitle: "What Your Goal Costs at Maturity",
+    step1Body: (today, future, yrs, inf, isEmi, corpusNeeded) =>
+      isEmi
+        ? `Costing ${today} today, inflation (${inf}%/yr) takes it to ${future} in ${yrs} yrs — and Loan EMI SWP reduces the corpus needed at purchase to ${corpusNeeded}.`
+        : inf > 0
+        ? `At ${inf}% annual inflation over ${yrs} years, today's ${today} goal grows to ${future}.`
+        : `A fixed nominal wealth target of ${future} to achieve in ${yrs} years.`,
+    step2Tag: "Chapter 2 • Your SIP Plan",
+    step2TagTitle: "Your Out-of-Pocket Contribution",
+    step2Body: (reqSip, yrs, step, endSip, totalIn, existing) =>
+      `Start with ${reqSip}/mo${step > 0 ? ` (+${step}%/yr up to ${endSip}/mo)` : ""} for ${yrs} yrs — contributing ${totalIn} total${existing > 0 ? ` (alongside ${existing} existing savings)` : ""}.`,
+    step3Tag: "Chapter 3 • Compounding Share",
+    step3TagTitle: "What Market Growth Contributes",
+    step3Body: (profitPct, gain, finalVal, isPost) =>
+      `Compounding builds ${profitPct}% (${gain}) of your ${finalVal}${isPost ? " net post-tax" : ""} goal corpus.`,
+    addonStepUp: "Yearly SIP Increase",
+    addonInflation: "Inflation Adjustment",
+    addonExisting: "Existing Savings",
+    compareWinnerBadge: "Lower SIP",
+    compareChartTitle: "Side-by-Side Goal Fund Trajectory",
     step1Title: "Step 1: What Goal Are You Planning For?",
     step1Subtitle:
       "Select a goal below to pre-load realistic inflation defaults and open the SIP & funding calculator.",
@@ -297,6 +323,28 @@ const TRANSLATIONS = {
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
+    storyBadge: "आपका लक्ष्य रोडमैप",
+    step1Tag: "अध्याय 1 • भविष्य का लक्ष्य",
+    step1TagTitle: "लक्ष्य पूरा होने पर वास्तविक लागत",
+    step1Body: (today, future, yrs, inf, isEmi, corpusNeeded) =>
+      isEmi
+        ? `आज ${today} कीमत, ${inf}% महंगाई के साथ ${yrs} साल में ${future} होगी — EMI SWP से खरीद पर केवल ${corpusNeeded} फंड चाहिए।`
+        : inf > 0
+        ? `${yrs} वर्षों में ${inf}% सालाना महंगाई के साथ आज का ${today} लक्ष्य बढ़कर ${future} हो जाता है।`
+        : `${yrs} वर्षों में ${future} का निश्चित टारगेट फंड।`,
+    step2Tag: "अध्याय 2 • आपकी SIP योजना",
+    step2TagTitle: "आप अपनी जेब से कितना लगाएंगे",
+    step2Body: (reqSip, yrs, step, endSip, totalIn, existing) =>
+      `${reqSip}/माह${step > 0 ? ` (+${step}%/वर्ष बढ़कर ${endSip}/माह तक)` : ""} से ${yrs} साल निवेश करें — कुल योगदान ${totalIn}${existing > 0 ? ` (${existing} मौजूदा बचत सहित)` : ""}।`,
+    step3Tag: "अध्याय 3 • कंपाउंडिंग का योगदान",
+    step3TagTitle: "बाज़ार ग्रोथ से कितना बनेगा",
+    step3Body: (profitPct, gain, finalVal, isPost) =>
+      `कंपाउंडिंग आपके ${finalVal}${isPost ? " (टैक्स के बाद)" : ""} लक्ष्य फंड का ${profitPct}% (${gain}) हिस्सा तैयार करती है।`,
+    addonStepUp: "सालाना SIP बढ़ोतरी",
+    addonInflation: "महंगाई समायोजन",
+    addonExisting: "मौजूदा बचत जोड़ें",
+    compareWinnerBadge: "कम SIP",
+    compareChartTitle: "दोनों प्लान की लक्ष्य ग्रोथ तुलना",
     step1Title: "चरण 1: आप किस लक्ष्य के लिए योजना बना रहे हैं?",
     step1Subtitle:
       "महंगाई के सही अनुमान और SIP कैलकुलेटर खोलने के लिए नीचे अपना लक्ष्य चुनें।",
@@ -421,6 +469,28 @@ const TRANSLATIONS = {
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
+    storyBadge: "તમારો લક્ષ્ય રોડમેપ",
+    step1Tag: "પ્રકરણ 1 • ભવિષ્યનું લક્ષ્ય",
+    step1TagTitle: "લક્ષ્ય પૂર્ણ થતા વાસ્તવિક કિંમત",
+    step1Body: (today, future, yrs, inf, isEmi, corpusNeeded) =>
+      isEmi
+        ? `આજે ${today} કિંમત, ${inf}% મોંઘવારી સાથે ${yrs} વર્ષમાં ${future} થશે — EMI SWP થી ખરીદી સમયે ફક્ત ${corpusNeeded} ફંડ જોઈએ.`
+        : inf > 0
+        ? `${yrs} વર્ષમાં ${inf}% વાર્ષિક મોંઘવારી સાથે આજનું ${today} લક્ષ્ય વધીને ${future} થાય છે.`
+        : `${yrs} વર્ષમાં ${future} નો નિશ્ચિત ટાર્ગેટ ફંડ.`,
+    step2Tag: "પ્રકરણ 2 • તમારી SIP યોજના",
+    step2TagTitle: "તમે ખિસ્સામાંથી કેટલું રોકાણ કરશો",
+    step2Body: (reqSip, yrs, step, endSip, totalIn, existing) =>
+      `${reqSip}/માસ${step > 0 ? ` (+${step}%/વર્ષ વધીને ${endSip}/માસ સુધી)` : ""} થી ${yrs} વર્ષ રોકાણ કરો — કુલ યોગદાન ${totalIn}${existing > 0 ? ` (${existing} હાલની બચત સહિત)` : ""}.`,
+    step3Tag: "પ્રકરણ 3 • કમ્પાઉન્ડિંગનો હિસ્સો",
+    step3TagTitle: "બજાર વૃદ્ધિથી કેટલું બનશે",
+    step3Body: (profitPct, gain, finalVal, isPost) =>
+      `કમ્પાઉન્ડિંગ તમારા ${finalVal}${isPost ? " (ટેક્સ પછી)" : ""} લક્ષ્ય ફંડનો ${profitPct}% (${gain}) હિસ્સો બનાવે છે.`,
+    addonStepUp: "વાર્ષિક SIP વધારો",
+    addonInflation: "મોંઘવારી સમાયોજન",
+    addonExisting: "હાલની બચત ઉમેરો",
+    compareWinnerBadge: "ઓછી SIP",
+    compareChartTitle: "બંને પ્લાનની લક્ષ્ય ગ્રોથ સરખામણી",
     step1Title: "પગલું 1: તમે કયા લક્ષ્ય માટે આયોજન કરી રહ્યા છો?",
     step1Subtitle:
       "મોંઘવારીના યોગ્ય અંદાજ અને SIP કેલ્ક્યુલેટર ખોલવા માટે નીચે તમારું લક્ષ્ય પસંદ કરો.",
@@ -813,6 +883,11 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
   const [plan2, setPlan2] = useState(DEFAULT_PLAN_2);
   const [taxView, setTaxView] = useState("pre");
 
+  const [showStepUpPanel, setShowStepUpPanel] = useState(false);
+  const [showInflationPanel, setShowInflationPanel] = useState(false);
+  const [showExistingPanel, setShowExistingPanel] = useState(false);
+  const [showStoryMathModal, setShowStoryMathModal] = useState(false);
+
   const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
   const updateCurrentPlan = (patch) => {
@@ -953,8 +1028,153 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
     );
   }, [t, localizedGoalName, result, years, inflationRate, stepUpPct, taxView]);
 
+  const unifiedStoryProof = useMemo(() => {
+    const isPost = taxView === "post";
+    const steps = [
+      {
+        label: "Today's Goal Cost",
+        detail: `${localizedGoalName} valued in today's rupees`,
+        value: formatINR(result.todayCost),
+      },
+      {
+        label: `Future Goal Cost (@ ${inflationRate}% Inflation over ${years} Yrs)`,
+        detail:
+          inflationRate > 0
+            ? `${formatINR(result.todayCost)} × (1 + ${inflationRate}%)^${years}`
+            : "0% inflation selected (fixed nominal target)",
+        value: formatINR(result.futureGoalCost),
+      },
+      ...(result.isEmiMode
+        ? [
+            {
+              label: `Down Payment (${result.dpPct}%) + EMI SWP Corpus`,
+              detail: `${formatINR(result.downPaymentAmount)} down + corpus generating ${formatINR(
+                result.monthlyEmi
+              )}/mo for ${result.loanYrs} yrs (saves ${formatINRCompact(result.emiSavedCorpus)})`,
+              value: formatINR(result.targetCorpusAtGoalYear),
+            },
+          ]
+        : []),
+      ...(result.existing > 0
+        ? [
+            {
+              label: "Existing Savings Growth",
+              detail: `${formatINR(result.existing)} invested today grows @ ${annualReturn}% p.a. over ${years} yrs`,
+              value: formatINR(result.futureValueOfExisting),
+            },
+          ]
+        : []),
+      {
+        label: `Required Starting Monthly SIP (@ ${annualReturn}% p.a.)`,
+        detail:
+          stepUpPct > 0
+            ? `Starts at ${formatINR(result.requiredMonthlySip)}/mo and increases ${stepUpPct}%/yr up to ${formatINR(
+                result.finalMonthlySip
+              )}/mo`
+            : `Fixed ${formatINR(result.requiredMonthlySip)}/mo for ${years * 12} months`,
+        value: `${formatINR(result.requiredMonthlySip)}/mo`,
+      },
+      {
+        label: `Total Out-of-Pocket SIP vs. Compounding Gain`,
+        detail: `You contribute ${formatINR(result.totalSipInvested)} in SIPs; market growth adds +${formatINR(
+          result.totalWealthGained
+        )}${isPost ? " (post-tax)" : ""}`,
+        value: formatINR(result.projectedFinalCorpus),
+      },
+    ];
+
+    const auditTable = {
+      title: `Year-by-Year Goal Journey (${localizedGoalName})`,
+      headers: ["Year", "Monthly Flow", "Total Put In", "+ Total Gain", "= Fund Value"],
+      rows: result.yearlySchedule.map((r) => [
+        `Yr ${r.year}`,
+        r.phase === "EMI" ? `-${formatINR(Math.abs(r.monthlySip))}/mo` : `${formatINR(r.monthlySip)}/mo`,
+        formatINRCompact(r.totalPrincipalIn),
+        `+${formatINRCompact(r.displayGain)}`,
+        formatINRCompact(r.displayEnd),
+      ]),
+    };
+
+    return {
+      title: `Simple Goal Arithmetic (${localizedGoalName})`,
+      resultValue: `${formatINR(result.requiredMonthlySip)}/mo`,
+      exactValue: `Target Corpus at Yr ${years}: ${formatINRCompact(result.targetCorpusAtGoalYear)}`,
+      rule: "First we compound today's cost for inflation, then solve the exact starting SIP whose monthly compounding hits 100% of that goal.",
+      steps,
+      auditTable,
+    };
+  }, [taxView, localizedGoalName, result, inflationRate, years, annualReturn, stepUpPct]);
+
+  const sipDiffCompare = result2.requiredMonthlySip - result1.requiredMonthlySip;
+  const plan1SummaryStr = `${formatINRCompact(plan1.todayCost)} • ${plan1.stepUpPct}% • ${plan1.years}y → ${formatINR(result1.requiredMonthlySip)}/mo`;
+  const plan2SummaryStr = `${formatINRCompact(plan2.todayCost)} • ${plan2.stepUpPct}% • ${plan2.years}y → ${formatINR(result2.requiredMonthlySip)}/mo`;
+
   useEffect(() => {
     const isPost = taxView === "post";
+    const storyChapters = isCompareMode
+      ? [
+          {
+            tag: "Plan 1 • Baseline",
+            title: "Required Monthly SIP",
+            amount: `${formatINR(result1.requiredMonthlySip)}/mo`,
+            body: `${plan1SummaryStr} • Corpus ${formatINRCompact(result1.targetCorpusAtGoalYear)}`,
+          },
+          {
+            tag: "Plan 2 • Alternative",
+            title: "Required Monthly SIP",
+            amount: `${formatINR(result2.requiredMonthlySip)}/mo`,
+            body: `${plan2SummaryStr} • Corpus ${formatINRCompact(result2.targetCorpusAtGoalYear)}`,
+          },
+          {
+            tag: "Monthly Difference",
+            title: sipDiffCompare <= 0 ? "Plan 2 Saves" : "Plan 1 Saves",
+            amount: `${formatINR(Math.abs(sipDiffCompare))}/mo`,
+            body:
+              sipDiffCompare === 0
+                ? "Identical starting SIP commitment across both plans."
+                : `Lowers your starting monthly SIP commitment by ${formatINR(Math.abs(sipDiffCompare))}/mo.`,
+          },
+        ]
+      : [
+          {
+            tag: t.step1Tag,
+            title: t.step1TagTitle,
+            amount: formatINRCompact(result.targetCorpusAtGoalYear),
+            body: t.step1Body(
+              formatINRCompact(result.todayCost),
+              formatINRCompact(result.futureGoalCost),
+              years,
+              inflationRate,
+              result.isEmiMode,
+              formatINRCompact(result.targetCorpusAtGoalYear)
+            ),
+          },
+          {
+            tag: t.step2Tag,
+            title: t.step2TagTitle,
+            amount: `${formatINR(result.requiredMonthlySip)}/mo`,
+            body: t.step2Body(
+              formatINR(result.requiredMonthlySip),
+              years,
+              stepUpPct,
+              formatINR(result.finalMonthlySip),
+              formatINRCompact(result.totalSipInvested),
+              result.existing > 0 ? formatINRCompact(result.existing) : 0
+            ),
+          },
+          {
+            tag: t.step3Tag,
+            title: t.step3TagTitle,
+            amount: `+${formatINRCompact(result.totalWealthGained)}`,
+            body: t.step3Body(
+              profitRatio,
+              formatINRCompact(result.totalWealthGained),
+              formatINRCompact(result.projectedFinalCorpus),
+              isPost
+            ),
+          },
+        ];
+
     const emiExtraLines = result.isEmiMode
       ? `• Down Payment (${result.dpPct}%): *${formatINRCompact(result.downPaymentAmount)}*\n` +
         `• Monthly Loan EMI (${result.loanYrs}y @ ${loanRatePct}%): *${formatINR(
@@ -1020,9 +1240,11 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
     };
 
     onSummaryChange({
-      title: t.pdfTitle(localizedGoalName),
+      title: isCompareMode ? `${localizedGoalName} — Plan Comparison` : t.pdfTitle(localizedGoalName),
       subtitle: `${isPost ? t.taxPostLabel : t.taxPreLabel} • ${years} ${t.yearsUnit} @ ${inflationRate}% Inflation`,
       takeaway: takeawaySentence,
+      storyChapters,
+      mathBreakdownSteps: unifiedStoryProof.steps,
       whatsappText: text,
       assumptions: [
         { label: t.waTodayCost, value: formatINRCompact(result.todayCost) },
@@ -1060,21 +1282,33 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
       ],
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
-      printChart: {
-        mode: "standard",
-        data: result.yearlySchedule.map((r) => ({
-          ...r,
-          endBalance: r.displayEnd,
-          totalInvested: r.totalPrincipalIn,
-        })),
-        showFd: false,
-        crossoverYear: result.isEmiMode ? years : result.halfwayYear,
-        labels: {
-          chartTitle: t.chartTitle,
-          total: t.legendFund,
-          invested: t.legendInvested,
-        },
-      },
+      printChart: isCompareMode
+        ? {
+            mode: "compare",
+            data: twoPlanChartData,
+            showFd: false,
+            crossoverYear: null,
+            labels: {
+              chartTitle: t.compareChartTitle,
+              plan1: t.plan1Label,
+              plan2: t.plan2Label,
+            },
+          }
+        : {
+            mode: "standard",
+            data: result.yearlySchedule.map((r) => ({
+              ...r,
+              endBalance: r.displayEnd,
+              totalInvested: r.totalPrincipalIn,
+            })),
+            showFd: false,
+            crossoverYear: result.isEmiMode ? years : result.halfwayYear,
+            labels: {
+              chartTitle: t.chartTitle,
+              total: t.legendFund,
+              invested: t.legendInvested,
+            },
+          },
       milestones,
       disclaimer: t.waDisclaimer,
     });
@@ -1088,9 +1322,18 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
     loanRatePct,
     taxView,
     result,
+    result1,
+    result2,
+    isCompareMode,
+    sipDiffCompare,
+    plan1SummaryStr,
+    plan2SummaryStr,
+    twoPlanChartData,
     investedRatio,
+    profitRatio,
     advisoryInsights,
     takeawaySentence,
+    unifiedStoryProof,
     t,
     onSummaryChange,
   ]);
@@ -1264,6 +1507,11 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
 
   return (
     <div className="w-full font-sans space-y-5 animate-in fade-in duration-150">
+      <CalculationProofModal
+        proof={showStoryMathModal ? unifiedStoryProof : null}
+        onClose={() => setShowStoryMathModal(false)}
+      />
+
       <FloatingLiveSummaryPill
         show={showFloatingPill}
         onClick={scrollToHero}
@@ -1316,118 +1564,10 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
         </button>
       </div>
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
-        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
-          {/* 1. HERO SUMMARY STAGE */}
-          <div
-            ref={heroAnchorRef}
-            className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4"
-          >
-            <div className="xl:hidden">{renderTopControlsHeader()}</div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                {t.resultHeader}
-              </h3>
-              <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
-            </div>
-
-            {isCompareMode ? (
-              <TwoPlanScorecard
-                t={t}
-                plan1Summary={plan1Summary}
-                plan2Summary={plan2Summary}
-                customRows={compareRows}
-                verdictText={
-                  sipDiff === 0
-                    ? t.compareVerdictEqual
-                    : sipDiff < 0
-                    ? t.verdictBetter(t.plan2Label, formatINR(Math.abs(sipDiff)))
-                    : t.verdictBetter(t.plan1Label, formatINR(sipDiff))
-                }
-              />
-            ) : result.requiredMonthlySip === 0 ? (
-              <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-700/60 p-4 sm:p-5 flex items-start gap-3">
-                <CheckCircle2
-                  size={20}
-                  className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
-                />
-                <div className="space-y-1">
-                  <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-zinc-100">
-                    {t.goalCoveredTitle}
-                  </h4>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
-                    {t.goalCoveredDesc(formatINRCompact(result.futureValueOfExisting))}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <HeroResultBanner
-                badgeIcon={GoalIcon}
-                badgeText={`${localizedGoalName} • ${
-                  taxView === "post" ? t.heroTitlePost : t.heroTitlePre
-                }`}
-                futureValue={result.requiredMonthlySip}
-                subtitleNote={takeawaySentence}
-                kpis={
-                  result.isEmiMode
-                    ? [
-                        {
-                          label: t.futureCostCard,
-                          value: formatINRCompact(result.futureGoalCost),
-                          sub: `In ${years} ${t.yearsUnit}`,
-                        },
-                        {
-                          label: t.downPayAndEmiCard,
-                          value: `${formatINRCompact(result.downPaymentAmount)} + ${formatINR(
-                            result.monthlyEmi
-                          )}/m`,
-                          sub: `${result.dpPct}% down • ${result.loanYrs}y EMI`,
-                        },
-                        {
-                          label: t.corpusAtGoalCard,
-                          value: formatINRCompact(result.targetCorpusAtGoalYear),
-                          sub: `Saves ${formatINRCompact(result.emiSavedCorpus)}`,
-                        },
-                      ]
-                    : [
-                        {
-                          label: t.todayCostCard,
-                          value: formatINRCompact(result.todayCost),
-                          sub: "Current value",
-                        },
-                        {
-                          label: inflationRate > 0 ? t.inflationImpactCard : t.colInvested,
-                          value:
-                            inflationRate > 0
-                              ? `+${formatINRCompact(result.inflationAddedCost)}`
-                              : formatINRCompact(result.totalPrincipalIn),
-                          sub:
-                            inflationRate > 0
-                              ? `${inflationRate}%/yr inf.`
-                              : `${investedRatio}% put in`,
-                        },
-                        {
-                          label: t.futureCostCard,
-                          value: formatINRCompact(result.futureGoalCost),
-                          sub: `In ${years} ${t.yearsUnit}`,
-                        },
-                      ]
-                }
-                splitBar={{
-                  leftPct: investedRatio,
-                  rightPct: profitRatio,
-                  leftLabel: t.colInvested,
-                  leftValue: formatINRCompact(result.totalPrincipalIn),
-                  rightLabel: t.colProfit,
-                  rightValue: `+${formatINRCompact(result.totalWealthGained)}`,
-                }}
-              />
-            )}
-          </div>
-
-          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
+          {/* STICKY PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <div className="hidden xl:block">{renderTopControlsHeader()}</div>
 
             {isCompareMode && (
@@ -1581,43 +1721,6 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
 
               <TactileSliderInput
                 compact
-                label={t.inflationLabel}
-                tooltip={t.inflationTip}
-                value={inflationRate}
-                onChange={(val) => updateCurrentPlan({ inflationRate: val })}
-                min={0}
-                max={14}
-                step={0.5}
-                suffix="%"
-                quickChips={[
-                  { label: "0% (Fixed)", value: 0 },
-                  { label: "6%", value: 6 },
-                  { label: "8%", value: 8 },
-                  { label: "10%", value: 10 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
-                label={t.existingLabel}
-                tooltip={t.existingTip}
-                value={existingSavings}
-                onChange={(val) => updateCurrentPlan({ existingSavings: val })}
-                min={0}
-                max={50000000}
-                sliderMax={10000000}
-                step={50000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹0", value: 0 },
-                  { label: "₹2L", value: 200000 },
-                  { label: "₹5L", value: 500000 },
-                  { label: "₹15L", value: 1500000 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
                 label={t.returnLabel}
                 tooltip={t.returnTip}
                 value={annualReturn}
@@ -1633,40 +1736,274 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
                 ]}
               />
 
-              <TactileSliderInput
-                compact
-                label={t.stepUpLabel}
-                tooltip={t.stepUpTip}
-                value={stepUpPct}
-                onChange={(val) => updateCurrentPlan({ stepUpPct: val })}
-                min={0}
-                max={20}
-                step={1}
-                suffix="%"
-                quickChips={[
-                  { label: "0%", value: 0 },
-                  { label: "5%", value: 5 },
-                  { label: "10%", value: 10 },
-                ]}
-                footerNote={
-                  stepUpPct > 0
-                    ? t.stepUpLiveHint(
-                        formatINR(result.requiredMonthlySip),
-                        formatINR(result.finalMonthlySip),
-                        years
-                      )
-                    : t.stepUpZeroHint
-                }
-              />
+              {(showInflationPanel || inflationRate > 0) && (
+                <TactileSliderInput
+                  compact
+                  label={t.inflationLabel}
+                  tooltip={t.inflationTip}
+                  value={inflationRate}
+                  onChange={(val) => updateCurrentPlan({ inflationRate: val })}
+                  min={0}
+                  max={14}
+                  step={0.5}
+                  suffix="%"
+                  quickChips={[
+                    { label: "0% (Fixed)", value: 0 },
+                    { label: "6%", value: 6 },
+                    { label: "8%", value: 8 },
+                    { label: "10%", value: 10 },
+                  ]}
+                />
+              )}
+
+              {(showExistingPanel || existingSavings > 0) && (
+                <TactileSliderInput
+                  compact
+                  label={t.existingLabel}
+                  tooltip={t.existingTip}
+                  value={existingSavings}
+                  onChange={(val) => updateCurrentPlan({ existingSavings: val })}
+                  min={0}
+                  max={50000000}
+                  sliderMax={10000000}
+                  step={50000}
+                  prefix="₹"
+                  quickChips={[
+                    { label: "₹0", value: 0 },
+                    { label: "₹2L", value: 200000 },
+                    { label: "₹5L", value: 500000 },
+                    { label: "₹15L", value: 1500000 },
+                  ]}
+                />
+              )}
+
+              {(showStepUpPanel || stepUpPct > 0) && (
+                <TactileSliderInput
+                  compact
+                  label={t.stepUpLabel}
+                  tooltip={t.stepUpTip}
+                  value={stepUpPct}
+                  onChange={(val) => updateCurrentPlan({ stepUpPct: val })}
+                  min={0}
+                  max={20}
+                  step={1}
+                  suffix="%"
+                  quickChips={[
+                    { label: "0%", value: 0 },
+                    { label: "5%", value: 5 },
+                    { label: "10%", value: 10 },
+                  ]}
+                  footerNote={
+                    stepUpPct > 0
+                      ? t.stepUpLiveHint(
+                          formatINR(result.requiredMonthlySip),
+                          formatINR(result.finalMonthlySip),
+                          years
+                        )
+                      : t.stepUpZeroHint
+                  }
+                />
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                {t.addonsLabel}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <AddonTogglePill
+                  active={showStepUpPanel || stepUpPct > 0}
+                  onClick={() => {
+                    const next = !(showStepUpPanel || stepUpPct > 0);
+                    setShowStepUpPanel(next);
+                    updateCurrentPlan({ stepUpPct: next ? stepUpPct || 10 : 0 });
+                  }}
+                  label={t.addonStepUp}
+                />
+                <AddonTogglePill
+                  active={showInflationPanel || inflationRate > 0}
+                  onClick={() => {
+                    const next = !(showInflationPanel || inflationRate > 0);
+                    setShowInflationPanel(next);
+                    updateCurrentPlan({ inflationRate: next ? inflationRate || 6 : 0 });
+                  }}
+                  label={t.addonInflation}
+                />
+                <AddonTogglePill
+                  active={showExistingPanel || existingSavings > 0}
+                  onClick={() => {
+                    const next = !(showExistingPanel || existingSavings > 0);
+                    setShowExistingPanel(next);
+                    if (!next) updateCurrentPlan({ existingSavings: 0 });
+                  }}
+                  label={t.addonExisting}
+                />
+              </div>
             </div>
           </aside>
 
-          {/* 3. CHART, TABLE & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          {/* STORY HERO, TIMELINE, INSIGHTS, CHART & TABLE */}
+          <div
+            ref={heroAnchorRef}
+            className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4"
+          >
+            <div className="xl:hidden">{renderTopControlsHeader()}</div>
+
+            <StoryHeaderBar
+              badge={isCompareMode ? t.compareStoryTitle : t.storyBadge}
+              rightSlot={<TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />}
+            />
+
+            {isCompareMode ? (
+              <TwoPlanComparisonCards
+                headline={
+                  sipDiff === 0
+                    ? t.compareVerdictEqual
+                    : sipDiff < 0
+                    ? t.verdictBetter(t.plan2Label, formatINR(Math.abs(sipDiff)))
+                    : t.verdictBetter(t.plan1Label, formatINR(sipDiff))
+                }
+                subNote="Comparing required starting monthly SIP across both plans. Click any plan card below to edit its sliders."
+                activePlanSlot={activePlanSlot}
+                onSelectSlot={setActivePlanSlot}
+                howMathWorksLabel={t.howMathWorksBtn}
+                onShowMath={() => setShowStoryMathModal(true)}
+                plans={[
+                  {
+                    slot: 1,
+                    name: t.plan1Label,
+                    summary: plan1Summary,
+                    metricLabel: t.metricReqSip,
+                    metricValue: `${formatINR(result1.requiredMonthlySip)}/mo`,
+                    isWinner: sipDiff > 0,
+                    winnerBadgeText: t.compareWinnerBadge,
+                    stats: [
+                      { label: t.metricFutureCost, value: formatINRCompact(result1.targetCorpusAtGoalYear) },
+                      { label: t.metricOutflow, value: formatINRCompact(result1.totalSipInvested) },
+                      { label: t.metricFinalCorpus, value: formatINRCompact(result1.projectedFinalCorpus), valueClass: "text-emerald-600 dark:text-emerald-400" },
+                    ],
+                  },
+                  {
+                    slot: 2,
+                    name: t.plan2Label,
+                    summary: plan2Summary,
+                    metricLabel: t.metricReqSip,
+                    metricValue: `${formatINR(result2.requiredMonthlySip)}/mo`,
+                    isWinner: sipDiff < 0,
+                    winnerBadgeText: t.compareWinnerBadge,
+                    stats: [
+                      { label: t.metricFutureCost, value: formatINRCompact(result2.targetCorpusAtGoalYear) },
+                      { label: t.metricOutflow, value: formatINRCompact(result2.totalSipInvested) },
+                      { label: t.metricFinalCorpus, value: formatINRCompact(result2.projectedFinalCorpus), valueClass: "text-emerald-600 dark:text-emerald-400" },
+                    ],
+                  },
+                ]}
+              />
+            ) : result.requiredMonthlySip === 0 ? (
+              <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-700/60 p-4 sm:p-5 flex items-start gap-3">
+                <CheckCircle2
+                  size={20}
+                  className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
+                />
+                <div className="space-y-1">
+                  <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-zinc-100">
+                    {t.goalCoveredTitle}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                    {t.goalCoveredDesc(formatINRCompact(result.futureValueOfExisting))}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <StoryHeroSection
+                  headline={takeawaySentence}
+                  heroValue={`${formatINR(result.requiredMonthlySip)}/mo`}
+                  badge={{
+                    icon: stepUpPct > 0 ? TrendingUp : Target,
+                    text: stepUpPct > 0 ? `+${stepUpPct}%/yr step-up` : `${years} ${t.yearsUnit} plan`,
+                    tone: "emerald",
+                  }}
+                  howMathWorksLabel={t.howMathWorksBtn}
+                  onShowMath={() => setShowStoryMathModal(true)}
+                  breakdownStrip={
+                    result.isEmiMode && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-amber-50/80 dark:bg-amber-400/[0.08] border border-amber-200/80 dark:border-amber-400/25 text-xs tabular-nums">
+                        <span className="font-extrabold text-amber-800 dark:text-amber-300">
+                          {t.downPayAndEmiCard}:
+                        </span>
+                        <span className="text-slate-700 dark:text-zinc-200">
+                          {result.dpPct}% Down <strong>{formatINRCompact(result.downPaymentAmount)}</strong>
+                        </span>
+                        <span className="text-sky-700 dark:text-sky-300 font-bold">
+                          + {result.loanYrs}Y EMI <strong>{formatINR(result.monthlyEmi)}/mo</strong>
+                        </span>
+                        <span className="text-emerald-700 dark:text-emerald-300 font-extrabold">
+                          = Corpus Needed {formatINRCompact(result.targetCorpusAtGoalYear)}
+                        </span>
+                      </div>
+                    )
+                  }
+                  splitBar={{
+                    leftPct: investedRatio,
+                    rightPct: profitRatio,
+                    leftLabel: t.colInvested,
+                    leftValue: formatINRCompact(result.totalPrincipalIn),
+                    rightLabel: t.colProfit,
+                    rightValue: `+${formatINRCompact(result.totalWealthGained)}`,
+                  }}
+                />
+
+                <StoryChaptersTimeline
+                  chapters={[
+                    {
+                      tag: t.step1Tag,
+                      title: t.step1TagTitle,
+                      amount: formatINRCompact(result.targetCorpusAtGoalYear),
+                      body: t.step1Body(
+                        formatINRCompact(result.todayCost),
+                        formatINRCompact(result.futureGoalCost),
+                        years,
+                        inflationRate,
+                        result.isEmiMode,
+                        formatINRCompact(result.targetCorpusAtGoalYear)
+                      ),
+                    },
+                    {
+                      tag: t.step2Tag,
+                      title: t.step2TagTitle,
+                      amount: `${formatINR(result.requiredMonthlySip)}/mo`,
+                      body: t.step2Body(
+                        formatINR(result.requiredMonthlySip),
+                        years,
+                        stepUpPct,
+                        formatINR(result.finalMonthlySip),
+                        formatINRCompact(result.totalSipInvested),
+                        result.existing > 0 ? formatINRCompact(result.existing) : 0
+                      ),
+                    },
+                    {
+                      tag: t.step3Tag,
+                      title: t.step3TagTitle,
+                      amount: `+${formatINRCompact(result.totalWealthGained)}`,
+                      body: t.step3Body(
+                        profitRatio,
+                        formatINRCompact(result.totalWealthGained),
+                        formatINRCompact(result.projectedFinalCorpus),
+                        taxView === "post"
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            )}
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+
             <ScheduleViewerCard
-              chartTitle={t.chartTitle}
+              chartTitle={isCompareMode ? t.compareChartTitle : t.chartTitle}
               tableTitle={t.viewTable}
-              subtitle={t.chartSub}
+              subtitle={isCompareMode ? t.compareChartSub : t.chartSub}
               viewChartLabel={t.viewChart}
               viewTableLabel={t.viewTable}
               legends={chartLegends}
@@ -1901,8 +2238,6 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
                 </div>
               )}
             />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
           </div>
         </div>
       </div>

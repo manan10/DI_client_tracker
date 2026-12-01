@@ -7,6 +7,7 @@ import {
   Target,
   Lightbulb,
   TrendingUp,
+  Receipt,
 } from "lucide-react";
 import {
   AreaChart,
@@ -26,18 +27,46 @@ import {
   SegmentedTabs,
   TaxTreatmentSwitch,
   TwoPlanSelectorDrawer,
-  TwoPlanScorecard,
+  TwoPlanComparisonCards,
   AdvisoryInsightsGrid,
   FdBenchmarkCards,
-  HeroResultBanner,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
   useFloatingHeroPill,
+  AddonTogglePill,
+  StoryHeaderBar,
+  StoryHeroSection,
+  StoryChaptersTimeline,
+  CalculationProofModal,
 } from "./CalculatorShared";
 
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
+    storyBadge: "Your Wealth Story",
+    storyHeadline: (principal, yrs, total) =>
+      `Investing ${principal} once for ${yrs} years builds ${total}.`,
+    storyHeadlineGoal: (target, yrs, principal) =>
+      `To build ${target} in ${yrs} years, invest ${principal} today.`,
+    step1Tag: "Chapter 1 • Initial Capital",
+    step1Title: "What You Invest Today",
+    step1Desc: (principal, yrs) =>
+      `A single one-time investment of ${principal} left untouched to compound uninterrupted for ${yrs} years.`,
+    step2Tag: "Chapter 2 • Uninterrupted Compounding",
+    step2Title: "What Time & Growth Build",
+    step2Desc: (doubleYr, finalYrGain) =>
+      doubleYr
+        ? `Your money doubles (2x) by Year ${doubleYr} and earns ${finalYrGain}/yr in passive gains during your final year!`
+        : `Every year's gain stays invested to earn returns on itself — generating ${finalYrGain}/yr by maturity.`,
+    step3Tag: "Chapter 3 • Real-World Value",
+    step3Title: "Your Final Wealth & Today's Buying Power",
+    step3Desc: (mult, realVal, inf, isPost, taxPaid) =>
+      `${isPost ? `After paying ${taxPaid} in tax, your ` : "Your "}capital multiplies ${mult}x. Adjusted for ${inf}% annual inflation, it buys what ${realVal} buys today.`,
+    compareWinnerHeadline: (winnerName, extraCorpus, extraInvested, extraProfit) =>
+      `${winnerName} builds ${extraCorpus} more final wealth (${extraProfit} more profit for ${extraInvested} difference in capital).`,
+    compareChartTitle: "Side-by-Side Wealth Trajectory",
+    addonFd: "Compare vs. Bank FD",
+
     calcByLumpsum: "By Lumpsum",
     calcByGoal: "By Target Goal",
     targetGoalLabel: "Target Maturity Goal",
@@ -51,7 +80,6 @@ const TRANSLATIONS = {
     returnTip: "Diversified equity funds have averaged 11%–13% p.a. over 10+ years.",
     yearsLabel: "Investment Horizon",
     yearsTip: "Uninterrupted compounding accelerates sharply in later years.",
-    resultHeader: "Projected Wealth & Insights",
     heroTitlePre: "Projected Maturity Value",
     heroTitlePost: "Net Post-Tax Maturity Value",
     investedLabel: "Capital Invested",
@@ -73,7 +101,6 @@ const TRANSLATIONS = {
     insightRealTitle: "Purchasing Power",
     insightRealBody: (realVal, inf) =>
       `At ${inf}% inflation, this corpus equals ${realVal} in today's lifestyle value.`,
-    compareToggle: "Benchmark vs. Bank FD & Inflation",
     growthChartTitle: "Lumpsum Growth Trajectory",
     growthChartSub: "Synced with your tax & benchmark settings",
     doublingMarkerLabel: (yr) => `Yr ${yr}: 2x Capital`,
@@ -110,6 +137,30 @@ const TRANSLATIONS = {
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
+    storyBadge: "आपकी वेल्थ स्टोरी",
+    storyHeadline: (principal, yrs, total) =>
+      `आज ${principal} एक बार निवेश करने से ${yrs} वर्षों में ${total} तैयार होते हैं।`,
+    storyHeadlineGoal: (target, yrs, principal) =>
+      `${yrs} वर्षों में ${target} बनाने के लिए आज ${principal} निवेश करें।`,
+    step1Tag: "अध्याय 1 • शुरुआती पूंजी",
+    step1Title: "आपने आज कितना निवेश किया",
+    step1Desc: (principal, yrs) =>
+      `${principal} का एकमुश्त निवेश जिसे बिना किसी रुकावट के ${yrs} वर्षों तक बढ़ने दिया गया।`,
+    step2Tag: "अध्याय 2 • कंपाउंडिंग का जादू",
+    step2Title: "समय और ग्रोथ ने कितना कमाया",
+    step2Desc: (doubleYr, finalYrGain) =>
+      doubleYr
+        ? `आपकी पूंजी वर्ष ${doubleYr} में दोगुनी (2x) हो जाती है और अंतिम वर्ष में फंड अकेले ${finalYrGain}/वर्ष कमाता है!`
+        : `हर साल का मुनाफा आगे बढ़ता रहता है — अंतिम वर्ष में आपका फंड ${finalYrGain}/वर्ष कमाता है।`,
+    step3Tag: "अध्याय 3 • वास्तविक मूल्य",
+    step3Title: "कुल वेल्थ और आज की क्रय शक्ति",
+    step3Desc: (mult, realVal, inf, isPost, taxPaid) =>
+      `${isPost ? `${taxPaid} टैक्स चुकाने के बाद आपका ` : "आपका "}पैसा ${mult} गुना बढ़ा। ${inf}% महंगाई के बाद यह आज के ${realVal} के बराबर है।`,
+    compareWinnerHeadline: (winnerName, extraCorpus, extraInvested, extraProfit) =>
+      `${winnerName} में ${extraInvested} के निवेश अंतर के साथ ${extraCorpus} अधिक अंतिम वेल्थ (${extraProfit} अधिक मुनाफा) बनती है।`,
+    compareChartTitle: "दोनों प्लान की ग्रोथ तुलना",
+    addonFd: "बैंक FD से तुलना",
+
     calcByLumpsum: "एकमुश्त राशि से",
     calcByGoal: "लक्ष्य राशि से",
     targetGoalLabel: "लक्ष्य मैच्योरिटी राशि",
@@ -123,7 +174,6 @@ const TRANSLATIONS = {
     returnTip: "10+ वर्षों में इक्विटी फंड औसतन 11%–13% p.a. रिटर्न देते हैं।",
     yearsLabel: "निवेश की अवधि",
     yearsTip: "लंबे समय में बिना रुकावट कंपाउंडिंग तेजी से बढ़ती है।",
-    resultHeader: "अनुमानित वेल्थ और विश्लेषण",
     heroTitlePre: "अनुमानित मैच्योरिटी वैल्यू",
     heroTitlePost: "टैक्स के बाद शुद्ध मैच्योरिटी वैल्यू",
     investedLabel: "निवेशित पूंजी",
@@ -145,7 +195,6 @@ const TRANSLATIONS = {
     insightRealTitle: "आज की क्रय शक्ति",
     insightRealBody: (realVal, inf) =>
       `${inf}% महंगाई के बाद यह फंड आज के ${realVal} के बराबर है।`,
-    compareToggle: "बैंक FD और महंगाई से तुलना करें",
     growthChartTitle: "एकमुश्त निवेश ग्रोथ चार्ट",
     growthChartSub: "टैक्स और बेंचमार्क सेटिंग्स के साथ लाइव प्रोजेक्शन",
     doublingMarkerLabel: (yr) => `वर्ष ${yr}: 2x पूंजी`,
@@ -182,6 +231,30 @@ const TRANSLATIONS = {
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
+    storyBadge: "તમારી વેલ્થ સ્ટોરી",
+    storyHeadline: (principal, yrs, total) =>
+      `આજે ${principal} એકસાથે રોકાણ કરવાથી ${yrs} વર્ષમાં ${total} તૈયાર થાય છે.`,
+    storyHeadlineGoal: (target, yrs, principal) =>
+      `${yrs} વર્ષમાં ${target} બનાવવા માટે આજે ${principal} રોકાણ કરો.`,
+    step1Tag: "પ્રકરણ 1 • શરૂઆતની મૂડી",
+    step1Title: "તમે આજે કેટલું રોકાણ કર્યું",
+    step1Desc: (principal, yrs) =>
+      `${principal} નું એકસાથે રોકાણ જેને કોઈપણ અવરોધ વિના ${yrs} વર્ષ સુધી વધવા દેવામાં આવ્યું.`,
+    step2Tag: "પ્રકરણ 2 • કમ્પાઉન્ડિંગનો જાદુ",
+    step2Title: "સમય અને વૃદ્ધિએ કેટલું કમાયું",
+    step2Desc: (doubleYr, finalYrGain) =>
+      doubleYr
+        ? `તમારી મૂડી વર્ષ ${doubleYr} માં બમણી (2x) થાય છે અને અંતિમ વર્ષમાં ફંડ એકલું ${finalYrGain}/વર્ષ કમાય છે!`
+        : `દર વર્ષનો નફો આગળ વધતો રહે છે — અંતિમ વર્ષમાં તમારું ફંડ ${finalYrGain}/વર્ષ કમાય છે.`,
+    step3Tag: "પ્રકરણ 3 • વાસ્તવિક મૂલ્ય",
+    step3Title: "કુલ વેલ્થ અને આજની ખરીદશક્તિ",
+    step3Desc: (mult, realVal, inf, isPost, taxPaid) =>
+      `${isPost ? `${taxPaid} ટેક્સ ચૂકવ્યા પછી તમારા ` : "તમારા "}પૈસા ${mult} ગણા વધ્યા. ${inf}% મોંઘવારી પછી તે આજના ${realVal} ની બરાબર છે.`,
+    compareWinnerHeadline: (winnerName, extraCorpus, extraInvested, extraProfit) =>
+      `${winnerName} માં ${extraInvested} ના રોકાણ તફાવત સાથે ${extraCorpus} વધુ અંતિમ વેલ્થ (${extraProfit} વધુ નફો) બને છે.`,
+    compareChartTitle: "બંને પ્લાનની ગ્રોથ સરખામણી",
+    addonFd: "બેંક FD સાથે સરખામણી",
+
     calcByLumpsum: "એકસાથે રકમ થી",
     calcByGoal: "લક્ષ્ય રકમ થી",
     targetGoalLabel: "લક્ષ્ય મેચ્યોરિટી રકમ",
@@ -195,7 +268,6 @@ const TRANSLATIONS = {
     returnTip: "10+ વર્ષમાં ઇક્વિટી ફંડ્સ સરેરાશ 11%–13% p.a. વળતર આપે છે.",
     yearsLabel: "રોકાણનો સમયગાળો",
     yearsTip: "લાંબા ગાળે સતત કમ્પાઉન્ડિંગ ઝડપથી વધે છે.",
-    resultHeader: "અંદાજિત વેલ્થ અને વિશ્લેષણ",
     heroTitlePre: "અંદાજિત મેચ્યોરિટી મૂલ્ય",
     heroTitlePost: "ટેક્સ પછી ચોખ્ખું મેચ્યોરિટી મૂલ્ય",
     investedLabel: "રોકાયેલી મૂડી",
@@ -217,7 +289,6 @@ const TRANSLATIONS = {
     insightRealTitle: "આજની ખરીદશક્તિ",
     insightRealBody: (realVal, inf) =>
       `${inf}% મોંઘવારી પછી આ ફંડ આજના ${realVal} ની બરાબર છે.`,
-    compareToggle: "બેંક FD અને મોંઘવારી સાથે સરખામણી",
     growthChartTitle: "એકસાથે રોકાણ ગ્રોથ ચાર્ટ",
     growthChartSub: "ટેક્સ અને બેન્ચમાર્ક સેટિંગ્સ સાથે લાઇવ પ્રોજેક્શન",
     doublingMarkerLabel: (yr) => `વર્ષ ${yr}: 2x મૂડી`,
@@ -319,6 +390,7 @@ function evaluateLumpsumPlan(plan, { fdRate, taxSlab, inflationRate, taxView }) 
     activeProfit,
     multiplier: cap > 0 ? (activeCorpus / cap).toFixed(2) : "1.00",
     doublingYear,
+    finalYearAnnualGain: Math.max(0, finalRow.annualGain || 0),
     fdPreTaxValue: finalRow.fdPreTax,
     fdFutureValue: finalRow.fdPostTax,
     sipOverFdPreEdge: Math.round(finalRow.endBalance - finalRow.fdPreTax),
@@ -395,6 +467,7 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const [fdRate, setFdRate] = useState(7);
   const [taxSlab, setTaxSlab] = useState(30);
   const [inflationRate, setInflationRate] = useState(6);
+  const [showStoryMathModal, setShowStoryMathModal] = useState(false);
 
   const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
@@ -436,6 +509,83 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       : 0;
   const profitRatio = 100 - principalRatio;
 
+  const unifiedStoryProof = useMemo(() => {
+    const isPost = taxView === "post";
+    const grossGain = result.wealthGained;
+    const exemptLimit = 125000;
+    const taxableGain = years > 1 ? Math.max(0, grossGain - exemptLimit) : grossGain;
+    const taxPaid = result.mfTaxAmount;
+    const infMultiplier = Math.pow(1 + (Number(inflationRate) || 0) / 100, years);
+
+    const auditTable = {
+      title: "Year-by-Year Addition Ledger (Opening + Profit = Closing)",
+      headers: ["Year", "Opening", "+ Profit Earned", "= Closing"],
+      rows: result.yearlySchedule.map((row, idx, arr) => {
+        const opening = idx === 0 ? row.principal : arr[idx - 1].endBalance;
+        return [
+          `Yr ${row.year}`,
+          formatINRCompact(opening),
+          `+${formatINRCompact(row.annualGain)}`,
+          formatINRCompact(row.endBalance),
+        ];
+      }),
+    };
+
+    const steps = [
+      {
+        label: "One-Time Capital Invested Today",
+        detail: "Deployed upfront on Day 1",
+        value: formatINR(result.totalInvested),
+      },
+      {
+        label: `Uninterrupted Compounding (@ ${annualReturn}% p.a. for ${years} yrs)`,
+        detail: `${formatINR(result.totalInvested)} × (1 + ${annualReturn}%)^${years} = ${formatINR(result.futureValue)}`,
+        value: `+${formatINR(grossGain)} Profit`,
+      },
+      {
+        label: years > 1 ? "Tax Deduction (12.5% LTCG above ₹1.25 Lakh)" : "Tax Deduction (20% Short-Term Tax)",
+        detail:
+          years > 1
+            ? `${formatINR(grossGain)} Profit − ₹1,25,000 Exempt = ${formatINR(taxableGain)} Taxable × 12.5%`
+            : `${formatINR(grossGain)} Profit × 20%`,
+        value: `-${formatINR(taxPaid)} Tax`,
+      },
+      {
+        label: "Net In-Hand Wealth After Tax",
+        detail: `${formatINR(result.futureValue)} − ${formatINR(taxPaid)}`,
+        value: formatINR(result.postTaxValue),
+      },
+      {
+        label: `Today's Purchasing Power (@ ${inflationRate}% Inflation)`,
+        detail: `Prices rise ${infMultiplier.toFixed(2)}x over ${years} yrs (${formatINR(result.activeCorpus)} ÷ ${infMultiplier.toFixed(2)})`,
+        value: formatINR(result.inflationAdjustedValue),
+      },
+      ...(showComparison
+        ? [
+            {
+              label: `Bank FD Comparison (@ ${fdRate}% p.a., ${taxSlab}% Tax Slab)`,
+              detail: `FD gives ${formatINR(result.fdFutureValue)} after tax vs. Mutual Fund ${formatINR(result.postTaxValue)}`,
+              value: `${result.sipOverFdEdge >= 0 ? "+" : "-"}${formatINR(Math.abs(result.sipOverFdEdge))} MF Advantage`,
+            },
+          ]
+        : []),
+    ];
+
+    return {
+      title:
+        entryMode === "goal"
+          ? `Simple Arithmetic Breakdown (${formatINRCompact(targetGoal)} Goal)`
+          : `Simple Arithmetic Breakdown (${years}-Year Lumpsum)`,
+      resultValue: isPost ? formatINRCompact(result.postTaxValue) : formatINRCompact(result.futureValue),
+      exactValue: isPost
+        ? `Net Post-Tax: ${formatINR(result.postTaxValue)} (Tax: ${formatINR(taxPaid)})`
+        : `Pre-Tax: ${formatINR(result.futureValue)} (After Tax: ${formatINR(result.postTaxValue)})`,
+      rule: "No black-box formulas: every year's closing value is simply Opening Balance + That Year's Compounded Gain. Inspect every year below.",
+      steps,
+      auditTable,
+    };
+  }, [annualReturn, years, taxView, result, entryMode, targetGoal, inflationRate, showComparison, fdRate, taxSlab]);
+
   const twoPlanChartData = useMemo(() => {
     if (!isCompareMode) return [];
     const maxLen = Math.max(result1.yearlySchedule.length, result2.yearlySchedule.length);
@@ -471,18 +621,39 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     ];
   }, [t, annualReturn, result, taxSlab, inflationRate]);
 
-  const takeawaySentence = useMemo(
-    () =>
-      t.takeawaySentence(
-        formatINRCompact(result.totalInvested),
-        formatINRCompact(result.activeProfit),
-        formatINRCompact(result.activeCorpus),
-        years,
-        result.multiplier,
-        taxView === "post"
-      ),
-    [t, result, years, taxView]
-  );
+  const storyHeadlineText =
+    entryMode === "goal"
+      ? t.storyHeadlineGoal(formatINRCompact(targetGoal), years, formatINRCompact(principal))
+      : t.storyHeadline(formatINRCompact(principal), years, formatINRCompact(result.activeCorpus));
+
+  const corpusDiff = result2.activeCorpus - result1.activeCorpus;
+  const investedDiff = result2.totalInvested - result1.totalInvested;
+  const profitDiff = result2.activeProfit - result1.activeProfit;
+
+  const twoPlanHeadline =
+    corpusDiff === 0
+      ? t.compareTieHeadline
+      : corpusDiff > 0
+      ? t.compareWinnerHeadline(
+          t.plan2Label,
+          `+${formatINRCompact(corpusDiff)}`,
+          `${investedDiff >= 0 ? "+" : "-"}${formatINRCompact(Math.abs(investedDiff))}`,
+          `+${formatINRCompact(profitDiff)}`
+        )
+      : t.compareWinnerHeadline(
+          t.plan1Label,
+          `+${formatINRCompact(Math.abs(corpusDiff))}`,
+          `${-investedDiff >= 0 ? "+" : "-"}${formatINRCompact(Math.abs(investedDiff))}`,
+          `+${formatINRCompact(Math.abs(profitDiff))}`
+        );
+
+  const takeawaySentence = useMemo(() => {
+    if (isCompareMode && entryMode === "lumpsum") return twoPlanHeadline;
+    return storyHeadlineText;
+  }, [isCompareMode, entryMode, twoPlanHeadline, storyHeadlineText]);
+
+  const plan1Summary = `${formatINRCompact(effectivePlan1.principal)} • ${effectivePlan1.annualReturn}% • ${effectivePlan1.years}y`;
+  const plan2Summary = `${formatINRCompact(plan2.principal)} • ${plan2.annualReturn}% • ${plan2.years}y`;
 
   useEffect(() => {
     const isPost = taxView === "post";
@@ -516,6 +687,58 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       `${twoPlanBlock}${extraCompareText}\n${t.waTakeawayHeader}\n${takeawaySentence}\n\n` +
       `_${t.waDisclaimer}_\n— *Dalal Investments | Private Wealth Desk*`;
 
+    const storyChapters =
+      isCompareMode && entryMode === "lumpsum"
+        ? [
+            {
+              tag: "Plan 1 • Baseline",
+              title: "Projected Corpus",
+              amount: formatINRCompact(result1.activeCorpus),
+              body: `${plan1Summary} • Invested ${formatINRCompact(result1.totalInvested)} (${result1.multiplier}x)`,
+            },
+            {
+              tag: "Plan 2 • Alternative",
+              title: "Projected Corpus",
+              amount: formatINRCompact(result2.activeCorpus),
+              body: `${plan2Summary} • Invested ${formatINRCompact(result2.totalInvested)} (${result2.multiplier}x)`,
+            },
+            {
+              tag: "Net Advantage",
+              title: corpusDiff >= 0 ? "Plan 2 Leads By" : "Plan 1 Leads By",
+              amount: `${corpusDiff >= 0 ? "+" : "-"}${formatINRCompact(Math.abs(corpusDiff))}`,
+              body:
+                corpusDiff === 0
+                  ? "Identical projected outcomes across both plans."
+                  : `Builds ${formatINRCompact(Math.abs(corpusDiff))} more final wealth over the horizon.`,
+            },
+          ]
+        : [
+            {
+              tag: t.step1Tag,
+              title: t.step1Title,
+              amount: formatINRCompact(result.totalInvested),
+              body: t.step1Desc(formatINRCompact(result.totalInvested), years),
+            },
+            {
+              tag: t.step2Tag,
+              title: t.step2Title,
+              amount: `+${formatINRCompact(result.activeProfit)}`,
+              body: t.step2Desc(result.doublingYear, formatINRCompact(result.finalYearAnnualGain)),
+            },
+            {
+              tag: t.step3Tag,
+              title: t.step3Title,
+              amount: formatINRCompact(result.activeCorpus),
+              body: t.step3Desc(
+                result.multiplier,
+                formatINRCompact(result.inflationAdjustedValue),
+                inflationRate,
+                isPost,
+                formatINRCompact(result.mfTaxAmount)
+              ),
+            },
+          ];
+
     const milestoneStep = years <= 5 ? 1 : years <= 15 ? 3 : 5;
     const milestones = result.yearlySchedule
       .filter((r) => r.year === 1 || r.year % milestoneStep === 0 || r.year === years)
@@ -527,40 +750,96 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         total: formatINRCompact(r.displayEnd),
       }));
 
-    const fullTable = {
-      title: `${t.viewTable} — ${isPost ? t.taxPostLabel : t.taxPreLabel}`,
-      headers: [
-        t.colYear,
-        t.colPrincipal,
-        t.colAnnualGain,
-        t.colProfit,
-        t.colMultiple,
-        t.colMfTotal,
-      ],
-      rows: result.yearlySchedule.map((row) => ({
-        highlight: row.year === result.doublingYear,
-        cells: [
-          `${t.yrShort} ${row.year}${row.year === result.doublingYear ? " ★" : ""}`,
-          formatINRCompact(row.principal),
-          `+${formatINRCompact(row.annualGain)}`,
-          `+${formatINRCompact(row.displayGain)}`,
-          `${row.displayMultiple}x`,
-          formatINRCompact(row.displayEnd),
-        ],
-      })),
-    };
+    const fullTable =
+      isCompareMode && entryMode === "lumpsum"
+        ? {
+            title: "Side-by-Side Lumpsum Plan Comparison",
+            headers: ["Metric", t.plan1Label, t.plan2Label, "Difference"],
+            rows: [
+              { cells: ["Plan Setup", plan1Summary, plan2Summary, "—"] },
+              {
+                cells: [
+                  t.investedLabel,
+                  formatINRCompact(result1.totalInvested),
+                  formatINRCompact(result2.totalInvested),
+                  `${investedDiff >= 0 ? "+" : "-"}${formatINRCompact(Math.abs(investedDiff))}`,
+                ],
+              },
+              {
+                cells: [
+                  isPost ? t.profitLabelPost : t.profitLabelPre,
+                  `+${formatINRCompact(result1.activeProfit)}`,
+                  `+${formatINRCompact(result2.activeProfit)}`,
+                  `${profitDiff >= 0 ? "+" : "-"}${formatINRCompact(Math.abs(profitDiff))}`,
+                ],
+              },
+              {
+                highlight: true,
+                cells: [
+                  isPost ? t.heroTitlePost : t.heroTitlePre,
+                  `${formatINRCompact(result1.activeCorpus)} (${result1.multiplier}x)`,
+                  `${formatINRCompact(result2.activeCorpus)} (${result2.multiplier}x)`,
+                  `${corpusDiff >= 0 ? "+" : "-"}${formatINRCompact(Math.abs(corpusDiff))}`,
+                ],
+              },
+            ],
+          }
+        : {
+            title: "Year-by-Year Addition Ledger (Opening + Profit = Closing)",
+            headers: [t.colYear, "Opening", "+ Profit Earned", "Total Gain", "= Closing"],
+            rows: result.yearlySchedule.map((row, idx, arr) => {
+              const opening = idx === 0 ? row.principal : arr[idx - 1].displayEnd;
+              return {
+                highlight: row.year === result.doublingYear,
+                cells: [
+                  `${t.yrShort} ${row.year}${row.year === result.doublingYear ? " ★" : ""}`,
+                  formatINRCompact(opening),
+                  `+${formatINRCompact(row.annualGain)}`,
+                  `+${formatINRCompact(row.displayGain)}`,
+                  formatINRCompact(row.displayEnd),
+                ],
+              };
+            }),
+          };
+
+    const taxBridgeSummary = [
+      `Pre-Tax: ${formatINRCompact(result.futureValue)}`,
+      years > 1
+        ? `12.5% LTCG Tax (above ₹1.25L): -${formatINR(result.mfTaxAmount)}`
+        : `20% STCG Tax: -${formatINR(result.mfTaxAmount)}`,
+      `Net In-Hand: ${formatINRCompact(result.postTaxValue)}`,
+      `Today's Value (@ ${inflationRate}% inf.): ${formatINRCompact(result.inflationAdjustedValue)}`,
+    ].join("   •   ");
+
+    const printExtraNote = showComparison
+      ? `Bank FD (@ ${fdRate}%, ${taxSlab}% tax slab): ${formatINRCompact(result.fdFutureValue)} post-tax vs. Mutual Fund ${formatINRCompact(
+          result.postTaxValue
+        )} (${result.sipOverFdEdge >= 0 ? "+" : "-"}${formatINRCompact(Math.abs(result.sipOverFdEdge))} MF Advantage).`
+      : "";
 
     onSummaryChange({
-      title: t.pdfTitle,
+      title: isCompareMode && entryMode === "lumpsum" ? "Lumpsum Plan Comparison Illustration" : t.pdfTitle,
       subtitle: `${isPost ? t.taxPostLabel : t.taxPreLabel} • ${years} ${t.yearsUnit} @ ${annualReturn}% p.a.`,
       takeaway: takeawaySentence,
+      storyChapters,
+      taxBridgeSummary,
+      mathBreakdownSteps: unifiedStoryProof.steps,
+      printExtraNote,
       whatsappText: text,
-      assumptions: [
-        { label: t.waPrincipal, value: formatINRCompact(principal) },
-        { label: t.waDuration, value: `${years} ${t.yearsUnit}` },
-        { label: t.waReturn, value: `${annualReturn}% p.a.` },
-        { label: "Benchmark", value: showComparison ? `FD ${fdRate}% (${taxSlab}% Slab)` : `${taxView === "post" ? "Post-Tax" : "Gross"} MF` },
-      ],
+      assumptions:
+        isCompareMode && entryMode === "lumpsum"
+          ? [
+              { label: "Plan 1 Capital", value: `${formatINRCompact(effectivePlan1.principal)} (${effectivePlan1.years}y)` },
+              { label: "Plan 2 Capital", value: `${formatINRCompact(plan2.principal)} (${plan2.years}y)` },
+              { label: "Return Rates", value: `${effectivePlan1.annualReturn}% vs ${plan2.annualReturn}%` },
+              { label: "Tax Mode", value: isPost ? "Post-Tax (LTCG)" : "Pre-Tax" },
+            ]
+          : [
+              { label: t.waPrincipal, value: formatINRCompact(principal) },
+              { label: t.waDuration, value: `${years} ${t.yearsUnit}` },
+              { label: t.waReturn, value: `${annualReturn}% p.a.` },
+              { label: "Benchmark", value: showComparison ? `FD ${fdRate}% (${taxSlab}% Slab)` : `${isPost ? "Post-Tax" : "Gross"} MF` },
+            ],
       highlights: [
         { label: t.investedLabel, sub: `${principalRatio}% of corpus`, value: formatINRCompact(result.totalInvested) },
         { label: isPost ? t.profitLabelPost : t.profitLabelPre, sub: `${profitRatio}% compounding gain`, value: `+${formatINRCompact(result.activeProfit)}` },
@@ -568,30 +847,44 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       ],
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
-      printChart: {
-        mode: "standard",
-        data: result.yearlySchedule.map((r) => ({
-          ...r,
-          endBalance: r.displayEnd,
-          totalInvested: r.principal,
-        })),
-        showFd: showComparison,
-        crossoverYear: result.doublingYear,
-        labels: {
-          chartTitle: t.growthChartTitle,
-          total: t.legendMf,
-          invested: t.legendPrincipal,
-          fd: t.legendFd,
-        },
-      },
+      printChart:
+        isCompareMode && entryMode === "lumpsum"
+          ? {
+              mode: "compare",
+              data: twoPlanChartData,
+              showFd: false,
+              crossoverYear: null,
+              labels: {
+                chartTitle: t.compareChartTitle,
+                plan1: t.plan1Label,
+                plan2: t.plan2Label,
+              },
+            }
+          : {
+              mode: "standard",
+              data: result.yearlySchedule.map((r) => ({
+                ...r,
+                endBalance: r.displayEnd,
+                totalInvested: r.principal,
+              })),
+              showFd: showComparison,
+              crossoverYear: result.doublingYear,
+              labels: {
+                chartTitle: t.growthChartTitle,
+                total: t.legendMf,
+                invested: t.legendPrincipal,
+                fd: t.legendFd,
+              },
+            },
       milestones,
       disclaimer: t.waDisclaimer,
     });
   }, [
-    clientName, principal, annualReturn, years, taxView, showComparison,
+    clientName, principal, annualReturn, years, taxView, showComparison, entryMode,
     fdRate, taxSlab, inflationRate, result, result1, result2, effectivePlan1,
-    plan2, isCompareMode, principalRatio, profitRatio, advisoryInsights,
-    takeawaySentence, t, onSummaryChange,
+    plan2, plan1Summary, plan2Summary, corpusDiff, investedDiff, profitDiff,
+    twoPlanChartData, isCompareMode, principalRatio, profitRatio, advisoryInsights,
+    takeawaySentence, unifiedStoryProof, t, onSummaryChange,
   ]);
 
   const chartLegends = isCompareMode && entryMode === "lumpsum"
@@ -604,9 +897,6 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         { label: t.legendPrincipal, textClass: "text-slate-600 dark:text-zinc-300", dotClass: "bg-slate-400" },
         ...(showComparison ? [{ label: t.legendFd, textClass: "text-amber-700 dark:text-amber-300", dotClass: "bg-amber-500" }] : []),
       ];
-
-  const plan1Summary = `${formatINRCompact(effectivePlan1.principal)} • ${effectivePlan1.annualReturn}% • ${effectivePlan1.years}y`;
-  const plan2Summary = `${formatINRCompact(plan2.principal)} • ${plan2.annualReturn}% • ${plan2.years}y`;
 
   const renderModeSwitcher = () => (
     <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
@@ -645,6 +935,11 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
   return (
     <div className="w-full font-sans">
+      <CalculationProofModal
+        proof={showStoryMathModal ? unifiedStoryProof : null}
+        onClose={() => setShowStoryMathModal(false)}
+      />
+
       <FloatingLiveSummaryPill
         show={showFloatingPill}
         onClick={scrollToHero}
@@ -664,62 +959,10 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         ]}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
-        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
-          {/* 1. HERO SUMMARY STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
-            <div className="xl:hidden">{renderModeSwitcher()}</div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                {t.resultHeader}
-              </h3>
-              <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
-            </div>
-
-            {isCompareMode && entryMode === "lumpsum" ? (
-              <TwoPlanScorecard
-                t={t}
-                taxView={taxView}
-                inflationRate={inflationRate}
-                plan1Summary={plan1Summary}
-                plan2Summary={plan2Summary}
-                res1={result1}
-                res2={result2}
-              />
-            ) : (
-              <HeroResultBanner
-                badgeIcon={entryMode === "goal" ? Target : Zap}
-                badgeText={
-                  entryMode === "goal"
-                    ? `${t.goalSeekHeroBadge} (${years} ${t.yearsUnit})`
-                    : `${taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${years} ${t.yearsUnit})`
-                }
-                futureValue={entryMode === "goal" ? principal : result.activeCorpus}
-                subtitleNote={
-                  entryMode === "goal"
-                    ? t.goalSeekSubNote(formatINRCompact(targetGoal), years, annualReturn)
-                    : takeawaySentence
-                }
-                kpis={[
-                  { label: t.investedLabel, value: formatINRCompact(result.totalInvested), sub: `${principalRatio}% share` },
-                  { label: taxView === "post" ? t.profitLabelPost : t.profitLabelPre, value: `+${formatINRCompact(result.activeProfit)}`, sub: `${profitRatio}% share` },
-                  { label: t.multiplierLabel, value: `${result.multiplier}x`, sub: "Capital growth" },
-                ]}
-                splitBar={{
-                  leftPct: principalRatio,
-                  rightPct: profitRatio,
-                  leftLabel: t.investedLabel,
-                  leftValue: formatINRCompact(result.totalInvested),
-                  rightLabel: taxView === "post" ? t.profitLabelPost : t.profitLabelPre,
-                  rightValue: `+${formatINRCompact(result.activeProfit)}`,
-                }}
-              />
-            )}
-          </div>
-
-          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
+          {/* STICKY PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <div className="hidden xl:block">{renderModeSwitcher()}</div>
 
             {isCompareMode && entryMode === "lumpsum" && (
@@ -818,19 +1061,20 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
               />
             </div>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2.5">
-              <label className="flex items-center gap-2 cursor-pointer select-none py-0.5">
-                <input
-                  type="checkbox"
-                  checked={showComparison}
-                  onChange={(e) => setShowComparison(e.target.checked)}
-                  className="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-sky-600 cursor-pointer"
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                {t.addonsLabel}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <AddonTogglePill
+                  active={showComparison}
+                  onClick={() => setShowComparison((prev) => !prev)}
+                  label={t.addonFd}
                 />
-                <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200">{t.compareToggle}</span>
-              </label>
+              </div>
 
               {showComparison && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-2 pt-1 animate-in fade-in duration-150">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-2 pt-2 animate-in fade-in duration-150">
                   <div>
                     <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">{t.fdRateLabel}</label>
                     <input
@@ -862,17 +1106,159 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
             </div>
           </aside>
 
-          {/* 3. CHART, TABLE, INSIGHTS & BENCHMARK */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          {/* STORY HERO, TIMELINE, INSIGHTS, CHART & BENCHMARK */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4">
+            <div className="xl:hidden">{renderModeSwitcher()}</div>
+
+            <StoryHeaderBar
+              badge={isCompareMode && entryMode === "lumpsum" ? t.compareStoryTitle : t.storyBadge}
+              rightSlot={<TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />}
+            />
+
+            {isCompareMode && entryMode === "lumpsum" ? (
+              <TwoPlanComparisonCards
+                headline={twoPlanHeadline}
+                subNote={
+                  taxView === "post"
+                    ? `Showing Net In-Hand wealth after deducting LTCG tax (Plan 1 Tax: ${formatINRCompact(result1.mfTaxAmount)} | Plan 2 Tax: ${formatINRCompact(result2.mfTaxAmount)}).`
+                    : "Showing pre-tax maturity figures across both plans. Click any plan card below to edit its sliders."
+                }
+                activePlanSlot={activePlanSlot}
+                onSelectSlot={setActivePlanSlot}
+                howMathWorksLabel={t.howMathWorksBtn}
+                onShowMath={() => setShowStoryMathModal(true)}
+                plans={[
+                  {
+                    slot: 1,
+                    name: t.plan1Label,
+                    summary: plan1Summary,
+                    metricLabel: taxView === "post" ? t.heroTitlePost : t.heroTitlePre,
+                    metricValue: formatINRCompact(result1.activeCorpus),
+                    metricBadge: `(${result1.multiplier}x)`,
+                    subNote:
+                      taxView === "post"
+                        ? `Pre-Tax ${formatINRCompact(result1.futureValue)} − Tax ${formatINRCompact(result1.mfTaxAmount)}`
+                        : null,
+                    isWinner: corpusDiff < 0,
+                    winnerBadgeText: "Higher Wealth",
+                    stats: [
+                      { label: t.investedLabel, value: formatINRCompact(result1.totalInvested) },
+                      {
+                        label: taxView === "post" ? t.profitLabelPost : t.profitLabelPre,
+                        value: `+${formatINRCompact(result1.activeProfit)}`,
+                        valueClass: "text-emerald-600 dark:text-emerald-400",
+                      },
+                      { label: "Today's Value", value: formatINRCompact(result1.inflationAdjustedValue) },
+                    ],
+                  },
+                  {
+                    slot: 2,
+                    name: t.plan2Label,
+                    summary: plan2Summary,
+                    metricLabel: taxView === "post" ? t.heroTitlePost : t.heroTitlePre,
+                    metricValue: formatINRCompact(result2.activeCorpus),
+                    metricBadge: `(${result2.multiplier}x)`,
+                    subNote:
+                      taxView === "post"
+                        ? `Pre-Tax ${formatINRCompact(result2.futureValue)} − Tax ${formatINRCompact(result2.mfTaxAmount)}`
+                        : null,
+                    isWinner: corpusDiff > 0,
+                    winnerBadgeText: "Higher Wealth",
+                    stats: [
+                      { label: t.investedLabel, value: formatINRCompact(result2.totalInvested) },
+                      {
+                        label: taxView === "post" ? t.profitLabelPost : t.profitLabelPre,
+                        value: `+${formatINRCompact(result2.activeProfit)}`,
+                        valueClass: "text-emerald-600 dark:text-emerald-400",
+                      },
+                      { label: "Today's Value", value: formatINRCompact(result2.inflationAdjustedValue) },
+                    ],
+                  },
+                ]}
+              />
+            ) : (
+              <>
+                <StoryHeroSection
+                  headline={storyHeadlineText}
+                  heroValue={
+                    entryMode === "goal"
+                      ? formatINRCompact(principal)
+                      : formatINRCompact(result.activeCorpus)
+                  }
+                  badge={{ icon: Zap, text: `${result.multiplier}x growth`, tone: "emerald" }}
+                  howMathWorksLabel={t.howMathWorksBtn}
+                  onShowMath={() => setShowStoryMathModal(true)}
+                  breakdownStrip={
+                    taxView === "post" && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-amber-50/80 dark:bg-amber-400/[0.08] border border-amber-200/80 dark:border-amber-400/25 text-xs tabular-nums">
+                        <span className="inline-flex items-center gap-1 font-extrabold text-amber-800 dark:text-amber-300">
+                          <Receipt size={13} />
+                          Tax Breakdown:
+                        </span>
+                        <span className="text-slate-700 dark:text-zinc-200">
+                          Pre-Tax Corpus <strong>{formatINRCompact(result.futureValue)}</strong>
+                        </span>
+                        <span className="text-rose-600 dark:text-rose-400 font-bold">
+                          − {years > 1 ? "12.5% LTCG" : "20% STCG"} Tax <strong>{formatINR(result.mfTaxAmount)}</strong>
+                        </span>
+                        <span className="text-emerald-700 dark:text-emerald-300 font-extrabold">
+                          = Net In-Hand {formatINRCompact(result.postTaxValue)}
+                        </span>
+                      </div>
+                    )
+                  }
+                  splitBar={{
+                    leftPct: principalRatio,
+                    rightPct: profitRatio,
+                    leftLabel: t.investedLabel,
+                    leftValue: formatINRCompact(result.totalInvested),
+                    rightLabel: taxView === "post" ? t.profitLabelPost : t.profitLabelPre,
+                    rightValue: `+${formatINRCompact(result.activeProfit)}`,
+                  }}
+                />
+
+                <StoryChaptersTimeline
+                  chapters={[
+                    {
+                      tag: t.step1Tag,
+                      title: t.step1Title,
+                      amount: formatINRCompact(result.totalInvested),
+                      body: t.step1Desc(formatINRCompact(result.totalInvested), years),
+                    },
+                    {
+                      tag: t.step2Tag,
+                      title: t.step2Title,
+                      amount: `+${formatINRCompact(result.activeProfit)}`,
+                      body: t.step2Desc(result.doublingYear, formatINRCompact(result.finalYearAnnualGain)),
+                    },
+                    {
+                      tag: t.step3Tag,
+                      title: t.step3Title,
+                      amount: formatINRCompact(result.activeCorpus),
+                      body: t.step3Desc(
+                        result.multiplier,
+                        formatINRCompact(result.inflationAdjustedValue),
+                        inflationRate,
+                        taxView === "post",
+                        formatINRCompact(result.mfTaxAmount)
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            )}
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+
             <ScheduleViewerCard
-              chartTitle={t.growthChartTitle}
+              chartTitle={isCompareMode && entryMode === "lumpsum" ? t.compareChartTitle : t.growthChartTitle}
               tableTitle={t.viewTable}
-              subtitle={t.growthChartSub}
+              subtitle={isCompareMode && entryMode === "lumpsum" ? t.compareChartSub : t.growthChartSub}
               viewChartLabel={t.viewChart}
               viewTableLabel={t.viewTable}
               legends={chartLegends}
               renderChart={() => (
-                <div className="w-full h-[210px] sm:h-[260px]">
+                <div className="w-full h-[215px] sm:h-[260px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
                       data={isCompareMode && entryMode === "lumpsum" ? twoPlanChartData : result.yearlySchedule}
@@ -1008,8 +1394,6 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                 </div>
               )}
             />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
 
             {showComparison && (
               <FdBenchmarkCards

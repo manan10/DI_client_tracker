@@ -24,17 +24,37 @@ import { TactileSliderInput } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
   TwoPlanSelectorDrawer,
-  TwoPlanScorecard,
+  TwoPlanComparisonCards,
   AdvisoryInsightsGrid,
-  HeroResultBanner,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
   useFloatingHeroPill,
+  AddonTogglePill,
+  StoryHeaderBar,
+  StoryHeroSection,
+  StoryChaptersTimeline,
+  CalculationProofModal,
 } from "./CalculatorShared";
 
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
+    storyBadge: "Your Cashflow Story",
+    step1Tag: "Chapter 1 • Starting Capital",
+    step1Title: "Initial Corpus & Draw Rate",
+    step1Desc: (corpus, monthly, drawPct, stepUp) =>
+      `Starting with ${corpus}, you withdraw ${monthly}/mo (${drawPct}% p.a. initial rate)${stepUp > 0 ? `, rising ${stepUp}% yearly` : ""}.`,
+    step2Tag: "Chapter 2 • Total Income Paid",
+    step2Title: "Cumulative Monthly Cashflow Received",
+    step2Desc: (yrs, totalWithdrawn, endSwp, stepUp) =>
+      `Over ${yrs} years, you receive ${totalWithdrawn} in regular cashflow${stepUp > 0 ? ` — scaling up to ${endSwp}/mo by Year ${yrs}` : ""}.`,
+    step3Tag: "Chapter 3 • Remaining Balance",
+    step3Title: "Remaining Corpus & Total Value",
+    step3Desc: (yrs, finalBal, totalVal, mult) =>
+      `At Year ${yrs}, ${finalBal} still remains — combining for ${totalVal} in total value (${mult}x your starting capital).`,
+    addonStepUp: "Inflation Payout Step-Up",
+    compareWinnerBadge: "Higher Benefit",
+    compareChartTitle: "Side-by-Side Corpus Trajectory",
     corpusLabel: "Starting Corpus Invested",
     corpusTip: "Lumpsum capital from which monthly retirement income will be drawn.",
     withdrawalLabel: "Starting Monthly Withdrawal",
@@ -101,6 +121,22 @@ const TRANSLATIONS = {
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
+    storyBadge: "आपकी कैशफ्लो स्टोरी",
+    step1Tag: "अध्याय 1 • शुरुआती फंड",
+    step1Title: "मूल फंड और निकासी दर",
+    step1Desc: (corpus, monthly, drawPct, stepUp) =>
+      `${corpus} के साथ शुरू कर आप ${monthly}/माह (${drawPct}% सालाना दर)${stepUp > 0 ? `, +${stepUp}% सालाना बढ़ोतरी के साथ` : ""} निकालते हैं।`,
+    step2Tag: "अध्याय 2 • कुल प्राप्त आय",
+    step2Title: "कुल नियमित मासिक कैशफ्लो",
+    step2Desc: (yrs, totalWithdrawn, endSwp, stepUp) =>
+      `${yrs} वर्षों में आपको कुल ${totalWithdrawn} की नियमित आय मिलती है${stepUp > 0 ? ` — जो वर्ष ${yrs} तक ${endSwp}/माह हो जाती है` : ""}।`,
+    step3Tag: "अध्याय 3 • शेष पूंजी",
+    step3Title: "अंत में शेष फंड और कुल लाभ",
+    step3Desc: (yrs, finalBal, totalVal, mult) =>
+      `वर्ष ${yrs} के अंत में ${finalBal} शेष रहता है — कुल मिलाकर ${totalVal} का लाभ (शुरुआती पूंजी का ${mult}x)।`,
+    addonStepUp: "महंगाई निकासी बढ़ोतरी",
+    compareWinnerBadge: "अधिक लाभ",
+    compareChartTitle: "दोनों प्लान के शेष फंड की तुलना",
     corpusLabel: "शुरुआती निवेशित फंड (Corpus)",
     corpusTip: "वह एकमुश्त पूंजी जिससे हर महीने आपको पेंशन/इनकम मिलेगी।",
     withdrawalLabel: "शुरुआती मासिक निकासी (SWP)",
@@ -167,6 +203,22 @@ const TRANSLATIONS = {
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
+    storyBadge: "તમારી કેશફ્લો સ્ટોરી",
+    step1Tag: "પ્રકરણ 1 • શરૂઆતનું ફંડ",
+    step1Title: "મૂળ ફંડ અને ઉપાડ દર",
+    step1Desc: (corpus, monthly, drawPct, stepUp) =>
+      `${corpus} થી શરૂ કરીને તમે ${monthly}/માસ (${drawPct}% વાર્ષિક દર)${stepUp > 0 ? `, +${stepUp}% વાર્ષિક વધારા સાથે` : ""} ઉપાડો છો.`,
+    step2Tag: "પ્રકરણ 2 • કુલ મળેલી આવક",
+    step2Title: "કુલ નિયમિત માસિક કેશફ્લો",
+    step2Desc: (yrs, totalWithdrawn, endSwp, stepUp) =>
+      `${yrs} વર્ષમાં તમને કુલ ${totalWithdrawn} ની નિયમિત આવક મળે છે${stepUp > 0 ? ` — જે વર્ષ ${yrs} સુધીમાં ${endSwp}/માસ થાય છે` : ""}.`,
+    step3Tag: "પ્રકરણ 3 • બાકી મૂડી",
+    step3Title: "અંતે બાકી ફંડ અને કુલ લાભ",
+    step3Desc: (yrs, finalBal, totalVal, mult) =>
+      `વર્ષ ${yrs} ના અંતે ${finalBal} બાકી રહે છે — કુલ મળીને ${totalVal} નો લાભ (શરૂઆતની મૂડીના ${mult}x).`,
+    addonStepUp: "મોંઘવારી ઉપાડ વધારો",
+    compareWinnerBadge: "વધુ લાભ",
+    compareChartTitle: "બંને પ્લાનના બાકી ફંડની સરખામણી",
     corpusLabel: "શરૂઆતનું રોકેલું ફંડ (Corpus)",
     corpusTip: "તે એકસાથે મૂડી જેમાંથી દર મહિને તમને નિયમિત આવક મળશે.",
     withdrawalLabel: "શરૂઆતનો માસિક ઉપાડ (SWP)",
@@ -353,6 +405,8 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const [activePlanSlot, setActivePlanSlot] = useState(1);
   const [plan1, setPlan1] = useState(DEFAULT_PLAN_1);
   const [plan2, setPlan2] = useState(DEFAULT_PLAN_2);
+  const [showStepUpPanel, setShowStepUpPanel] = useState(false);
+  const [showStoryMathModal, setShowStoryMathModal] = useState(false);
 
   const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
@@ -427,7 +481,132 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     [t, result, monthlyWithdrawal, years, stepUpPct]
   );
 
+  const unifiedStoryProof = useMemo(() => {
+    const steps = [
+      {
+        label: "Starting Lumpsum Corpus",
+        detail: "Initial capital generating monthly pension",
+        value: formatINR(result.initialCorpus),
+      },
+      {
+        label: "Initial Annual Withdrawal Rate",
+        detail: `${formatINR(monthlyWithdrawal)}/mo × 12 = ${formatINR(monthlyWithdrawal * 12)}/yr ÷ ${formatINRCompact(
+          result.initialCorpus
+        )}`,
+        value: `${result.initialAnnualRatePct}% p.a.`,
+      },
+      {
+        label: `Total Income Paid Out (${years} Years)`,
+        detail:
+          stepUpPct > 0
+            ? `Payout grows ${stepUpPct}% yearly from ${formatINR(monthlyWithdrawal)}/mo to ${formatINR(
+                result.finalMonthlySwp
+              )}/mo`
+            : `Fixed ${formatINR(monthlyWithdrawal)}/mo across ${years * 12} months`,
+        value: formatINR(result.totalWithdrawn),
+      },
+      {
+        label: `Remaining Corpus at Year ${years} (@ ${annualReturn}% p.a.)`,
+        detail:
+          result.depletedAtYear !== null
+            ? `Depletes to ₹0 in Year ${result.depletedAtYear}`
+            : `Remains positive across all ${years} years`,
+        value: formatINR(result.finalBalance),
+      },
+      {
+        label: "Combined Total Value Created (Cash + Remaining)",
+        detail: `${formatINR(result.totalWithdrawn)} + ${formatINR(result.finalBalance)} (${result.totalMult}x capital)`,
+        value: formatINR(result.totalValueCreated),
+      },
+    ];
+
+    const auditTable = {
+      title: `Year-by-Year SWP Cashflow Ledger (${years} Years)`,
+      headers: ["Year", "Monthly SWP", "Annual Draw", "Total Drawn", "End Corpus"],
+      rows: result.yearlySchedule.map((r) => [
+        `Yr ${r.year}`,
+        `${formatINR(r.monthlySwp)}/mo`,
+        formatINRCompact(r.yearOutflow),
+        formatINRCompact(r.cumWithdrawn),
+        formatINRCompact(r.endBalance),
+      ]),
+    };
+
+    return {
+      title: `Simple SWP Arithmetic (${years}-Year Cashflow)`,
+      resultValue: formatINRCompact(result.finalBalance),
+      exactValue: `Total Benefit: ${formatINRCompact(result.totalValueCreated)} (${result.totalMult}x)`,
+      rule: "Every month your remaining balance earns returns first, then pays your monthly withdrawal. Inspect every year below.",
+      steps,
+      auditTable,
+    };
+  }, [result, monthlyWithdrawal, years, stepUpPct, annualReturn]);
+
+  const totalDiffTop = result2.totalValueCreated - result1.totalValueCreated;
+  const plan1SummaryTop = `${formatINR(plan1.monthlyWithdrawal)}/mo • +${plan1.stepUpPct}% • ${plan1.years}y`;
+  const plan2SummaryTop = `${formatINR(plan2.monthlyWithdrawal)}/mo • +${plan2.stepUpPct}% • ${plan2.years}y`;
+
   useEffect(() => {
+    const storyChapters = isCompareMode
+      ? [
+          {
+            tag: "Plan 1 • Baseline",
+            title: "Total Benefit (Out + Balance)",
+            amount: formatINRCompact(result1.totalValueCreated),
+            body: `${plan1SummaryTop} • Drawn ${formatINRCompact(result1.totalWithdrawn)} + Remaining ${formatINRCompact(result1.finalBalance)}`,
+          },
+          {
+            tag: "Plan 2 • Alternative",
+            title: "Total Benefit (Out + Balance)",
+            amount: formatINRCompact(result2.totalValueCreated),
+            body: `${plan2SummaryTop} • Drawn ${formatINRCompact(result2.totalWithdrawn)} + Remaining ${formatINRCompact(result2.finalBalance)}`,
+          },
+          {
+            tag: "Net Advantage",
+            title: totalDiffTop >= 0 ? "Plan 2 Leads By" : "Plan 1 Leads By",
+            amount: `${totalDiffTop >= 0 ? "+" : "-"}${formatINRCompact(Math.abs(totalDiffTop))}`,
+            body:
+              totalDiffTop === 0
+                ? "Identical total benefit across both SWP plans."
+                : `Generates ${formatINRCompact(Math.abs(totalDiffTop))} more combined cashflow + ending balance.`,
+          },
+        ]
+      : [
+          {
+            tag: t.step1Tag,
+            title: t.step1Title,
+            amount: formatINRCompact(result.initialCorpus),
+            body: t.step1Desc(
+              formatINRCompact(result.initialCorpus),
+              formatINR(monthlyWithdrawal),
+              result.initialAnnualRatePct,
+              stepUpPct
+            ),
+          },
+          {
+            tag: t.step2Tag,
+            title: t.step2Title,
+            amount: formatINRCompact(result.totalWithdrawn),
+            body: t.step2Desc(
+              years,
+              formatINRCompact(result.totalWithdrawn),
+              formatINR(result.finalMonthlySwp),
+              stepUpPct
+            ),
+          },
+          {
+            tag: t.step3Tag,
+            title: t.step3Title,
+            amount: formatINRCompact(result.finalBalance),
+            body: t.step3Desc(
+              years,
+              formatINRCompact(result.finalBalance),
+              formatINRCompact(result.totalValueCreated),
+              result.totalMult
+            ),
+          },
+        ];
+
     const text =
       `${t.waGreeting(clientName?.trim())}\n\n${t.waIntro(stepUpPct > 0)}\n\n` +
       `• ${t.waCorpus}: *${formatINRCompact(result.initialCorpus)}*\n` +
@@ -467,9 +646,11 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     };
 
     onSummaryChange({
-      title: t.pdfTitle,
+      title: isCompareMode ? "SWP Plan Comparison Illustration" : t.pdfTitle,
       subtitle: `${formatINRCompact(result.initialCorpus)} Corpus • ${formatINR(monthlyWithdrawal)}/mo (+${stepUpPct}%/yr)`,
       takeaway: takeawaySentence,
+      storyChapters,
+      mathBreakdownSteps: unifiedStoryProof.steps,
       whatsappText: text,
       assumptions: [
         { label: t.waCorpus, value: formatINRCompact(result.initialCorpus) },
@@ -484,27 +665,44 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       ],
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
-      printChart: {
-        mode: "standard",
-        data: result.yearlySchedule.map((r) => ({
-          ...r,
-          endBalance: r.endBalance,
-          totalInvested: r.cumWithdrawn,
-        })),
-        showFd: false,
-        crossoverYear: result.depletedAtYear,
-        labels: {
-          chartTitle: t.chartTitle,
-          total: t.legendBalance,
-          invested: t.legendWithdrawn,
-        },
-      },
+      printChart: isCompareMode
+        ? {
+            mode: "compare",
+            data: twoPlanChartData.map((r) => ({
+              year: r.year,
+              plan1Corpus: r.plan1Bal,
+              plan2Corpus: r.plan2Bal,
+            })),
+            showFd: false,
+            crossoverYear: null,
+            labels: {
+              chartTitle: t.compareChartTitle,
+              plan1: t.plan1Label,
+              plan2: t.plan2Label,
+            },
+          }
+        : {
+            mode: "standard",
+            data: result.yearlySchedule.map((r) => ({
+              ...r,
+              endBalance: r.endBalance,
+              totalInvested: r.cumWithdrawn,
+            })),
+            showFd: false,
+            crossoverYear: result.depletedAtYear,
+            labels: {
+              chartTitle: t.chartTitle,
+              total: t.legendBalance,
+              invested: t.legendWithdrawn,
+            },
+          },
       milestones,
       disclaimer: t.waDisclaimer,
     });
   }, [
     clientName, monthlyWithdrawal, stepUpPct, annualReturn, years, result,
-    advisoryInsights, takeawaySentence, t, onSummaryChange,
+    result1, result2, isCompareMode, totalDiffTop, plan1SummaryTop, plan2SummaryTop,
+    twoPlanChartData, advisoryInsights, takeawaySentence, unifiedStoryProof, t, onSummaryChange,
   ]);
 
   const chartLegends = isCompareMode
@@ -560,6 +758,11 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
   return (
     <div className="w-full font-sans">
+      <CalculationProofModal
+        proof={showStoryMathModal ? unifiedStoryProof : null}
+        onClose={() => setShowStoryMathModal(false)}
+      />
+
       <FloatingLiveSummaryPill
         show={showFloatingPill}
         onClick={scrollToHero}
@@ -579,68 +782,10 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         ]}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
-        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
-          {/* 1. HERO SUMMARY STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
-            <div className="xl:hidden">{renderCompareBtn()}</div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                {t.resultHeader}
-              </h3>
-              {result.depletedAtYear !== null ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
-                  <AlertTriangle size={12} />
-                  <span>{t.depletionAlert(result.depletedAtYear)}</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-                  <ShieldCheck size={12} />
-                  <span>{t.sustainableBadge(years)}</span>
-                </span>
-              )}
-            </div>
-
-            {isCompareMode ? (
-              <TwoPlanScorecard
-                t={t}
-                plan1Summary={plan1Summary}
-                plan2Summary={plan2Summary}
-                customRows={compareRows}
-                verdictText={
-                  totalDiff === 0
-                    ? t.compareVerdictEqual
-                    : totalDiff > 0
-                    ? t.verdictBetter(t.plan2Label, formatINRCompact(totalDiff))
-                    : t.verdictBetter(t.plan1Label, formatINRCompact(Math.abs(totalDiff)))
-                }
-              />
-            ) : (
-              <HeroResultBanner
-                badgeIcon={ArrowDownCircle}
-                badgeText={`${t.heroTitle} (${t.yrShort} ${years})`}
-                futureValue={result.finalBalance}
-                subtitleNote={takeawaySentence}
-                kpis={[
-                  { label: t.totalWithdrawnLabel, value: formatINRCompact(result.totalWithdrawn), sub: `Over ${years} ${t.yearsUnit}` },
-                  { label: t.totalBenefitLabel, value: formatINRCompact(result.totalValueCreated), sub: `${result.totalMult}x capital` },
-                  { label: t.withdrawalRateLabel, value: `${result.initialAnnualRatePct}%`, sub: "Annualized rate" },
-                ]}
-                splitBar={{
-                  leftPct: withdrawnPct,
-                  rightPct: balancePct,
-                  leftLabel: t.totalWithdrawnLabel,
-                  leftValue: formatINRCompact(result.totalWithdrawn),
-                  rightLabel: t.heroTitle,
-                  rightValue: formatINRCompact(result.finalBalance),
-                }}
-              />
-            )}
-          </div>
-
-          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
+          {/* STICKY PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <div className="hidden xl:block">{renderCompareBtn()}</div>
 
             {isCompareMode && (
@@ -700,28 +845,6 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
               <TactileSliderInput
                 compact
-                label={t.stepUpLabel}
-                tooltip={t.stepUpTip}
-                value={stepUpPct}
-                onChange={(val) => updateCurrentPlan({ stepUpPct: val })}
-                min={0}
-                max={15}
-                step={1}
-                suffix="%"
-                quickChips={[
-                  { label: "0%", value: 0 },
-                  { label: "5%", value: 5 },
-                  { label: "7%", value: 7 },
-                ]}
-                footerNote={
-                  stepUpPct > 0
-                    ? t.stepUpLiveHint(formatINR(monthlyWithdrawal), formatINR(result.finalMonthlySwp), years)
-                    : t.stepUpZeroHint
-                }
-              />
-
-              <TactileSliderInput
-                compact
                 label={t.returnLabel}
                 tooltip={t.returnTip}
                 value={annualReturn}
@@ -754,15 +877,200 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                   { label: "25Y", value: 25 },
                 ]}
               />
+
+              {(showStepUpPanel || stepUpPct > 0) && (
+                <TactileSliderInput
+                  compact
+                  label={t.stepUpLabel}
+                  tooltip={t.stepUpTip}
+                  value={stepUpPct}
+                  onChange={(val) => updateCurrentPlan({ stepUpPct: val })}
+                  min={0}
+                  max={15}
+                  step={1}
+                  suffix="%"
+                  quickChips={[
+                    { label: "0%", value: 0 },
+                    { label: "5%", value: 5 },
+                    { label: "7%", value: 7 },
+                  ]}
+                  footerNote={
+                    stepUpPct > 0
+                      ? t.stepUpLiveHint(formatINR(monthlyWithdrawal), formatINR(result.finalMonthlySwp), years)
+                      : t.stepUpZeroHint
+                  }
+                />
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                {t.addonsLabel}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <AddonTogglePill
+                  active={showStepUpPanel || stepUpPct > 0}
+                  onClick={() => {
+                    const next = !(showStepUpPanel || stepUpPct > 0);
+                    setShowStepUpPanel(next);
+                    updateCurrentPlan({ stepUpPct: next ? stepUpPct || 5 : 0 });
+                  }}
+                  label={t.addonStepUp}
+                />
+              </div>
             </div>
           </aside>
 
-          {/* 3. CHART, TABLE & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          {/* STORY HERO, TIMELINE, INSIGHTS, CHART & TABLE */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4">
+            <div className="xl:hidden">{renderCompareBtn()}</div>
+
+            <StoryHeaderBar
+              badge={isCompareMode ? t.compareStoryTitle : t.storyBadge}
+              rightSlot={
+                result.depletedAtYear !== null ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
+                    <AlertTriangle size={12} />
+                    <span>{t.depletionAlert(result.depletedAtYear)}</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                    <ShieldCheck size={12} />
+                    <span>{t.sustainableBadge(years)}</span>
+                  </span>
+                )
+              }
+            />
+
+            {isCompareMode ? (
+              <TwoPlanComparisonCards
+                headline={
+                  totalDiff === 0
+                    ? t.compareVerdictEqual
+                    : totalDiff > 0
+                    ? t.verdictBetter(t.plan2Label, formatINRCompact(totalDiff))
+                    : t.verdictBetter(t.plan1Label, formatINRCompact(Math.abs(totalDiff)))
+                }
+                subNote="Comparing combined total benefit (total cash withdrawn + remaining corpus). Click any plan card below to edit its sliders."
+                activePlanSlot={activePlanSlot}
+                onSelectSlot={setActivePlanSlot}
+                howMathWorksLabel={t.howMathWorksBtn}
+                onShowMath={() => setShowStoryMathModal(true)}
+                plans={[
+                  {
+                    slot: 1,
+                    name: t.plan1Label,
+                    summary: plan1Summary,
+                    metricLabel: t.metricTotalValue,
+                    metricValue: formatINRCompact(result1.totalValueCreated),
+                    isWinner: totalDiff < 0,
+                    winnerBadgeText: t.compareWinnerBadge,
+                    stats: [
+                      { label: t.withdrawalRateLabel, value: `${result1.initialAnnualRatePct}%` },
+                      { label: t.totalWithdrawnLabel, value: formatINRCompact(result1.totalWithdrawn) },
+                      { label: t.heroTitle, value: formatINRCompact(result1.finalBalance), valueClass: "text-emerald-600 dark:text-emerald-400" },
+                    ],
+                  },
+                  {
+                    slot: 2,
+                    name: t.plan2Label,
+                    summary: plan2Summary,
+                    metricLabel: t.metricTotalValue,
+                    metricValue: formatINRCompact(result2.totalValueCreated),
+                    isWinner: totalDiff > 0,
+                    winnerBadgeText: t.compareWinnerBadge,
+                    stats: [
+                      { label: t.withdrawalRateLabel, value: `${result2.initialAnnualRatePct}%` },
+                      { label: t.totalWithdrawnLabel, value: formatINRCompact(result2.totalWithdrawn) },
+                      { label: t.heroTitle, value: formatINRCompact(result2.finalBalance), valueClass: "text-emerald-600 dark:text-emerald-400" },
+                    ],
+                  },
+                ]}
+              />
+            ) : (
+              <>
+                <StoryHeroSection
+                  headline={takeawaySentence}
+                  heroValue={formatINRCompact(result.finalBalance)}
+                  badge={{
+                    icon: result.depletedAtYear !== null ? AlertTriangle : ArrowDownCircle,
+                    text:
+                      result.depletedAtYear !== null
+                        ? t.depletionAlert(result.depletedAtYear)
+                        : `${result.totalMult}x total value`,
+                    tone: result.depletedAtYear !== null ? "rose" : "emerald",
+                  }}
+                  howMathWorksLabel={t.howMathWorksBtn}
+                  onShowMath={() => setShowStoryMathModal(true)}
+                  breakdownStrip={
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-sky-50/70 dark:bg-sky-400/[0.06] border border-sky-200/70 dark:border-sky-400/20 text-xs tabular-nums">
+                      <span className="text-slate-600 dark:text-zinc-300">
+                        {t.withdrawalRateLabel}: <strong>{result.initialAnnualRatePct}% p.a.</strong>
+                      </span>
+                      <span className="text-amber-700 dark:text-amber-300 font-bold">
+                        • {t.totalWithdrawnLabel}: <strong>{formatINRCompact(result.totalWithdrawn)}</strong>
+                      </span>
+                      <span className="text-emerald-700 dark:text-emerald-300 font-extrabold">
+                        • {t.totalBenefitLabel}: <strong>{formatINRCompact(result.totalValueCreated)}</strong>
+                      </span>
+                    </div>
+                  }
+                  splitBar={{
+                    leftPct: withdrawnPct,
+                    rightPct: balancePct,
+                    leftLabel: t.totalWithdrawnLabel,
+                    leftValue: formatINRCompact(result.totalWithdrawn),
+                    rightLabel: t.heroTitle,
+                    rightValue: formatINRCompact(result.finalBalance),
+                  }}
+                />
+
+                <StoryChaptersTimeline
+                  chapters={[
+                    {
+                      tag: t.step1Tag,
+                      title: t.step1Title,
+                      amount: formatINRCompact(result.initialCorpus),
+                      body: t.step1Desc(
+                        formatINRCompact(result.initialCorpus),
+                        formatINR(monthlyWithdrawal),
+                        result.initialAnnualRatePct,
+                        stepUpPct
+                      ),
+                    },
+                    {
+                      tag: t.step2Tag,
+                      title: t.step2Title,
+                      amount: formatINRCompact(result.totalWithdrawn),
+                      body: t.step2Desc(
+                        years,
+                        formatINRCompact(result.totalWithdrawn),
+                        formatINR(result.finalMonthlySwp),
+                        stepUpPct
+                      ),
+                    },
+                    {
+                      tag: t.step3Tag,
+                      title: t.step3Title,
+                      amount: formatINRCompact(result.finalBalance),
+                      body: t.step3Desc(
+                        years,
+                        formatINRCompact(result.finalBalance),
+                        formatINRCompact(result.totalValueCreated),
+                        result.totalMult
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            )}
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+
             <ScheduleViewerCard
-              chartTitle={t.chartTitle}
+              chartTitle={isCompareMode ? t.compareChartTitle : t.chartTitle}
               tableTitle={t.viewTable}
-              subtitle={t.chartSub}
+              subtitle={isCompareMode ? t.compareChartSub : t.chartSub}
               viewChartLabel={t.viewChart}
               viewTableLabel={t.viewTable}
               legends={chartLegends}
@@ -884,8 +1192,6 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                 </div>
               )}
             />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
           </div>
         </div>
       </div>

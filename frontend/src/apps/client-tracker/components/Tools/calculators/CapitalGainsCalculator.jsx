@@ -23,9 +23,12 @@ import { TactileSliderInput, CustomDropdown } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
   TwoPlanSelectorDrawer,
-  TwoPlanScorecard,
+  TwoPlanComparisonCards,
   AdvisoryInsightsGrid,
-  HeroResultBanner,
+  StoryHeaderBar,
+  StoryHeroSection,
+  StoryChaptersTimeline,
+  CalculationProofModal,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
   useFloatingHeroPill,
@@ -54,7 +57,9 @@ const TRANSLATIONS = {
     holdingYearsLabel: "Holding Period",
     holdingYearsTip: "Equity gains > 1 year qualify for 12.5% LTCG + ₹1.25L annual exemption.",
     taxSlabTip: "Applicable income tax slab for Debt / Non-Equity mutual fund gains.",
-    resultHeader: "Tax Liability & Harvesting Analysis",
+    storyBadge: "Tax & Harvesting Story",
+    storyHeadline: (assetName, status) => `On this ${assetName} (${status}) sale, estimated tax is`,
+    compareWinnerBadge: "Lower Tax",
     heroTitle: "Estimated Tax Payable",
     grossGainLabel: "Gross Gain",
     exemptGainLabel: "LTCG Exempt",
@@ -62,6 +67,20 @@ const TRANSLATIONS = {
     taxableGainLabel: "Taxable Gain",
     stcgLabel: "Short-Term (STCG)",
     ltcgLabel: "Long-Term (LTCG)",
+    step1Tag: "Chapter 1 • The Profit",
+    step1Title: "Total capital gain earned",
+    step1Desc: (cost, sale, gain, status) =>
+      `Selling for ${sale} against your ${cost} purchase cost generates a ${gain} profit (${status}).`,
+    step2Tag: "Chapter 2 • Exemption & Rate",
+    step2Title: (rateStr) => `Tax calculation (${rateStr})`,
+    step2Desc: (exempt, taxable, tax) =>
+      exempt !== "₹0"
+        ? `₹1.25L annual LTCG exemption shields ${exempt}, leaving ${taxable} taxable — total tax comes to ${tax}.`
+        : `Entire ${taxable} gain is taxable under current rules, resulting in ${tax} estimated tax.`,
+    step3Tag: "Chapter 3 • Take-Home Proceeds",
+    step3Title: "Net post-tax amount in-hand",
+    step3Desc: (sale, tax, net, effPct) =>
+      `After deducting ${tax} tax (${effPct}% of gain), you keep ${net} net in-hand from the ${sale} redemption.`,
     takeawaySentence: (asset, gain, tax, status, rate, netInHand) =>
       `Your ${asset} redemption yields ${gain} gain (${status}). After exemptions at ${rate}, estimated tax is ${tax}, leaving ${netInHand} net in-hand.`,
     insightHarvestTitle: "₹1.25L Tax Harvesting",
@@ -116,7 +135,9 @@ const TRANSLATIONS = {
     holdingYearsLabel: "होल्डिंग अवधि",
     holdingYearsTip: "1 साल से अधिक होल्ड करने पर 12.5% LTCG और ₹1.25L सालाना छूट मिलती है।",
     taxSlabTip: "डेट / नॉन-इक्विटी फंड लाभ के लिए लागू टैक्स स्लैब दर।",
-    resultHeader: "टैक्स देयता और हार्वेस्टिंग विश्लेषण",
+    storyBadge: "टैक्स और हार्वेस्टिंग की कहानी",
+    storyHeadline: (assetName, status) => `इस ${assetName} (${status}) बिक्री पर अनुमानित टैक्स`,
+    compareWinnerBadge: "कम टैक्स",
     heroTitle: "अनुमानित देय टैक्स",
     grossGainLabel: "सकल लाभ",
     exemptGainLabel: "कर-मुक्त छूट",
@@ -124,6 +145,20 @@ const TRANSLATIONS = {
     taxableGainLabel: "कर योग्य लाभ",
     stcgLabel: "शॉर्ट-टर्म (STCG)",
     ltcgLabel: "लॉन्ग-टर्म (LTCG)",
+    step1Tag: "अध्याय 1 • कुल मुनाफा",
+    step1Title: "अर्जित कुल कैपिटल गेन",
+    step1Desc: (cost, sale, gain, status) =>
+      `${cost} की खरीद लागत पर ${sale} में बिक्री से ${gain} का लाभ (${status}) हुआ।`,
+    step2Tag: "अध्याय 2 • छूट और टैक्स दर",
+    step2Title: (rateStr) => `टैक्स की गणना (${rateStr})`,
+    step2Desc: (exempt, taxable, tax) =>
+      exempt !== "₹0"
+        ? `₹1.25L सालाना LTCG छूट से ${exempt} कर-मुक्त है; शेष ${taxable} पर कुल टैक्स ${tax} बनता है।`
+        : `नियमों के अनुसार पूरे ${taxable} लाभ पर कर लगेगा, जिससे अनुमानित टैक्स ${tax} होगा।`,
+    step3Tag: "अध्याय 3 • शुद्ध प्राप्ति",
+    step3Title: "टैक्स के बाद हाथ में आने वाली राशि",
+    step3Desc: (sale, tax, net, effPct) =>
+      `${sale} की निकासी में से ${tax} टैक्स (मुनाफे का ${effPct}%) कटने के बाद आपको शुद्ध ${net} मिलेंगे।`,
     takeawaySentence: (asset, gain, tax, status, rate, netInHand) =>
       `आपके ${asset} रिडेम्पशन पर ${gain} का लाभ (${status}) हुआ है। ${rate} पर अनुमानित टैक्स ${tax} है, और आपको शुद्ध ${netInHand} प्राप्त होंगे।`,
     insightHarvestTitle: "₹1.25L टैक्स हार्वेस्टिंग",
@@ -176,7 +211,9 @@ const TRANSLATIONS = {
     holdingYearsLabel: "હોલ્ડિંગ સમયગાળો",
     holdingYearsTip: "1 વર્ષથી વધુ હોલ્ડ કરવાથી 12.5% LTCG અને ₹1.25L વાર્ષિક છૂટ મળે છે.",
     taxSlabTip: "ડેબ્ટ / નોન-ઇક્વિટી ફંડ નફા માટે લાગુ ટેક્સ સ્લેબ દર.",
-    resultHeader: "ટેક્સ જવાબદારી અને હાર્વેસ્ટીંગ વિશ્લેષણ",
+    storyBadge: "ટેક્સ અને હાર્વેસ્ટીંગની વાર્તા",
+    storyHeadline: (assetName, status) => `આ ${assetName} (${status}) વેચાણ પર અંદાજિત ટેક્સ`,
+    compareWinnerBadge: "ઓછો ટેક્સ",
     heroTitle: "અંદાજિત ભરવાપાત્ર ટેક્સ",
     grossGainLabel: "કુલ નફો",
     exemptGainLabel: "ટેક્સ-ફ્રી મુક્તિ",
@@ -184,6 +221,20 @@ const TRANSLATIONS = {
     taxableGainLabel: "કરપાત્ર નફો",
     stcgLabel: "શોર્ટ-ટર્મ (STCG)",
     ltcgLabel: "લોંગ-ટર્મ (LTCG)",
+    step1Tag: "પ્રકરણ 1 • કુલ નફો",
+    step1Title: "મેળવેલ કુલ કેપિટલ ગેઇન",
+    step1Desc: (cost, sale, gain, status) =>
+      `${cost} ની ખરીદ પડતર સામે ${sale} માં વેચાણથી ${gain} નો નફો (${status}) થયો.`,
+    step2Tag: "પ્રકરણ 2 • છૂટ અને ટેક્સ દર",
+    step2Title: (rateStr) => `ટેક્સની ગણતરી (${rateStr})`,
+    step2Desc: (exempt, taxable, tax) =>
+      exempt !== "₹0"
+        ? `₹1.25L વાર્ષિક LTCG છૂટથી ${exempt} કર-મુક્ત છે; બાકી ${taxable} પર કુલ ટેક્સ ${tax} થાય છે.`
+        : `નિયમો મુજબ સમગ્ર ${taxable} નફા પર ટેક્સ લાગશે, જેથી અંદાજિત ટેક્સ ${tax} થશે.`,
+    step3Tag: "પ્રકરણ 3 • ચોખ્ખી પ્રાપ્તિ",
+    step3Title: "ટેક્સ પછી હાથમાં આવતી રકમ",
+    step3Desc: (sale, tax, net, effPct) =>
+      `${sale} ના ઉપાડમાંથી ${tax} ટેક્સ (નફાના ${effPct}%) કપાયા બાદ તમને ચોખ્ખા ${net} મળશે.`,
     takeawaySentence: (asset, gain, tax, status, rate, netInHand) =>
       `તમારા ${asset} રિડેમ્પશન પર ${gain} નો નફો (${status}) થયો છે. ${rate} મુજબ અંદાજિત ટેક્સ ${tax} છે, અને તમને ચોખ્ખા ${netInHand} મળશે.`,
     insightHarvestTitle: "₹1.25L ટેક્સ હાર્વેસ્ટીંગ",
@@ -309,6 +360,7 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
   const [plan1, setPlan1] = useState(DEFAULT_PLAN_1);
   const [plan2, setPlan2] = useState(DEFAULT_PLAN_2);
   const [showAssetTip, setShowAssetTip] = useState(false);
+  const [showStoryMathModal, setShowStoryMathModal] = useState(false);
 
   const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
@@ -369,6 +421,149 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
     );
   }, [t, assetClass, result]);
 
+  const plan1Summary = `${plan1.assetClass === "equity" ? "Equity" : "Debt"} • ${plan1.holdingYears}y → Tax ${formatINRCompact(result1.finalTax)}`;
+  const plan2Summary = `${plan2.assetClass === "equity" ? "Equity" : "Debt"} • ${plan2.holdingYears}y → Tax ${formatINRCompact(result2.finalTax)}`;
+  const taxDiff = result2.finalTax - result1.finalTax;
+
+  const storyChapters = useMemo(() => {
+    const assetLabel = assetClass === "equity" ? "Equity" : "Debt";
+    return [
+      {
+        tag: t.step1Tag,
+        title: `${t.step1Title} (${assetLabel})`,
+        amount: `+${formatINRCompact(result.grossGain)}`,
+        body: t.step1Desc(
+          formatINRCompact(result.cost),
+          formatINRCompact(result.sale),
+          formatINRCompact(result.grossGain),
+          result.classification
+        ),
+        dotClass: "bg-slate-900 dark:bg-zinc-100",
+        tagClass: "text-slate-400 dark:text-zinc-500",
+        amountClass: "text-slate-900 dark:text-zinc-100",
+      },
+      {
+        tag: t.step2Tag,
+        title: t.step2Title(result.taxRateStr),
+        amount: formatINR(result.finalTax),
+        body: t.step2Desc(
+          formatINR(result.exemptGain),
+          formatINR(result.taxableGain),
+          formatINR(result.finalTax)
+        ),
+        dotClass: "bg-amber-500",
+        tagClass: "text-amber-600 dark:text-amber-400",
+        amountClass: "text-amber-600 dark:text-amber-400",
+      },
+      {
+        tag: t.step3Tag,
+        title: t.step3Title,
+        amount: formatINRCompact(result.netProceeds),
+        body: t.step3Desc(
+          formatINRCompact(result.sale),
+          formatINR(result.finalTax),
+          formatINRCompact(result.netProceeds),
+          result.effGainPct
+        ),
+        dotClass: "bg-emerald-500",
+        tagClass: "text-emerald-600 dark:text-emerald-400",
+        amountClass: "text-emerald-600 dark:text-emerald-400",
+      },
+    ];
+  }, [t, assetClass, result]);
+
+  const unifiedStoryProof = useMemo(() => {
+    if (isCompareMode) {
+      const lowerPlanName = taxDiff <= 0 ? t.plan2Label : t.plan1Label;
+      const savedTax = Math.abs(taxDiff);
+      return {
+        title: t.compareStoryTitle,
+        resultValue: savedTax > 0 ? formatINRCompact(savedTax) : "Tie",
+        exactValue:
+          savedTax > 0
+            ? `${lowerPlanName} saves ${formatINR(savedTax)} in capital gains tax`
+            : "Both redemption scenarios have identical tax liability",
+        rule: `${t.plan1Label}: ${result1.taxRateStr} vs ${t.plan2Label}: ${result2.taxRateStr}`,
+        steps: [
+          {
+            label: `${t.plan1Label} (${plan1.holdingYears} ${t.yearsUnit})`,
+            detail: `${result1.classification} • Gain ${formatINR(result1.grossGain)} → Net ${formatINR(result1.netProceeds)}`,
+            value: `Tax ${formatINR(result1.finalTax)}`,
+          },
+          {
+            label: `${t.plan2Label} (${plan2.holdingYears} ${t.yearsUnit})`,
+            detail: `${result2.classification} • Gain ${formatINR(result2.grossGain)} → Net ${formatINR(result2.netProceeds)}`,
+            value: `Tax ${formatINR(result2.finalTax)}`,
+          },
+          {
+            label: "Tax Difference",
+            detail: savedTax > 0 ? `${lowerPlanName} leaves higher net proceeds` : "Equal tax burden",
+            value: savedTax > 0 ? `${formatINR(savedTax)} saved` : "₹0",
+          },
+        ],
+        auditTable: {
+          title: t.compareStoryTitle,
+          headers: [t.colComponent, t.plan1Label, t.plan2Label],
+          rows: [
+            [t.rowCost, formatINR(result1.cost), formatINR(result2.cost)],
+            [t.grossGainLabel, `+${formatINR(result1.grossGain)}`, `+${formatINR(result2.grossGain)}`],
+            [t.exemptGainLabel, formatINR(result1.exemptGain), formatINR(result2.exemptGain)],
+            [t.heroTitle, formatINR(result1.finalTax), formatINR(result2.finalTax)],
+            [t.netProceedsLabel, formatINR(result1.netProceeds), formatINR(result2.netProceeds)],
+          ],
+        },
+      };
+    }
+
+    const steps = [
+      {
+        label: t.grossGainLabel,
+        detail: `${formatINR(result.sale)} sale − ${formatINR(result.cost)} cost`,
+        value: `+ ${formatINR(result.grossGain)}`,
+      },
+      ...(result.exemptGain > 0
+        ? [
+            {
+              label: t.exemptGainLabel,
+              detail: "Annual ₹1.25L equity LTCG exemption applied",
+              value: `− ${formatINR(result.exemptGain)}`,
+            },
+          ]
+        : []),
+      {
+        label: `${t.heroTitle} (${result.taxRateStr})`,
+        detail: `${formatINR(result.taxableGain)} taxable gain (${result.effGainPct}% effective tax on profit)`,
+        value: formatINR(result.finalTax),
+      },
+      {
+        label: t.rowNetProceeds,
+        detail: `${netSharePct}% of sale value retained post-tax`,
+        value: formatINR(result.netProceeds),
+      },
+    ];
+
+    return {
+      title: t.storyBadge,
+      resultValue: formatINR(result.finalTax),
+      exactValue: `Net Post-Tax Proceeds: ${formatINR(result.netProceeds)}`,
+      rule: `${result.classification} • ${result.taxRateStr} • Holding ${holdingYears} ${t.yearsUnit}`,
+      steps,
+      auditTable: {
+        title: `${t.viewTable} (${result.taxRateStr})`,
+        headers: [t.colComponent, t.colValue],
+        rows: [
+          [t.rowCost, formatINR(result.cost)],
+          [t.rowSale, formatINR(result.sale)],
+          [t.grossGainLabel, `+${formatINR(result.grossGain)}`],
+          ...(result.exemptGain > 0 ? [[t.exemptGainLabel, `-${formatINR(result.exemptGain)}`]] : []),
+          [t.taxableGainLabel, formatINR(result.taxableGain)],
+          [t.heroTitle, formatINR(result.finalTax)],
+          [t.rowNetProceeds, formatINR(result.netProceeds)],
+        ],
+      },
+    };
+  }, [isCompareMode, taxDiff, result1, result2, plan1, plan2, result, holdingYears, netSharePct, t]);
+
   useEffect(() => {
     const assetName = assetClass === "equity" ? "Equity Mutual Fund" : "Debt Mutual Fund";
     const text =
@@ -413,30 +608,19 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
         { label: t.netProceedsLabel, sub: "Post-tax redemption value", value: formatINRCompact(result.netProceeds) },
         { label: t.heroTitle, sub: result.taxRateStr, value: formatINR(result.finalTax), isHero: true },
       ],
+      storyChapters: storyChapters.map(({ tag, title, amount, body }) => ({ tag, title, amount, body })),
+      mathBreakdownSteps: unifiedStoryProof.steps,
+      printExtraNote: isCompareMode
+        ? taxDiff === 0
+          ? t.compareVerdictEqual
+          : t.verdictTaxBetter(taxDiff < 0 ? t.plan2Label : t.plan1Label, formatINRCompact(Math.abs(taxDiff)))
+        : `Sale of ${formatINRCompact(result.sale)} yields ${formatINRCompact(result.grossGain)} gain (${result.taxRateStr}). Net post-tax proceeds: ${formatINRCompact(result.netProceeds)}.`,
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
       milestones: [],
       disclaimer: t.waDisclaimer,
     });
-  }, [clientName, assetClass, holdingYears, result, advisoryInsights, takeawaySentence, t, onSummaryChange]);
-
-  const plan1Summary = `${plan1.assetClass === "equity" ? "Equity" : "Debt"} • ${plan1.holdingYears}y → Tax ${formatINRCompact(result1.finalTax)}`;
-  const plan2Summary = `${plan2.assetClass === "equity" ? "Equity" : "Debt"} • ${plan2.holdingYears}y → Tax ${formatINRCompact(result2.finalTax)}`;
-  const taxDiff = result2.finalTax - result1.finalTax;
-
-  const compareRows = [
-    { label: t.rowCost, v1: formatINRCompact(result1.cost), v2: formatINRCompact(result2.cost), diff: null },
-    { label: t.grossGainLabel, v1: `+${formatINRCompact(result1.grossGain)}`, v2: `+${formatINRCompact(result2.grossGain)}`, diff: null },
-    {
-      label: t.heroTitle,
-      v1: `${formatINR(result1.finalTax)} (${result1.taxRateStr})`,
-      v2: `${formatINR(result2.finalTax)} (${result2.taxRateStr})`,
-      diff: taxDiff === 0 ? "—" : `${taxDiff > 0 ? "+" : "-"}${formatINRCompact(Math.abs(taxDiff))}`,
-      diffClass: taxDiff <= 0 ? "text-emerald-700 font-extrabold" : "text-amber-600 font-bold",
-      highlight: true,
-    },
-    { label: t.netProceedsLabel, v1: formatINRCompact(result1.netProceeds), v2: formatINRCompact(result2.netProceeds), diff: null },
-  ];
+  }, [clientName, assetClass, holdingYears, result, advisoryInsights, takeawaySentence, storyChapters, unifiedStoryProof, isCompareMode, taxDiff, t, onSummaryChange]);
 
   const renderCompareBtn = () => (
     <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
@@ -483,63 +667,9 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
       />
 
       <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
-        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
-          {/* 1. HERO SUMMARY STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
-            <div className="xl:hidden">{renderCompareBtn()}</div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                {t.resultHeader}
-              </h3>
-              <span className="px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-400/[0.08] dark:border dark:border-sky-400/35 text-sky-700 dark:text-sky-300 text-[11px] font-bold">
-                {result.classification} • {result.taxRateStr}
-              </span>
-            </div>
-
-            {isCompareMode ? (
-              <TwoPlanScorecard
-                t={t}
-                plan1Summary={plan1Summary}
-                plan2Summary={plan2Summary}
-                customRows={compareRows}
-                verdictText={
-                  taxDiff === 0
-                    ? t.compareVerdictEqual
-                    : taxDiff < 0
-                    ? t.verdictTaxBetter(t.plan2Label, formatINRCompact(Math.abs(taxDiff)))
-                    : t.verdictTaxBetter(t.plan1Label, formatINRCompact(taxDiff))
-                }
-              />
-            ) : (
-              <HeroResultBanner
-                badgeIcon={Landmark}
-                badgeText={`${t.heroTitle} (${result.taxRateStr})`}
-                futureValue={result.finalTax}
-                subtitleNote={takeawaySentence}
-                kpis={[
-                  { label: t.grossGainLabel, value: `+${formatINRCompact(result.grossGain)}`, sub: "Pre-tax profit" },
-                  {
-                    label: result.exemptGain > 0 ? t.exemptGainLabel : t.taxableGainLabel,
-                    value: formatINRCompact(result.exemptGain > 0 ? result.exemptGain : result.taxableGain),
-                    sub: result.exemptGain > 0 ? "Tax-free limit" : "Subject to tax",
-                  },
-                  { label: t.netProceedsLabel, value: formatINRCompact(result.netProceeds), sub: `${result.effGainPct}% tax on gain` },
-                ]}
-                splitBar={{
-                  leftPct: netSharePct,
-                  rightPct: taxSharePct,
-                  leftLabel: t.netProceedsLabel,
-                  leftValue: formatINRCompact(result.netProceeds),
-                  rightLabel: t.heroTitle,
-                  rightValue: formatINRCompact(result.finalTax),
-                }}
-              />
-            )}
-          </div>
-
-          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
+          {/* 1. PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08]">
             <div className="hidden xl:block">{renderCompareBtn()}</div>
 
             {isCompareMode && (
@@ -659,8 +789,130 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
             </div>
           </aside>
 
-          {/* 3. CHART, LEDGER & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          {/* 2. CLIENT STORY & INSIGHTS STAGE */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 order-1 xl:order-2 min-w-0 scroll-mt-4">
+            <div className="xl:hidden">{renderCompareBtn()}</div>
+
+            <StoryHeaderBar
+              badge={isCompareMode ? t.compareStoryTitle : t.storyBadge}
+              rightSlot={
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-400/25 text-sky-700 dark:text-sky-300 text-[11px] font-bold">
+                  {result.classification} • {result.taxRateStr}
+                </span>
+              }
+            />
+
+            {isCompareMode ? (
+              <TwoPlanComparisonCards
+                headline={
+                  taxDiff === 0
+                    ? t.compareTieHeadline
+                    : t.verdictTaxBetter(
+                        taxDiff < 0 ? t.plan2Label : t.plan1Label,
+                        formatINRCompact(Math.abs(taxDiff))
+                      )
+                }
+                subNote={`Comparing ${plan1.holdingYears} ${t.yearsUnit} (${result1.taxRateStr}) vs ${plan2.holdingYears} ${t.yearsUnit} (${result2.taxRateStr}). Click a plan card to adjust its parameters.`}
+                activePlanSlot={activePlanSlot}
+                onSelectSlot={setActivePlanSlot}
+                howMathWorksLabel={t.howMathWorksBtn}
+                onShowMath={() => setShowStoryMathModal(true)}
+                plans={[
+                  {
+                    slot: 1,
+                    name: t.plan1Label,
+                    summary: plan1Summary,
+                    metricLabel: t.heroTitle,
+                    metricValue: formatINR(result1.finalTax),
+                    metricBadge: result1.taxRateStr,
+                    subNote: `${t.grossGainLabel}: +${formatINRCompact(result1.grossGain)} • ${result1.effGainPct}% effective tax`,
+                    isWinner: taxDiff >= 0 && taxDiff !== 0,
+                    winnerBadgeText: t.compareWinnerBadge,
+                    stats: [
+                      { label: t.grossGainLabel, value: `+${formatINRCompact(result1.grossGain)}` },
+                      { label: t.exemptGainLabel, value: formatINRCompact(result1.exemptGain) },
+                      { label: t.netProceedsLabel, value: formatINRCompact(result1.netProceeds), valueClass: "text-emerald-600 dark:text-emerald-400" },
+                    ],
+                  },
+                  {
+                    slot: 2,
+                    name: t.plan2Label,
+                    summary: plan2Summary,
+                    metricLabel: t.heroTitle,
+                    metricValue: formatINR(result2.finalTax),
+                    metricBadge: result2.taxRateStr,
+                    subNote: `${t.grossGainLabel}: +${formatINRCompact(result2.grossGain)} • ${result2.effGainPct}% effective tax`,
+                    isWinner: taxDiff < 0,
+                    winnerBadgeText: t.compareWinnerBadge,
+                    stats: [
+                      { label: t.grossGainLabel, value: `+${formatINRCompact(result2.grossGain)}` },
+                      { label: t.exemptGainLabel, value: formatINRCompact(result2.exemptGain) },
+                      { label: t.netProceedsLabel, value: formatINRCompact(result2.netProceeds), valueClass: "text-emerald-600 dark:text-emerald-400" },
+                    ],
+                  },
+                ]}
+              />
+            ) : (
+              <>
+                <StoryHeroSection
+                  headline={t.storyHeadline(
+                    assetClass === "equity" ? "Equity" : "Debt",
+                    result.classification
+                  )}
+                  heroValue={formatINR(result.finalTax)}
+                  badge={{
+                    icon: Landmark,
+                    tone: "amber",
+                    text: `${result.taxRateStr} • ${result.effGainPct}% tax on gain`,
+                  }}
+                  howMathWorksLabel={t.howMathWorksBtn}
+                  onShowMath={() => setShowStoryMathModal(true)}
+                  breakdownStrip={
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs tabular-nums">
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-slate-800 dark:bg-zinc-300" />
+                        <span className="text-slate-500 dark:text-zinc-400">{t.grossGainLabel}:</span>
+                        <span className="font-bold text-slate-900 dark:text-zinc-100">
+                          +{formatINRCompact(result.grossGain)}
+                        </span>
+                      </div>
+                      {result.exemptGain > 0 && (
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                          <span className="text-slate-500 dark:text-zinc-400">{t.exemptGainLabel}:</span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                            {formatINRCompact(result.exemptGain)}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-sky-500" />
+                        <span className="text-slate-500 dark:text-zinc-400">{t.netProceedsLabel}:</span>
+                        <span className="font-extrabold text-sky-600 dark:text-sky-400">
+                          {formatINRCompact(result.netProceeds)}
+                        </span>
+                      </div>
+                    </div>
+                  }
+                  splitBar={{
+                    leftPct: netSharePct,
+                    rightPct: taxSharePct,
+                    leftLabel: t.netProceedsLabel,
+                    leftValue: formatINRCompact(result.netProceeds),
+                    rightLabel: t.heroTitle,
+                    rightValue: formatINRCompact(result.finalTax),
+                    leftBarClass: "bg-emerald-500 dark:bg-emerald-400",
+                    rightBarClass: "bg-amber-500 dark:bg-amber-400",
+                    rightTextClass: "text-amber-600 dark:text-amber-400",
+                  }}
+                />
+
+                <StoryChaptersTimeline chapters={storyChapters} />
+              </>
+            )}
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+
             <ScheduleViewerCard
               chartTitle={t.chartTitle}
               tableTitle={t.viewTable}
@@ -732,11 +984,16 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
                 </div>
               )}
             />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
           </div>
         </div>
       </div>
+
+      {showStoryMathModal && (
+        <CalculationProofModal
+          proof={unifiedStoryProof}
+          onClose={() => setShowStoryMathModal(false)}
+        />
+      )}
     </div>
   );
 };

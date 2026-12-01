@@ -21,7 +21,11 @@ import { TactileSliderInput, CustomDropdown } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
   AdvisoryInsightsGrid,
-  HeroResultBanner,
+  AddonTogglePill,
+  StoryHeaderBar,
+  StoryHeroSection,
+  StoryChaptersTimeline,
+  CalculationProofModal,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
   useFloatingHeroPill,
@@ -43,7 +47,11 @@ const TRANSLATIONS = {
     hraHomeTip: "Combined annual HRA exemption & self-occupied home loan interest.",
     nps80ccdLabel: "NPS Tier-I (Sec 80CCD 1B)",
     nps80ccdTip: "Additional deduction up to ₹50,000 exclusively in Old Regime.",
-    resultHeader: "FY 2026–27 Regime Comparison",
+    addonHra: "HRA / Home Loan (24b)",
+    addonNps: "NPS 80CCD(1B)",
+    storyBadge: "FY 2026–27 Tax Story",
+    storyHeadline: (winner) => `By choosing ${winner}, your annual tax savings are`,
+    storyHeadlineEqual: "Both regimes result in identical annual tax of",
     heroTitle: "Annual Tax Savings",
     recommendedBadge: (winner) => `${winner} Optimal`,
     equalBadge: "Equal Tax in Both Regimes",
@@ -53,6 +61,20 @@ const TRANSLATIONS = {
     oldRegimeSub: "With 80C, 80D, HRA & NPS deductions",
     taxableIncomeLabel: "Taxable Income",
     totalTaxLabel: "Total Tax (incl. 4% Cess)",
+    step1Tag: "Chapter 1 • New Regime (Default)",
+    step1Title: "Simpler slabs with minimal paperwork",
+    step1Desc: (stdDed, taxable, newTax, effPct) =>
+      `After ${stdDed} standard deduction, taxable income is ${taxable} — total tax with 4% cess is ${newTax} (${effPct}% effective rate).`,
+    step2Tag: "Chapter 2 • Old Regime (With Deductions)",
+    step2Title: "Claiming your exemptions & investments",
+    step2Desc: (stdDed, chap6, taxable, oldTax) =>
+      `With ${stdDed} std. deduction plus ${chap6} under 80C/80D/HRA/NPS, taxable income drops to ${taxable} — total tax is ${oldTax}.`,
+    step3Tag: "Chapter 3 • Optimal Take-Home",
+    step3Title: "Final recommendation & monthly in-hand",
+    step3DescWin: (winner, savings, monthlyNet, effPct) =>
+      `${winner} is optimal, saving ${savings}/yr and leaving ${monthlyNet}/mo post-tax take-home (${effPct}% effective tax).`,
+    step3DescTie: (tax, monthlyNet, effPct) =>
+      `Both regimes cost ${tax}/yr, leaving ${monthlyNet}/mo post-tax take-home (${effPct}% effective tax).`,
     takeawaySentence: (gross, newTax, oldTax, savings, winner) =>
       savings !== "₹0"
         ? `On ${gross} income, the ${winner} lowers tax to ${winner === "New Regime" ? newTax : oldTax} — saving ${savings}/yr.`
@@ -112,7 +134,11 @@ const TRANSLATIONS = {
     hraHomeTip: "वार्षिक HRA छूट और होम लोन ब्याज की कुल राशि।",
     nps80ccdLabel: "NPS निवेश (80CCD 1B)",
     nps80ccdTip: "पुरानी व्यवस्था में ₹50,000 तक अतिरिक्त छूट।",
-    resultHeader: "वित्त वर्ष 2026–27 टैक्स तुलना",
+    addonHra: "HRA / होम लोन (24b)",
+    addonNps: "NPS 80CCD(1B)",
+    storyBadge: "वित्त वर्ष 2026–27 टैक्स कहानी",
+    storyHeadline: (winner) => `${winner} चुनने पर आपकी सालाना टैक्स बचत`,
+    storyHeadlineEqual: "दोनों टैक्स व्यवस्थाओं में देय सालाना टैक्स समान है",
     heroTitle: "सालाना टैक्स बचत",
     recommendedBadge: (winner) => `${winner} बेहतर`,
     equalBadge: "दोनों में समान टैक्स",
@@ -122,6 +148,20 @@ const TRANSLATIONS = {
     oldRegimeSub: "80C, 80D, HRA और NPS छूट सहित",
     taxableIncomeLabel: "कर योग्य आय",
     totalTaxLabel: "कुल टैक्स (4% सेस सहित)",
+    step1Tag: "अध्याय 1 • नई व्यवस्था (Default)",
+    step1Title: "बिना कागजी झंझट के सरल टैक्स स्लैब",
+    step1Desc: (stdDed, taxable, newTax, effPct) =>
+      `${stdDed} स्टैंडर्ड डिडक्शन के बाद कर योग्य आय ${taxable} है — 4% सेस सहित कुल टैक्स ${newTax} (${effPct}% प्रभावी दर)।`,
+    step2Tag: "अध्याय 2 • पुरानी व्यवस्था (छूट सहित)",
+    step2Title: "निवेश और टैक्स छूट का लाभ",
+    step2Desc: (stdDed, chap6, taxable, oldTax) =>
+      `${stdDed} स्टैंडर्ड डिडक्शन और 80C/80D/HRA/NPS में ${chap6} छूट के बाद कर योग्य आय ${taxable} होती है — कुल टैक्स ${oldTax}।`,
+    step3Tag: "अध्याय 3 • बेहतर विकल्प और इन-हैंड",
+    step3Title: "अंतिम सुझाव और मासिक शुद्ध आय",
+    step3DescWin: (winner, savings, monthlyNet, effPct) =>
+      `${winner} सबसे बेहतर है, जिससे सालाना ${savings} बचते हैं और हाथ में ${monthlyNet}/माह आते हैं (${effPct}% प्रभावी टैक्स)।`,
+    step3DescTie: (tax, monthlyNet, effPct) =>
+      `दोनों व्यवस्थाओं में टैक्स ${tax}/वर्ष है, जिससे हाथ में ${monthlyNet}/माह आते हैं (${effPct}% प्रभावी टैक्स)।`,
     takeawaySentence: (gross, newTax, oldTax, savings, winner) =>
       savings !== "₹0"
         ? `${gross} आय पर ${winner} टैक्स घटाकर ${winner === "New Regime" ? newTax : oldTax} करती है — सालाना ${savings} की बचत।`
@@ -180,7 +220,11 @@ const TRANSLATIONS = {
     hraHomeTip: "વાર્ષિક HRA મુક્તિ અને હોમ લોન વ્યાજની કુલ રકમ.",
     nps80ccdLabel: "NPS રોકાણ (80CCD 1B)",
     nps80ccdTip: "જૂની વ્યવસ્થામાં ₹50,000 સુધી વધારાની છૂટ.",
-    resultHeader: "નાણાકીય વર્ષ 2026–27 ટેક્સ સરખામણી",
+    addonHra: "HRA / હોમ લોન (24b)",
+    addonNps: "NPS 80CCD(1B)",
+    storyBadge: "નાણાકીય વર્ષ 2026–27 ટેક્સ વાર્તા",
+    storyHeadline: (winner) => `${winner} પસંદ કરવાથી તમારી વાર્ષિક ટેક્સ બચત`,
+    storyHeadlineEqual: "બંને ટેક્સ વ્યવસ્થામાં ભરવાપાત્ર વાર્ષિક ટેક્સ સમાન છે",
     heroTitle: "વાર્ષિક ટેક્સ બચત",
     recommendedBadge: (winner) => `${winner} શ્રેષ્ઠ`,
     equalBadge: "બંનેમાં સમાન ટેક્સ",
@@ -190,6 +234,20 @@ const TRANSLATIONS = {
     oldRegimeSub: "80C, 80D, HRA અને NPS છૂટ સહિત",
     taxableIncomeLabel: "કરપાત્ર આવક",
     totalTaxLabel: "કુલ ટેક્સ (4% સેસ સહિત)",
+    step1Tag: "પ્રકરણ 1 • નવી વ્યવસ્થા (Default)",
+    step1Title: "કાગળિયા વગરના સરળ ટેક્સ સ્લેબ",
+    step1Desc: (stdDed, taxable, newTax, effPct) =>
+      `${stdDed} સ્ટાન્ડર્ડ ડિડક્શન પછી કરપાત્ર આવક ${taxable} છે — 4% સેસ સહિત કુલ ટેક્સ ${newTax} (${effPct}% અસરકારક દર).`,
+    step2Tag: "પ્રકરણ 2 • જૂની વ્યવસ્થા (છૂટ સહિત)",
+    step2Title: "રોકાણ અને ટેક્સ છૂટનો લાભ",
+    step2Desc: (stdDed, chap6, taxable, oldTax) =>
+      `${stdDed} સ્ટાન્ડર્ડ ડિડક્શન અને 80C/80D/HRA/NPS માં ${chap6} છૂટ પછી કરપાત્ર આવક ${taxable} રહે છે — કુલ ટેક્સ ${oldTax}.`,
+    step3Tag: "પ્રકરણ 3 • શ્રેષ્ઠ પસંદગી અને ઇન-હેન્ડ",
+    step3Title: "અંતિમ ભલામણ અને માસિક ચોખ્ખી આવક",
+    step3DescWin: (winner, savings, monthlyNet, effPct) =>
+      `${winner} શ્રેષ્ઠ છે, જેનાથી વાર્ષિક ${savings} બચે છે અને હાથમાં ${monthlyNet}/માસ આવે છે (${effPct}% અસરકારક ટેક્સ).`,
+    step3DescTie: (tax, monthlyNet, effPct) =>
+      `બંને વ્યવસ્થામાં ટેક્સ ${tax}/વર્ષ છે, જેથી હાથમાં ${monthlyNet}/માસ આવે છે (${effPct}% અસરકારક ટેક્સ).`,
     takeawaySentence: (gross, newTax, oldTax, savings, winner) =>
       savings !== "₹0"
         ? `${gross} આવક પર ${winner} ટેક્સ ઘટાડીને ${winner === "New Regime" ? newTax : oldTax} કરે છે — વાર્ષિક ${savings} ની બચત.`
@@ -280,6 +338,9 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
   const [sec80D, setSec80D] = useState(25000);
   const [hraAndHomeLoan, setHraAndHomeLoan] = useState(0);
   const [nps80CCD, setNps80CCD] = useState(0);
+  const [showHraPanel, setShowHraPanel] = useState(false);
+  const [showNpsPanel, setShowNpsPanel] = useState(false);
+  const [showStoryMathModal, setShowStoryMathModal] = useState(false);
 
   const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
@@ -384,6 +445,102 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
     [t, result]
   );
 
+  const storyChapters = useMemo(
+    () => [
+      {
+        tag: t.step1Tag,
+        title: t.step1Title,
+        amount: formatINR(result.newTotalTax),
+        body: t.step1Desc(
+          formatINRCompact(result.newStdDed),
+          formatINRCompact(result.newTaxable),
+          formatINR(result.newTotalTax),
+          result.newEffectivePct
+        ),
+        dotClass: "bg-sky-500",
+        tagClass: "text-sky-600 dark:text-sky-400",
+        amountClass: "text-sky-600 dark:text-sky-400",
+      },
+      {
+        tag: t.step2Tag,
+        title: t.step2Title,
+        amount: formatINR(result.oldTotalTax),
+        body: t.step2Desc(
+          formatINRCompact(result.oldStdDed),
+          formatINRCompact(result.totalOldDeductions),
+          formatINRCompact(result.oldTaxable),
+          formatINR(result.oldTotalTax)
+        ),
+        dotClass: "bg-indigo-500",
+        tagClass: "text-indigo-600 dark:text-indigo-400",
+        amountClass: "text-indigo-600 dark:text-indigo-400",
+      },
+      {
+        tag: t.step3Tag,
+        title: t.step3Title,
+        amount: `${formatINR(result.monthlyTakeHome)}/mo`,
+        body:
+          result.netSavings > 0
+            ? t.step3DescWin(
+                result.winner,
+                formatINR(result.netSavings),
+                formatINR(result.monthlyTakeHome),
+                result.optimalEffPct
+              )
+            : t.step3DescTie(
+                formatINR(result.optimalTax),
+                formatINR(result.monthlyTakeHome),
+                result.optimalEffPct
+              ),
+        dotClass: "bg-emerald-500",
+        tagClass: "text-emerald-600 dark:text-emerald-400",
+        amountClass: "text-emerald-600 dark:text-emerald-400",
+      },
+    ],
+    [t, result]
+  );
+
+  const unifiedStoryProof = useMemo(() => {
+    const steps = [
+      {
+        label: t.newRegimeTitle,
+        detail: `${formatINRCompact(result.gross)} gross − ${formatINRCompact(result.newStdDed)} std ded = ${formatINRCompact(result.newTaxable)} taxable`,
+        value: formatINR(result.newTotalTax),
+      },
+      {
+        label: t.oldRegimeTitle,
+        detail: `${formatINRCompact(result.gross)} gross − ${formatINRCompact(result.oldStdDed)} std ded − ${formatINRCompact(result.totalOldDeductions)} (80C/D/HRA/NPS) = ${formatINRCompact(result.oldTaxable)} taxable`,
+        value: formatINR(result.oldTotalTax),
+      },
+      {
+        label: result.netSavings > 0 ? t.recommendedBadge(result.winner) : t.equalBadge,
+        detail: `Optimal effective tax ${result.optimalEffPct}% • Net take-home ${formatINR(result.monthlyTakeHome)}/mo`,
+        value: result.netSavings > 0 ? `${formatINR(result.netSavings)}/yr saved` : formatINR(result.optimalTax),
+      },
+    ];
+
+    return {
+      title: t.storyBadge,
+      resultValue: result.netSavings > 0 ? `${formatINR(result.netSavings)}/yr` : formatINR(result.optimalTax),
+      exactValue: `Post-tax take-home: ${formatINR(result.monthlyTakeHome)}/mo (${result.optimalEffPct}% effective tax)`,
+      rule: `FY 2026–27 Slabs + 4% Cess • ${taxpayerType === "salaried" ? "Salaried (₹75k New / ₹50k Old Std Ded.)" : "Business / Non-Salaried"}`,
+      steps,
+      auditTable: {
+        title: t.viewTable,
+        headers: [t.colMetric, t.colNew, t.colOld],
+        rows: [
+          [t.rowGross, formatINR(result.gross), formatINR(result.gross)],
+          [t.rowStdDed, `-${formatINR(result.newStdDed)}`, `-${formatINR(result.oldStdDed)}`],
+          [t.rowChapter6, "₹0 (N/A)", `-${formatINR(result.totalOldDeductions)}`],
+          [t.rowTaxable, formatINR(result.newTaxable), formatINR(result.oldTaxable)],
+          [t.rowBaseTax, formatINR(result.newBaseTax), formatINR(result.oldBaseTax)],
+          [t.rowCess, formatINR(result.newCess), formatINR(result.oldCess)],
+          [t.rowFinalTax, formatINR(result.newTotalTax), formatINR(result.oldTotalTax)],
+        ],
+      },
+    };
+  }, [t, taxpayerType, result]);
+
   useEffect(() => {
     const text =
       `${t.waGreeting(clientName?.trim())}\n\n${t.waIntro}\n\n` +
@@ -429,12 +586,18 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
           isHero: true,
         },
       ],
+      storyChapters: storyChapters.map(({ tag, title, amount, body }) => ({ tag, title, amount, body })),
+      mathBreakdownSteps: unifiedStoryProof.steps,
+      printExtraNote:
+        result.netSavings > 0
+          ? `${result.winner} reduces annual tax by ${formatINR(result.netSavings)} (${result.optimalEffPct}% effective rate), delivering ${formatINR(result.monthlyTakeHome)}/mo take-home.`
+          : `Both regimes produce equal tax of ${formatINR(result.optimalTax)}/yr (${result.optimalEffPct}% effective rate).`,
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
       milestones: [],
       disclaimer: t.waDisclaimer,
     });
-  }, [clientName, taxpayerType, result, advisoryInsights, takeawaySentence, t, onSummaryChange]);
+  }, [clientName, taxpayerType, result, advisoryInsights, takeawaySentence, storyChapters, unifiedStoryProof, t, onSummaryChange]);
 
   return (
     <div className="w-full font-sans">
@@ -450,62 +613,9 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
       />
 
       <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
-        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
-          {/* 1. HERO SUMMARY STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                {t.resultHeader}
-              </h3>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-                <CheckCircle2 size={12} />
-                <span>{result.netSavings > 0 ? t.recommendedBadge(result.winner) : t.equalBadge}</span>
-              </span>
-            </div>
-
-            <HeroResultBanner
-              badgeIcon={Landmark}
-              badgeText={result.netSavings > 0 ? `${t.heroTitle} (${result.winner})` : t.equalBadge}
-              futureValue={result.netSavings}
-              subtitleNote={takeawaySentence}
-              kpis={[
-                { label: t.colNew, value: formatINR(result.newTotalTax), sub: `${result.newEffectivePct}% effective` },
-                { label: t.colOld, value: formatINR(result.oldTotalTax), sub: `${result.oldEffectivePct}% effective` },
-                { label: "Take-Home", value: `${formatINR(result.monthlyTakeHome)}/mo`, sub: "Optimal post-tax" },
-              ]}
-              splitBar={{
-                leftPct: takeHomePct,
-                rightPct: taxSharePct,
-                leftLabel: "Net Income",
-                leftValue: formatINRCompact(result.gross - result.optimalTax),
-                rightLabel: "Optimal Tax",
-                rightValue: formatINRCompact(result.optimalTax),
-              }}
-            />
-
-            {/* Editorial Hairline 2-Regime Strip */}
-            <div className="grid grid-cols-2 divide-x divide-slate-200 dark:divide-white/[0.06] border-y border-slate-200 dark:border-white/[0.08] py-2.5 tabular-nums">
-              <div className="pr-3 min-w-0">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300 truncate">{t.newRegimeTitle}</span>
-                  {result.winner === "New Regime" && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-400/[0.12] text-sky-700 dark:text-sky-300">BEST</span>}
-                </div>
-                <div className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100 mt-0.5">{formatINR(result.newTotalTax)}</div>
-                <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.newTaxable)}</div>
-              </div>
-              <div className="pl-3 min-w-0">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 truncate">{t.oldRegimeTitle}</span>
-                  {result.winner === "Old Regime" && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">BEST</span>}
-                </div>
-                <div className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100 mt-0.5">{formatINR(result.oldTotalTax)}</div>
-                <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.oldTaxable)}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
+          {/* 1. PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08]">
             <div className="grid grid-cols-2 gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
               <div>
                 <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">{t.taxpayerTypeLabel}</label>
@@ -578,46 +688,181 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
                   { label: "₹75k", value: 75000 },
                 ]}
               />
+            </div>
 
-              <TactileSliderInput
-                compact
-                label={t.hraHomeLabel}
-                tooltip={t.hraHomeTip}
-                value={hraAndHomeLoan}
-                onChange={setHraAndHomeLoan}
-                min={0}
-                max={600000}
-                step={10000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹0", value: 0 },
-                  { label: "₹1.5L", value: 150000 },
-                  { label: "₹2L", value: 200000 },
-                  { label: "₹3.5L", value: 350000 },
-                ]}
-              />
+            {/* Progressive disclosure add-ons */}
+            <div className="pt-2 space-y-2.5 border-t border-slate-200/80 dark:border-white/[0.08]">
+              <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                {t.addonsLabel}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                <AddonTogglePill
+                  active={showHraPanel || hraAndHomeLoan > 0}
+                  onClick={() => {
+                    if (showHraPanel || hraAndHomeLoan > 0) {
+                      setShowHraPanel(false);
+                      setHraAndHomeLoan(0);
+                    } else {
+                      setShowHraPanel(true);
+                      if (hraAndHomeLoan === 0) setHraAndHomeLoan(150000);
+                    }
+                  }}
+                  label={t.addonHra}
+                />
+                <AddonTogglePill
+                  active={showNpsPanel || nps80CCD > 0}
+                  onClick={() => {
+                    if (showNpsPanel || nps80CCD > 0) {
+                      setShowNpsPanel(false);
+                      setNps80CCD(0);
+                    } else {
+                      setShowNpsPanel(true);
+                      if (nps80CCD === 0) setNps80CCD(50000);
+                    }
+                  }}
+                  label={t.addonNps}
+                />
+              </div>
 
-              <TactileSliderInput
-                compact
-                label={t.nps80ccdLabel}
-                tooltip={t.nps80ccdTip}
-                value={nps80CCD}
-                onChange={setNps80CCD}
-                min={0}
-                max={50000}
-                step={5000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹0", value: 0 },
-                  { label: "₹25k", value: 25000 },
-                  { label: "₹50k", value: 50000 },
-                ]}
-              />
+              {(showHraPanel || hraAndHomeLoan > 0 || showNpsPanel || nps80CCD > 0) && (
+                <div className="divide-y divide-slate-200/60 dark:divide-white/[0.05] pt-1 border-t border-slate-200/60 dark:border-white/[0.05]">
+                  {(showHraPanel || hraAndHomeLoan > 0) && (
+                    <TactileSliderInput
+                      compact
+                      label={t.hraHomeLabel}
+                      tooltip={t.hraHomeTip}
+                      value={hraAndHomeLoan}
+                      onChange={setHraAndHomeLoan}
+                      min={0}
+                      max={600000}
+                      step={10000}
+                      prefix="₹"
+                      quickChips={[
+                        { label: "₹0", value: 0 },
+                        { label: "₹1.5L", value: 150000 },
+                        { label: "₹2L", value: 200000 },
+                        { label: "₹3.5L", value: 350000 },
+                      ]}
+                    />
+                  )}
+
+                  {(showNpsPanel || nps80CCD > 0) && (
+                    <TactileSliderInput
+                      compact
+                      label={t.nps80ccdLabel}
+                      tooltip={t.nps80ccdTip}
+                      value={nps80CCD}
+                      onChange={setNps80CCD}
+                      min={0}
+                      max={50000}
+                      step={5000}
+                      prefix="₹"
+                      quickChips={[
+                        { label: "₹0", value: 0 },
+                        { label: "₹25k", value: 25000 },
+                        { label: "₹50k", value: 50000 },
+                      ]}
+                    />
+                  )}
+                </div>
+              )}
             </div>
           </aside>
 
-          {/* 3. CHART, LEDGER & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          {/* 2. CLIENT STORY & INSIGHTS STAGE */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 order-1 xl:order-2 min-w-0 scroll-mt-4">
+            <StoryHeaderBar
+              badge={t.storyBadge}
+              rightSlot={
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                  <CheckCircle2 size={12} />
+                  <span>{result.netSavings > 0 ? t.recommendedBadge(result.winner) : t.equalBadge}</span>
+                </span>
+              }
+            />
+
+            <StoryHeroSection
+              headline={
+                result.netSavings > 0
+                  ? t.storyHeadline(result.winner)
+                  : t.storyHeadlineEqual
+              }
+              heroValue={
+                result.netSavings > 0
+                  ? `${formatINR(result.netSavings)}/yr`
+                  : formatINR(result.optimalTax)
+              }
+              badge={{
+                icon: Landmark,
+                tone: "emerald",
+                text: `Take-Home: ${formatINR(result.monthlyTakeHome)}/mo • ${result.optimalEffPct}% eff. tax`,
+              }}
+              howMathWorksLabel={t.howMathWorksBtn}
+              onShowMath={() => setShowStoryMathModal(true)}
+              breakdownStrip={
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs tabular-nums">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-sky-500" />
+                      <span className="text-slate-500 dark:text-zinc-400">{t.colNew}:</span>
+                      <span className="font-bold text-slate-900 dark:text-zinc-100">
+                        {formatINR(result.newTotalTax)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                      <span className="text-slate-500 dark:text-zinc-400">{t.colOld}:</span>
+                      <span className="font-bold text-slate-900 dark:text-zinc-100">
+                        {formatINR(result.oldTotalTax)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                      <span className="text-slate-500 dark:text-zinc-400">Net Take-Home:</span>
+                      <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                        {formatINR(result.monthlyTakeHome)}/mo
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Editorial Hairline 2-Regime Strip */}
+                  <div className="grid grid-cols-2 divide-x divide-slate-200 dark:divide-white/[0.06] border-y border-slate-200 dark:border-white/[0.08] py-2.5 tabular-nums">
+                    <div className="pr-3 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300 truncate">{t.newRegimeTitle}</span>
+                        {result.winner === "New Regime" && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-400/[0.12] text-sky-700 dark:text-sky-300">BEST</span>}
+                      </div>
+                      <div className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100 mt-0.5">{formatINR(result.newTotalTax)}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.newTaxable)}</div>
+                    </div>
+                    <div className="pl-3 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 truncate">{t.oldRegimeTitle}</span>
+                        {result.winner === "Old Regime" && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">BEST</span>}
+                      </div>
+                      <div className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100 mt-0.5">{formatINR(result.oldTotalTax)}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.oldTaxable)}</div>
+                    </div>
+                  </div>
+                </div>
+              }
+              splitBar={{
+                leftPct: takeHomePct,
+                rightPct: taxSharePct,
+                leftLabel: "Net Income",
+                leftValue: formatINRCompact(result.gross - result.optimalTax),
+                rightLabel: "Optimal Tax",
+                rightValue: formatINRCompact(result.optimalTax),
+                leftBarClass: "bg-emerald-500 dark:bg-emerald-400",
+                rightBarClass: "bg-amber-500 dark:bg-amber-400",
+                rightTextClass: "text-amber-600 dark:text-amber-400",
+              }}
+            />
+
+            <StoryChaptersTimeline chapters={storyChapters} />
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+
             <ScheduleViewerCard
               chartTitle={t.chartTitle}
               tableTitle={t.viewTable}
@@ -695,11 +940,16 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
                 </div>
               )}
             />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
           </div>
         </div>
       </div>
+
+      {showStoryMathModal && (
+        <CalculationProofModal
+          proof={unifiedStoryProof}
+          onClose={() => setShowStoryMathModal(false)}
+        />
+      )}
     </div>
   );
 };

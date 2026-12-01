@@ -23,17 +23,38 @@ import { TactileSliderInput } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
   TwoPlanSelectorDrawer,
-  TwoPlanScorecard,
+  TwoPlanComparisonCards,
   AdvisoryInsightsGrid,
-  HeroResultBanner,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
   useFloatingHeroPill,
+  AddonTogglePill,
+  StoryHeaderBar,
+  StoryHeroSection,
+  StoryChaptersTimeline,
+  CalculationProofModal,
 } from "./CalculatorShared";
 
 const TRANSLATIONS = {
   en: {
     ...COMMON_TRANSLATIONS.en,
+    storyBadge: "Your Loan & Interest Story",
+    step1Tag: "Chapter 1 • Loan Commitment",
+    step1Title: "Monthly EMI Outflow",
+    step1Desc: (loanAmt, rate, yrs, emi) =>
+      `A ${loanAmt} loan at ${rate}% p.a. over ${yrs} years (${yrs * 12} months) sets your EMI at ${emi}/mo.`,
+    step2Tag: "Chapter 2 • Bank Interest Cost",
+    step2Title: "Total Interest Paid Over Tenure",
+    step2Desc: (burdPct, totalInterest, totalPay) =>
+      `Interest adds +${burdPct}% (${totalInterest}) on top of principal, taking total repayment to ${totalPay}.`,
+    step3Tag: "Chapter 3 • Interest Recovery Strategy",
+    step3Title: "Parallel SIP & Debt-Free Crossover",
+    step3Desc: (showSip, parallelSip, sipGain, pctRec, crossYr) =>
+      showSip
+        ? `A parallel ${parallelSip}/mo SIP earns ${sipGain} profit (${pctRec}% interest recovered)${crossYr ? ` and overtakes your loan balance by Year ${crossYr}` : ""}.`
+        : "Enable Parallel 'Interest-Free Loan' SIP in the left panel to recover bank interest with compounding.",
+    compareWinnerBadge: "Lower Interest",
+    compareChartTitle: "Side-by-Side Remaining Loan Balance",
     loanAmountLabel: "Loan Principal Amount",
     loanAmountTip: "Total Home, Car, or Business loan principal borrowed.",
     interestRateLabel: "Bank Interest Rate (% p.a.)",
@@ -103,6 +124,23 @@ const TRANSLATIONS = {
   },
   hi: {
     ...COMMON_TRANSLATIONS.hi,
+    storyBadge: "आपकी लोन और ब्याज रिकवरी स्टोरी",
+    step1Tag: "अध्याय 1 • लोन प्रतिबद्धता",
+    step1Title: "मासिक EMI भुगतान",
+    step1Desc: (loanAmt, rate, yrs, emi) =>
+      `${rate}% ब्याज दर पर ${yrs} वर्षों (${yrs * 12} महीनों) के लिए ${loanAmt} लोन की EMI ${emi}/माह है।`,
+    step2Tag: "अध्याय 2 • बैंक ब्याज लागत",
+    step2Title: "कुल देय ब्याज",
+    step2Desc: (burdPct, totalInterest, totalPay) =>
+      `ब्याज मूलधन पर +${burdPct}% (${totalInterest}) जोड़ता है, जिससे कुल भुगतान ${totalPay} हो जाता है।`,
+    step3Tag: "अध्याय 3 • ब्याज रिकवरी रणनीति",
+    step3Title: "समानांतर SIP और कर्ज-मुक्त बिंदु",
+    step3Desc: (showSip, parallelSip, sipGain, pctRec, crossYr) =>
+      showSip
+        ? `${parallelSip}/माह की समानांतर SIP ${sipGain} मुनाफा बनाती है (${pctRec}% ब्याज की रिकवरी)${crossYr ? ` और वर्ष ${crossYr} में शेष लोन से आगे निकल जाती है` : ""}।`
+        : "बैंक ब्याज की भरपाई के लिए बाईं ओर समानांतर SIP विकल्प चालू करें।",
+    compareWinnerBadge: "कम ब्याज",
+    compareChartTitle: "दोनों प्लान के शेष लोन की तुलना",
     loanAmountLabel: "लोन मूल राशि (Principal)",
     loanAmountTip: "होम, कार या बिजनेस लोन की कुल मूल राशि।",
     interestRateLabel: "बैंक ब्याज दर (% p.a.)",
@@ -171,6 +209,23 @@ const TRANSLATIONS = {
   },
   gu: {
     ...COMMON_TRANSLATIONS.gu,
+    storyBadge: "તમારી લોન અને વ્યાજ રિકવરી સ્ટોરી",
+    step1Tag: "પ્રકરણ 1 • લોન પ્રતિબદ્ધતા",
+    step1Title: "માસિક EMI ચુકવણી",
+    step1Desc: (loanAmt, rate, yrs, emi) =>
+      `${rate}% વ્યાજ દરે ${yrs} વર્ષ (${yrs * 12} મહિના) માટે ${loanAmt} લોનની EMI ${emi}/માસ થાય છે.`,
+    step2Tag: "પ્રકરણ 2 • બેંક વ્યાજ ખર્ચ",
+    step2Title: "કુલ ભરવાપાત્ર વ્યાજ",
+    step2Desc: (burdPct, totalInterest, totalPay) =>
+      `વ્યાજ મૂળધન પર +${burdPct}% (${totalInterest}) ઉમેરે છે, જેથી કુલ ચુકવણી ${totalPay} થાય છે.`,
+    step3Tag: "પ્રકરણ 3 • વ્યાજ રિકવરી વ્યૂહરચના",
+    step3Title: "સમાંતર SIP અને દેવા-મુક્ત બિંદુ",
+    step3Desc: (showSip, parallelSip, sipGain, pctRec, crossYr) =>
+      showSip
+        ? `${parallelSip}/માસ ની સમાંતર SIP ${sipGain} નફો બનાવે છે (${pctRec}% વ્યાજ રિકવરી)${crossYr ? ` અને વર્ષ ${crossYr} માં બાકી લોનથી આગળ નીકળી જાય છે` : ""}.`
+        : "બેંક વ્યાજની ભરપાઈ માટે ડાબી બાજુ સમાંતર SIP વિકલ્પ ચાલુ કરો.",
+    compareWinnerBadge: "ઓછું વ્યાજ",
+    compareChartTitle: "બંને પ્લાનના બાકી લોનની સરખામણી",
     loanAmountLabel: "લોન મૂળ રકમ (Principal)",
     loanAmountTip: "હોમ, કાર અથવા બિઝનેસ લોનની કુલ મૂળ રકમ.",
     interestRateLabel: "બેંક વ્યાજ દર (% p.a.)",
@@ -367,6 +422,7 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const [activePlanSlot, setActivePlanSlot] = useState(1);
   const [plan1, setPlan1] = useState(DEFAULT_PLAN_1);
   const [plan2, setPlan2] = useState(DEFAULT_PLAN_2);
+  const [showStoryMathModal, setShowStoryMathModal] = useState(false);
 
   const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
 
@@ -437,7 +493,145 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     [t, result, interestRate, tenureYears, showSipOffset]
   );
 
+  const unifiedStoryProof = useMemo(() => {
+    const steps = [
+      {
+        label: "Loan Principal Borrowed",
+        detail: `${tenureYears} years (${tenureYears * 12} monthly installments) @ ${interestRate}% p.a.`,
+        value: formatINR(result.loanAmount),
+      },
+      {
+        label: "Monthly EMI (Reducing Balance)",
+        detail: `Each month, interest is charged only on remaining balance; rest reduces principal`,
+        value: `${formatINR(result.emi)}/mo`,
+      },
+      {
+        label: "Total Bank Interest Over Tenure",
+        detail: `(${formatINR(result.emi)} × ${tenureYears * 12} months) − ${formatINR(result.loanAmount)} principal`,
+        value: formatINR(result.totalInterest),
+      },
+      {
+        label: "Total Loan Repayment (Principal + Interest)",
+        detail: `${formatINR(result.loanAmount)} + ${formatINR(result.totalInterest)}`,
+        value: formatINR(result.totalPayable),
+      },
+      ...(showSipOffset
+        ? [
+            {
+              label: `Parallel 'Interest-Free' SIP (${sipPctOfEmi}% of EMI @ ${sipReturnPct}% p.a.)`,
+              detail: `Investing ${formatINR(result.parallelMonthlySip)}/mo builds ${formatINR(
+                result.sipFinalCorpus
+              )} (${formatINR(result.sipProfitGained)} profit)`,
+              value: `+${formatINR(result.sipProfitGained)} Profit`,
+            },
+            {
+              label: "Net Effective Interest After SIP Recovery",
+              detail: `${formatINR(result.totalInterest)} bank interest − ${formatINR(result.sipProfitGained)} SIP profit`,
+              value:
+                result.netInterestCost <= 0
+                  ? `+${formatINR(Math.abs(result.netInterestCost))} Net Gain`
+                  : formatINR(result.netInterestCost),
+            },
+          ]
+        : []),
+    ];
+
+    const auditTable = {
+      title: `Year-by-Year Amortization${showSipOffset ? " & SIP Offset" : ""} Ledger`,
+      headers: [
+        "Year",
+        "Principal Paid",
+        "Interest Paid",
+        "Ending Loan Bal.",
+        ...(showSipOffset ? ["Parallel SIP"] : []),
+      ],
+      rows: result.yearlySchedule.map((r) => [
+        `Yr ${r.year}`,
+        formatINRCompact(r.principalPaid),
+        formatINRCompact(r.interestPaid),
+        formatINRCompact(r.endingLoanBalance),
+        ...(showSipOffset ? [formatINRCompact(r.sipCorpus)] : []),
+      ]),
+    };
+
+    return {
+      title: `Simple Loan Arithmetic (${formatINRCompact(result.loanAmount)} @ ${interestRate}%)`,
+      resultValue: `${formatINR(result.emi)}/mo`,
+      exactValue: `Total Payable: ${formatINRCompact(result.totalPayable)} (Int: ${formatINRCompact(result.totalInterest)})`,
+      rule: "On a reducing balance loan, early EMIs pay mostly interest and later EMIs pay mostly principal. Running a parallel SIP turns bank interest into net wealth.",
+      steps,
+      auditTable,
+    };
+  }, [result, interestRate, tenureYears, showSipOffset, sipPctOfEmi, sipReturnPct]);
+
+  const intDiffTop = result2.totalInterest - result1.totalInterest;
+  const plan1SummaryTop = `${formatINRCompact(plan1.loanAmount)} @ ${plan1.interestRate}% • ${plan1.tenureYears}y`;
+  const plan2SummaryTop = `${formatINRCompact(plan2.loanAmount)} @ ${plan2.interestRate}% • ${plan2.tenureYears}y`;
+
   useEffect(() => {
+    const storyChapters = isCompareMode
+      ? [
+          {
+            tag: "Plan 1 • Baseline",
+            title: "Monthly EMI & Total Interest",
+            amount: `${formatINR(result1.emi)}/mo`,
+            body: `${plan1SummaryTop} • Total Interest ${formatINRCompact(result1.totalInterest)}`,
+          },
+          {
+            tag: "Plan 2 • Alternative",
+            title: "Monthly EMI & Total Interest",
+            amount: `${formatINR(result2.emi)}/mo`,
+            body: `${plan2SummaryTop} • Total Interest ${formatINRCompact(result2.totalInterest)}`,
+          },
+          {
+            tag: "Interest Savings",
+            title: intDiffTop <= 0 ? "Plan 2 Saves" : "Plan 1 Saves",
+            amount: formatINRCompact(Math.abs(intDiffTop)),
+            body:
+              intDiffTop === 0
+                ? "Identical total bank interest across both loans."
+                : `Saves ${formatINRCompact(Math.abs(intDiffTop))} in total bank interest over the tenure.`,
+          },
+        ]
+      : [
+          {
+            tag: t.step1Tag,
+            title: t.step1Title,
+            amount: `${formatINR(result.emi)}/mo`,
+            body: t.step1Desc(
+              formatINRCompact(result.loanAmount),
+              interestRate,
+              tenureYears,
+              formatINR(result.emi)
+            ),
+          },
+          {
+            tag: t.step2Tag,
+            title: t.step2Title,
+            amount: formatINRCompact(result.totalInterest),
+            amountClass: "text-amber-600 dark:text-amber-400",
+            body: t.step2Desc(
+              result.interestBurdenPct,
+              formatINRCompact(result.totalInterest),
+              formatINRCompact(result.totalPayable)
+            ),
+          },
+          {
+            tag: t.step3Tag,
+            title: t.step3Title,
+            amount: showSipOffset
+              ? `+${formatINRCompact(result.sipProfitGained)}`
+              : formatINRCompact(result.totalPayable),
+            body: t.step3Desc(
+              showSipOffset,
+              formatINR(result.parallelMonthlySip),
+              formatINRCompact(result.sipProfitGained),
+              result.interestRecoveredPct,
+              result.crossoverYear
+            ),
+          },
+        ];
+
     const sipTextBlock = showSipOffset
       ? t.waSipBlock(
           formatINR(result.parallelMonthlySip),
@@ -490,9 +684,11 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     };
 
     onSummaryChange({
-      title: t.pdfTitle,
+      title: isCompareMode ? "Loan Plan Comparison Illustration" : t.pdfTitle,
       subtitle: `${formatINRCompact(result.loanAmount)} @ ${interestRate}% • ${tenureYears} ${t.yearsUnit}`,
       takeaway: takeawaySentence,
+      storyChapters,
+      mathBreakdownSteps: unifiedStoryProof.steps,
       whatsappText: text,
       assumptions: [
         { label: t.waLoanAmt, value: formatINRCompact(result.loanAmount) },
@@ -511,27 +707,44 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
       ],
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
-      printChart: {
-        mode: "standard",
-        data: result.yearlySchedule.map((r) => ({
-          ...r,
-          endBalance: showSipOffset ? r.sipCorpus : r.endingLoanBalance,
-          totalInvested: r.endingLoanBalance,
-        })),
-        showFd: false,
-        crossoverYear: result.crossoverYear,
-        labels: {
-          chartTitle: t.chartTitle,
-          total: showSipOffset ? t.legendSipVal : t.legendLoanBal,
-          invested: t.legendLoanBal,
-        },
-      },
+      printChart: isCompareMode
+        ? {
+            mode: "compare",
+            data: twoPlanChartData.map((r) => ({
+              year: r.year,
+              plan1Corpus: r.plan1Bal,
+              plan2Corpus: r.plan2Bal,
+            })),
+            showFd: false,
+            crossoverYear: null,
+            labels: {
+              chartTitle: t.compareChartTitle,
+              plan1: t.plan1Label,
+              plan2: t.plan2Label,
+            },
+          }
+        : {
+            mode: "standard",
+            data: result.yearlySchedule.map((r) => ({
+              ...r,
+              endBalance: showSipOffset ? r.sipCorpus : r.endingLoanBalance,
+              totalInvested: r.endingLoanBalance,
+            })),
+            showFd: false,
+            crossoverYear: result.crossoverYear,
+            labels: {
+              chartTitle: t.chartTitle,
+              total: showSipOffset ? t.legendSipVal : t.legendLoanBal,
+              invested: t.legendLoanBal,
+            },
+          },
       milestones,
       disclaimer: t.waDisclaimer,
     });
   }, [
     clientName, interestRate, tenureYears, showSipOffset, sipReturnPct, result,
-    advisoryInsights, takeawaySentence, t, onSummaryChange,
+    result1, result2, isCompareMode, intDiffTop, plan1SummaryTop, plan2SummaryTop,
+    twoPlanChartData, advisoryInsights, takeawaySentence, unifiedStoryProof, t, onSummaryChange,
   ]);
 
   const chartLegends = isCompareMode
@@ -587,6 +800,11 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
 
   return (
     <div className="w-full font-sans">
+      <CalculationProofModal
+        proof={showStoryMathModal ? unifiedStoryProof : null}
+        onClose={() => setShowStoryMathModal(false)}
+      />
+
       <FloatingLiveSummaryPill
         show={showFloatingPill}
         onClick={scrollToHero}
@@ -606,65 +824,10 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         ]}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
-        <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-y-4 sm:gap-y-5 xl:gap-x-7 items-start">
-          {/* 1. HERO SUMMARY STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 xl:col-start-6 xl:row-start-1 space-y-3 min-w-0 scroll-mt-4">
-            <div className="xl:hidden">{renderCompareBtn()}</div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                {t.resultHeader}
-              </h3>
-              {showSipOffset && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-                  <CheckCircle2 size={12} />
-                  <span>{t.interestRecoveredBadge(result.interestRecoveredPct)}</span>
-                </span>
-              )}
-            </div>
-
-            {isCompareMode ? (
-              <TwoPlanScorecard
-                t={t}
-                plan1Summary={plan1Summary}
-                plan2Summary={plan2Summary}
-                customRows={compareRows}
-                verdictText={
-                  intDiff === 0
-                    ? t.compareVerdictEqual
-                    : intDiff < 0
-                    ? t.verdictBetter(t.plan2Label, formatINRCompact(Math.abs(intDiff)))
-                    : t.verdictBetter(t.plan1Label, formatINRCompact(intDiff))
-                }
-              />
-            ) : (
-              <HeroResultBanner
-                badgeIcon={CreditCard}
-                badgeText={`${t.heroTitle} (${tenureYears} ${t.yearsUnit})`}
-                futureValue={result.emi}
-                subtitleNote={takeawaySentence}
-                kpis={[
-                  { label: t.principalLabel, value: formatINRCompact(result.loanAmount), sub: `${principalPct}% of total` },
-                  { label: t.interestLabel, value: formatINRCompact(result.totalInterest), sub: `@ ${interestRate}% p.a.` },
-                  showSipOffset
-                    ? { label: t.sipProfitLabel, value: `+${formatINRCompact(result.sipProfitGained)}`, sub: `${formatINR(result.parallelMonthlySip)}/mo` }
-                    : { label: t.totalPayableLabel, value: formatINRCompact(result.totalPayable), sub: "Prin. + Int." },
-                ]}
-                splitBar={{
-                  leftPct: principalPct,
-                  rightPct: interestPct,
-                  leftLabel: t.principalLabel,
-                  leftValue: formatINRCompact(result.loanAmount),
-                  rightLabel: t.interestLabel,
-                  rightValue: formatINRCompact(result.totalInterest),
-                }}
-              />
-            )}
-          </div>
-
-          {/* 2. STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-24 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
+          {/* STICKY PARAMETER CONTROLS RAIL */}
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
             <div className="hidden xl:block">{renderCompareBtn()}</div>
 
             {isCompareMode && (
@@ -737,21 +900,9 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                   { label: "20Y", value: 20 },
                 ]}
               />
-            </div>
-
-            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
-              <label className="flex items-center gap-2 cursor-pointer select-none py-0.5">
-                <input
-                  type="checkbox"
-                  checked={showSipOffset}
-                  onChange={(e) => updateCurrentPlan({ showSipOffset: e.target.checked })}
-                  className="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-sky-600 cursor-pointer"
-                />
-                <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200">{t.sipOffsetToggle}</span>
-              </label>
 
               {showSipOffset && (
-                <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06] animate-in fade-in duration-150">
+                <>
                   <TactileSliderInput
                     compact
                     label={t.sipPctOfEmiLabel}
@@ -787,17 +938,173 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                       { label: "14%", value: 14 },
                     ]}
                   />
-                </div>
+                </>
               )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                {t.addonsLabel}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <AddonTogglePill
+                  active={showSipOffset}
+                  onClick={() => updateCurrentPlan({ showSipOffset: !showSipOffset })}
+                  label={t.sipOffsetToggle}
+                />
+              </div>
             </div>
           </aside>
 
-          {/* 3. CHART, SCHEDULE & INSIGHTS */}
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-start-2 space-y-5 min-w-0 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          {/* STORY HERO, TIMELINE, INSIGHTS, CHART & SCHEDULE */}
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4">
+            <div className="xl:hidden">{renderCompareBtn()}</div>
+
+            <StoryHeaderBar
+              badge={isCompareMode ? t.compareStoryTitle : t.storyBadge}
+              rightSlot={
+                showSipOffset && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                    <CheckCircle2 size={12} />
+                    <span>{t.interestRecoveredBadge(result.interestRecoveredPct)}</span>
+                  </span>
+                )
+              }
+            />
+
+            {isCompareMode ? (
+              <TwoPlanComparisonCards
+                headline={
+                  intDiff === 0
+                    ? t.compareVerdictEqual
+                    : intDiff < 0
+                    ? t.verdictBetter(t.plan2Label, formatINRCompact(Math.abs(intDiff)))
+                    : t.verdictBetter(t.plan1Label, formatINRCompact(intDiff))
+                }
+                subNote="Comparing total bank interest and parallel SIP wealth across both loan plans. Click any card below to edit."
+                activePlanSlot={activePlanSlot}
+                onSelectSlot={setActivePlanSlot}
+                howMathWorksLabel={t.howMathWorksBtn}
+                onShowMath={() => setShowStoryMathModal(true)}
+                plans={[
+                  {
+                    slot: 1,
+                    name: t.plan1Label,
+                    summary: plan1Summary,
+                    metricLabel: t.metricEmi,
+                    metricValue: `${formatINR(result1.emi)}/mo`,
+                    isWinner: intDiff > 0,
+                    winnerBadgeText: t.compareWinnerBadge,
+                    stats: [
+                      { label: t.interestLabel, value: formatINRCompact(result1.totalInterest), valueClass: "text-amber-600 dark:text-amber-400" },
+                      { label: t.totalPayableLabel, value: formatINRCompact(result1.totalPayable) },
+                      { label: t.metricSipCorpus, value: formatINRCompact(result1.sipFinalCorpus), valueClass: "text-emerald-600 dark:text-emerald-400" },
+                    ],
+                  },
+                  {
+                    slot: 2,
+                    name: t.plan2Label,
+                    summary: plan2Summary,
+                    metricLabel: t.metricEmi,
+                    metricValue: `${formatINR(result2.emi)}/mo`,
+                    isWinner: intDiff < 0,
+                    winnerBadgeText: t.compareWinnerBadge,
+                    stats: [
+                      { label: t.interestLabel, value: formatINRCompact(result2.totalInterest), valueClass: "text-amber-600 dark:text-amber-400" },
+                      { label: t.totalPayableLabel, value: formatINRCompact(result2.totalPayable) },
+                      { label: t.metricSipCorpus, value: formatINRCompact(result2.sipFinalCorpus), valueClass: "text-emerald-600 dark:text-emerald-400" },
+                    ],
+                  },
+                ]}
+              />
+            ) : (
+              <>
+                <StoryHeroSection
+                  headline={takeawaySentence}
+                  heroValue={`${formatINR(result.emi)}/mo`}
+                  badge={{
+                    icon: showSipOffset ? CheckCircle2 : CreditCard,
+                    text: showSipOffset
+                      ? `${result.interestRecoveredPct}% Interest Recovered`
+                      : `${tenureYears * 12} Monthly EMIs`,
+                    tone: showSipOffset ? "emerald" : "sky",
+                  }}
+                  howMathWorksLabel={t.howMathWorksBtn}
+                  onShowMath={() => setShowStoryMathModal(true)}
+                  breakdownStrip={
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-amber-50/70 dark:bg-amber-400/[0.07] border border-amber-200/70 dark:border-amber-400/20 text-xs tabular-nums">
+                      <span className="text-slate-600 dark:text-zinc-300">
+                        {t.principalLabel}: <strong>{formatINRCompact(result.loanAmount)}</strong>
+                      </span>
+                      <span className="text-amber-700 dark:text-amber-300 font-bold">
+                        + {t.interestLabel}: <strong>{formatINRCompact(result.totalInterest)}</strong>
+                      </span>
+                      <span className="text-slate-900 dark:text-white font-extrabold">
+                        = {t.totalPayableLabel}: {formatINRCompact(result.totalPayable)}
+                      </span>
+                    </div>
+                  }
+                  splitBar={{
+                    leftPct: principalPct,
+                    rightPct: interestPct,
+                    leftLabel: t.principalLabel,
+                    leftValue: formatINRCompact(result.loanAmount),
+                    rightLabel: t.interestLabel,
+                    rightValue: formatINRCompact(result.totalInterest),
+                    rightBarClass: "bg-amber-500",
+                    rightTextClass: "text-amber-700 dark:text-amber-400",
+                  }}
+                />
+
+                <StoryChaptersTimeline
+                  chapters={[
+                    {
+                      tag: t.step1Tag,
+                      title: t.step1Title,
+                      amount: `${formatINR(result.emi)}/mo`,
+                      body: t.step1Desc(
+                        formatINRCompact(result.loanAmount),
+                        interestRate,
+                        tenureYears,
+                        formatINR(result.emi)
+                      ),
+                    },
+                    {
+                      tag: t.step2Tag,
+                      title: t.step2Title,
+                      amount: formatINRCompact(result.totalInterest),
+                      amountClass: "text-amber-600 dark:text-amber-400",
+                      body: t.step2Desc(
+                        result.interestBurdenPct,
+                        formatINRCompact(result.totalInterest),
+                        formatINRCompact(result.totalPayable)
+                      ),
+                    },
+                    {
+                      tag: t.step3Tag,
+                      title: t.step3Title,
+                      amount: showSipOffset
+                        ? `+${formatINRCompact(result.sipProfitGained)}`
+                        : formatINRCompact(result.totalPayable),
+                      body: t.step3Desc(
+                        showSipOffset,
+                        formatINR(result.parallelMonthlySip),
+                        formatINRCompact(result.sipProfitGained),
+                        result.interestRecoveredPct,
+                        result.crossoverYear
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            )}
+
+            <AdvisoryInsightsGrid insights={advisoryInsights} />
+
             <ScheduleViewerCard
-              chartTitle={t.chartTitle}
+              chartTitle={isCompareMode ? t.compareChartTitle : t.chartTitle}
               tableTitle={t.viewTable}
-              subtitle={t.chartSub}
+              subtitle={isCompareMode ? t.compareChartSub : t.chartSub}
               viewChartLabel={t.viewChart}
               viewTableLabel={t.viewTable}
               legends={chartLegends}
@@ -878,8 +1185,6 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                 </div>
               )}
             />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
           </div>
         </div>
       </div>

@@ -1,11 +1,18 @@
 import React, { useState } from "react";
-import { Calculator, Megaphone, ShieldCheck, Compass } from "lucide-react";
+import {
+  Calculator,
+  Megaphone,
+  ShieldCheck,
+  FileCheck2,
+  Compass,
+} from "lucide-react";
 
 import Navbar from "../components/Shared/Navbar";
 import WorkspaceShell from "../../../shared/components/WorkspaceShell";
 import Calculators from "../components/Tools/Calculators";
 import MarketingHub from "../components/Tools/MarketingHub";
 import RiskProfiler from "../components/Tools/RiskProfiler";
+import KycChecklists from "../components/Tools/KycChecklists";
 
 const Tools = () => {
   const [activeTab, setActiveTab] = useState("calculators");
@@ -29,8 +36,15 @@ const Tools = () => {
       id: "marketing",
       name: "Marketing & Pitch",
       mobileName: "Marketing",
-      subtitle: "WhatsApp Client Creatives",
+      subtitle: "WhatsApp Pitches & Playbook",
       icon: Megaphone,
+    },
+    {
+      id: "kyc-checklists",
+      name: "KYC & Checklists",
+      mobileName: "KYC Docs",
+      subtitle: "EN/HI/GU Onboarding Lists",
+      icon: FileCheck2,
     },
   ];
 
@@ -41,14 +55,15 @@ const Tools = () => {
       badgeIcon={Compass}
       title="Advisory"
       accent="Tools"
-      description="Run client wealth calculators, build WhatsApp marketing pitches, and assess investor risk profiles."
+      description="Run client wealth calculators, assess investor risk profiles, build pitches, and share multilingual KYC document checklists."
       tabs={tabs}
       activeTab={activeTab}
       onTabChange={setActiveTab}
     >
       {activeTab === "calculators" && <Calculators />}
-      {activeTab === "marketing" && <MarketingHub />}
       {activeTab === "risk-profiler" && <RiskProfiler />}
+      {activeTab === "marketing" && <MarketingHub />}
+      {activeTab === "kyc-checklists" && <KycChecklists />}
     </WorkspaceShell>
   );
 };

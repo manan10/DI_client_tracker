@@ -9,6 +9,14 @@ import {
   ArrowDown,
   ArrowUp,
   Lightbulb,
+  Sigma,
+  X,
+  Check,
+  BookOpen,
+  Sparkles,
+  Calculator,
+  Trophy,
+  Plus,
 } from "lucide-react";
 import { formatINR, formatINRCompact } from "./mathUtils";
 import { CustomDropdown } from "./CalculatorControls";
@@ -69,6 +77,12 @@ export const COMMON_TRANSLATIONS = {
     fdExtraEdgePre: (edge) => `+${edge} pre-tax advantage over FD`,
     realValueTitle: "Purchasing Power",
     realValueSub: (inf, fdReal) => `MF real value at ${inf}% inflation (FD post-tax real: ${fdReal})`,
+    howMathWorksBtn: "How the math works",
+    addonsLabel: "Explore Scenarios & Comparisons",
+    compareStoryTitle: "Head-to-Head Plan Story",
+    compareWinnerBadge: "Higher Outcome",
+    compareTieHeadline: "Both plans currently have identical inputs and projected outcomes.",
+    compareChartSub: "Watch how the gap between Plan 1 and Plan 2 evolves over time",
   },
   hi: {
     yearsUnit: "साल",
@@ -118,6 +132,12 @@ export const COMMON_TRANSLATIONS = {
     fdExtraEdgePre: (edge) => `FD के मुकाबले +${edge} प्रि-टैक्स बढ़त`,
     realValueTitle: "क्रय शक्ति",
     realValueSub: (inf, fdReal) => `${inf}% महंगाई पर MF मूल्य (FD पोस्ट-टैक्स: ${fdReal})`,
+    howMathWorksBtn: "पूरी गणना समझें",
+    addonsLabel: "अन्य परिदृश्य और तुलना देखें",
+    compareStoryTitle: "दोनों प्लान की सीधी तुलना",
+    compareWinnerBadge: "बेहतर परिणाम",
+    compareTieHeadline: "दोनों प्लान के मापदंड और अंतिम परिणाम समान हैं।",
+    compareChartSub: "देखें कि समय के साथ प्लान 1 और प्लान 2 के बीच अंतर कैसे बढ़ता है",
   },
   gu: {
     yearsUnit: "વર્ષ",
@@ -167,7 +187,216 @@ export const COMMON_TRANSLATIONS = {
     fdExtraEdgePre: (edge) => `FD કરતાં +${edge} પ્રિ-ટેક્સ ફાયદો`,
     realValueTitle: "ખરીદશક્તિ",
     realValueSub: (inf, fdReal) => `${inf}% મોંઘવારી પર MF મૂલ્ય (FD પોસ્ટ-ટેક્સ: ${fdReal})`,
+    howMathWorksBtn: "સંપૂર્ણ ગણતરી સમજો",
+    addonsLabel: "અન્ય પરિદ્રશ્યો અને સરખામણી જુઓ",
+    compareStoryTitle: "બંને પ્લાનની સીધી સરખામણી",
+    compareWinnerBadge: "શ્રેષ્ઠ પરિણામ",
+    compareTieHeadline: "બંને પ્લાનના માપદંડો અને અંતિમ પરિણામો સમાન છે.",
+    compareChartSub: "જુઓ કે સમય સાથે પ્લાન 1 અને પ્લાન 2 વચ્ચેનો તફાવત કેવી રીતે વધે છે",
   },
+};
+
+/* ============================================================================
+   REUSABLE CALCULATION PROOF & AUDIT MODAL SYSTEM
+   ============================================================================ */
+
+export const ProofTriggerButton = ({ onClick, label = "Show calculation proof", size = "sm" }) => (
+  <button
+    type="button"
+    onClick={(e) => {
+      e.stopPropagation();
+      onClick?.();
+    }}
+    title={label}
+    aria-label={label}
+    className={`inline-flex items-center justify-center rounded-md border border-sky-200/80 dark:border-sky-400/25 bg-sky-50/80 dark:bg-sky-400/[0.08] text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-400/[0.16] hover:border-sky-400 transition-all cursor-pointer shrink-0 active:scale-95 ${
+      size === "xs" ? "w-5 h-5" : "px-1.5 py-0.5 gap-1 text-[10px] font-bold"
+    }`}
+  >
+    <Sigma size={size === "xs" ? 11 : 12} />
+    {size !== "xs" && <span>Proof</span>}
+  </button>
+);
+
+export const CalculationProofModal = ({ proof, onClose }) => {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!proof) return;
+    const handleKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [proof, onClose]);
+
+  if (!proof) return null;
+
+  const handleCopyProof = () => {
+    const lines = [
+      `${proof.title}: ${proof.resultValue}`,
+      proof.rule ? `Summary: ${proof.rule}` : "",
+      proof.formula ? `Equation: ${proof.formula}` : "",
+      "",
+      ...(proof.steps || []).map((s, idx) => `${idx + 1}. ${s.label}: ${s.detail} => ${s.value}`),
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(lines);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
+  };
+
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150 font-sans"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full sm:max-w-xl max-h-[88vh] flex flex-col bg-white dark:bg-[#141418] border border-slate-200 dark:border-white/[0.12] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden"
+      >
+        {/* Header */}
+        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-white/[0.08] flex items-start justify-between gap-3 bg-slate-50/70 dark:bg-[#1A1A1F]">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+              <BookOpen size={12} />
+              <span>How the Math Works</span>
+            </div>
+            <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-zinc-100 mt-0.5 leading-snug">
+              {proof.title}
+            </h4>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyProof}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-[#111114] text-[11px] font-bold text-slate-700 dark:text-zinc-200 hover:border-sky-500 cursor-pointer"
+            >
+              {copied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+              <span>{copied ? "Copied" : "Copy"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
+          <div className="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-400/[0.07] border border-sky-200/80 dark:border-sky-400/25 flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 block">
+                Final Outcome
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tabular-nums">
+                {proof.resultValue}
+              </span>
+            </div>
+            {proof.exactValue && (
+              <span className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300 tabular-nums">
+                Exact: {proof.exactValue}
+              </span>
+            )}
+          </div>
+
+          {proof.rule && (
+            <div className="flex items-start gap-2 text-slate-700 dark:text-zinc-300 leading-relaxed">
+              <BookOpen size={14} className="text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+              <p>{proof.rule}</p>
+            </div>
+          )}
+
+          {proof.formula && (
+            <div className="p-3 rounded-lg bg-slate-900 dark:bg-[#0B0B0E] border border-slate-800 dark:border-white/[0.08] text-sky-300 font-mono text-[11px] sm:text-xs overflow-x-auto">
+              <span className="text-[9px] uppercase tracking-widest text-slate-400 block mb-1 font-sans font-bold">
+                How It Adds Up
+              </span>
+              {proof.formula}
+            </div>
+          )}
+
+          {proof.steps?.length > 0 && (
+            <div className="space-y-2">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Step-by-Step Story
+              </div>
+              <div className="divide-y divide-slate-200 dark:divide-white/[0.08] border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
+                {proof.steps.map((step, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 bg-white dark:bg-[#18181D] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-bold text-slate-900 dark:text-zinc-100 block">
+                        {idx + 1}. {step.label}
+                      </span>
+                      {step.detail && (
+                        <span className="text-[11px] text-slate-500 dark:text-zinc-400 block mt-0.5 break-words">
+                          {step.detail}
+                        </span>
+                      )}
+                    </div>
+                    <span className="font-extrabold text-sky-700 dark:text-sky-300 tabular-nums shrink-0 sm:text-right">
+                      {step.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {proof.auditTable && (
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                {proof.auditTable.title || "Milestone Checkpoints"}
+              </div>
+              <div className="overflow-x-auto border border-slate-200 dark:border-white/[0.08] rounded-xl">
+                <table className="w-full text-left border-collapse text-[11px] tabular-nums">
+                  <thead className="bg-slate-100 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-zinc-300 font-bold">
+                    <tr>
+                      {proof.auditTable.headers.map((h, i) => (
+                        <th key={i} className={`py-2 px-2.5 ${i === proof.auditTable.headers.length - 1 ? "text-right" : ""}`}>
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
+                    {proof.auditTable.rows.map((r, rIdx) => (
+                      <tr key={rIdx} className="bg-white dark:bg-[#18181D]">
+                        {r.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className={`py-2 px-2.5 ${
+                              cIdx === r.length - 1
+                                ? "text-right font-extrabold text-slate-900 dark:text-zinc-100"
+                                : "text-slate-600 dark:text-zinc-300"
+                            }`}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export const CalculatorSectionDivider = ({ label }) => (
@@ -570,9 +799,12 @@ export const AdvisoryInsightsGrid = ({ insights = [] }) => (
       const Icon = item.icon || Lightbulb;
       return (
         <div key={idx} className="py-2.5 md:py-0 md:px-4 first:md:pl-0 last:md:pr-0 space-y-1">
-          <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-            <Icon size={13} />
-            <span>{item.title}</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+              <Icon size={13} />
+              <span>{item.title}</span>
+            </div>
+            {item.onProof && <ProofTriggerButton size="xs" onClick={item.onProof} label={`Proof: ${item.title}`} />}
           </div>
           <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">{item.body}</p>
         </div>
@@ -582,7 +814,7 @@ export const AdvisoryInsightsGrid = ({ insights = [] }) => (
 );
 
 /**
- * Fixed Pre-Tax vs Post-Tax Advantage Math Ledger
+ * Fixed Pre-Tax vs Post-Tax Advantage Math Ledger (with optional Proof triggers)
  */
 export const FdBenchmarkCards = ({
   fdRate,
@@ -591,42 +823,57 @@ export const FdBenchmarkCards = ({
   result,
   productLabel = "Mutual Fund SIP",
   shortLabel = "SIP",
+  proofs = {},
 }) => {
   const preDiff = result.sipOverFdPreEdge;
   const postDiff = result.sipOverFdEdge;
+
+  const benchmarkRows = [
+    {
+      key: "preTax",
+      label: "Pre-Tax Maturity",
+      fd: formatINRCompact(result.fdPreTaxValue),
+      mf: formatINRCompact(result.futureValue),
+      edge: preDiff >= 0 ? `+${formatINRCompact(preDiff)}` : `-${formatINRCompact(Math.abs(preDiff))}`,
+      onProof: proofs.preTax,
+    },
+    {
+      key: "postTax",
+      label: `Post-Tax In-Hand (${taxSlab}% slab vs. 12.5% LTCG)`,
+      mobileLabel: `Post-Tax (${taxSlab}% vs. 12.5% LTCG)`,
+      fd: formatINRCompact(result.fdFutureValue),
+      mf: formatINRCompact(result.postTaxValue),
+      edge: postDiff >= 0 ? `+${formatINRCompact(postDiff)}` : `-${formatINRCompact(Math.abs(postDiff))}`,
+      highlight: true,
+      onProof: proofs.postTax,
+    },
+    {
+      key: "purchasingPower",
+      label: `Today's Purchasing Power (@ ${inflationRate}% inf.)`,
+      mobileLabel: `Purchasing Power (@ ${inflationRate}% inf.)`,
+      fd: formatINRCompact(result.fdRealPostTaxValue),
+      mf: formatINRCompact(result.inflationAdjustedValue),
+      edge: null,
+      desktopNote: "Inflation-adjusted",
+      onProof: proofs.purchasingPower,
+    },
+  ];
 
   return (
     <>
       {/* Mobile (< sm): Zero-scroll stacked benchmark rows */}
       <div className="sm:hidden border-y border-slate-200 dark:border-white/[0.08] divide-y divide-slate-200/80 dark:divide-white/[0.06] tabular-nums">
-        {[
-          {
-            label: "Pre-Tax Maturity",
-            fd: formatINRCompact(result.fdPreTaxValue),
-            mf: formatINRCompact(result.futureValue),
-            edge: preDiff >= 0 ? `+${formatINRCompact(preDiff)}` : `-${formatINRCompact(Math.abs(preDiff))}`,
-          },
-          {
-            label: `Post-Tax (${taxSlab}% vs. 12.5% LTCG)`,
-            fd: formatINRCompact(result.fdFutureValue),
-            mf: formatINRCompact(result.postTaxValue),
-            edge: postDiff >= 0 ? `+${formatINRCompact(postDiff)}` : `-${formatINRCompact(Math.abs(postDiff))}`,
-            highlight: true,
-          },
-          {
-            label: `Purchasing Power (@ ${inflationRate}% inf.)`,
-            fd: formatINRCompact(result.fdRealPostTaxValue),
-            mf: formatINRCompact(result.inflationAdjustedValue),
-            edge: null,
-          },
-        ].map((row) => (
-          <div key={row.label} className={`py-2.5 space-y-1.5 ${row.highlight ? "bg-sky-50/40 dark:bg-sky-400/[0.06] -mx-1 px-1 rounded" : ""}`}>
+        {benchmarkRows.map((row) => (
+          <div key={row.key} className={`py-2.5 space-y-1.5 ${row.highlight ? "bg-sky-50/40 dark:bg-sky-400/[0.06] -mx-1 px-1 rounded" : ""}`}>
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className={row.highlight ? "font-extrabold text-slate-900 dark:text-zinc-100" : "font-semibold text-slate-600 dark:text-zinc-300"}>
-                {row.label}
-              </span>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={row.highlight ? "font-extrabold text-slate-900 dark:text-zinc-100" : "font-semibold text-slate-600 dark:text-zinc-300"}>
+                  {row.mobileLabel || row.label}
+                </span>
+                {row.onProof && <ProofTriggerButton size="xs" onClick={row.onProof} label={`Proof: ${row.label}`} />}
+              </div>
               {row.edge && (
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                   {shortLabel} {row.edge}
                 </span>
               )}
@@ -661,34 +908,31 @@ export const FdBenchmarkCards = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
-            <tr>
-              <td className="py-2 px-3 font-medium text-slate-600 dark:text-zinc-300">Pre-Tax Maturity</td>
-              <td className="py-2 px-3 font-bold dark:text-zinc-200">{formatINRCompact(result.fdPreTaxValue)}</td>
-              <td className="py-2 px-3 font-bold text-slate-900 dark:text-zinc-100">{formatINRCompact(result.futureValue)}</td>
-              <td className="py-2 px-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">
-                {preDiff >= 0 ? `+${formatINRCompact(preDiff)}` : `-${formatINRCompact(Math.abs(preDiff))}`}
-              </td>
-            </tr>
-            <tr className="bg-sky-50/40 dark:bg-sky-400/[0.06]">
-              <td className="py-2.5 px-3 font-bold text-slate-800 dark:text-zinc-100">
-                Post-Tax In-Hand ({taxSlab}% slab vs. 12.5% LTCG)
-              </td>
-              <td className="py-2.5 px-3 font-bold text-amber-700 dark:text-amber-300">
-                {formatINRCompact(result.fdFutureValue)}
-              </td>
-              <td className="py-2.5 px-3 font-extrabold text-sky-700 dark:text-sky-300">
-                {formatINRCompact(result.postTaxValue)}
-              </td>
-              <td className="py-2.5 px-3 text-right font-extrabold text-emerald-700 dark:text-emerald-300">
-                {postDiff >= 0 ? `+${formatINRCompact(postDiff)}` : `-${formatINRCompact(Math.abs(postDiff))}`}
-              </td>
-            </tr>
-            <tr>
-              <td className="py-2 px-3 text-slate-500 dark:text-zinc-400">Today's Purchasing Power (@ {inflationRate}% inf.)</td>
-              <td className="py-2 px-3 font-semibold text-slate-600 dark:text-zinc-300">{formatINRCompact(result.fdRealPostTaxValue)}</td>
-              <td className="py-2 px-3 font-bold text-slate-900 dark:text-zinc-100">{formatINRCompact(result.inflationAdjustedValue)}</td>
-              <td className="py-2 px-3 text-right text-[11px] text-slate-400 dark:text-zinc-500">Inflation-adjusted</td>
-            </tr>
+            {benchmarkRows.map((row) => (
+              <tr key={row.key} className={row.highlight ? "bg-sky-50/40 dark:bg-sky-400/[0.06]" : ""}>
+                <td className={`py-2 px-3 ${row.highlight ? "py-2.5 font-bold text-slate-800 dark:text-zinc-100" : "font-medium text-slate-600 dark:text-zinc-300"}`}>
+                  <div className="inline-flex items-center gap-1.5">
+                    <span>{row.label}</span>
+                    {row.onProof && <ProofTriggerButton size="xs" onClick={row.onProof} label={`Proof: ${row.label}`} />}
+                  </div>
+                </td>
+                <td className={`py-2 px-3 ${row.highlight ? "py-2.5 font-bold text-amber-700 dark:text-amber-300" : "font-bold dark:text-zinc-200"}`}>
+                  {row.fd}
+                </td>
+                <td className={`py-2 px-3 ${row.highlight ? "py-2.5 font-extrabold text-sky-700 dark:text-sky-300" : "font-bold text-slate-900 dark:text-zinc-100"}`}>
+                  {row.mf}
+                </td>
+                <td className="py-2 px-3 text-right">
+                  {row.edge ? (
+                    <span className={row.highlight ? "font-extrabold text-emerald-700 dark:text-emerald-300" : "font-semibold text-emerald-600 dark:text-emerald-400"}>
+                      {row.edge}
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-slate-400 dark:text-zinc-500">{row.desktopNote}</span>
+                  )}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -770,21 +1014,25 @@ export const ComparisonBar = ({
 );
 
 /**
- * Editorial Light-Surface Hero Summary (Refined Typography + Zero Heavy Box Clutter)
+ * Editorial Light-Surface Hero Summary (with optional Proof trigger on Hero & KPIs)
  */
 export const HeroResultBanner = ({
   badgeIcon: BadgeIcon = TrendingUp,
   badgeText,
   futureValue,
+  onHeroProof,
   kpis = [],
   splitBar,
   subtitleNote,
 }) => (
   <div className="rounded-xl bg-gradient-to-br from-sky-50/70 via-slate-50/80 to-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:via-[#151519] dark:to-[#121215] border border-sky-200/70 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-3.5 sm:p-5 space-y-3 sm:space-y-4">
     <div className="space-y-1">
-      <div className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-400 text-[10px] font-extrabold uppercase tracking-wider">
-        <BadgeIcon size={12} />
-        <span>{badgeText}</span>
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-400 text-[10px] font-extrabold uppercase tracking-wider">
+          <BadgeIcon size={12} />
+          <span>{badgeText}</span>
+        </div>
+        {onHeroProof && <ProofTriggerButton onClick={onHeroProof} label="Show calculation proof" />}
       </div>
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
         <span className="text-[28px] sm:text-4xl font-black tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums leading-none">
@@ -805,9 +1053,12 @@ export const HeroResultBanner = ({
       <div className="grid grid-cols-3 divide-x divide-slate-200/90 dark:divide-white/[0.06] pt-2.5 sm:pt-3 border-t border-slate-200/90 dark:border-white/[0.08]">
         {kpis.map((kpi, idx) => (
           <div key={idx} className="px-2 sm:px-3 first:pl-0 last:pr-0 min-w-0">
-            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block truncate">
-              {kpi.label}
-            </span>
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block truncate">
+                {kpi.label}
+              </span>
+              {kpi.onProof && <ProofTriggerButton size="xs" onClick={kpi.onProof} label={`Proof: ${kpi.label}`} />}
+            </div>
             <span className="text-sm sm:text-base font-extrabold tabular-nums mt-0.5 block truncate text-slate-900 dark:text-zinc-100">
               {kpi.value}
             </span>
@@ -894,3 +1145,284 @@ export const ScheduleViewerCard = ({
     </div>
   );
 };
+
+/* ============================================================================
+   CLIENT-FIRST STORYTELLING, TIMELINE, COMPARISON & ADD-ON PRIMITIVES
+   ============================================================================ */
+
+export const AddonTogglePill = ({ active, onClick, label }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+      active
+        ? "bg-sky-600 text-white border-sky-600"
+        : "bg-slate-50 dark:bg-white/[0.04] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/[0.1] hover:border-sky-400"
+    }`}
+  >
+    {active ? <Check size={11} /> : <Plus size={11} />}
+    <span>{label}</span>
+  </button>
+);
+
+export const StoryHeaderBar = ({ badge, rightSlot }) => (
+  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
+    <div className="flex items-center gap-2">
+      <Sparkles size={13} className="text-sky-600 dark:text-sky-400" />
+      <span className="text-[11px] font-extrabold uppercase tracking-widest text-sky-700 dark:text-sky-400">
+        {badge}
+      </span>
+    </div>
+    {rightSlot}
+  </div>
+);
+
+const BADGE_TONES = {
+  emerald:
+    "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+  sky: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
+  amber: "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25",
+  rose: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25",
+};
+
+export const StoryHeroSection = ({
+  headline,
+  heroValue,
+  badge,
+  howMathWorksLabel = "How the math works",
+  onShowMath,
+  breakdownStrip,
+  splitBar,
+}) => {
+  const BadgeIcon = badge?.icon;
+  const badgeToneClass = BADGE_TONES[badge?.tone || "emerald"] || BADGE_TONES.emerald;
+
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1.5 min-w-0">
+          {headline && (
+            <p className="text-sm sm:text-base font-semibold text-slate-600 dark:text-zinc-300 leading-snug">
+              {headline}
+            </p>
+          )}
+          <div className="flex flex-wrap items-baseline gap-2.5 pt-0.5 tabular-nums">
+            <span className="text-3xl sm:text-5xl font-black tracking-tight text-slate-950 dark:text-white leading-none">
+              {heroValue}
+            </span>
+            {badge?.text && (
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-extrabold border ${badgeToneClass}`}
+              >
+                {BadgeIcon && <BadgeIcon size={12} />}
+                <span>{badge.text}</span>
+              </span>
+            )}
+          </div>
+        </div>
+
+        {onShowMath && (
+          <button
+            type="button"
+            onClick={onShowMath}
+            className="self-start sm:self-end inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] hover:bg-sky-100 dark:hover:bg-sky-400/[0.15] border border-sky-200/80 dark:border-sky-400/25 transition-colors cursor-pointer shrink-0"
+          >
+            <Calculator size={14} />
+            <span>{howMathWorksLabel}</span>
+          </button>
+        )}
+      </div>
+
+      {breakdownStrip}
+
+      {splitBar && (
+        <div className="space-y-1.5 pt-1">
+          <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-white/[0.06] overflow-hidden flex p-0.5 border border-slate-200/80 dark:border-white/[0.08]">
+            <div
+              style={{ width: `${splitBar.leftPct}%` }}
+              className={`h-full ${
+                splitBar.leftBarClass || "bg-slate-500 dark:bg-zinc-400"
+              } rounded-l-full transition-all duration-300`}
+            />
+            <div
+              style={{ width: `${splitBar.rightPct}%` }}
+              className={`h-full ${
+                splitBar.rightBarClass || "bg-gradient-to-r from-sky-500 to-emerald-500"
+              } rounded-r-full transition-all duration-300`}
+            />
+          </div>
+          <div className="flex items-center justify-between text-xs font-bold tabular-nums gap-2">
+            <span className="text-slate-600 dark:text-zinc-300">
+              {splitBar.leftLabel}:{" "}
+              <strong className="text-slate-900 dark:text-white">{splitBar.leftValue}</strong>{" "}
+              ({splitBar.leftPct}%)
+            </span>
+            <span className={splitBar.rightTextClass || "text-emerald-700 dark:text-emerald-400"}>
+              {splitBar.rightLabel}: <strong>{splitBar.rightValue}</strong> ({splitBar.rightPct}%)
+            </span>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+const CHAPTER_THEMES = [
+  {
+    dot: "bg-slate-700 dark:bg-zinc-300",
+    tag: "text-slate-400 dark:text-zinc-400",
+    amount: "text-slate-900 dark:text-white",
+  },
+  {
+    dot: "bg-emerald-500",
+    tag: "text-emerald-600 dark:text-emerald-400",
+    amount: "text-emerald-600 dark:text-emerald-400",
+  },
+  {
+    dot: "bg-sky-500",
+    tag: "text-sky-600 dark:text-sky-400",
+    amount: "text-sky-700 dark:text-sky-300",
+  },
+];
+
+export const StoryChaptersTimeline = ({ chapters = [] }) => (
+  <section className="relative pl-5 sm:pl-6 border-l-2 border-slate-200 dark:border-white/[0.12] space-y-4 py-1">
+    {chapters.map((ch, idx) => {
+      const theme = CHAPTER_THEMES[idx % CHAPTER_THEMES.length];
+      return (
+        <div key={idx} className="relative">
+          <span
+            className={`absolute -left-[27px] sm:-left-[31px] top-1 w-3.5 h-3.5 rounded-full ${
+              ch.dotClass || theme.dot
+            } ring-4 ring-white dark:ring-[#121215]`}
+          />
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span
+                className={`text-[10px] font-extrabold uppercase tracking-wider block ${
+                  ch.tagClass || theme.tag
+                }`}
+              >
+                {ch.tag}
+              </span>
+              <h4 className="text-sm font-extrabold text-slate-900 dark:text-zinc-100">
+                {ch.title}
+              </h4>
+            </div>
+            {ch.amount && (
+              <span
+                className={`text-base sm:text-lg font-black tabular-nums ${
+                  ch.amountClass || theme.amount
+                }`}
+              >
+                {ch.amount}
+              </span>
+            )}
+          </div>
+          {ch.body && (
+            <p className="text-xs text-slate-600 dark:text-zinc-300 mt-0.5 leading-relaxed">
+              {ch.body}
+            </p>
+          )}
+        </div>
+      );
+    })}
+  </section>
+);
+
+export const TwoPlanComparisonCards = ({
+  headline,
+  subNote,
+  plans = [],
+  activePlanSlot,
+  onSelectSlot,
+  howMathWorksLabel,
+  onShowMath,
+}) => (
+  <section className="space-y-4">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="space-y-1 min-w-0">
+        <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 leading-snug">
+          {headline}
+        </p>
+        {subNote && <p className="text-xs text-slate-500 dark:text-zinc-400">{subNote}</p>}
+      </div>
+      {onShowMath && (
+        <button
+          type="button"
+          onClick={onShowMath}
+          className="self-start sm:self-end inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] hover:bg-sky-100 dark:hover:bg-sky-400/[0.15] border border-sky-200/80 dark:border-sky-400/25 transition-colors cursor-pointer shrink-0"
+        >
+          <Calculator size={13} />
+          <span>{howMathWorksLabel || "How the math works"}</span>
+        </button>
+      )}
+    </div>
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 tabular-nums">
+      {plans.map((p) => (
+        <div
+          key={p.slot}
+          onClick={() => onSelectSlot(p.slot)}
+          className={`rounded-xl bg-slate-50/70 dark:bg-white/[0.03] border p-4 space-y-3 cursor-pointer transition-all ${
+            activePlanSlot === p.slot
+              ? p.slot === 1
+                ? "border-indigo-500 ring-2 ring-indigo-500/15"
+                : "border-sky-500 ring-2 ring-sky-500/15"
+              : "border-slate-200 dark:border-white/[0.1]"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`text-xs font-extrabold uppercase tracking-wider ${
+                p.slot === 1
+                  ? "text-indigo-700 dark:text-indigo-300"
+                  : "text-sky-700 dark:text-sky-300"
+              }`}
+            >
+              {p.name}
+            </span>
+            {p.isWinner && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                <Trophy size={10} />
+                {p.winnerBadgeText || "Higher Wealth"}
+              </span>
+            )}
+          </div>
+
+          <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">{p.summary}</p>
+
+          <div className="pt-1 border-t border-slate-200/80 dark:border-white/[0.08]">
+            <div className="text-[10px] font-bold uppercase text-slate-400">{p.metricLabel}</div>
+            <div className="text-2xl font-black text-slate-950 dark:text-white mt-0.5">
+              {p.metricValue}
+              {p.metricBadge && (
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 ml-2">
+                  {p.metricBadge}
+                </span>
+              )}
+            </div>
+            {p.subNote && (
+              <div className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">
+                {p.subNote}
+              </div>
+            )}
+          </div>
+
+          {p.stats?.length > 0 && (
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/80 dark:border-white/[0.08] text-[11px]">
+              {p.stats.map((st, sIdx) => (
+                <div key={sIdx} className="min-w-0">
+                  <span className="text-slate-400 block text-[10px] truncate">{st.label}</span>
+                  <strong className={st.valueClass || "text-slate-800 dark:text-zinc-200"}>
+                    {st.value}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+);
