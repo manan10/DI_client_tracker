@@ -13,6 +13,19 @@ const Auth = () => {
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [isBiometricSupported, setIsBiometricSupported] = useState(false);
 
+  // Load DM Serif Display & Inter fonts
+  useEffect(() => {
+    const id = "dalal-auth-dm-serif-fonts";
+    if (!document.getElementById(id)) {
+      const link = document.createElement("link");
+      link.id = id;
+      link.rel = "stylesheet";
+      link.href =
+        "https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap";
+      document.head.appendChild(link);
+    }
+  }, []);
+
   // Theme Management aligned with AppPicker & LocalStorage
   const [isDark, setIsDark] = useState(() => {
     return (
@@ -102,159 +115,150 @@ const Auth = () => {
     }
   };
 
+  const titleFont = "'DM Serif Display', Georgia, serif";
+
   return (
-    <div className="h-[100dvh] w-screen bg-[#FDFBF7] dark:bg-[#080C16] text-slate-900 dark:text-slate-100 flex flex-col font-serif overflow-hidden relative selection:bg-indigo-600 selection:text-white transition-colors duration-300">
+    <div
+      className={`h-[100dvh] w-screen flex flex-col overflow-hidden relative selection:bg-emerald-800 selection:text-white transition-colors duration-300 ${
+        isDark
+          ? "bg-[#191C22] text-slate-100"
+          : "bg-[#F5F2EB] text-slate-900"
+      }`}
+    >
       {/* ========================================================================= */}
-      {/* 1. ARTISTIC INVESTMENT & FINANCIAL GEOMETRIC VECTOR BACKDROP             */}
+      {/* 1. THEME SWITCHER                                                         */}
       {/* ========================================================================= */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 select-none">
-        <svg
-          className="w-full h-full opacity-[0.24] dark:opacity-[0.16] stroke-slate-500 dark:stroke-indigo-300"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <pattern
-              id="fin-coord-grid"
-              width="100"
-              height="100"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 100 0 L 0 0 0 100"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="0.5"
-                strokeDasharray="4 6"
-              />
-              <circle cx="0" cy="0" r="1.5" fill="currentColor" />
-            </pattern>
-          </defs>
-
-          {/* Coordinate financial graph mesh */}
-          <rect width="100%" height="100%" fill="url(#fin-coord-grid)" />
-
-          {/* Upward Compounding Yield Curve */}
-          <path
-            d="M 0 520 C 300 510, 500 460, 750 330 C 950 220, 1150 160, 1500 40"
-            fill="none"
-            strokeWidth="1.4"
-            className="stroke-indigo-600/70 dark:stroke-indigo-400/60"
-          />
-          <path
-            d="M 0 560 C 350 550, 600 490, 850 380 C 1050 290, 1300 240, 1600 120"
-            fill="none"
-            strokeWidth="0.8"
-            strokeDasharray="6 8"
-          />
-
-          {/* Precision Asset Growth Candlestick Linework (Bottom Left) */}
-          <g className="hidden lg:block opacity-60">
-            <line x1="80" y1="620" x2="80" y2="700" strokeWidth="0.8" />
-            <rect x="74" y="640" width="12" height="40" fill="none" strokeWidth="0.8" />
-
-            <line x1="120" y1="590" x2="120" y2="680" strokeWidth="0.8" />
-            <rect x="114" y="610" width="12" height="50" fill="none" strokeWidth="0.8" />
-
-            <line x1="160" y1="560" x2="160" y2="650" strokeWidth="0.8" />
-            <rect x="154" y="580" width="12" height="45" fill="none" strokeWidth="0.8" />
-
-            <line x1="200" y1="520" x2="200" y2="620" strokeWidth="0.8" />
-            <rect x="194" y="540" width="12" height="60" fill="none" strokeWidth="0.8" />
-
-            <line x1="240" y1="480" x2="240" y2="580" strokeWidth="0.8" />
-            <rect x="234" y="500" width="12" height="60" fill="none" strokeWidth="0.8" />
-          </g>
-
-          {/* Concentric Portfolio Diversification Compass Rings */}
-          <circle cx="24%" cy="46%" r="220" fill="none" strokeWidth="0.75" />
-          <circle cx="24%" cy="46%" r="360" fill="none" strokeWidth="0.75" strokeDasharray="3 6" />
-          <circle cx="24%" cy="46%" r="500" fill="none" strokeWidth="0.75" />
-
-          {/* Micro Coordinate Financial Data Labels */}
-          <text x="30" y="80" className="text-[10px] font-mono fill-current opacity-50">
-            PORTFOLIO // YIELD-INDEX
-          </text>
-          <text x="30" y="100" className="text-[9px] font-mono fill-current opacity-40">
-            MUTUAL FUNDS • ASSETS • EQUITY
-          </text>
-        </svg>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 2. THEME SWITCHER                                                         */}
-      {/* ========================================================================= */}
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-8 lg:top-8 lg:right-10 z-50">
+      <div className="absolute top-4 sm:top-6 lg:top-7 right-4 sm:right-8 lg:right-10 z-50">
         <button
           type="button"
           onClick={toggleTheme}
-          className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-indigo-300/80 dark:border-indigo-500/40 bg-white/90 dark:bg-slate-900/90 text-indigo-900 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 hover:border-indigo-600 dark:hover:border-indigo-400 transition-all duration-200 cursor-pointer shadow-xs active:scale-95 outline-none"
+          className={`w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg border shadow-xs active:scale-95 transition-all duration-200 cursor-pointer outline-none shrink-0 ${
+            isDark
+              ? "bg-[#20242C] hover:bg-[#272C36] text-emerald-300 border-emerald-500/30"
+              : "bg-[#FAF9F6] hover:bg-white text-emerald-800 border-emerald-700/25"
+          }`}
           aria-label="Toggle Theme"
         >
           {isDark ? (
-            <Sun size={18} className="text-amber-400" />
+            <Sun size={17} className="text-amber-400" />
           ) : (
-            <Moon size={18} className="text-indigo-700" />
+            <Moon size={17} className="text-emerald-700" />
           )}
         </button>
       </div>
 
       {/* ========================================================================= */}
-      {/* 3. MAIN WORKSPACE (RESPONSIVE ZERO-SCROLL)                                */}
+      {/* 2. MAIN WORKSPACE (RESPONSIVE ZERO-SCROLL)                                */}
       {/* ========================================================================= */}
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between lg:justify-center px-4 sm:px-8 lg:px-12 py-3 lg:py-6 gap-3 lg:gap-12 xl:gap-16 min-h-0">
-        {/* --- LEFT: UNIFIED-AXIS BRANDING & PURPOSE-DRIVEN TEXT --- */}
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between lg:justify-center px-4 sm:px-8 lg:px-12 pt-4 pb-0 lg:py-6 gap-3 lg:gap-16 xl:gap-24 min-h-0">
+        {/* --- LEFT: UNIFIED-AXIS BRANDING --- */}
         <div className="w-full lg:w-[50%] flex flex-col items-center lg:items-start text-center lg:text-left shrink-0 mt-1 sm:mt-3 lg:mt-0 min-w-0">
-          {/* Logo aligned strictly to the left axis on desktop */}
-          <div className="mb-3 sm:mb-4 lg:mb-7 select-none transition-transform duration-300 hover:scale-105">
+          {/* Logo */}
+          <div className="mb-3 sm:mb-4 lg:mb-6 select-none transition-transform duration-300 hover:scale-105">
             <img
               src={Logo}
               alt="Dalal Studio Logo"
-              className="h-16 sm:h-24 lg:h-48 xl:h-56 w-auto object-contain drop-shadow-[0_14px_30px_rgba(79,70,229,0.18)] dark:drop-shadow-[0_14px_30px_rgba(79,70,229,0.28)]"
+              className="h-16 sm:h-24 lg:h-40 xl:h-44 w-auto object-contain"
             />
           </div>
 
-          {/* Signature Brand Badge */}
-          <div className="flex items-center gap-2.5 lg:gap-3 mb-2.5 sm:mb-3.5">
-            <div className="h-0.5 sm:h-1 w-6 sm:w-8 bg-indigo-600 dark:bg-indigo-400 rounded-full" />
-            <p className="text-[10px] sm:text-xs lg:text-sm font-sans font-bold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400">
+          {/* Eyebrow */}
+          <div className="flex items-center gap-2.5 mb-2 sm:mb-3">
+            <div
+              className={`h-0.5 w-6 sm:w-7 rounded-full ${
+                isDark ? "bg-emerald-400" : "bg-emerald-700"
+              }`}
+            />
+            <p
+              className={`text-[10px] sm:text-xs font-sans font-bold uppercase tracking-[0.25em] ${
+                isDark ? "text-slate-400" : "text-stone-500"
+              }`}
+            >
               Wealth • Heritage • Growth
             </p>
           </div>
 
-          {/* Unified-Width Title Lockup: DALAL & STUDIO rule span the exact same width */}
-          <div className="w-fit max-w-full flex flex-col items-stretch mb-3.5 sm:mb-5">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl 2xl:text-[82px] font-serif font-semibold uppercase tracking-[0.26em] sm:tracking-[0.3em] lg:tracking-[0.28em] text-slate-900 dark:text-slate-100 leading-none text-center lg:text-left lg:-mr-[0.28em] pl-[0.26em] sm:pl-[0.3em] lg:pl-0">
+          {/* DM Serif Display Title Lockup */}
+          <div className="w-fit max-w-full flex flex-col items-center lg:items-start mb-3.5 sm:mb-4">
+            <h1
+              style={{ fontFamily: titleFont }}
+              className={`text-4xl sm:text-5xl lg:text-6xl xl:text-[68px] font-normal uppercase tracking-[0.14em] leading-none ${
+                isDark ? "text-slate-100" : "text-slate-900"
+              }`}
+            >
               Dalal
             </h1>
-            <div className="w-full flex items-center gap-3 sm:gap-4 mt-2.5 sm:mt-3.5">
-              <span className="h-px flex-1 bg-gradient-to-r from-amber-500/80 dark:from-amber-400/80 to-amber-500/30 dark:to-amber-400/30 lg:from-amber-500/90 lg:to-transparent" />
-              <span className="font-mono text-xs sm:text-sm lg:text-base xl:text-lg font-bold uppercase tracking-[0.42em] text-indigo-800 dark:text-indigo-400 pl-[0.42em] shrink-0">
+            <div className="w-full flex items-center gap-3 sm:gap-3.5 mt-2.5 sm:mt-3">
+              <span
+                className={`h-px w-8 sm:w-10 lg:hidden ${
+                  isDark ? "bg-amber-400/70" : "bg-amber-600/70"
+                }`}
+              />
+              <span
+                style={{ fontFamily: "'Inter', sans-serif" }}
+                className={`text-xs sm:text-sm font-semibold uppercase tracking-[0.36em] pl-[0.36em] shrink-0 ${
+                  isDark ? "text-emerald-400" : "text-emerald-800"
+                }`}
+              >
                 Studio
               </span>
-              <span className="h-px flex-1 bg-gradient-to-l from-amber-500/80 dark:from-amber-400/80 to-amber-500/30 dark:to-amber-400/30 lg:from-transparent lg:to-amber-500/80" />
+              <span
+                className={`h-px flex-1 min-w-[32px] ${
+                  isDark
+                    ? "bg-gradient-to-r from-amber-400/70 to-transparent"
+                    : "bg-gradient-to-r from-amber-600/70 to-transparent"
+                }`}
+              />
             </div>
           </div>
 
-          {/* Refined Filler Text for Family Business */}
-          <p className="font-serif text-xs sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 max-w-md lg:max-w-lg leading-relaxed mb-4">
-            Welcome to the centralized family portal. Track client folios, monitor mutual fund distributions, and manage daily accounts all in one secure space.
+          {/* Family Business Description */}
+          <p
+            style={{ fontFamily: "'Inter', sans-serif" }}
+            className={`text-xs sm:text-base lg:text-[16px] max-w-md lg:max-w-lg leading-relaxed mb-4 ${
+              isDark ? "text-slate-300" : "text-stone-600"
+            }`}
+          >
+            Welcome to the centralized family portal. Track client folios,
+            monitor mutual fund distributions, and manage daily accounts in one
+            secure space.
           </p>
 
           {/* Desktop Mini App Indicators */}
           <div className="hidden lg:flex items-center gap-3 w-full max-w-md pt-1">
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 text-xs font-sans font-medium text-slate-700 dark:text-slate-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
+            <div
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs font-sans font-medium shadow-2xs ${
+                isDark
+                  ? "border-white/10 bg-[#20242C] text-slate-300"
+                  : "border-stone-300/90 bg-[#FAF9F6] text-stone-700"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isDark ? "bg-sky-400" : "bg-sky-600"
+                }`}
+              />
               <span>Mutual Fund CRM</span>
             </div>
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 text-xs font-sans font-medium text-slate-700 dark:text-slate-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+            <div
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs font-sans font-medium shadow-2xs ${
+                isDark
+                  ? "border-white/10 bg-[#20242C] text-slate-300"
+                  : "border-stone-300/90 bg-[#FAF9F6] text-stone-700"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isDark ? "bg-emerald-400" : "bg-emerald-700"
+                }`}
+              />
               <span>Daily Accounts</span>
             </div>
           </div>
         </div>
 
         {/* --- RIGHT: FORM CONTAINER --- */}
-        <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-[480px] shrink-0 mt-auto lg:mt-0">
+        <div className="w-full max-w-sm sm:max-w-md lg:max-w-[440px] shrink-0 mt-auto lg:mt-0">
           <AuthForm
             users={users}
             loadingUsers={loadingUsers}
@@ -262,14 +266,20 @@ const Auth = () => {
             onSubmit={handlePasswordLogin}
             onBiometricSuccess={handleBiometricSuccess}
             request={request}
+            isDark={isDark}
+            titleFont={titleFont}
           />
         </div>
       </main>
 
       {/* ========================================================================= */}
-      {/* 4. CLEAN MINIMAL FOOTER                                                   */}
+      {/* 3. CLEAN MINIMAL FOOTER (DESKTOP)                                         */}
       {/* ========================================================================= */}
-      <footer className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-2 flex items-center justify-center text-xs font-sans text-slate-400 dark:text-slate-500 shrink-0">
+      <footer
+        className={`hidden lg:flex relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-3 items-center justify-center text-xs font-sans shrink-0 ${
+          isDark ? "text-slate-500" : "text-stone-400"
+        }`}
+      >
         <p>© 2026 Dalal Investment. All rights reserved.</p>
       </footer>
     </div>

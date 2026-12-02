@@ -13,28 +13,47 @@ import {
   Users,
   ReceiptIndianRupee,
   Clapperboard,
+  UtensilsCrossed,
 } from "lucide-react";
 import { startAuthentication } from "@simplewebauthn/browser";
 
-const appIcons = {
-  CLIENT_TRACKER: {
-    icon: Users,
-    label: "Clients",
-    style:
-      "bg-teal-50 dark:bg-teal-500/10 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-500/30",
-  },
-  EXPENSE_TRACKER: {
-    icon: ReceiptIndianRupee,
-    label: "Expenses",
-    style:
-      "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30",
-  },
-  SHOW_RATER: {
-    icon: Clapperboard,
-    label: "Shows",
-    style:
-      "bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30",
-  },
+const getAppBadgeConfig = (appKey, isDark) => {
+  switch (appKey) {
+    case "CLIENT_TRACKER":
+      return {
+        icon: Users,
+        label: "Dalal Investments Co-Pilot",
+        style: isDark
+          ? "bg-sky-500/15 text-sky-300 border-sky-500/30"
+          : "bg-sky-50 text-sky-800 border-sky-200",
+      };
+    case "EXPENSE_TRACKER":
+      return {
+        icon: ReceiptIndianRupee,
+        label: "Kha₹cha Paani",
+        style: isDark
+          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+          : "bg-emerald-50 text-emerald-800 border-emerald-200",
+      };
+    case "SHOW_RATER":
+      return {
+        icon: Clapperboard,
+        label: "plot twist",
+        style: isDark
+          ? "bg-pink-500/15 text-pink-300 border-pink-500/30"
+          : "bg-pink-50 text-pink-800 border-pink-200",
+      };
+    case "SOUS_CHEF":
+      return {
+        icon: UtensilsCrossed,
+        label: "Sous Chef",
+        style: isDark
+          ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+          : "bg-amber-50 text-amber-800 border-amber-200",
+      };
+    default:
+      return null;
+  }
 };
 
 const AuthForm = ({
@@ -44,6 +63,8 @@ const AuthForm = ({
   onSubmit,
   onBiometricSuccess,
   request,
+  isDark = false,
+  titleFont = "'DM Serif Display', Georgia, serif",
 }) => {
   const [formData, setFormData] = useState({ username: "", password: "" });
   const [selectedUser, setSelectedUser] = useState(null);
@@ -121,61 +142,75 @@ const AuthForm = ({
 
   return (
     <div
-      className="relative w-full font-sans transition-all duration-300
-      /* Mobile: Raised bottom sheet attached to viewport edge */
-      rounded-t-[2.5rem] rounded-b-none border-t-2 border-x-0 border-b-0 px-6 pt-5 pb-8
-      /* Desktop: Asymmetric architectural shell with sculpted facets */
-      lg:rounded-tl-[3.5rem] lg:rounded-tr-2xl lg:rounded-br-[3.5rem] lg:rounded-bl-2xl lg:border-2 lg:p-10
-      border-indigo-400/50 dark:border-indigo-500/40
-      bg-gradient-to-b from-white via-indigo-50/30 to-slate-50/80
-      dark:from-slate-900/95 dark:via-[#0D1527]/95 dark:to-[#080D1A]/95
-      backdrop-blur-2xl
-      shadow-[0_-15px_40px_rgba(15,23,42,0.1)] lg:shadow-[0_25px_60px_-15px_rgba(79,70,229,0.22)]"
+      className={`relative w-full font-sans transition-all duration-300
+      rounded-t-3xl rounded-b-none border-t border-x border-b-0 px-6 pt-4 pb-7
+      lg:rounded-2xl lg:border lg:p-8 ${
+        isDark
+          ? "border-white/10 bg-[#20242C] text-slate-100 shadow-[0_-12px_36px_rgba(0,0,0,0.4)] lg:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+          : "border-stone-300/90 bg-[#FAF9F6] text-slate-900 shadow-[0_-12px_36px_rgba(28,25,23,0.08)] lg:shadow-[0_20px_50px_-12px_rgba(28,25,23,0.1)]"
+      }`}
     >
-      {/* Mobile Top Grab Indicator */}
-      <div className="lg:hidden w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-5" />
+      {/* Subtle Top Accent Rail */}
+      <div
+        className={`hidden lg:block absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent to-transparent ${
+          isDark ? "via-emerald-400/70" : "via-emerald-700/70"
+        }`}
+      />
 
-      {/* --- FINE SVG ARCHITECTURAL LINE ART & AMBIENT DEPTH --- */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit] z-0">
-        <svg
-          className="absolute -top-12 -right-12 w-80 h-80 opacity-[0.07] dark:opacity-[0.14] text-indigo-500"
-          viewBox="0 0 200 200"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <circle cx="100" cy="100" r="90" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" />
-          <circle cx="100" cy="100" r="70" stroke="currentColor" strokeWidth="1.5" />
-          <polygon points="100,20 180,140 20,140" stroke="currentColor" strokeWidth="1" />
-          <line x1="10" y1="100" x2="190" y2="100" stroke="currentColor" strokeWidth="0.75" />
-          <line x1="100" y1="10" x2="100" y2="190" stroke="currentColor" strokeWidth="0.75" />
-        </svg>
-
-        {/* Top luminous gradient rail */}
-        <div className="absolute top-0 left-12 right-12 h-0.5 bg-gradient-to-r from-transparent via-indigo-500/80 dark:via-indigo-400/70 to-transparent" />
-      </div>
+      {/* Mobile Top Handle */}
+      <div
+        className={`lg:hidden w-10 h-1 rounded-full mx-auto mb-4 ${
+          isDark ? "bg-slate-700" : "bg-stone-300"
+        }`}
+      />
 
       {/* --- FORM HEADER --- */}
-      <div className="relative z-10 mb-6 lg:mb-8 text-left">
-        <h3 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-serif font-bold tracking-tight text-slate-900 dark:text-white">
-          Welcome
+      <div className="mb-5 lg:mb-6 text-left">
+        <span
+          className={`text-[10px] font-mono font-bold uppercase tracking-[0.22em] block mb-1 ${
+            isDark ? "text-emerald-400" : "text-emerald-800"
+          }`}
+        >
+          Sign In
+        </span>
+        <h3
+          style={{ fontFamily: titleFont }}
+          className={`text-2xl sm:text-3xl font-normal tracking-tight ${
+            isDark ? "text-white" : "text-slate-900"
+          }`}
+        >
+          Welcome Back
         </h3>
-        <p className="font-sans text-xs sm:text-sm lg:text-base text-slate-600 dark:text-slate-400 mt-1">
-          Select your account and authenticate to continue.
+        <p
+          className={`font-sans text-xs sm:text-sm mt-1 ${
+            isDark ? "text-slate-400" : "text-stone-500"
+          }`}
+        >
+          Select your profile and enter your password to continue.
         </p>
       </div>
 
       {/* --- FORM BODY --- */}
-      <form onSubmit={handleFormSubmit} className="relative z-10 space-y-5 lg:space-y-6">
-        
+      <form onSubmit={handleFormSubmit} className="space-y-4">
         {/* 1. PROFILE SELECTOR */}
         <div className="relative" ref={dropdownRef}>
-          <div className="flex items-center justify-between mb-2 px-0.5">
-            <label className="text-xs lg:text-sm font-bold text-slate-700 dark:text-slate-300">
-              Select Your Name
+          <div className="flex items-center justify-between mb-1.5 px-0.5">
+            <label
+              className={`text-xs font-semibold ${
+                isDark ? "text-slate-300" : "text-stone-700"
+              }`}
+            >
+              Profile
             </label>
             {selectedUser && (
-              <span className="text-[10px] lg:text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-2.5 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-500/30">
-                Verified Profile
+              <span
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
+                  isDark
+                    ? "text-emerald-300 bg-emerald-400/15 border-emerald-400/30"
+                    : "text-emerald-800 bg-emerald-700/10 border-emerald-700/20"
+                }`}
+              >
+                Selected
               </span>
             )}
           </div>
@@ -183,65 +218,93 @@ const AuthForm = ({
           <button
             type="button"
             onClick={() => !loadingUsers && setIsOpen(!isOpen)}
-            className={`w-full h-14 lg:h-16 flex items-center justify-between px-4 rounded-2xl border-2 transition-all outline-none cursor-pointer bg-white/90 dark:bg-slate-950/70 ${
-              isOpen
-                ? "border-indigo-600 dark:border-indigo-400 ring-4 ring-indigo-500/20 shadow-md"
-                : "border-slate-300 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500/60"
+            className={`w-full h-13 flex items-center justify-between px-3.5 rounded-xl border transition-all outline-none cursor-pointer ${
+              isDark
+                ? isOpen
+                  ? "bg-[#161920] border-emerald-400 ring-3 ring-emerald-400/15"
+                  : "bg-[#161920] border-white/10 hover:border-emerald-400/50"
+                : isOpen
+                ? "bg-white border-emerald-700 ring-3 ring-emerald-700/15 shadow-xs"
+                : "bg-white border-stone-300 hover:border-emerald-700/60"
             }`}
           >
-            <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
               <div
-                className={`w-10 h-10 lg:w-11 lg:h-11 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+                className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
                   selectedUser
-                    ? "bg-indigo-600 dark:bg-indigo-500 text-white border-indigo-500 shadow-sm"
-                    : "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30"
+                    ? isDark
+                      ? "bg-emerald-500 text-slate-950 border-emerald-400"
+                      : "bg-emerald-800 text-white border-emerald-700"
+                    : isDark
+                    ? "bg-[#20242C] text-slate-400 border-white/10"
+                    : "bg-[#F5F2EB] text-stone-600 border-stone-200"
                 }`}
               >
-                <User size={20} className="lg:w-5 lg:h-5" strokeWidth={2.4} />
+                <User size={17} strokeWidth={2.2} />
               </div>
 
               <div className="flex flex-col text-left truncate">
                 {loadingUsers ? (
-                  <span className="text-xs lg:text-sm text-slate-400 animate-pulse">
-                    Loading directory...
+                  <span className="text-xs sm:text-sm text-stone-400 animate-pulse">
+                    Loading profiles...
                   </span>
                 ) : selectedUser ? (
                   <>
-                    <span className="font-serif font-bold text-slate-900 dark:text-white text-sm lg:text-lg leading-tight truncate">
+                    <span
+                      style={{ fontFamily: titleFont }}
+                      className={`font-normal text-base lg:text-lg leading-tight truncate ${
+                        isDark ? "text-white" : "text-slate-900"
+                      }`}
+                    >
                       {selectedUser.name}
                     </span>
-                    <span className="text-[11px] lg:text-xs font-mono font-medium text-indigo-600 dark:text-indigo-400">
+                    <span
+                      className={`text-[11px] font-mono ${
+                        isDark ? "text-emerald-400" : "text-emerald-800"
+                      }`}
+                    >
                       @{selectedUser.username}
                     </span>
                   </>
                 ) : (
-                  <span className="text-xs lg:text-sm font-semibold text-slate-500 dark:text-slate-400">
-                    Click to choose your profile
+                  <span
+                    className={`text-xs sm:text-sm font-medium ${
+                      isDark ? "text-slate-400" : "text-stone-500"
+                    }`}
+                  >
+                    Choose your name
                   </span>
                 )}
               </div>
             </div>
 
             <ChevronDown
-              size={20}
-              strokeWidth={2.5}
-              className={`transition-transform duration-300 text-slate-400 shrink-0 ml-2 ${
-                isOpen ? "rotate-180 text-indigo-600 dark:text-indigo-400" : ""
+              size={18}
+              strokeWidth={2.2}
+              className={`transition-transform duration-200 shrink-0 ml-2 ${
+                isOpen
+                  ? isDark
+                    ? "rotate-180 text-emerald-400"
+                    : "rotate-180 text-emerald-700"
+                  : "text-stone-400"
               }`}
             />
           </button>
 
-          {/* SOLID ELEVATED DROPDOWN MENU: Opens upwards on mobile, downwards on desktop */}
+          {/* ELEVATED DROPDOWN MENU: Opens upwards on mobile, downwards on desktop */}
           {isOpen && (
             <>
-              {/* Invisible touch backdrop catcher */}
-              <div 
-                className="fixed inset-0 z-40" 
-                onClick={() => setIsOpen(false)} 
-              />
-              
               <div
-                className="absolute left-0 right-0 bottom-[calc(100%+8px)] lg:bottom-auto lg:top-[calc(100%+8px)] z-50 rounded-2xl border-2 border-indigo-300 dark:border-indigo-500/50 bg-white dark:bg-[#0B1120] shadow-[0_-20px_50px_rgba(0,0,0,0.25)] lg:shadow-[0_22px_50px_rgba(0,0,0,0.3)] p-2 max-h-[42dvh] lg:max-h-64 overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-150"
+                className="fixed inset-0 z-40"
+                onClick={() => setIsOpen(false)}
+              />
+
+              <div
+                className={`absolute left-0 right-0 bottom-[calc(100%+6px)] lg:bottom-auto lg:top-[calc(100%+6px)] z-50 rounded-xl border p-1.5 max-h-[40dvh] lg:max-h-60 overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-150 ${
+                  isDark
+                    ? "border-white/15 bg-[#161920] shadow-[0_-16px_40px_rgba(0,0,0,0.45)] lg:shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
+                    : "border-stone-300 bg-white shadow-[0_-16px_40px_rgba(0,0,0,0.12)] lg:shadow-[0_18px_40px_rgba(0,0,0,0.16)]"
+                }`}
               >
                 {users.map((u) => {
                   const isSelected = selectedUser?._id === u._id;
@@ -252,17 +315,30 @@ const AuthForm = ({
                       key={u._id}
                       type="button"
                       onClick={() => handleSelect(u)}
-                      className={`w-full flex items-center justify-between p-3 rounded-xl transition-all mb-1 last:mb-0 cursor-pointer text-left ${
+                      className={`w-full flex items-center justify-between p-2.5 rounded-lg transition-all mb-1 last:mb-0 cursor-pointer text-left ${
                         isSelected
-                          ? "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-950 dark:text-indigo-200 font-bold border border-indigo-200 dark:border-indigo-500/40"
-                          : "hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-200 border border-transparent"
+                          ? isDark
+                            ? "bg-emerald-500/15 text-emerald-200 font-semibold border border-emerald-400/35"
+                            : "bg-[#F3F5EE] text-emerald-950 font-semibold border border-emerald-700/25"
+                          : isDark
+                          ? "hover:bg-white/5 text-slate-200 border border-transparent"
+                          : "hover:bg-[#F5F2EB]/70 text-slate-800 border border-transparent"
                       }`}
                     >
-                      <div className="flex flex-col text-left truncate min-w-0 pr-3">
-                        <span className="font-serif text-sm lg:text-base font-semibold truncate text-slate-900 dark:text-white">
+                      <div className="flex flex-col text-left truncate min-w-0 pr-2.5">
+                        <span
+                          style={{ fontFamily: titleFont }}
+                          className={`text-base font-normal truncate ${
+                            isDark ? "text-white" : "text-slate-900"
+                          }`}
+                        >
                           {u.name}
                         </span>
-                        <span className="text-[11px] lg:text-xs font-mono text-slate-400">
+                        <span
+                          className={`text-[11px] font-mono ${
+                            isDark ? "text-slate-400" : "text-stone-400"
+                          }`}
+                        >
                           @{u.username}
                         </span>
                       </div>
@@ -270,17 +346,17 @@ const AuthForm = ({
                       <div className="flex items-center gap-1.5 shrink-0">
                         <div className="flex items-center gap-1">
                           {userApps.map((appKey) => {
-                            const config = appIcons[appKey];
+                            const config = getAppBadgeConfig(appKey, isDark);
                             if (!config) return null;
                             const IconComp = config.icon;
                             return (
                               <span
                                 key={appKey}
                                 title={config.label}
-                                className={`flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] lg:text-xs font-semibold ${config.style}`}
+                                aria-label={config.label}
+                                className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${config.style}`}
                               >
-                                <IconComp size={12} strokeWidth={2.4} />
-                                <span className="hidden sm:inline">{config.label}</span>
+                                <IconComp size={13} strokeWidth={2.2} />
                               </span>
                             );
                           })}
@@ -288,9 +364,11 @@ const AuthForm = ({
 
                         {isSelected && (
                           <Check
-                            size={18}
-                            className="text-indigo-600 dark:text-indigo-400 ml-1.5 shrink-0"
-                            strokeWidth={3}
+                            size={16}
+                            className={`ml-1 shrink-0 ${
+                              isDark ? "text-emerald-400" : "text-emerald-700"
+                            }`}
+                            strokeWidth={2.6}
                           />
                         )}
                       </div>
@@ -304,36 +382,49 @@ const AuthForm = ({
 
         {/* 2. PASSWORD FIELD */}
         <div>
-          <label className="block text-xs lg:text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 px-0.5">
+          <label
+            className={`block text-xs font-semibold mb-1.5 px-0.5 ${
+              isDark ? "text-slate-300" : "text-stone-700"
+            }`}
+          >
             Password
           </label>
 
           <div className="relative flex items-center">
-            <div className="absolute left-4 text-slate-400 pointer-events-none">
-              <Lock size={19} className="lg:w-5 lg:h-5" strokeWidth={2.2} />
+            <div
+              className={`absolute left-3.5 pointer-events-none ${
+                isDark ? "text-slate-500" : "text-stone-400"
+              }`}
+            >
+              <Lock size={17} strokeWidth={2.1} />
             </div>
 
             <input
               type={showPassword ? "text" : "password"}
               required
-              placeholder="Enter your security password"
+              placeholder="Enter your password"
               value={formData.password}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, password: e.target.value }))
               }
-              className="w-full h-13 lg:h-15 text-sm lg:text-base font-semibold border-2 rounded-2xl pl-12 pr-12 outline-none transition-all
-                border-slate-300 dark:border-slate-800 bg-white/90 dark:bg-slate-950/70
-                text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-normal
-                focus:border-indigo-600 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900"
+              className={`w-full h-12 text-sm font-medium border rounded-xl pl-10 pr-11 outline-none transition-all ${
+                isDark
+                  ? "border-white/10 bg-[#161920] text-white placeholder:text-slate-500 focus:border-emerald-400 focus:ring-3 focus:ring-emerald-400/15"
+                  : "border-stone-300 bg-white text-slate-900 placeholder:text-stone-400 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15"
+              }`}
             />
 
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3.5 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 outline-none cursor-pointer rounded-lg"
+              className={`absolute right-3 p-1.5 outline-none cursor-pointer rounded-lg ${
+                isDark
+                  ? "text-slate-400 hover:text-slate-200"
+                  : "text-stone-400 hover:text-stone-700"
+              }`}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
         </div>
@@ -342,47 +433,67 @@ const AuthForm = ({
         <button
           type="submit"
           disabled={isSubmitting || !formData.username || !formData.password}
-          className="w-full h-13 lg:h-15 rounded-2xl flex items-center justify-center gap-2.5 font-bold text-xs lg:text-sm text-white uppercase tracking-wider
-            bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500
-            shadow-lg shadow-indigo-600/25 transition-all duration-200 active:scale-[0.99]
-            disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className={`w-full h-11 lg:h-12 rounded-xl flex items-center justify-center gap-2 font-semibold text-xs lg:text-sm uppercase tracking-wider shadow-xs transition-all duration-200 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer mt-2 ${
+            isDark
+              ? "bg-emerald-400 hover:bg-emerald-300 text-slate-950"
+              : "bg-emerald-800 hover:bg-emerald-900 text-white"
+          }`}
         >
           {isSubmitting ? (
-            <Loader2 size={20} className="animate-spin" />
+            <Loader2 size={18} className="animate-spin" />
           ) : (
             <>
               <span>Log In</span>
-              <ArrowRight size={17} strokeWidth={2.6} />
+              <ArrowRight size={16} strokeWidth={2.4} />
             </>
           )}
         </button>
 
         {/* 4. BIOMETRICS FAST-PASS */}
         {isBiometricSupported && selectedUser?.credentials?.length > 0 && (
-          <div className="pt-2">
-            <div className="relative flex py-2 items-center">
-              <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
-              <span className="flex-shrink mx-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          <div className="pt-1">
+            <div className="relative flex py-1.5 items-center">
+              <div
+                className={`flex-grow border-t ${
+                  isDark ? "border-white/10" : "border-stone-200"
+                }`}
+              />
+              <span className="flex-shrink mx-3 text-[11px] font-medium text-stone-400 uppercase tracking-wider">
                 or
               </span>
-              <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+              <div
+                className={`flex-grow border-t ${
+                  isDark ? "border-white/10" : "border-stone-200"
+                }`}
+              />
             </div>
 
             <button
               type="button"
               onClick={handleBiometricAuth}
               disabled={isBiometricLoading || isSubmitting}
-              className="w-full h-12 lg:h-13 rounded-2xl flex items-center justify-center gap-2.5 text-xs lg:text-sm font-semibold
-                border-2 border-indigo-300 dark:border-indigo-500/40
-                bg-indigo-50/70 dark:bg-indigo-500/10 text-indigo-900 dark:text-indigo-200
-                hover:bg-indigo-100/70 dark:hover:bg-indigo-500/20 transition-all duration-200
-                active:scale-[0.99] disabled:opacity-40 cursor-pointer"
+              className={`w-full h-11 rounded-xl flex items-center justify-center gap-2 text-xs lg:text-sm font-semibold border transition-all duration-200 active:scale-[0.99] disabled:opacity-40 cursor-pointer ${
+                isDark
+                  ? "border-white/15 bg-[#161920] text-slate-200 hover:border-emerald-400 hover:bg-white/5"
+                  : "border-stone-300 bg-white text-stone-800 hover:border-emerald-700 hover:bg-[#F3F5EE]"
+              }`}
             >
               {isBiometricLoading ? (
-                <Loader2 size={18} className="animate-spin text-indigo-600" />
+                <Loader2
+                  size={17}
+                  className={`animate-spin ${
+                    isDark ? "text-emerald-400" : "text-emerald-700"
+                  }`}
+                />
               ) : (
                 <>
-                  <Fingerprint size={19} strokeWidth={2.4} className="text-indigo-600 dark:text-indigo-400" />
+                  <Fingerprint
+                    size={18}
+                    strokeWidth={2.2}
+                    className={
+                      isDark ? "text-emerald-400" : "text-emerald-700"
+                    }
+                  />
                   <span>Use Face ID / Passkey</span>
                 </>
               )}
