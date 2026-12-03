@@ -1,7 +1,13 @@
 import React, { useState } from "react";
-import { Sparkles, MessageSquareQuote, Globe } from "lucide-react";
+import {
+  Sparkles,
+  MessageSquareQuote,
+  BookOpen,
+  Globe
+} from "lucide-react";
 import TabHeader from "../../../../shared/components/TabHeader";
 import CreativeStudio from "./marketinghub/CreativeStudio";
+import BlogManager from "./marketinghub/BlogManager";
 import ObjectionPlaybook from "./marketinghub/ObjectionPlaybook";
 
 const LANGUAGES = [
@@ -42,10 +48,29 @@ const MarketingHub = () => {
 
       {/* Unified Sub-Navigation Tabs + Language Switcher */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-white/[0.08]">
-        <nav className="flex items-center gap-4 sm:gap-6 min-w-0" aria-label="Marketing Hub views">
+        <nav
+          className="flex items-center gap-4 sm:gap-6 min-w-0"
+          aria-label="Marketing Hub views"
+        >
           {[
-            { id: "studio", label: "Creative Studio", short: "Studio", icon: Sparkles },
-            { id: "playbook", label: "Objection Playbook", short: "Playbook", icon: MessageSquareQuote }
+            {
+              id: "studio",
+              label: "Creative Studio",
+              short: "Studio",
+              icon: Sparkles
+            },
+            {
+              id: "blogs",
+              label: "Blog Manager",
+              short: "Blogs",
+              icon: BookOpen
+            },
+            {
+              id: "playbook",
+              label: "Objection Playbook",
+              short: "Playbook",
+              icon: MessageSquareQuote
+            }
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeView === tab.id;
@@ -60,7 +85,13 @@ const MarketingHub = () => {
                     : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-sky-600 dark:text-sky-400" : "text-slate-400"}`} />
+                <Icon
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    isActive
+                      ? "text-sky-600 dark:text-sky-400"
+                      : "text-slate-400"
+                  }`}
+                />
                 <span className="sm:hidden">{tab.short}</span>
                 <span className="hidden sm:inline">{tab.label}</span>
               </button>
@@ -89,11 +120,9 @@ const MarketingHub = () => {
         </div>
       </div>
 
-      {activeView === "studio" ? (
-        <CreativeStudio lang={lang} />
-      ) : (
-        <ObjectionPlaybook lang={lang} />
-      )}
+      {activeView === "studio" && <CreativeStudio lang={lang} />}
+      {activeView === "blogs" && <BlogManager lang={lang} />}
+      {activeView === "playbook" && <ObjectionPlaybook lang={lang} />}
     </div>
   );
 };

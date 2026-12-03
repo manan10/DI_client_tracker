@@ -15,12 +15,21 @@ import { renderExpenseTrackerRoutes } from "./apps/expense-tracker/routes";
 import { renderTvRankerRoutes } from "./apps/tv-ranker/routes";
 import { renderSousChefRoutes } from "./apps/sous-chef/routes";
 
-// Shared Pages
+// Shared & Public Pages
 const Auth = lazy(() => import("./shared/pages/Auth"));
 const AppPicker = lazy(() => import("./shared/pages/AppPicker"));
 const Settings = lazy(() => import("./shared/pages/Settings"));
 const PublicRiskAssessment = lazy(() =>
   import("./apps/client-tracker/pages/PublicRiskAssessment")
+);
+const PublicBlogs = lazy(() =>
+  import("./apps/client-tracker/pages/PublicBlogs")
+);
+const PublicBlogDetail = lazy(() =>
+  import("./apps/client-tracker/pages/PublicBlogDetail")
+);
+const AboutUs = lazy(() =>
+  import("./apps/client-tracker/pages/AboutUs")
 );
 
 const PageLoader = () => (
@@ -57,6 +66,9 @@ function App() {
               {/* Public & Shared Routes */}
               <Route path="/login" element={<Auth />} />
               <Route path="/assess/:token" element={<PublicRiskAssessment />} />
+              <Route path="/blogs" element={<PublicBlogs />} />
+              <Route path="/blogs/:slug" element={<PublicBlogDetail />} />
+              <Route path="/about-us" element={<AboutUs />} />
               <Route
                 path="/"
                 element={

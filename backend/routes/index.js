@@ -8,6 +8,7 @@ router.use("/users", require("../authentication/userRoutes"));
 // Client Tracker Routes
 router.use("/clients", require("../app-client-tracker/routes/clientRoutes"));
 router.use("/risk-invites", require("../app-client-tracker/routes/riskInviteRoutes"));
+router.use("/blogs", require("../app-client-tracker/routes/blogRoutes"));
 router.use("/interactions", require("../app-client-tracker/routes/interactionRoutes"));
 router.use("/upload", require("../app-client-tracker/routes/uploadRoutes"));
 router.use("/stats", require("../app-client-tracker/routes/statsRoutes"));
@@ -37,10 +38,10 @@ router.use("/wallets", require("../app-expense-tracker/routes/walletRoutes"));
 router.use("/categories", require("../app-expense-tracker/routes/categoryRoutes"));
 
 // Show Rater Routes
-router.use('/shows', require('../app-tv-ranker/routes/showRoutes'));
-router.use('/lists', require('../app-tv-ranker/routes/showListRoutes'));
+router.use("/shows", require("../app-tv-ranker/routes/showRoutes"));
+router.use("/lists", require("../app-tv-ranker/routes/showListRoutes"));
 
 // Sous Chef Routes
-router.use('/recipes', require('../app-sous-chef/routes/recipeRoutes'));
+router.use("/recipes", require("../app-sous-chef/routes/recipeRoutes"));
 
 module.exports = router;
