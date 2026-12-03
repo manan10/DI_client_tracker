@@ -58,6 +58,12 @@ export const TactileSliderInput = ({
     setDraft(formatIndianNumber(clamped));
   };
 
+  const stepBy = (delta) => {
+    const next = Math.min(max, Math.max(min, Number(((Number(value) || 0) + delta).toFixed(2))));
+    onChange(next);
+    setDraft(formatIndianNumber(next));
+  };
+
   const maxDigits = formatIndianNumber(max ?? "").length;
   const inputWidthClass =
     maxDigits <= 4
@@ -168,14 +174,10 @@ export const TactileSliderInput = ({
                   e.currentTarget.blur();
                 } else if (e.key === "ArrowUp") {
                   e.preventDefault();
-                  const next = Math.min(max, Math.max(min, Number((value + step).toFixed(2))));
-                  onChange(next);
-                  setDraft(String(next));
+                  stepBy(step);
                 } else if (e.key === "ArrowDown") {
                   e.preventDefault();
-                  const next = Math.min(max, Math.max(min, Number((value - step).toFixed(2))));
-                  onChange(next);
-                  setDraft(String(next));
+                  stepBy(-step);
                 }
               }}
               className={`${inputWidthClass} text-right text-base sm:text-[13px] font-bold text-slate-900 dark:text-zinc-100 bg-transparent outline-none tabular-nums`}
@@ -188,8 +190,8 @@ export const TactileSliderInput = ({
           </div>
         </div>
 
-        {/* Refined Hairline Slider Track & Thumb (Larger Hit Target on Touch) */}
-        <div className="relative h-9 sm:h-5 flex items-center select-none group touch-pan-y">
+        {/* Refined Hairline Slider Track & Thumb (Tablet/Desktop sm+ only; mobile uses steppers + chips to prevent scroll mis-taps) */}
+        <div className="hidden sm:flex relative sm:h-5 items-center select-none group touch-pan-y">
           <div className="w-full h-2.5 sm:h-1.5 rounded-full bg-slate-200/90 dark:bg-white/[0.1] overflow-hidden">
             <div
               style={{ width: `${fillPct}%` }}
