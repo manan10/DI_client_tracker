@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { useApi } from "../../../shared/hooks/useApi";
 import Logo from "../../../assets/logo_nobrand.png";
 import PublicNavbar from "../components/Shared/PublicNavbar";
+import SeoHead from "../../../shared/components/SeoHead";
 
 const DETAIL_TEXT = {
   en: {
@@ -863,6 +864,37 @@ const PublicBlogDetail = () => {
           </p>
         </div>
       </footer>
+
+      {blog && (
+        <SeoHead
+          title={`${loc.title || blog.content?.en?.title} | Dalal Investment`}
+          description={
+            loc.subtitle ||
+            blog.content?.en?.subtitle ||
+            "Investor education guide by Uday Ashokbhai Dalal (ARN-6217)."
+          }
+          ogType="article"
+          lang={lang}
+          jsonLd={{
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: loc.title || blog.content?.en?.title,
+            description: loc.subtitle || blog.content?.en?.subtitle,
+            inLanguage: lang,
+            datePublished: blog.publishedAt || blog.createdAt,
+            dateModified: blog.updatedAt || blog.publishedAt || blog.createdAt,
+            author: {
+              "@type": "Person",
+              name: "Uday Ashokbhai Dalal"
+            },
+            publisher: {
+              "@type": "Organization",
+              name: "Dalal Investment (ARN-6217)"
+            },
+            mainEntityOfPage: window.location.href.split("?")[0]
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /blogs
+Allow: /blogs/
+Allow: /about-us
+Disallow: /login
+Disallow: /dashboard
+Disallow: /directory
+Disallow: /client
+Disallow: /assess
+Disallow: /accounts
+Disallow: /tasks
+Disallow: /settings
+
+Sitemap: https://dalal-investment.vercel.app/sitemap.xml

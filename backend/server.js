@@ -8,6 +8,7 @@ const initializeFirebase = require("./config/firebase");
 const deleteBodyParser = require("./config/deleteBodyParser");
 const initHeartbeat = require("./config/heartbeat");
 const apiRoutes = require("./routes");
+const seoController = require("./app-client-tracker/controllers/seoController");
 
 const app = express();
 
@@ -27,8 +28,10 @@ app.use(morgan("dev"));
 app.use(deleteBodyParser);
 app.use(express.json());
 
-// 3. Health Endpoint
+// 3. Health & Root SEO Endpoints
 app.get("/health", (req, res) => res.sendStatus(200));
+app.get("/sitemap.xml", seoController.getSitemapXml);
+app.get("/robots.txt", seoController.getRobotsTxt);
 
 // 4. API Routes Mounting
 app.use("/api", apiRoutes);
@@ -58,4 +61,3 @@ mongoose
     console.error("❌ MongoDB Connection Error:", err.message);
     process.exit(1);
   });
-

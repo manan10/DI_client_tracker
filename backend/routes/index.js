@@ -1,5 +1,9 @@
 const express = require("express");
 const router = express.Router();
+const seoController = require("../app-client-tracker/controllers/seoController");
+
+// Public SEO Sitemap Endpoint (/api/sitemap.xml)
+router.get("/sitemap.xml", seoController.getSitemapXml);
 
 // Authentication Routes
 router.use("/auth", require("../authentication/authRoutes"));

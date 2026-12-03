@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useApi } from "../../../shared/hooks/useApi";
 import PublicNavbar from "../components/Shared/PublicNavbar";
+import SeoHead from "../../../shared/components/SeoHead";
 
 const UI_TEXT = {
   en: {
@@ -655,6 +656,27 @@ const PublicBlogs = () => {
           </p>
         </div>
       </footer>
+
+      <SeoHead
+        title="The Investor Journal | Mutual Fund & SIP Guides • Dalal Investment"
+        description={t.heroSub}
+        lang={lang}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "FinancialService",
+          name: "Dalal Investment",
+          description:
+            "AMFI Registered Mutual Fund Distributor (ARN-6217) led by Uday Ashokbhai Dalal in Surat, Gujarat.",
+          telephone: "+91-98980-65499",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Surat",
+            addressRegion: "Gujarat",
+            addressCountry: "IN"
+          },
+          url: window.location.href.split("?")[0]
+        }}
+      />
     </div>
   );
 };
