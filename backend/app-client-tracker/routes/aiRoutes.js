@@ -1,11 +1,15 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const { refineInteractionNotes } = require('../controllers/aiController');
-// Import your auth middleware if you have one
-// const { protect } = require('../middleware/authMiddleware'); 
+const {
+  refineInteractionNotes,
+  generateMarketingMaterial
+} = require("../controllers/aiController");
+const { protect } = require("../../authentication/authmiddleware");
 
 // POST /api/ai/refine-notes
-// Add 'protect' middleware here to ensure only logged-in users use your API quota
-router.post('/refine-notes', refineInteractionNotes);
+router.post("/refine-notes", protect, refineInteractionNotes);
+
+// POST /api/ai/generate-marketing
+router.post("/generate-marketing", protect, generateMarketingMaterial);
 
 module.exports = router;
