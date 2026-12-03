@@ -357,7 +357,7 @@ const Calculators = () => {
   }, [hubSearch]);
 
   return (
-    <div className="calculators-sora-root w-full space-y-6">
+    <div className="calculators-sora-root w-full">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
         .calculators-sora-root,
@@ -375,35 +375,37 @@ const Calculators = () => {
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
 
-      <TabHeader
-        kicker="Client Planning & Modeling"
-        title="Financial"
-        accent="Calculators"
-        description="Run SIP, Lumpsum, Capital Deployment, Retirement SWP, goal planning, loan EMI, and tax projections with instant WhatsApp, PNG, and PDF exports."
-        actions={
-          mobileHubView ? (
-            <div className="relative w-full sm:w-72 lg:hidden">
-              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={hubSearch}
-                onChange={(e) => setHubSearch(e.target.value)}
-                placeholder="Search calculators..."
-                className="w-full pl-9 pr-8 py-2 rounded-md bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus:border-sky-600 dark:focus:border-sky-400 text-xs font-medium text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none shadow-2xs"
-              />
-              {hubSearch && (
-                <button
-                  type="button"
-                  onClick={() => setHubSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
-          ) : null
-        }
-      />
+      <div className={mobileHubView ? "mb-6" : "hidden lg:block lg:mb-6"}>
+        <TabHeader
+          kicker="Client Planning & Modeling"
+          title="Financial"
+          accent="Calculators"
+          description="Run SIP, Lumpsum, Capital Deployment, Retirement SWP, goal planning, loan EMI, and tax projections with instant WhatsApp, PNG, and PDF exports."
+          actions={
+            mobileHubView ? (
+              <div className="relative w-full sm:w-72 lg:hidden">
+                <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={hubSearch}
+                  onChange={(e) => setHubSearch(e.target.value)}
+                  placeholder="Search calculators..."
+                  className="w-full pl-9 pr-8 py-2 rounded-md bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus:border-sky-600 dark:focus:border-sky-400 text-xs font-medium text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none shadow-2xs"
+                />
+                {hubSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setHubSearch("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            ) : null
+          }
+        />
+      </div>
 
       {/* MOBILE / TABLET (< lg): 2-STEP TILE DIRECTORY */}
       {mobileHubView && (

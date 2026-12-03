@@ -178,7 +178,7 @@ export const TactileSliderInput = ({
                   setDraft(String(next));
                 }
               }}
-              className={`${inputWidthClass} text-right text-[13px] font-bold text-slate-900 dark:text-zinc-100 bg-transparent outline-none tabular-nums`}
+              className={`${inputWidthClass} text-right text-base sm:text-[13px] font-bold text-slate-900 dark:text-zinc-100 bg-transparent outline-none tabular-nums`}
             />
             {suffix && (
               <span className="text-[11px] font-semibold text-slate-400 dark:text-zinc-400 ml-1 select-none">
@@ -189,8 +189,8 @@ export const TactileSliderInput = ({
         </div>
 
         {/* Refined Hairline Slider Track & Thumb (Larger Hit Target on Touch) */}
-        <div className="relative h-7 sm:h-5 flex items-center select-none group touch-pan-y">
-          <div className="w-full h-2 sm:h-1.5 rounded-full bg-slate-200/90 dark:bg-white/[0.1] overflow-hidden">
+        <div className="relative h-9 sm:h-5 flex items-center select-none group touch-pan-y">
+          <div className="w-full h-2.5 sm:h-1.5 rounded-full bg-slate-200/90 dark:bg-white/[0.1] overflow-hidden">
             <div
               style={{ width: `${fillPct}%` }}
               className={`h-full ${accentStyles.bar} transition-all duration-75`}
@@ -198,8 +198,8 @@ export const TactileSliderInput = ({
           </div>
 
           <div
-            style={{ left: `calc(${fillPct}% - 10px)` }}
-            className={`pointer-events-none absolute w-5 h-5 sm:w-4 sm:h-4 sm:translate-x-[2px] rounded-full bg-white dark:bg-zinc-100 border-[3px] ${accentStyles.thumb} shadow-sm transition-transform group-hover:scale-110`}
+            style={{ left: `clamp(0px, calc(${fillPct}% - 11px), calc(100% - 22px))` }}
+            className={`pointer-events-none absolute w-5.5 h-5.5 sm:w-4 sm:h-4 sm:translate-x-[2px] rounded-full bg-white dark:bg-zinc-100 border-[3px] ${accentStyles.thumb} shadow-sm transition-transform group-hover:scale-110`}
           />
 
           <input
@@ -227,7 +227,7 @@ export const TactileSliderInput = ({
                 key={chip.value}
                 type="button"
                 onClick={() => onChange(chip.value)}
-                className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer tabular-nums active:scale-95 ${
+                className={`px-2.5 py-1.5 sm:px-2 sm:py-0.5 rounded-md text-[11px] sm:text-[10px] font-semibold border transition-colors cursor-pointer tabular-nums active:scale-95 ${
                   active
                     ? accentStyles.presetActive
                     : "bg-slate-100/80 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border-slate-200/90 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-slate-200/70 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"

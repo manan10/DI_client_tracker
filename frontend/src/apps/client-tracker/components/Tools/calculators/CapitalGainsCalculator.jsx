@@ -31,6 +31,7 @@ import {
   CalculationProofModal,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
+  MobileLiveSummaryStrip,
   useFloatingHeroPill,
 } from "./CalculatorShared";
 
@@ -666,11 +667,29 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
         ]}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:dark:bg-transparent xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+      <div>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
           {/* 1. PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08]">
-            <div className="hidden xl:block">{renderCompareBtn()}</div>
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08]">
+            {renderCompareBtn()}
+
+            <MobileLiveSummaryStrip
+              onScrollToBreakdown={scrollToHero}
+              isCompareMode={isCompareMode}
+              compareLeft={{ label: "Plan 1 Tax", value: formatINRCompact(result1.finalTax) }}
+              compareRight={{ label: "Plan 2 Tax", value: formatINRCompact(result2.finalTax) }}
+              title={`${t.heroTitle} (${result.taxRateStr})`}
+              heroValue={formatINR(result.finalTax)}
+              kpis={[
+                { label: t.grossGainLabel, value: `+${formatINRCompact(result.grossGain)}` },
+                {
+                  label: t.netProceedsLabel,
+                  value: formatINRCompact(result.netProceeds),
+                  labelClass: "text-sky-700 dark:text-sky-400",
+                  valueClass: "text-sky-700 dark:text-sky-400 font-bold",
+                },
+              ]}
+            />
 
             {isCompareMode && (
               <TwoPlanSelectorDrawer
@@ -790,8 +809,7 @@ const CapitalGainsCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
           </aside>
 
           {/* 2. CLIENT STORY & INSIGHTS STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 order-1 xl:order-2 min-w-0 scroll-mt-4">
-            <div className="xl:hidden">{renderCompareBtn()}</div>
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 min-w-0 scroll-mt-4">
 
             <StoryHeaderBar
               badge={isCompareMode ? t.compareStoryTitle : t.storyBadge}

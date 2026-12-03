@@ -27,6 +27,7 @@ import {
   AdvisoryInsightsGrid,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
+  MobileLiveSummaryStrip,
   useFloatingHeroPill,
   AddonTogglePill,
   StoryHeaderBar,
@@ -824,11 +825,29 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         ]}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+      <div>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
           {/* STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
-            <div className="hidden xl:block">{renderCompareBtn()}</div>
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+            {renderCompareBtn()}
+
+            <MobileLiveSummaryStrip
+              onScrollToBreakdown={scrollToHero}
+              isCompareMode={isCompareMode}
+              compareLeft={{ label: "Plan 1 EMI", value: `${formatINR(result1.emi)}/mo` }}
+              compareRight={{ label: "Plan 2 EMI", value: `${formatINR(result2.emi)}/mo` }}
+              title={`${t.heroTitle} (${tenureYears} ${t.yearsUnit})`}
+              heroValue={`${formatINR(result.emi)}/mo`}
+              kpis={[
+                { label: t.interestLabel, value: formatINRCompact(result.totalInterest) },
+                {
+                  label: showSipOffset ? t.sipProfitLabel : t.totalPayableLabel,
+                  value: showSipOffset ? `+${formatINRCompact(result.sipProfitGained)}` : formatINRCompact(result.totalPayable),
+                  labelClass: "text-emerald-700 dark:text-emerald-400",
+                  valueClass: "text-emerald-700 dark:text-emerald-400 font-bold",
+                },
+              ]}
+            />
 
             {isCompareMode && (
               <TwoPlanSelectorDrawer
@@ -957,8 +976,7 @@ const EmiCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           </aside>
 
           {/* STORY HERO, TIMELINE, INSIGHTS, CHART & SCHEDULE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4">
-            <div className="xl:hidden">{renderCompareBtn()}</div>
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 scroll-mt-4">
 
             <StoryHeaderBar
               badge={isCompareMode ? t.compareStoryTitle : t.storyBadge}

@@ -626,6 +626,91 @@ export const FloatingLiveSummaryPill = ({
   </div>
 );
 
+export const MobileLiveSummaryStrip = ({
+  onScrollToBreakdown,
+  isCompareMode = false,
+  compareLeft,
+  compareRight,
+  title,
+  heroValue,
+  badgeText,
+  kpis = [],
+}) => (
+  <div className="xl:hidden pb-3 pt-0.5 border-b border-slate-200/80 dark:border-white/[0.08] space-y-1.5 tabular-nums">
+    {isCompareMode && compareLeft && compareRight ? (
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="min-w-0">
+            <div className="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400 truncate">
+              {compareLeft.label}
+            </div>
+            <div className="text-lg font-black text-slate-900 dark:text-zinc-100 truncate">
+              {compareLeft.value}
+            </div>
+          </div>
+          <span className="text-[11px] font-bold text-slate-400 shrink-0">vs</span>
+          <div className="min-w-0">
+            <div className="text-[10px] font-bold uppercase text-sky-600 dark:text-sky-400 truncate">
+              {compareRight.label}
+            </div>
+            <div className="text-lg font-black text-slate-900 dark:text-zinc-100 truncate">
+              {compareRight.value}
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onScrollToBreakdown}
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-300 shrink-0 cursor-pointer py-1"
+        >
+          <span>Breakdown</span>
+          <ArrowDown size={12} />
+        </button>
+      </div>
+    ) : (
+      <>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400 truncate">
+            {title}
+          </span>
+          <button
+            type="button"
+            onClick={onScrollToBreakdown}
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-300 shrink-0 cursor-pointer"
+          >
+            <span>Breakdown</span>
+            <ArrowDown size={11} />
+          </button>
+        </div>
+        <div className="flex items-baseline justify-between gap-2 flex-wrap">
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-black tracking-tight text-slate-950 dark:text-white leading-none">
+              {heroValue}
+            </span>
+            {badgeText && (
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                {badgeText}
+              </span>
+            )}
+          </div>
+          {kpis.length > 0 && (
+            <div className="flex items-center gap-3 text-xs flex-wrap">
+              {kpis.slice(0, 2).map((kpi, idx) => (
+                <span key={idx} className={kpi.labelClass || "text-slate-500 dark:text-zinc-400"}>
+                  {kpi.label ? `${kpi.label}: ` : ""}
+                  <strong className={kpi.valueClass || "text-slate-800 dark:text-zinc-200"}>
+                    {kpi.value}
+                  </strong>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </>
+    )}
+  </div>
+);
+
 export const TwoPlanScorecard = ({
   t,
   taxView,
@@ -1154,7 +1239,7 @@ export const AddonTogglePill = ({ active, onClick, label }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+    className={`inline-flex items-center gap-1 px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-bold border transition-all cursor-pointer ${
       active
         ? "bg-sky-600 text-white border-sky-600"
         : "bg-slate-50 dark:bg-white/[0.04] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/[0.1] hover:border-sky-400"
@@ -1225,7 +1310,7 @@ export const StoryHeroSection = ({
           <button
             type="button"
             onClick={onShowMath}
-            className="self-start sm:self-end inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] hover:bg-sky-100 dark:hover:bg-sky-400/[0.15] border border-sky-200/80 dark:border-sky-400/25 transition-colors cursor-pointer shrink-0"
+            className="w-full sm:w-auto self-start sm:self-end inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] hover:bg-sky-100 dark:hover:bg-sky-400/[0.15] border border-sky-200/80 dark:border-sky-400/25 transition-colors cursor-pointer shrink-0"
           >
             <Calculator size={14} />
             <span>{howMathWorksLabel}</span>

@@ -25,6 +25,7 @@ import {
   AdvisoryInsightsGrid,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
+  MobileLiveSummaryStrip,
   useFloatingHeroPill,
   AddonTogglePill,
   StoryHeaderBar,
@@ -557,10 +558,28 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
         ]}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+      <div>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
           {/* STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+            <MobileLiveSummaryStrip
+              onScrollToBreakdown={scrollToHero}
+              title={`${t.heroTitle} (${result.targetMonths}m)`}
+              heroValue={formatINRCompact(result.targetEmergencyCorpus)}
+              kpis={[
+                { label: t.currentLiquidLabel, value: formatINRCompact(result.currentLiquid) },
+                {
+                  label: result.shortfall > 0 ? t.shortfallLabel : t.surplusLabel,
+                  value:
+                    result.shortfall > 0
+                      ? `-${formatINRCompact(result.shortfall)}`
+                      : `+${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`,
+                  labelClass: result.shortfall > 0 ? "text-rose-600" : "text-emerald-600",
+                  valueClass: result.shortfall > 0 ? "text-rose-600 font-bold" : "text-emerald-600 font-bold",
+                },
+              ]}
+            />
+
             <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
               <div className="py-3 sm:py-3.5 px-0.5 space-y-1.5">
                 <div className="flex items-center gap-1.5">
@@ -683,7 +702,7 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
           </aside>
 
           {/* STORY HERO, TIMELINE, INSIGHTS, CHART & TABLE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4">
+          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 scroll-mt-4">
             <StoryHeaderBar
               badge={t.storyBadge}
               rightSlot={

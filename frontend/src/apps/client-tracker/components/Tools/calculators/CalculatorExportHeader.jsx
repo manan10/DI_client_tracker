@@ -15,9 +15,9 @@ import { toast } from "sonner";
 import { formatINRCompact } from "./mathUtils";
 
 const LANGUAGES = [
-  { code: "en", label: "English" },
-  { code: "hi", label: "हिंदी" },
-  { code: "gu", label: "ગુજરાતી" },
+  { code: "en", label: "English", short: "EN" },
+  { code: "hi", label: "हिंदी", short: "हिं" },
+  { code: "gu", label: "ગુજરાતી", short: "ગુ" },
 ];
 
 const CalculatorExportHeader = ({
@@ -71,21 +71,21 @@ const CalculatorExportHeader = ({
   const ActiveIcon = currentCalcObj.icon;
 
   return (
-    <header className="bg-transparent border-b border-slate-200 dark:border-white/[0.08] pb-4 lg:pb-5 lg:px-7 lg:pt-6 lg:bg-[#F3F6FA] dark:lg:bg-[#111114] lg:rounded-t-xl">
+    <header className="bg-slate-200/85 dark:bg-[#111114] border-b border-slate-300/80 dark:border-white/[0.08] -mt-6 sm:-mt-9 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3.5 sm:py-4 lg:mt-0 lg:mx-0 lg:rounded-t-xl lg:px-7 lg:pt-6 lg:pb-5">
       {/* =================================================================== */}
       {/* TOP ROW: CALCULATOR IDENTITY (LEFT) + LANGUAGE SWITCHER (RIGHT)     */}
       {/* =================================================================== */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3.5">
+      <div className="flex items-center sm:items-start justify-between gap-2.5 sm:gap-3.5">
         {/* Left: Identity */}
-        <div className="flex items-start gap-3.5 min-w-0">
+        <div className="flex items-center sm:items-start gap-2.5 sm:gap-3.5 min-w-0">
           <button
             type="button"
             onClick={onBackToHub}
             title="Back to All Calculators"
             aria-label="Back to All Calculators"
-            className="lg:hidden mt-0.5 w-9 h-9 rounded-lg bg-white dark:bg-[#16161A] hover:bg-slate-100 dark:hover:bg-[#1D1D23] text-slate-800 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center shrink-0 transition-colors cursor-pointer active:scale-95"
+            className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white dark:bg-[#16161A] hover:bg-slate-50 dark:hover:bg-[#1D1D23] text-slate-800 dark:text-zinc-300 border border-slate-200/90 dark:border-white/[0.09] flex items-center justify-center shrink-0 transition-colors cursor-pointer active:scale-95 shadow-2xs"
           >
-            <ArrowLeft size={16} strokeWidth={2.4} />
+            <ArrowLeft size={15} strokeWidth={2.4} />
           </button>
 
           <div className="hidden lg:flex w-11 h-11 rounded-xl bg-sky-600 dark:bg-sky-500 text-white items-center justify-center shrink-0 shadow-sm mt-0.5">
@@ -94,32 +94,33 @@ const CalculatorExportHeader = ({
 
           <div className="min-w-0">
             <h2
-              className="text-xl sm:text-2xl lg:text-[26px] font-bold text-slate-900 dark:text-zinc-100 tracking-tight leading-tight"
+              className="text-base sm:text-2xl lg:text-[26px] font-bold text-slate-900 dark:text-zinc-100 tracking-tight leading-tight truncate"
               style={{ fontFamily: "'Sora', -apple-system, BlinkMacSystemFont, sans-serif" }}
             >
               {currentCalcObj.name}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed max-w-2xl">
+            <p className="hidden sm:block text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed max-w-2xl">
               {currentCalcObj.subtitle}
             </p>
           </div>
         </div>
 
         {/* Right: Language Segmented Control */}
-        <div className="inline-flex items-center self-start bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg p-0.5 shadow-2xs shrink-0">
-          <Globe size={13} className="text-slate-400 ml-2 mr-1" />
+        <div className="inline-flex items-center bg-white dark:bg-[#16161A] border border-slate-200/90 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg p-0.5 shadow-2xs shrink-0">
+          <Globe size={12} className="hidden sm:block text-slate-400 ml-2 mr-1" />
           {LANGUAGES.map((item) => (
             <button
               key={item.code}
               type="button"
               onClick={() => setLang(item.code)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                 lang === item.code
                   ? "bg-sky-600 dark:bg-zinc-100 text-white dark:text-zinc-950 shadow-2xs"
                   : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
             >
-              {item.label}
+              <span className="sm:hidden">{item.short}</span>
+              <span className="hidden sm:inline">{item.label}</span>
             </button>
           ))}
         </div>
@@ -128,11 +129,11 @@ const CalculatorExportHeader = ({
       {/* =================================================================== */}
       {/* ACTION BAR: CLIENT SEARCH (LEFT) + EXPORT & SHARE ACTIONS (RIGHT)   */}
       {/* =================================================================== */}
-      <div className="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="mt-3 sm:mt-4 pt-3 sm:pt-3.5 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
         {/* Left: Client Search */}
         <div className="flex-1 min-w-0 md:max-w-sm lg:max-w-md" ref={clientPickerRef}>
           <div className="relative w-full">
-            <div className="h-9 flex items-center gap-2 bg-white dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus-within:border-sky-500 dark:focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-500/15 rounded-lg px-3 transition-all shadow-2xs">
+            <div className="h-9 flex items-center gap-2 bg-white dark:bg-[#09090B] border border-slate-200/90 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus-within:border-sky-500 dark:focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-500/15 rounded-lg px-3 transition-all shadow-2xs">
               <User size={14} className="text-slate-400 shrink-0" />
               <input
                 type="text"
@@ -205,13 +206,13 @@ const CalculatorExportHeader = ({
 
         {/* Right: Export & Share Actions */}
         {isShareReady && (
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="inline-flex items-center h-9 bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg overflow-hidden divide-x divide-slate-200 dark:divide-white/[0.08] shadow-2xs">
+          <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0">
+            <div className="inline-flex items-center h-9 bg-white dark:bg-[#16161A] border border-slate-200/90 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg overflow-hidden divide-x divide-slate-200 dark:divide-white/[0.08] shadow-2xs">
               <button
                 type="button"
                 onClick={onCopyWhatsApp}
                 title="Copy WhatsApp Summary"
-                className="h-full inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-[#1D1D23] transition-colors cursor-pointer"
+                className="h-full inline-flex items-center gap-1.5 px-2.5 sm:px-3 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-[#1D1D23] transition-colors cursor-pointer"
               >
                 {copied ? (
                   <Check size={13} className="text-emerald-600 dark:text-emerald-400" />
@@ -226,7 +227,7 @@ const CalculatorExportHeader = ({
                 onClick={onDownloadPngCard}
                 disabled={exportingPng}
                 title="Download Branded PNG Sheet"
-                className="h-full inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-[#1D1D23] transition-colors cursor-pointer disabled:opacity-50"
+                className="h-full inline-flex items-center gap-1.5 px-2.5 sm:px-3 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-[#1D1D23] transition-colors cursor-pointer disabled:opacity-50"
               >
                 <ImageIcon size={13} className="text-sky-600 dark:text-sky-400" />
                 <span>{exportingPng ? "Saving..." : "PNG"}</span>
@@ -236,7 +237,7 @@ const CalculatorExportHeader = ({
                 type="button"
                 onClick={onPrintClientSheet}
                 title="Print / Save 1-Page PDF"
-                className="h-full inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-[#1D1D23] transition-colors cursor-pointer"
+                className="h-full inline-flex items-center gap-1.5 px-2.5 sm:px-3 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-[#1D1D23] transition-colors cursor-pointer"
               >
                 <Printer size={13} className="text-slate-400" />
                 <span>PDF</span>
@@ -246,7 +247,7 @@ const CalculatorExportHeader = ({
             <button
               type="button"
               onClick={onOpenWhatsApp}
-              className="h-9 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-2xs transition-colors cursor-pointer shrink-0"
+              className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-2xs transition-colors cursor-pointer shrink-0"
             >
               <Send size={13} />
               <span>

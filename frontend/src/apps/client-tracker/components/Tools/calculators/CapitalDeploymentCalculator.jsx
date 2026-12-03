@@ -27,6 +27,7 @@ import {
   AdvisoryInsightsGrid,
   SegmentedTabs,
   FloatingLiveSummaryPill,
+  MobileLiveSummaryStrip,
   useFloatingHeroPill,
   AddonTogglePill,
   StoryHeaderBar,
@@ -1048,10 +1049,17 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
         compareRight={{ label: "STP", value: formatINRCompact(simulation.stpFinal) }}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+      <div>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
           {/* STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+            <MobileLiveSummaryStrip
+              onScrollToBreakdown={scrollToHero}
+              isCompareMode
+              compareLeft={{ label: "Lumpsum", value: formatINRCompact(simulation.lumpsumFinal) }}
+              compareRight={{ label: "STP", value: formatINRCompact(simulation.stpFinal) }}
+            />
+
             {/* Market Timing Scenario Selector + Instant Toggle Chips */}
             <div className="pb-2.5 space-y-2 border-b border-slate-200/80 dark:border-white/[0.06]">
               <label className="text-[12px] font-semibold text-slate-700 dark:text-zinc-300 block">
@@ -1077,7 +1085,7 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
                       key={chip.id}
                       type="button"
                       onClick={() => setRegime(chip.id)}
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1.5 sm:px-2 sm:py-0.5 rounded-md text-[11px] sm:text-[10px] font-semibold border transition-colors cursor-pointer ${
                         active
                           ? "bg-sky-600 dark:bg-sky-500 text-white border-sky-600 dark:border-sky-400 shadow-2xs"
                           : "bg-slate-100/80 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border-slate-200/90 dark:border-white/[0.09] hover:bg-slate-200/70 dark:hover:bg-[#1D1D23]"
@@ -1218,7 +1226,7 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
           {/* STORY HERO, TIMELINE, INSIGHTS, ASSUMPTION STRIP & SCHEDULE */}
           <div
             ref={heroAnchorRef}
-            className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4"
+            className="xl:col-span-7 space-y-6 min-w-0 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 scroll-mt-4"
           >
             <StoryHeaderBar
               badge={t.storyBadge}

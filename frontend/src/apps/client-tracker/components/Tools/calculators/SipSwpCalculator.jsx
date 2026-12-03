@@ -29,6 +29,7 @@ import {
   AdvisoryInsightsGrid,
   ScheduleViewerCard,
   FloatingLiveSummaryPill,
+  MobileLiveSummaryStrip,
   useFloatingHeroPill,
   AddonTogglePill,
   StoryHeaderBar,
@@ -985,11 +986,11 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   ];
 
   const renderModeSwitcher = () => (
-    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
       <SegmentedTabs
         value={railPhase}
         onChange={setRailPhase}
-        className="flex-1 sm:flex-initial"
+        className="w-full sm:w-auto"
         options={[
           { value: "sip", label: t.phase1Tab },
           { value: "swp", label: t.phase2Tab },
@@ -1002,7 +1003,7 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           setIsCompareMode((prev) => !prev);
           setActivePlanSlot(1);
         }}
-        className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+        className={`self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs sm:text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
           isCompareMode
             ? "bg-slate-800 dark:bg-zinc-100 text-white dark:text-zinc-950"
             : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-400/[0.08]"
@@ -1040,11 +1041,29 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         ]}
       />
 
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200/90 dark:border-white/[0.11] rounded-xl p-3.5 sm:p-5 shadow-2xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] xl:bg-transparent xl:dark:bg-none xl:border-0 xl:rounded-none xl:p-0 xl:shadow-none xl:dark:shadow-none">
+      <div>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
           {/* STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5 order-2 xl:order-1 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0">
-            <div className="hidden xl:block">{renderModeSwitcher()}</div>
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
+            {renderModeSwitcher()}
+
+            <MobileLiveSummaryStrip
+              onScrollToBreakdown={scrollToHero}
+              isCompareMode={isCompareMode}
+              compareLeft={{ label: "Plan 1", value: formatINRCompact(result1.finalLegacyCorpus) }}
+              compareRight={{ label: "Plan 2", value: formatINRCompact(result2.finalLegacyCorpus) }}
+              title={`${t.finalLegacyTitle} (${t.yrShort} ${sipYears + swpYears})`}
+              heroValue={formatINRCompact(result.finalLegacyCorpus)}
+              kpis={[
+                { label: t.corpusAtSwitchTitle, value: formatINRCompact(result.corpusAtSwitch) },
+                {
+                  label: t.totalWithdrawnTitle,
+                  value: formatINRCompact(result.totalWithdrawn),
+                  labelClass: "text-amber-700 dark:text-amber-400",
+                  valueClass: "text-amber-700 dark:text-amber-400 font-bold",
+                },
+              ]}
+            />
 
             {isCompareMode && (
               <TwoPlanSelectorDrawer
@@ -1276,9 +1295,8 @@ const SipSwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
           {/* STORY HERO, TIMELINE, INSIGHTS, CHART & TABLE */}
           <div
             ref={heroAnchorRef}
-            className="xl:col-span-7 space-y-6 min-w-0 order-1 xl:order-2 scroll-mt-4"
+            className="xl:col-span-7 space-y-6 min-w-0 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 scroll-mt-4"
           >
-            <div className="xl:hidden">{renderModeSwitcher()}</div>
 
             <StoryHeaderBar
               badge={isCompareMode ? t.compareStoryTitle : t.storyBadge}
