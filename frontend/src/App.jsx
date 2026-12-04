@@ -19,6 +19,9 @@ import { renderSousChefRoutes } from "./apps/sous-chef/routes";
 const Auth = lazy(() => import("./shared/pages/Auth"));
 const AppPicker = lazy(() => import("./shared/pages/AppPicker"));
 const Settings = lazy(() => import("./shared/pages/Settings"));
+const PublicHome = lazy(() =>
+  import("./apps/client-tracker/pages/PublicHome")
+);
 const PublicRiskAssessment = lazy(() =>
   import("./apps/client-tracker/pages/PublicRiskAssessment")
 );
@@ -28,8 +31,14 @@ const PublicBlogs = lazy(() =>
 const PublicBlogDetail = lazy(() =>
   import("./apps/client-tracker/pages/PublicBlogDetail")
 );
+const PublicTools = lazy(() =>
+  import("./apps/client-tracker/pages/PublicTools")
+);
 const AboutUs = lazy(() =>
   import("./apps/client-tracker/pages/AboutUs")
+);
+const PublicConsult = lazy(() =>
+  import("./apps/client-tracker/pages/PublicConsult")
 );
 
 const PageLoader = () => (
@@ -65,10 +74,13 @@ function App() {
             <Routes>
               {/* Public & Shared Routes */}
               <Route path="/login" element={<Auth />} />
+              <Route path="/home" element={<PublicHome />} />
               <Route path="/assess/:token" element={<PublicRiskAssessment />} />
               <Route path="/blogs" element={<PublicBlogs />} />
               <Route path="/blogs/:slug" element={<PublicBlogDetail />} />
+              <Route path="/investor-tools" element={<PublicTools />} />
               <Route path="/about-us" element={<AboutUs />} />
+              <Route path="/consult" element={<PublicConsult />} />
               <Route
                 path="/"
                 element={

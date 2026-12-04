@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { useApi } from "../../../shared/hooks/useApi";
 import Logo from "../../../assets/logo_nobrand.png";
 import PublicNavbar from "../components/Shared/PublicNavbar";
+import PublicFooter from "../components/Shared/PublicFooter";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const DETAIL_TEXT = {
@@ -373,7 +374,25 @@ const PublicBlogDetail = () => {
     : "";
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col pb-20 lg:pb-0 selection:bg-sky-500/20">
+    <div className="mayfair-blog-detail min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col pb-20 lg:pb-0 selection:bg-emerald-500/20">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+
+        .mayfair-blog-detail {
+          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+        .mayfair-blog-detail .font-serif {
+          font-family: 'Lora', Georgia, serif;
+          font-weight: 600;
+          letter-spacing: -0.015em;
+          font-variant-numeric: lining-nums;
+        }
+        .mayfair-blog-detail .font-sans {
+          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+      `}</style>
       <PublicNavbar lang={lang} setLang={setLang} subtitle={t.brandSub} />
 
       {/* Live Reading Progress Bar */}
@@ -417,7 +436,7 @@ const PublicBlogDetail = () => {
           {/* ================================================================= */}
           {/* OPEN FULL-BLEED EDITORIAL HEADER BAND                             */}
           {/* ================================================================= */}
-          <header className="bg-white dark:bg-[#0E1015] border-b border-slate-200 dark:border-white/[0.08]">
+          <header className="border-b border-slate-200/90 dark:border-white/10">
             <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-8 pb-8 sm:pb-12">
               {/* Top Breadcrumb & Quick Actions */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-slate-100 dark:border-white/[0.06]">
@@ -457,7 +476,7 @@ const PublicBlogDetail = () => {
                   <button
                     type="button"
                     onClick={handleShareWhatsapp}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{t.shareWhatsapp}</span>
@@ -751,14 +770,14 @@ const PublicBlogDetail = () => {
                 </div>
 
                 {/* 3. Direct Advisory Sidebar Card */}
-                <div className="bg-slate-950 dark:bg-[#12151C] border border-slate-800 dark:border-white/[0.1] text-white rounded-xl p-6 space-y-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 block">
+                <div className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 space-y-3">
+                  <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-amber-400 block">
                     ARN-6217 • SURAT
                   </span>
-                  <h3 className="font-serif text-lg font-bold text-white leading-snug">
+                  <h3 className="font-serif text-lg text-white leading-snug">
                     {t.sidebarCtaTitle}
                   </h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="font-sans text-xs text-slate-300 leading-relaxed">
                     {t.sidebarCtaSub}
                   </p>
                   <div className="pt-1">
@@ -770,7 +789,7 @@ const PublicBlogDetail = () => {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs font-semibold transition-colors"
                     >
                       <PhoneCall className="w-3.5 h-3.5" />
                       <span>{t.sidebarCtaBtn}</span>
@@ -819,32 +838,41 @@ const PublicBlogDetail = () => {
             {/* =============================================================== */}
             {/* BOTTOM INSTITUTIONAL ADVISORY BANNER                            */}
             {/* =============================================================== */}
-            <section className="bg-slate-950 dark:bg-[#12151C] border border-slate-800 dark:border-white/[0.1] text-white rounded-xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 block">
+                <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-400 block">
                   {t.ctaKicker}
                 </span>
-                <h3 className="font-serif text-xl sm:text-2xl font-bold text-white leading-snug">
+                <h3 className="font-serif text-2xl sm:text-3xl text-white leading-snug">
                   {t.ctaTitle}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
                   {t.ctaSub}
                 </p>
               </div>
 
-              <a
-                href={`https://wa.me/919898065499?text=${encodeURIComponent(
-                  `Hello Udaybhai, I just read "${
-                    loc.title || blog.content?.en?.title
-                  }" on Dalal Investment and would like to discuss my investments.`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-colors shrink-0"
-              >
-                <PhoneCall className="w-4 h-4" />
-                <span>{t.ctaBtn}</span>
-              </a>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                <Link
+                  to="/consult"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  <span>Book a Checkup</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href={`https://wa.me/919898065499?text=${encodeURIComponent(
+                    `Hello Udaybhai, I just read "${
+                      loc.title || blog.content?.en?.title
+                    }" on Dalal Investment and would like to discuss my investments.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  <PhoneCall className="w-4 h-4" />
+                  <span>{t.ctaBtn}</span>
+                </a>
+              </div>
             </section>
           </main>
         </>
@@ -853,17 +881,7 @@ const PublicBlogDetail = () => {
       {/* =================================================================== */}
       {/* SEBI COMPLIANCE & DISTRIBUTOR FOOTER                                */}
       {/* =================================================================== */}
-      <footer className="bg-white dark:bg-[#0E1015] border-t border-slate-200 dark:border-white/[0.08] mt-auto">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-7 space-y-2 text-xs text-slate-500 dark:text-zinc-400">
-          <div className="font-bold text-slate-900 dark:text-zinc-200">
-            Dalal Investment • Uday Ashokbhai Dalal • AMFI Registered Mutual Fund
-            Distributor (ARN-6217) • +91 98980 65499
-          </div>
-          <p className="text-[11px] text-slate-400 dark:text-zinc-500 leading-relaxed max-w-5xl">
-            {t.disclaimer}
-          </p>
-        </div>
-      </footer>
+      <PublicFooter disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
 
       {blog && (
         <SeoHead

@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  BookOpen,
-  Sun,
-  Moon,
-  PhoneCall,
-  Globe,
-  Building2
-} from "lucide-react";
+import { Sun, Moon, Menu, X, ArrowUpRight } from "lucide-react";
 import Logo from "../../../../assets/logo_nobrand.png";
 
 const LANGUAGES = [
@@ -16,13 +9,50 @@ const LANGUAGES = [
   { code: "gu", label: "ગુજરાતી", short: "ગુ" }
 ];
 
+const NAV_LABELS = {
+  en: {
+    subtitleDesktop: "Uday Dalal • AMFI Distributor (ARN-6217)",
+    subtitleMobile: "Uday Dalal • ARN-6217",
+    homeLabel: "Home",
+    links: [
+      { label: "Blog", to: "/blogs" },
+      { label: "Tools", to: "/investor-tools" },
+      { label: "About Us", to: "/about-us" },
+      { label: "Contact Us", to: "/consult" }
+    ]
+  },
+  hi: {
+    subtitleDesktop: "उदय दलाल • AMFI डिस्ट्रीब्यूटर (ARN-6217)",
+    subtitleMobile: "उदय दलाल • ARN-6217",
+    homeLabel: "होम",
+    links: [
+      { label: "ब्लॉग्स", to: "/blogs" },
+      { label: "टूल्स", to: "/investor-tools" },
+      { label: "हमारे बारे में", to: "/about-us" },
+      { label: "संपर्क करें", to: "/consult" }
+    ]
+  },
+  gu: {
+    subtitleDesktop: "ઉદય દલાલ • AMFI ડિસ્ટ્રિબ્યુટર (ARN-6217)",
+    subtitleMobile: "ઉદય દલાલ • ARN-6217",
+    homeLabel: "હોમ",
+    links: [
+      { label: "બ્લોગ્સ", to: "/blogs" },
+      { label: "ટૂલ્સ", to: "/investor-tools" },
+      { label: "અમારા વિશે", to: "/about-us" },
+      { label: "સંપર્ક કરો", to: "/consult" }
+    ]
+  }
+};
+
 const PublicNavbar = ({
   lang = "en",
   setLang,
-  subtitle = "Uday Ashokbhai Dalal",
   showNavLinks = true
 }) => {
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const copy = NAV_LABELS[lang] || NAV_LABELS.en;
 
   const [isDark, setIsDark] = useState(() => {
     if (
@@ -50,235 +80,211 @@ const PublicNavbar = ({
     }
   }, [isDark]);
 
-  const isBlogsActive = location.pathname.startsWith("/blogs");
-  const isAboutUsActive = location.pathname.startsWith("/about-us");
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
-  const whatsappConnectUrl = `https://wa.me/919898065499?text=${encodeURIComponent(
-    "Hello Udaybhai, I visited Dalal Investments and would like to connect."
-  )}`;
+  const isPathActive = (to) => location.pathname.startsWith(to);
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
-        .pub-navbar-sora,
-        .pub-navbar-sora *:not(.font-serif):not(.font-mono) {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+
+        .mayfair-navbar {
+          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+        .mayfair-navbar .font-serif {
+          font-family: 'Lora', Georgia, serif;
+          font-weight: 600;
+          letter-spacing: -0.015em;
+          font-variant-numeric: lining-nums;
+        }
+        .mayfair-navbar .font-sans {
+          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-variant-numeric: lining-nums tabular-nums;
         }
       `}</style>
 
-      {/* ========================================= */}
-      {/* TOP NAVIGATION BAR (Desktop & Mobile Top) */}
-      {/* ========================================= */}
-      <header className="pub-navbar-sora sticky top-0 z-40 w-full bg-[#1B202C]/95 dark:bg-gradient-to-b dark:from-[#121216]/95 dark:to-[#09090B]/95 backdrop-blur-2xl border-b border-white/[0.06] dark:border-white/[0.1] text-slate-100 shadow-md dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_10px_30px_rgba(0,0,0,0.75)] transition-all duration-300">
-        {/* Subtle Horizon Line matching internal Navbar */}
-        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/35 to-sky-400/35 pointer-events-none" />
-
-        <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-14">
-          <div className="relative flex justify-between items-center h-[68px] sm:h-[72px] gap-2">
-            {/* LEFT: LOGO, DALAL INVESTMENTS WORDMARK & CRISP SUBTITLE */}
+      <header className="mayfair-navbar sticky top-0 z-40 w-full bg-[#FAF9F6]/95 dark:bg-[#09090B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 transition-colors duration-300">
+        <div className="w-full px-4 sm:px-8 lg:px-12 py-3.5 sm:py-4">
+          <div className="flex items-center justify-between gap-3">
+            {/* Left: Logo + Clean Firm Wordmark (Links to Public Home) */}
             <Link
-              to="/blogs"
-              className="group flex items-center gap-2 sm:gap-3 min-w-0 outline-none z-20"
+              to="/home"
+              title="Back to Dalal Investments Home"
+              className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 text-left group outline-none"
             >
               <img
                 src={Logo}
                 alt="Dalal Investments"
-                className="h-7.5 sm:h-9 w-auto transition-transform duration-300 group-hover:scale-105 shrink-0"
+                className="h-8 sm:h-9 w-auto object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
               />
 
-              <div className="flex flex-col text-left min-w-0">
-                <span className="font-serif font-bold text-[13.5px] sm:text-base text-white tracking-tight leading-none truncate">
+              <div className="min-w-0">
+                <span className="font-serif text-base sm:text-xl text-slate-950 dark:text-white block leading-none group-hover:text-emerald-800 dark:group-hover:text-emerald-400 transition-colors truncate">
                   Dalal Investments
                 </span>
-
-                <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5 min-w-0">
-                  <div className="hidden sm:block h-[1.5px] w-7 bg-gradient-to-r from-amber-400 to-sky-400 shrink-0" />
-                  <span className="text-[9.5px] sm:text-[11px] font-medium tracking-wide text-slate-400 truncate">
-                    <span className="sm:hidden">Uday Dalal • ARN-6217</span>
-                    <span className="hidden sm:inline">
-                      {subtitle} • ARN-6217
-                    </span>
-                  </span>
-                </div>
+                <span className="font-sans text-[10.5px] sm:text-xs text-slate-500 dark:text-zinc-400 mt-1 block truncate">
+                  <span className="sm:hidden">{copy.subtitleMobile}</span>
+                  <span className="hidden sm:inline">{copy.subtitleDesktop}</span>
+                </span>
               </div>
             </Link>
 
-            {/* CENTER: FIXED TACTILE DECK RAIL (DESKTOP) */}
-            {showNavLinks && (
-              <nav
-                className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center rounded-xl p-1 shadow-inner z-10 bg-[#151923]/90 dark:bg-[#09090B]/95 border border-white/[0.08] dark:border-white/[0.11] backdrop-blur-md"
-                aria-label="Public Navigation"
-              >
-                <Link
-                  to="/blogs"
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs tracking-tight whitespace-nowrap transition-all border ${
-                    isBlogsActive
-                      ? "bg-[#232A3B] dark:bg-gradient-to-b dark:from-[#1E1E24] dark:to-[#15151A] text-white border-sky-400/40 shadow-[0_4px_14px_-4px_rgba(14,165,233,0.25)] font-semibold"
-                      : "text-slate-400 hover:text-white hover:bg-white/[0.04] border-transparent font-normal"
-                  }`}
+            {/* Right: Desktop Links + Language & Theme Controls + Mobile Drawer Button */}
+            <div className="flex items-center gap-3 sm:gap-6 shrink-0">
+              {showNavLinks && (
+                <nav
+                  aria-label="Primary Navigation"
+                  className="hidden lg:flex items-center gap-7 font-sans text-[13.5px]"
                 >
-                  <BookOpen
-                    size={15}
-                    className={
-                      isBlogsActive ? "text-sky-400" : "text-slate-400"
-                    }
-                  />
-                  <span>Blogs</span>
-                </Link>
+                  {copy.links.map((item) => {
+                    const active = isPathActive(item.to);
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        className={`relative py-1 transition-colors whitespace-nowrap ${
+                          active
+                            ? "font-bold text-slate-950 dark:text-white"
+                            : "font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white"
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        {active && (
+                          <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-emerald-800 dark:bg-emerald-400 rounded-full" />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              )}
 
-                <Link
-                  to="/about-us"
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs tracking-tight whitespace-nowrap transition-all border ${
-                    isAboutUsActive
-                      ? "bg-[#232A3B] dark:bg-gradient-to-b dark:from-[#1E1E24] dark:to-[#15151A] text-white border-sky-400/40 shadow-[0_4px_14px_-4px_rgba(14,165,233,0.25)] font-semibold"
-                      : "text-slate-400 hover:text-white hover:bg-white/[0.04] border-transparent font-normal"
-                  }`}
-                >
-                  <Building2
-                    size={15}
-                    className={
-                      isAboutUsActive ? "text-sky-400" : "text-slate-400"
-                    }
-                  />
-                  <span>About Us</span>
-                </Link>
-              </nav>
-            )}
+              {showNavLinks && (
+                <div className="hidden lg:block h-4 w-px bg-slate-200 dark:bg-white/10" />
+              )}
 
-            {/* RIGHT: LANGUAGE SWITCHER, THEME TOGGLE & WHATSAPP CTA */}
-            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 z-20">
+              {/* Clean Typographic Language Switcher */}
               {typeof setLang === "function" && (
-                <div className="inline-flex items-center p-0.5 rounded-lg bg-[#151923]/90 dark:bg-[#131317] border border-white/[0.08] dark:border-white/[0.11]">
-                  <Globe className="hidden xl:block w-3.5 h-3.5 text-slate-400 ml-2 mr-1" />
-                  {LANGUAGES.map((item) => (
-                    <button
-                      key={item.code}
-                      type="button"
-                      onClick={() => setLang(item.code)}
-                      className={`px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] sm:text-[11px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                        lang === item.code
-                          ? "bg-[#232A3B] dark:bg-sky-500/20 text-white dark:text-sky-300 border border-sky-400/40 shadow-2xs"
-                          : "text-slate-400 hover:text-white border border-transparent"
-                      }`}
-                    >
-                      <span className="sm:hidden">{item.short}</span>
-                      <span className="hidden sm:inline">{item.label}</span>
-                    </button>
-                  ))}
+                <div
+                  className="inline-flex items-center gap-1.5 sm:gap-2 font-sans text-[11px] sm:text-xs"
+                  role="group"
+                  aria-label="Language Switcher"
+                >
+                  {LANGUAGES.map((item, idx) => {
+                    const active = lang === item.code;
+                    return (
+                      <React.Fragment key={item.code}>
+                        {idx > 0 && (
+                          <span className="text-slate-300 dark:text-zinc-700 select-none">
+                            /
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setLang(item.code)}
+                          className={`py-0.5 transition-colors cursor-pointer ${
+                            active
+                              ? "font-bold text-slate-950 dark:text-amber-300 underline underline-offset-4 decoration-emerald-800 dark:decoration-amber-400 decoration-[1.5px]"
+                              : "font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+                          }`}
+                        >
+                          <span className="sm:hidden">{item.short}</span>
+                          <span className="hidden sm:inline">{item.label}</span>
+                        </button>
+                      </React.Fragment>
+                    );
+                  })}
                 </div>
               )}
 
-              {/* Theme Toggle */}
+              <div className="h-4 w-px bg-slate-200 dark:bg-white/10" />
+
+              {/* Minimal Editorial Theme Toggle */}
               <button
                 type="button"
                 onClick={() => setIsDark(!isDark)}
-                className="flex items-center justify-center w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-lg bg-[#151923]/80 dark:bg-[#131317] border border-white/[0.08] dark:border-white/[0.11] text-slate-300 hover:text-sky-300 hover:bg-white/[0.06] transition-all cursor-pointer shrink-0"
+                className="p-1.5 rounded-full text-slate-500 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-amber-300 hover:bg-slate-200/50 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
                 aria-label="Toggle Theme"
                 title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
               >
                 {isDark ? (
-                  <Sun size={14} strokeWidth={2.2} className="text-amber-400" />
+                  <Sun size={16} strokeWidth={2} />
                 ) : (
-                  <Moon size={14} strokeWidth={2.2} className="text-sky-300" />
+                  <Moon size={16} strokeWidth={2} />
                 )}
               </button>
 
-              {/* Direct WhatsApp Button (Desktop & Tablet) */}
-              <a
-                href={whatsappConnectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold whitespace-nowrap transition-colors shadow-xs shrink-0"
-                title="Chat on WhatsApp (+91 98980 65499)"
-              >
-                <PhoneCall size={14} strokeWidth={2.5} />
-                <span>Connect</span>
-              </a>
+              {/* Clean Mobile Menu Trigger (< lg) */}
+              {showNavLinks && (
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  className="lg:hidden p-1.5 rounded-lg text-slate-800 dark:text-zinc-200 hover:bg-slate-200/60 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+                  aria-label="Toggle Navigation Menu"
+                  aria-expanded={mobileMenuOpen}
+                >
+                  {mobileMenuOpen ? (
+                    <X size={20} strokeWidth={2} />
+                  ) : (
+                    <Menu size={20} strokeWidth={2} />
+                  )}
+                </button>
+              )}
             </div>
           </div>
         </div>
-      </header>
 
-      {/* ========================================= */}
-      {/* MOBILE BOTTOM NAVIGATION BAR              */}
-      {/* ========================================= */}
-      {showNavLinks && (
-        <div className="pub-navbar-sora lg:hidden fixed bottom-0 left-0 w-full z-40 pb-[env(safe-area-inset-bottom)] border-t border-white/[0.08] dark:border-white/[0.1] bg-[#1B202C]/95 dark:bg-[#0B0B0E]/95 backdrop-blur-2xl transition-all">
-          <div className="flex items-center justify-around h-16 px-3 max-w-md mx-auto">
-            {/* Tab 1: Blogs */}
-            <Link
-              to="/blogs"
-              className="relative flex flex-col items-center justify-center w-full h-full gap-1 outline-none select-none"
+        {/* Clean Collapsible Mobile Menu Drawer (< lg) */}
+        {showNavLinks && mobileMenuOpen && (
+          <div className="lg:hidden w-full border-t border-slate-200/80 dark:border-white/10 bg-[#FAF9F6] dark:bg-[#0B0C10] px-4 sm:px-8 py-4 shadow-lg">
+            <nav
+              aria-label="Mobile Navigation"
+              className="flex flex-col divide-y divide-slate-200/70 dark:divide-white/10"
             >
-              {isBlogsActive && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2.5px] rounded-b-full bg-sky-400 shadow-[0_2px_8px_rgba(56,189,248,0.65)]" />
-              )}
-              <div
-                className={`mt-0.5 transition-colors ${
-                  isBlogsActive
-                    ? "text-sky-400"
-                    : "text-slate-400 hover:text-white"
+              <Link
+                to="/home"
+                className={`py-3 flex items-center justify-between font-serif text-base ${
+                  location.pathname === "/home"
+                    ? "text-emerald-800 dark:text-emerald-400"
+                    : "text-slate-900 dark:text-zinc-100"
                 }`}
               >
-                <BookOpen size={19} strokeWidth={isBlogsActive ? 2.4 : 2} />
-              </div>
-              <span
-                className={`text-[10px] tracking-tight ${
-                  isBlogsActive
-                    ? "text-white font-semibold"
-                    : "text-slate-400 font-normal"
-                }`}
-              >
-                Blogs
-              </span>
-            </Link>
+                <span>{copy.homeLabel}</span>
+                <ArrowUpRight size={15} className="text-slate-400" />
+              </Link>
 
-            {/* Tab 2: About Us */}
-            <Link
-              to="/about-us"
-              className="relative flex flex-col items-center justify-center w-full h-full gap-1 outline-none select-none"
-            >
-              {isAboutUsActive && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2.5px] rounded-b-full bg-sky-400 shadow-[0_2px_8px_rgba(56,189,248,0.65)]" />
-              )}
-              <div
-                className={`mt-0.5 transition-colors ${
-                  isAboutUsActive
-                    ? "text-sky-400"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <Building2 size={19} strokeWidth={isAboutUsActive ? 2.4 : 2} />
-              </div>
-              <span
-                className={`text-[10px] tracking-tight ${
-                  isAboutUsActive
-                    ? "text-white font-semibold"
-                    : "text-slate-400 font-normal"
-                }`}
-              >
-                About Us
-              </span>
-            </Link>
-
-            {/* Tab 3: WhatsApp Connect */}
-            <a
-              href={whatsappConnectUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative flex flex-col items-center justify-center w-full h-full gap-1 outline-none select-none text-slate-400 hover:text-white transition-colors"
-            >
-              <div className="mt-0.5 text-emerald-400">
-                <PhoneCall size={19} strokeWidth={2.2} />
-              </div>
-              <span className="text-[10px] font-semibold tracking-tight text-emerald-300">
-                WhatsApp
-              </span>
-            </a>
+              {copy.links.map((item) => {
+                const active = isPathActive(item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`py-3 flex items-center justify-between font-serif text-base ${
+                      active
+                        ? "text-emerald-800 dark:text-emerald-400"
+                        : "text-slate-900 dark:text-zinc-100"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <ArrowUpRight
+                      size={15}
+                      className={
+                        active
+                          ? "text-emerald-800 dark:text-emerald-400"
+                          : "text-slate-400"
+                      }
+                    />
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
-        </div>
-      )}
+        )}
+      </header>
     </>
   );
 };

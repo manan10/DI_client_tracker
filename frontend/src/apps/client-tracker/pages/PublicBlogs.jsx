@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useApi } from "../../../shared/hooks/useApi";
 import PublicNavbar from "../components/Shared/PublicNavbar";
+import PublicFooter from "../components/Shared/PublicFooter";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const UI_TEXT = {
@@ -205,25 +206,43 @@ const PublicBlogs = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col pb-20 lg:pb-0 selection:bg-sky-500/20">
+    <div className="mayfair-blogs min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col pb-20 lg:pb-0 selection:bg-emerald-500/20">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+
+        .mayfair-blogs {
+          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+        .mayfair-blogs .font-serif {
+          font-family: 'Lora', Georgia, serif;
+          font-weight: 600;
+          letter-spacing: -0.015em;
+          font-variant-numeric: lining-nums;
+        }
+        .mayfair-blogs .font-sans {
+          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+      `}</style>
       <PublicNavbar lang={lang} setLang={setLang} subtitle={t.brandSub} />
 
       {/* =================================================================== */}
       {/* EDITORIAL PUBLICATION MASTHEAD                                      */}
       {/* =================================================================== */}
-      <header className="bg-white dark:bg-[#0E1015] border-b border-slate-200 dark:border-white/[0.08]">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-0">
+      <header className="border-b border-slate-200/90 dark:border-white/10">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 pb-0">
           {/* Top Dateline Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200/80 dark:border-white/[0.07] text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-              <span className="text-slate-800 dark:text-zinc-200 font-bold">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200/80 dark:border-white/10 text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+            <div className="flex items-center gap-2.5">
+              <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
+              <span className="text-amber-800 dark:text-amber-300 font-semibold">
                 {t.publicationName}
               </span>
               <span className="hidden sm:inline text-slate-300 dark:text-zinc-700">
-                |
+                •
               </span>
-              <span className="hidden sm:inline text-sky-700 dark:text-sky-400">
+              <span className="hidden sm:inline text-slate-500 dark:text-zinc-400">
                 {t.editionTag}
               </span>
             </div>
@@ -236,10 +255,10 @@ const PublicBlogs = () => {
           {/* Editorial Headline & Search Row */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-7">
             <div className="lg:col-span-8 space-y-3">
-              <h1 className="font-serif text-2xl sm:text-4xl lg:text-[42px] font-bold text-slate-950 dark:text-white tracking-tight leading-[1.15]">
+              <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.25rem] text-slate-950 dark:text-slate-100 leading-[1.12]">
                 {t.heroTitle}
               </h1>
-              <p className="text-xs sm:text-sm lg:text-base text-slate-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
+              <p className="font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
                 {t.heroSub}
               </p>
             </div>
@@ -253,7 +272,7 @@ const PublicBlogs = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t.searchPlaceholder}
-                  className="w-full pl-10 pr-9 py-2.5 sm:py-3 rounded-lg bg-slate-50 dark:bg-[#14171F] border border-slate-300/90 dark:border-white/[0.12] focus:border-slate-900 dark:focus:border-sky-400 focus:bg-white dark:focus:bg-[#181C26] text-xs sm:text-sm text-slate-900 dark:text-zinc-100 outline-none transition-colors"
+                  className="w-full pl-10 pr-9 py-2.5 sm:py-3 rounded-xl bg-white dark:bg-[#111318] border border-slate-300/90 dark:border-white/15 focus:border-slate-900 dark:focus:border-emerald-400 text-xs sm:text-sm text-slate-900 dark:text-zinc-100 outline-none transition-colors"
                 />
                 {searchQuery && (
                   <button
@@ -272,7 +291,7 @@ const PublicBlogs = () => {
           {/* Newspaper Section Navigation Tabs */}
           <nav
             aria-label="Article categories"
-            className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-white/[0.06] pt-1"
+            className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar border-t border-slate-200/70 dark:border-white/10 pt-1"
           >
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat;
@@ -281,9 +300,9 @@ const PublicBlogs = () => {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-3 text-xs sm:text-[13px] font-bold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                  className={`px-3.5 py-3 text-xs sm:text-[13px] font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                     isSelected
-                      ? "border-slate-950 dark:border-sky-400 text-slate-950 dark:text-white"
+                      ? "border-slate-950 dark:border-emerald-400 text-slate-950 dark:text-white"
                       : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
                   }`}
                 >
@@ -350,7 +369,7 @@ const PublicBlogs = () => {
                 return (
                   <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-slate-200 dark:border-white/[0.08]">
                     {/* Left 8 Columns: Lead Story Editorial */}
-                    <article className="lg:col-span-8 flex flex-col justify-between bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] rounded-xl p-6 sm:p-8 lg:p-10 shadow-2xs">
+                    <article className="lg:col-span-8 flex flex-col justify-between bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-xl p-6 sm:p-8 lg:p-10">
                       <div className="space-y-5">
                         {/* Metadata Kicker */}
                         <div className="flex flex-wrap items-center gap-2.5">
@@ -459,7 +478,7 @@ const PublicBlogs = () => {
 
                         <Link
                           to={`/blogs/${featuredBlog.slug}`}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-slate-950 hover:bg-slate-800 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-slate-950 text-xs font-bold uppercase tracking-wider transition-colors"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 text-xs font-semibold transition-colors"
                         >
                           <span>{t.readArticle}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -468,7 +487,7 @@ const PublicBlogs = () => {
                     </article>
 
                     {/* Right 4 Columns: Editorial Quick-Index Rail */}
-                    <aside className="lg:col-span-4 flex flex-col justify-between bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] rounded-xl p-6 sm:p-7">
+                    <aside className="lg:col-span-4 flex flex-col justify-between bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-xl p-6 sm:p-7">
                       <div>
                         <div className="flex items-center justify-between pb-3.5 mb-4 border-b-2 border-slate-900 dark:border-white/20">
                           <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">
@@ -615,47 +634,46 @@ const PublicBlogs = () => {
         {/* =================================================================== */}
         {/* INSTITUTIONAL ADVISORY BANNER                                       */}
         {/* =================================================================== */}
-        <section className="bg-slate-950 dark:bg-[#12151C] border border-slate-800 dark:border-white/[0.1] text-white rounded-xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 block">
+            <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-400 block">
               {t.ctaKicker}
             </span>
-            <h3 className="font-serif text-xl sm:text-2xl font-bold text-white leading-snug">
+            <h3 className="font-serif text-2xl sm:text-3xl text-white leading-snug">
               {t.ctaTitle}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
               {t.ctaSub}
             </p>
           </div>
 
-          <a
-            href={`https://wa.me/919898065499?text=${encodeURIComponent(
-              "Hello Udaybhai, I was reading the investor guides on Dalal Investment and would like to discuss my investment plan."
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-colors shrink-0"
-          >
-            <PhoneCall className="w-4 h-4" />
-            <span>{t.ctaBtn}</span>
-          </a>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <Link
+              to="/consult"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <span>Book a Checkup</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <a
+              href={`https://wa.me/919898065499?text=${encodeURIComponent(
+                "Hello Udaybhai, I was reading the investor guides on Dalal Investment and would like to discuss my investment plan."
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <PhoneCall className="w-4 h-4" />
+              <span>{t.ctaBtn}</span>
+            </a>
+          </div>
         </section>
       </main>
 
       {/* =================================================================== */}
       {/* SEBI COMPLIANCE & DISTRIBUTOR FOOTER                                */}
       {/* =================================================================== */}
-      <footer className="bg-white dark:bg-[#0E1015] border-t border-slate-200 dark:border-white/[0.08] mt-auto">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-7 space-y-2 text-xs text-slate-500 dark:text-zinc-400">
-          <div className="font-bold text-slate-900 dark:text-zinc-200">
-            Dalal Investment • Uday Ashokbhai Dalal • AMFI Registered Mutual Fund
-            Distributor (ARN-6217) • +91 98980 65499
-          </div>
-          <p className="text-[11px] text-slate-400 dark:text-zinc-500 leading-relaxed max-w-5xl">
-            {t.disclaimer}
-          </p>
-        </div>
-      </footer>
+      <PublicFooter disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
 
       <SeoHead
         title="The Investor Journal | Mutual Fund & SIP Guides • Dalal Investment"

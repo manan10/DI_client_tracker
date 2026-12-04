@@ -1,0 +1,803 @@
+import React, { useState, useRef } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Calculator,
+  CalendarCheck,
+  ShieldCheck,
+  PhoneCall,
+  CheckCircle2
+} from "lucide-react";
+import Logo from "../../../assets/logo_nobrand.png";
+import PublicNavbar from "../components/Shared/PublicNavbar";
+import PublicFooter from "../components/Shared/PublicFooter";
+
+const LANGUAGES = [
+  { code: "en", label: "English", short: "EN" },
+  { code: "hi", label: "हिंदी", short: "हिं" },
+  { code: "gu", label: "ગુજરાતી", short: "ગુ" }
+];
+
+const COPY = {
+  en: {
+    navSubtitle: "Uday Ashokbhai Dalal • AMFI Registered Mutual Fund Distributor • ARN-6217",
+    navSubtitleMobile: "Uday Ashokbhai Dalal • ARN-6217",
+    navLinks: [
+      { label: "Blogs", to: "/blogs" },
+      { label: "Tools", to: "/investor-tools" },
+      { label: "About & Services", to: "/about-us" },
+      { label: "Book a Checkup", to: "/consult" }
+    ],
+    kicker: "AMFI REGISTERED • ARN-6217",
+    headlineLine1: "Disciplined Investing",
+    headlineLine2: "Built for Generations.",
+    subheadline:
+      "Clear, jargon-free mutual fund distribution and goal-based portfolio assistance for families, professionals, retirees, and NRIs—led by Uday Ashokbhai Dalal.",
+    exploreCta: "Explore More",
+    consultCta: "Book a 15-Min Checkup",
+    whatsappCta: "WhatsApp Udaybhai",
+    brandTitle: "Dalal Investments",
+    distributorName: "Uday Ashokbhai Dalal",
+    brandMeta: "ARN-6217 • Surat, Gujarat",
+    trustPoints: [
+      "100% held directly in your own folio",
+      "Family, HUF & NRI servicing",
+      "English, हिंदी & ગુજરાતી"
+    ],
+    destinations: [
+      {
+        num: "01",
+        title: "The Investor Journal",
+        sub: "Guides & market commentary",
+        to: "/blogs",
+        icon: BookOpen
+      },
+      {
+        num: "02",
+        title: "Calculators & Risk Quiz",
+        sub: "SIP, Step-Up, SWP & profiler",
+        to: "/investor-tools",
+        icon: Calculator
+      },
+      {
+        num: "03",
+        title: "About & Services",
+        sub: "Credentials, process & FAQs",
+        to: "/about-us",
+        icon: ShieldCheck
+      },
+      {
+        num: "04",
+        title: "Portfolio Checkup",
+        sub: "Request a 15-min callback",
+        to: "/consult",
+        icon: CalendarCheck
+      }
+    ],
+    pillarsTitle: "PRACTICE AREAS",
+    pillarsHeading: "Structured Mutual Fund Distribution",
+    pillars: [
+      {
+        num: "01",
+        tag: "Wealth Creation",
+        title: "Goal-Based SIP & Step-Up Investing",
+        desc: "Build long-term corpuses for children's education, marriage, and financial milestones through disciplined monthly SIPs aligned with your cashflow."
+      },
+      {
+        num: "02",
+        tag: "Regular Cashflow",
+        title: "Retirement & SWP Cashflow Planning",
+        desc: "Transition smoothly from accumulating assets to structuring systematic monthly withdrawals (SWP) tailored to your post-retirement needs."
+      },
+      {
+        num: "03",
+        tag: "Folio Checkup",
+        title: "Existing Mutual Fund Folio Review",
+        desc: "Consolidate scattered folios, identify overlapping schemes, and align your mutual fund holdings with your investment horizon and risk profile."
+      },
+      {
+        num: "04",
+        tag: "Family & NRI Desk",
+        title: "NRI, HUF & Family Folio Support",
+        desc: "End-to-end operational assistance for NRE/NRO mutual fund investments, HUF folios, minor accounts, KYC updates, and nomination compliance."
+      }
+    ],
+    toolsEyebrow: "SELF-SERVE INVESTOR DESK",
+    toolsHeading: "Plan With Clarity Before You Invest",
+    toolsDesc:
+      "Interactive calculators, risk profiling, and plain-language educational articles.",
+    toolCards: [
+      {
+        roman: "I",
+        badge: "Illustrative Calculators",
+        title: "SIP, Step-Up & Retirement SWP Planners",
+        desc: "Explore how annual SIP step-ups or systematic withdrawal rates illustrate potential long-term outcomes over 10 to 25 years.",
+        cta: "Open Calculators",
+        to: "/investor-tools"
+      },
+      {
+        roman: "II",
+        badge: "3-Minute Assessment",
+        title: "Multilingual Investor Risk Profiler",
+        desc: "Answer 8 straightforward questions in English, Hindi, or Gujarati to understand your risk tolerance and illustrative asset mix.",
+        cta: "Check Risk Profile",
+        to: "/investor-tools"
+      },
+      {
+        roman: "III",
+        badge: "The Investor Journal",
+        title: "Investor Education & Market Guides",
+        desc: "Read practical explainers on inflation, taxation rules, staying disciplined during market volatility, and retirement cashflows.",
+        cta: "Read Articles",
+        to: "/blogs"
+      }
+    ],
+    processEyebrow: "HOW WE WORK",
+    processHeading: "Simple, Transparent Onboarding",
+    steps: [
+      {
+        step: "01",
+        title: "15-Minute Introductory Discussion",
+        desc: "Share your current mutual fund holdings, family milestones, and time horizon with Udaybhai—over phone, WhatsApp, or in person in Surat."
+      },
+      {
+        step: "02",
+        title: "Risk Profile & Scheme Selection",
+        desc: "Based on your risk appetite and goal horizon, we present suitable Regular Plan mutual fund schemes aligned with your objectives."
+      },
+      {
+        step: "03",
+        title: "Paperless Execution & Ongoing Service",
+        desc: "Complete KYC and transactions directly in your own folio, backed by periodic portfolio reviews and operational support."
+      }
+    ],
+    ctaBannerTitle: "Want a second look at your existing mutual fund folios?",
+    ctaBannerDesc:
+      "Schedule a complimentary, no-obligation portfolio checkup with Uday Ashokbhai Dalal (AMFI Registered Mutual Fund Distributor, ARN-6217).",
+    disclaimer:
+      "Statutory Disclosure: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The NAVs of the schemes may go up or down depending upon the factors and forces affecting the securities market including the fluctuations in the interest rates. Past performance of the sponsors/AMC/Mutual Fund does not guarantee future performance of the schemes. Dalal Investments (Uday Ashokbhai Dalal) is an AMFI-Registered Mutual Fund Distributor (ARN-6217) distributing Regular Plans of mutual funds and receives trail commissions from Asset Management Companies (AMCs). We do not charge investors any separate fee for distribution or incidental guidance, nor do we assure or guarantee returns."
+  },
+  hi: {
+    navSubtitle: "उदय अशोकभाई दलाल • AMFI पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर • ARN-6217",
+    navSubtitleMobile: "उदय अशोकभाई दलाल • ARN-6217",
+    navLinks: [
+      { label: "ब्लॉग्स", to: "/blogs" },
+      { label: "टूल्स", to: "/investor-tools" },
+      { label: "हमारे बारे में", to: "/about-us" },
+      { label: "चेकअप बुक करें", to: "/consult" }
+    ],
+    kicker: "AMFI पंजीकृत • ARN-6217",
+    headlineLine1: "अनुशासित निवेश,",
+    headlineLine2: "पीढ़ियों की समृद्धि के लिए।",
+    subheadline:
+      "परिवारों, पेशेवरों, रिटायर्ड नागरिकों और NRIs के लिए सरल, पारदर्शी म्यूचुअल फंड डिस्ट्रीब्यूशन और लक्ष्य-आधारित पोर्टफोलियो सहायता — उदय अशोकभाई दलाल के नेतृत्व में।",
+    exploreCta: "और जानें",
+    consultCta: "15-मिनट चेकअप बुक करें",
+    whatsappCta: "WhatsApp पर बात करें",
+    brandTitle: "Dalal Investments",
+    distributorName: "उदय अशोकभाई दलाल",
+    brandMeta: "ARN-6217 • सूरत, गुजरात",
+    trustPoints: [
+      "100% निवेश सीधे आपके अपने फोलियो में",
+      "फैमिली, HUF और NRI सहायता",
+      "अंग्रेजी, हिंदी और गुजराती"
+    ],
+    destinations: [
+      {
+        num: "01",
+        title: "द इन्वेस्टर जर्नल",
+        sub: "निवेशक गाइड और लेख",
+        to: "/blogs",
+        icon: BookOpen
+      },
+      {
+        num: "02",
+        title: "कैलकुलेटर और रिस्क क्विज़",
+        sub: "SIP, स्टेप-अप और SWP टूल्स",
+        to: "/investor-tools",
+        icon: Calculator
+      },
+      {
+        num: "03",
+        title: "हमारे बारे में",
+        sub: "योग्यता, प्रक्रिया और प्रश्न",
+        to: "/about-us",
+        icon: ShieldCheck
+      },
+      {
+        num: "04",
+        title: "पोर्टफोलियो चेकअप",
+        sub: "15-मिनट कॉल अनुरोध करें",
+        to: "/consult",
+        icon: CalendarCheck
+      }
+    ],
+    pillarsTitle: "सेवा क्षेत्र",
+    pillarsHeading: "व्यवस्थित म्यूचुअल फंड डिस्ट्रीब्यूशन",
+    pillars: [
+      {
+        num: "01",
+        tag: "संपत्ति निर्माण",
+        title: "लक्ष्य-आधारित SIP और स्टेप-अप निवेश",
+        desc: "बच्चों की शिक्षा, विवाह और पारिवारिक लक्ष्यों के लिए आपकी आय के अनुसार अनुशासित मासिक SIP द्वारा दीर्घकालिक कोष बनाएं।"
+      },
+      {
+        num: "02",
+        tag: "नियमित कैशफ्लो",
+        title: "रिटायरमेंट और SWP कैशफ्लो प्लानिंग",
+        desc: "सिस्टमैटिक विड्रॉल प्लान (SWP) के माध्यम से अपनी रिटायरमेंट आवश्यकताओं के अनुसार नियमित निकासी की योजना बनाएं।"
+      },
+      {
+        num: "03",
+        tag: "फोलियो चेकअप",
+        title: "मौजूदा म्यूचुअल फंड फोलियो समीक्षा",
+        desc: "बिखरे हुए फोलियो को एक साथ लाएं, दोहराव वाली स्कीमों की पहचान करें और अपने निवेश को अपनी समय-सीमा व जोखिम क्षमता के अनुरूप बनाएं।"
+      },
+      {
+        num: "04",
+        tag: "फैमिली और NRI डेस्क",
+        title: "NRI, HUF और पारिवारिक फोलियो सहायता",
+        desc: "NRE/NRO म्यूचुअल फंड निवेश, HUF फोलियो, माइनर अकाउंट, KYC अपडेट और नॉमिनेशन के लिए संपूर्ण परिचालन सहायता।"
+      }
+    ],
+    toolsEyebrow: "निवेशक टूल्स डेस्क",
+    toolsHeading: "निवेश से पहले स्पष्ट योजना बनाएं",
+    toolsDesc:
+      "इंटरैक्टिव कैलकुलेटर, रिस्क प्रोफाइलर और सरल भाषा में लिखे शैक्षिक लेख।",
+    toolCards: [
+      {
+        roman: "I",
+        badge: "उदाहरणात्मक कैलकुलेटर",
+        title: "SIP, स्टेप-अप और रिटायरमेंट SWP प्लानर",
+        desc: "देखें कि वार्षिक SIP बढ़ोतरी या SWP निकासी दर 10 से 25 वर्षों के संभावित परिणामों को कैसे दर्शाती है।",
+        cta: "कैलकुलेटर खोलें",
+        to: "/investor-tools"
+      },
+      {
+        roman: "II",
+        badge: "3-मिनट मूल्यांकन",
+        title: "बहुभाषी रिस्क प्रोफाइलर",
+        desc: "अंग्रेजी, हिंदी या गुजराती में 8 सरल प्रश्नों के उत्तर दें और अपनी जोखिम क्षमता व संभावित एसेट एलोकेशन समझें।",
+        cta: "रिस्क प्रोफाइल जांचें",
+        to: "/investor-tools"
+      },
+      {
+        roman: "III",
+        badge: "द इन्वेस्टर जर्नल",
+        title: "निवेशक शिक्षा और मार्केट गाइड",
+        desc: "महंगाई, टैक्स नियमों, बाजार के उतार-चढ़ाव में धैर्य और रिटायरमेंट कैशफ्लो पर स्पष्ट लेख पढ़ें।",
+        cta: "लेख पढ़ें",
+        to: "/blogs"
+      }
+    ],
+    processEyebrow: "कार्यप्रणाली",
+    processHeading: "सरल और पारदर्शी शुरुआत",
+    steps: [
+      {
+        step: "01",
+        title: "15-मिनट प्रारंभिक चर्चा",
+        desc: "उदयभाई के साथ फोन, WhatsApp या सूरत कार्यालय में अपने मौजूदा निवेश और पारिवारिक लक्ष्यों पर चर्चा करें।"
+      },
+      {
+        step: "02",
+        title: "रिस्क प्रोफाइल और स्कीम चयन",
+        desc: "आपकी जोखिम क्षमता और लक्ष्य की समय-सीमा के आधार पर हम उपयुक्त रेगुलर प्लान म्यूचुअल फंड स्कीमों का सुझाव देते हैं।"
+      },
+      {
+        step: "03",
+        title: "पेपरलेस निवेश और नियमित सेवा",
+        desc: "आपके अपने फोलियो में आसान KYC और लेनदेन, साथ ही समय-समय पर पोर्टफोलियो समीक्षा और परिचालन सहायता।"
+      }
+    ],
+    ctaBannerTitle: "क्या आप अपने मौजूदा म्यूचुअल फंड फोलियो की समीक्षा चाहते हैं?",
+    ctaBannerDesc:
+      "उदय अशोकभाई दलाल (AMFI पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर, ARN-6217) के साथ निःशुल्क पोर्टफोलियो चेकअप बुक करें।",
+    disclaimer:
+      "वैधानिक प्रकटीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। पिछला प्रदर्शन भविष्य के रिटर्न की गारंटी नहीं है। दलाल इन्वेस्टमेंट्स (उदय अशोकभाई दलाल) एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217) है जो म्यूचुअल फंड के रेगुलर प्लान वितरित करता है और AMC से कमीशन प्राप्त करता है; हम निवेशकों से कोई अलग शुल्क नहीं लेते हैं और न ही किसी निश्चित रिटर्न की गारंटी देते हैं।"
+  },
+  gu: {
+    navSubtitle: "ઉદય અશોકભાઈ દલાલ • AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર • ARN-6217",
+    navSubtitleMobile: "ઉદય અશોકભાઈ દલાલ • ARN-6217",
+    navLinks: [
+      { label: "બ્લોગ્સ", to: "/blogs" },
+      { label: "ટૂલ્સ", to: "/investor-tools" },
+      { label: "અમારા વિશે", to: "/about-us" },
+      { label: "ચેકઅપ બુક કરો", to: "/consult" }
+    ],
+    kicker: "AMFI રજિસ્ટર્ડ • ARN-6217",
+    headlineLine1: "શિસ્તબદ્ધ રોકાણ,",
+    headlineLine2: "પેઢીઓની સમૃદ્ધિ માટે.",
+    subheadline:
+      "પરિવારો, પ્રોફેશનલ્સ, નિવૃત્ત નાગરિકો અને NRIs માટે સરળ, પારદર્શક મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુશન અને ધ્યેય-આધારિત પોર્ટફોલિયો સહાય — ઉદય અશોકભાઈ દલાલના નેતૃત્વમાં.",
+    exploreCta: "વધુ જાણો",
+    consultCta: "15-મિનિટ ચેકઅપ બુક કરો",
+    whatsappCta: "WhatsApp પર સંપર્ક કરો",
+    brandTitle: "Dalal Investments",
+    distributorName: "ઉદય અશોકભાઈ દલાલ",
+    brandMeta: "ARN-6217 • સુરત, ગુજરાત",
+    trustPoints: [
+      "100% રોકાણ સીધું તમારા પોતાના ફોલિયોમાં",
+      "ફેમિલી, HUF અને NRI સર્વિસિંગ",
+      "અંગ્રેજી, હિન્દી અને ગુજરાતી"
+    ],
+    destinations: [
+      {
+        num: "01",
+        title: "ધ ઇન્વેસ્ટર જર્નલ",
+        sub: "રોકાણકાર ગાઇડ અને લેખો",
+        to: "/blogs",
+        icon: BookOpen
+      },
+      {
+        num: "02",
+        title: "કેલ્ક્યુલેટર અને રિસ્ક ક્વિઝ",
+        sub: "SIP, સ્ટેપ-અપ અને SWP ટૂલ્સ",
+        to: "/investor-tools",
+        icon: Calculator
+      },
+      {
+        num: "03",
+        title: "અમારા વિશે",
+        sub: "યોગ્યતા, પ્રક્રિયા અને પ્રશ્નો",
+        to: "/about-us",
+        icon: ShieldCheck
+      },
+      {
+        num: "04",
+        title: "પોર્ટફોલિયો ચેકઅપ",
+        sub: "15-મિનિટ કોલબેક બુક કરો",
+        to: "/consult",
+        icon: CalendarCheck
+      }
+    ],
+    pillarsTitle: "સેવા ક્ષેત્રો",
+    pillarsHeading: "સુવ્યવસ્થિત મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુશન",
+    pillars: [
+      {
+        num: "01",
+        tag: "સંપત્તિ નિર્માણ",
+        title: "ધ્યેય-આધારિત SIP અને સ્ટેપ-અપ રોકાણ",
+        desc: "બાળકોના શિક્ષણ, લગ્ન અને પારિવારિક ધ્યેયો માટે તમારી આવક મુજબ શિસ્તબદ્ધ માસિક SIP દ્વારા લાંબા ગાળાનું ભંડોળ બનાવો."
+      },
+      {
+        num: "02",
+        tag: "નિયમિત કેશફ્લો",
+        title: "નિવૃત્તિ અને SWP કેશફ્લો પ્લાનિંગ",
+        desc: "સિસ્ટમેટિક વિડ્રોઅલ પ્લાન (SWP) દ્વારા તમારી નિવૃત્તિ જરૂરિયાતો મુજબ નિયમિત ઉપાડનું આયોજન કરો."
+      },
+      {
+        num: "03",
+        tag: "ફોલિયો ચેકઅપ",
+        title: "વર્તમાન મ્યુચ્યુઅલ ફંડ ફોલિયો રિવ્યુ",
+        desc: "અલગ-અલગ ફોલિયોને એકત્રિત કરો, ઓવરલેપ થતી સ્કીમ્સ ઓળખો અને તમારા રોકાણને તમારી સમયમર્યાદા અને જોખમ ક્ષમતા મુજબ ગોઠવો."
+      },
+      {
+        num: "04",
+        tag: "ફેમિલી અને NRI ડેસ્ક",
+        title: "NRI, HUF અને ફેમિલી ફોલિયો સપોર્ટ",
+        desc: "NRE/NRO મ્યુચ્યુઅલ ફંડ રોકાણ, HUF ફોલિયો, માઈનોર એકાઉન્ટ, KYC અપડેટ અને નોમિનેશન માટે સંપૂર્ણ સહાય."
+      }
+    ],
+    toolsEyebrow: "ઇન્વેસ્ટર ટૂલ્સ ડેસ્ક",
+    toolsHeading: "રોકાણ કરતા પહેલા સ્પષ્ટ આયોજન કરો",
+    toolsDesc:
+      "ઇન્ટરેક્ટિવ કેલ્ક્યુલેટર, રિસ્ક પ્રોફાઇલર અને સરળ ભાષામાં લખાયેલા શૈક્ષણિક લેખો.",
+    toolCards: [
+      {
+        roman: "I",
+        badge: "ઉદાહરણાત્મક કેલ્ક્યુલેટર",
+        title: "SIP, સ્ટેપ-અપ અને રિટાયરમેન્ટ SWP પ્લાનર",
+        desc: "જુઓ કે વાર્ષિક SIP વધારો અથવા SWP ઉપાડ દર 10 થી 25 વર્ષના સંભવિત પરિણામોને કેવી રીતે દર્શાવે છે.",
+        cta: "કેલ્ક્યુલેટર ખોલો",
+        to: "/investor-tools"
+      },
+      {
+        roman: "II",
+        badge: "3-મિનિટ મૂલ્યાંકન",
+        title: "બહુભાષી રિસ્ક પ્રોફાઇલર",
+        desc: "અંગ્રેજી, હિન્દી અથવા ગુજરાતીમાં 8 સરળ પ્રશ્નોના જવાબ આપો અને તમારી જોખમ ક્ષમતા અને સંભવિત એસેટ મિક્સ સમજો.",
+        cta: "રિસ્ક પ્રોફાઇલ તપાસો",
+        to: "/investor-tools"
+      },
+      {
+        roman: "III",
+        badge: "ધ ઇન્વેસ્ટર જર્નલ",
+        title: "રોકાણકાર શિક્ષણ અને માર્કેટ ગાઇડ્સ",
+        desc: "મોંઘવારી, ટેક્સ નિયમો, બજારની વધઘટમાં ધીરજ અને નિવૃત્તિ કેશફ્લો વિશે સ્પષ્ટ લેખો વાંચો.",
+        cta: "લેખો વાંચો",
+        to: "/blogs"
+      }
+    ],
+    processEyebrow: "કાર્યપદ્ધતિ",
+    processHeading: "સરળ અને પારદર્શક પ્રક્રિયા",
+    steps: [
+      {
+        step: "01",
+        title: "15-મિનિટ પ્રારંભિક ચર્ચા",
+        desc: "ઉદયભાઈ સાથે ફોન, WhatsApp અથવા સુરત ઓફિસમાં તમારા વર્તમાન રોકાણ અને પારિવારિક ધ્યેયો વિશે ચર્ચા કરો."
+      },
+      {
+        step: "02",
+        title: "રિસ્ક પ્રોફાઇલ અને સ્કીમ પસંદગી",
+        desc: "તમારી જોખમ ક્ષમતા અને ધ્યેયની સમયમર્યાદા મુજબ અમે અનુકૂળ રેગ્યુલર પ્લાન મ્યુચ્યુઅલ ફંડ સ્કીમ્સ સૂચવીએ છીએ."
+      },
+      {
+        step: "03",
+        title: "પેપરલેસ રોકાણ અને નિયમિત સેવા",
+        desc: "તમારા પોતાના ફોલિયોમાં સરળ KYC અને વ્યવહારો, સાથે સમયાંતરે પોર્ટફોલિયો રિવ્યુ અને ઓપરેશનલ સપોર્ટ."
+      }
+    ],
+    ctaBannerTitle: "શું તમે તમારા વર્તમાન મ્યુચ્યુઅલ ફંડ ફોલિયોની સમીક્ષા કરવા માંગો છો?",
+    ctaBannerDesc:
+      "ઉદય અશોકભાઈ દલાલ (AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર, ARN-6217) સાથે વિનામૂલ્યે પોર્ટફોલિયો ચેકઅપ બુક કરો.",
+    disclaimer:
+      "વૈધાનિક જાહેરાત: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. ભૂતકાળનું પ્રદર્શન ભવિષ્યના વળતરની ખાતરી નથી. દલાલ ઇન્વેસ્ટમેન્ટ્સ (ઉદય અશોકભાઈ દલાલ) AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217) છે જે મ્યુચ્યુઅલ ફંડના રેગ્યુલર પ્લાનનું વિતરણ કરે છે અને AMC પાસેથી કમિશન મેળવે છે; અમે રોકાણકારો પાસેથી કોઈ અલગ ફી લેતા નથી કે કોઈ નિશ્ચિત વળતરની ખાતરી આપતા નથી."
+  }
+};
+
+const PublicHome = () => {
+  const [lang, setLang] = useState("en");
+  const exploreRef = useRef(null);
+  const t = COPY[lang] || COPY.en;
+
+  const handleExploreClick = () => {
+    if (exploreRef.current) {
+      exploreRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const whatsappUrl = `https://wa.me/919898065499?text=${encodeURIComponent(
+    "Hello Udaybhai, I visited Dalal Investments and would like to discuss mutual fund planning."
+  )}`;
+
+  return (
+    <div className="mayfair-home min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col overflow-x-hidden transition-colors duration-300 selection:bg-emerald-500/20">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+        .mayfair-home {
+          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+        .mayfair-home .font-serif {
+          font-family: 'Lora', Georgia, serif;
+          font-weight: 600;
+          letter-spacing: -0.015em;
+          font-variant-numeric: lining-nums;
+        }
+        .mayfair-home .font-sans {
+          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+      `}</style>
+
+      <PublicNavbar lang={lang} setLang={setLang} />
+
+      {/* =================================================================== */}
+      {/* 1. CLASSY 2-COLUMN HERO STAGE (MATCHING ABOUT US & CONSULT)         */}
+      {/* =================================================================== */}
+      <section className="w-full border-b border-slate-200/90 dark:border-white/10">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-8 pb-10 sm:pt-14 sm:pb-16 lg:pt-18 lg:pb-22">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
+            {/* LEFT 7 COLUMNS: EDITORIAL HEADLINE & CTAs */}
+            <div className="lg:col-span-7 order-2 lg:order-1 text-left">
+              <div className="flex items-center gap-2.5 mb-4">
+                <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
+                <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
+                  {t.kicker}
+                </span>
+              </div>
+
+              <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.75rem] text-slate-950 dark:text-slate-100 leading-[1.1]">
+                {t.headlineLine1}
+                <span className="block italic font-normal text-emerald-800 dark:text-emerald-400 mt-1">
+                  {t.headlineLine2}
+                </span>
+              </h1>
+
+              <p className="mt-4 sm:mt-6 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
+                {t.subheadline}
+              </p>
+
+              {/* Action Strip */}
+              <div className="mt-6 sm:mt-9 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5">
+                <button
+                  type="button"
+                  onClick={handleExploreClick}
+                  className="group inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-xl bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <span>{t.exploreCta}</span>
+                  <ArrowDown
+                    size={16}
+                    strokeWidth={2.2}
+                    className="transition-transform duration-300 group-hover:translate-y-0.5"
+                  />
+                </button>
+
+                <Link
+                  to="/consult"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-[#111318] hover:bg-slate-50 dark:hover:bg-white/5 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-white/15 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  <CalendarCheck
+                    size={15}
+                    className="text-emerald-700 dark:text-emerald-400 shrink-0"
+                  />
+                  <span>{t.consultCta}</span>
+                </Link>
+
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-emerald-800 dark:text-emerald-400 hover:bg-emerald-500/10 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  <PhoneCall size={15} />
+                  <span>{t.whatsappCta}</span>
+                </a>
+              </div>
+
+              {/* Quiet Institutional Trust Strip */}
+              <div className="mt-7 sm:mt-9 pt-5 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:flex-wrap gap-y-2 gap-x-6 font-sans text-xs text-slate-600 dark:text-zinc-400 font-medium">
+                {t.trustPoints.map((pt, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <CheckCircle2
+                      size={14}
+                      className="text-emerald-700 dark:text-emerald-400 shrink-0"
+                    />
+                    <span>{pt}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* RIGHT 5 COLUMNS: CLEAN, UNBOXED BRANDING */}
+            <div className="lg:col-span-5 order-1 lg:order-2 flex flex-col items-center text-center pb-6 sm:pb-8 lg:pb-0 border-b lg:border-b-0 border-slate-200/80 dark:border-white/10 lg:border-l lg:border-slate-200/80 lg:dark:border-white/10 lg:pl-12">
+              <div className="mb-3.5 sm:mb-6 select-none">
+                <img
+                  src={Logo}
+                  alt="Dalal Investments"
+                  className="h-24 sm:h-36 lg:h-44 w-auto object-contain"
+                />
+              </div>
+
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[3rem] text-slate-950 dark:text-white leading-none">
+                {t.brandTitle}
+              </h2>
+
+              <div className="flex items-center gap-3 my-3 sm:my-5 w-40 sm:w-56">
+                <div className="h-px flex-1 bg-gradient-to-r from-transparent via-amber-500/60 to-amber-500/80" />
+                <span className="w-1.5 h-1.5 rotate-45 bg-amber-600 dark:bg-amber-400" />
+                <div className="h-px flex-1 bg-gradient-to-l from-transparent via-amber-500/60 to-amber-500/80" />
+              </div>
+
+              <p className="font-sans text-xs sm:text-sm font-semibold text-slate-800 dark:text-zinc-200 tracking-wide">
+                {t.distributorName}
+              </p>
+              <p className="font-sans text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 mt-1 tracking-wider uppercase">
+                {t.brandMeta}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Flush Architectural Directory Bar */}
+        <div className="w-full border-t border-slate-200 dark:border-white/10 bg-white/75 dark:bg-white/[0.02]">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-slate-200 dark:divide-white/10 sm:border-x border-slate-200 dark:border-white/10">
+              {t.destinations.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className="group py-3.5 sm:p-6 flex items-center sm:items-start justify-between gap-3 hover:bg-white dark:hover:bg-white/[0.03] transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-sans text-[10px] font-semibold text-amber-700 dark:text-amber-400">
+                          {item.num}
+                        </span>
+                        <Icon
+                          size={13}
+                          className="text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors shrink-0"
+                        />
+                      </div>
+                      <span className="font-serif text-base sm:text-lg text-slate-950 dark:text-white block truncate group-hover:text-emerald-800 dark:group-hover:text-emerald-400 transition-colors">
+                        {item.title}
+                      </span>
+                      <span className="font-sans text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 block truncate mt-0.5">
+                        {item.sub}
+                      </span>
+                    </div>
+                    <ArrowUpRight
+                      size={15}
+                      className="text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0"
+                    />
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =================================================================== */}
+      {/* EXPLORE TARGET SECTIONS                                             */}
+      {/* =================================================================== */}
+      <main ref={exploreRef} className="flex-1 w-full scroll-mt-16">
+        {/* 2. PRACTICE AREAS (2x2 Architectural Grid) */}
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-b border-slate-200 dark:border-white/10">
+          <div className="max-w-3xl mb-8 sm:mb-12">
+            <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-400 block mb-2">
+              {t.pillarsTitle}
+            </span>
+            <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+              {t.pillarsHeading}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden bg-white dark:bg-[#111318]">
+            {t.pillars.map((item, idx) => (
+              <div
+                key={item.num}
+                className={`p-5 sm:p-9 flex flex-col justify-between hover:bg-[#FAF9F6]/70 dark:hover:bg-white/[0.02] transition-colors ${
+                  idx < 2 ? "border-b border-slate-200 dark:border-white/10" : ""
+                } ${
+                  idx === 2
+                    ? "border-b md:border-b-0 border-slate-200 dark:border-white/10"
+                    : ""
+                } ${
+                  idx % 2 === 0
+                    ? "md:border-r md:border-slate-200 md:dark:border-white/10"
+                    : ""
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
+                    <span className="font-serif italic font-normal text-base text-amber-700 dark:text-amber-400">
+                      {item.num}.
+                    </span>
+                    <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+                      {item.tag}
+                    </span>
+                  </div>
+
+                  <h3 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white leading-snug">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-2 sm:mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. SELF-SERVE INVESTOR DESK */}
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-b border-slate-200 dark:border-white/10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-8 sm:mb-12">
+            <div>
+              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-2">
+                {t.toolsEyebrow}
+              </span>
+              <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+                {t.toolsHeading}
+              </h2>
+            </div>
+            <p className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 max-w-md leading-relaxed">
+              {t.toolsDesc}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            {t.toolCards.map((card, i) => (
+              <div
+                key={i}
+                className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 rounded-xl p-5 sm:p-8 flex flex-col justify-between transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3 sm:mb-4">
+                    <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+                      {card.badge}
+                    </span>
+                    <span className="font-serif italic font-normal text-base text-amber-700 dark:text-amber-400">
+                      {card.roman}
+                    </span>
+                  </div>
+
+                  <h3 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white leading-snug">
+                    {card.title}
+                  </h3>
+
+                  <p className="mt-2 sm:mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    {card.desc}
+                  </p>
+                </div>
+
+                <div className="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-slate-100 dark:border-white/5">
+                  <Link
+                    to={card.to}
+                    className="inline-flex items-center gap-2 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline"
+                  >
+                    <span>{card.cta}</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. HOW WE WORK & CLOSING CONSULTATION CALLOUT */}
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
+          <div className="max-w-3xl mb-8 sm:mb-12">
+            <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-2">
+              {t.processEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+              {t.processHeading}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-8">
+            {t.steps.map((s) => (
+              <div
+                key={s.step}
+                className="p-5 sm:p-7 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10"
+              >
+                <span className="font-sans text-xs font-semibold tracking-wider text-amber-700 dark:text-amber-400 block mb-2.5 sm:mb-3">
+                  STEP {s.step}
+                </span>
+                <h3 className="font-serif text-lg sm:text-2xl text-slate-950 dark:text-white">
+                  {s.title}
+                </h3>
+                <p className="mt-2 sm:mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  {s.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Closing Consultation Callout Strip */}
+          <div className="mt-10 sm:mt-14 rounded-xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6 text-white">
+            <div className="max-w-2xl">
+              <h3 className="font-serif text-2xl sm:text-3xl text-white">
+                {t.ctaBannerTitle}
+              </h3>
+              <p className="mt-2 font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
+                {t.ctaBannerDesc}
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <Link
+                to="/consult"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <CalendarCheck size={16} />
+                <span>{t.consultCta}</span>
+              </Link>
+              <Link
+                to="/about-us"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <span>About &amp; Services</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* =================================================================== */}
+      {/* SEBI / AMFI COMPLIANCE FOOTER                                       */}
+      {/* =================================================================== */}
+      <PublicFooter disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+    </div>
+  );
+};
+
+export default PublicHome;
