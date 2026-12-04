@@ -13,7 +13,8 @@ import {
   Share2,
   Loader2,
   FileCheck2,
-  BellRing
+  BellRing,
+  Users
 } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "../../../../shared/hooks/useApi";
@@ -746,7 +747,7 @@ const RiskProfiler = () => {
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-200">
                   {labels.investorFieldLabel}
                 </label>
-                {selectedClient && (
+                {selectedClient ? (
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300">
                     <UserCheck className="w-3.5 h-3.5" />
                     CRM Linked • {labels.currentSavedProfile}:{" "}
@@ -754,6 +755,18 @@ const RiskProfiler = () => {
                       {selectedClient.riskTier || selectedClient.riskProfile || "Moderate"}
                     </strong>
                   </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView("directory");
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 transition-colors cursor-pointer"
+                  >
+                    <Users className="w-3.5 h-3.5" />
+                    <span>View Client List ({clients.length}) →</span>
+                  </button>
                 )}
               </div>
 
@@ -917,35 +930,40 @@ const RiskProfiler = () => {
               onDeleteInvite={handleDeleteInvite}
             />
           </div>
-
-          {/* CLIENT RISK PROFILING DIRECTORY (BY FAMILY) */}
-          <ClientRiskDirectory
-            clients={clients}
-            onSelectClientForAssessment={(client) => {
-              handleSelectClient(client);
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-            onViewClientReport={(client) => {
-              if (!client?.riskAssessment?.answers) return;
-              setSelectedClient(client);
-              setInvestorInput(client.name);
-              setInspectedRecord({
-                source: "crm",
-                clientId: client,
-                investorName: client.name,
-                pan: client.pan,
-                completedAt: client.riskAssessedAt || client.updatedAt,
-                isReviewed: true,
-                syncedToCrm: true,
-                resultSnapshot: {
-                  answers: client.riskAssessment.answers
-                }
-              });
-              setView("inspect");
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-          />
         </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* VIEW 1B: FULL-PAGE FAMILY CLIENT RISK DIRECTORY                       */}
+      {/* ===================================================================== */}
+      {view === "directory" && (
+        <ClientRiskDirectory
+          clients={clients}
+          onSelectClientForAssessment={(client) => {
+            handleSelectClient(client);
+            setView("hub");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          onViewClientReport={(client) => {
+            if (!client?.riskAssessment?.answers) return;
+            setSelectedClient(client);
+            setInvestorInput(client.name);
+            setInspectedRecord({
+              source: "crm",
+              clientId: client,
+              investorName: client.name,
+              pan: client.pan,
+              completedAt: client.riskAssessedAt || client.updatedAt,
+              isReviewed: true,
+              syncedToCrm: true,
+              resultSnapshot: {
+                answers: client.riskAssessment.answers
+              }
+            });
+            setView("inspect");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
       )}
 
       {/* ===================================================================== */}
