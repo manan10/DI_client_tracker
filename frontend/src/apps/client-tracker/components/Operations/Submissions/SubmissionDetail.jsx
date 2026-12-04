@@ -84,6 +84,13 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
   const [newMetaValue, setNewMetaValue] = useState("");
 
   const scrollRef = useRef(null);
+  const submissionRef = useRef(null);
+  const mutationSeqRef = useRef(0);
+
+  const commitSubmission = (next) => {
+    submissionRef.current = next;
+    setSubmission(next);
+  };
 
   useEffect(() => {
     if (scrollRef.current && activeTab === 'ACTIVITY') {
@@ -93,10 +100,15 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
 
   useEffect(() => {
     let isMounted = true;
+    mutationSeqRef.current += 1;
     const loadData = async () => {
       if (!isOpen || !submissionId) return;
-      const res = await request(`/submissions/${submissionId}`);
-      if (res?.success && isMounted) setSubmission(res.data);
+      try {
+        const res = await request(`/submissions/${submissionId}`);
+        if (res?.success && isMounted) commitSubmission(res.data);
+      } catch (err) {
+        if (isMounted) toast.error(err.message || "Failed to load submission");
+      }
     };
     loadData();
     return () => { isMounted = false; };
@@ -105,12 +117,47 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
   const isChecklistComplete = useMemo(() => submission?.checklist?.every(s => s.isCompleted) ?? false, [submission]);
   const canFulfill = isChecklistComplete && submission?.status === 'SETTLED';
 
-  const handleUpdate = async (payload) => {
-    const res = await request(`/submissions/${submissionId}`, 'PATCH', payload);
-    if (res?.success) {
-      setSubmission(res.data);
-      onUpdate(res.data);
+  const runOptimisticMutation = async (buildNext, requestFn, errorMessage) => {
+    const snapshot = submissionRef.current;
+    if (!snapshot) return false;
+
+    const seq = ++mutationSeqRef.current;
+    const optimistic = buildNext(snapshot);
+    commitSubmission(optimistic);
+    onUpdate?.(optimistic);
+
+    try {
+      const res = await requestFn();
+      if (res?.success && seq === mutationSeqRef.current) {
+        commitSubmission(res.data);
+        onUpdate?.(res.data);
+      }
+      return true;
+    } catch (err) {
+      if (seq === mutationSeqRef.current) {
+        commitSubmission(snapshot);
+        onUpdate?.(snapshot);
+      }
+      toast.error(err.message || errorMessage);
+      return false;
     }
+  };
+
+  const handleUpdate = (payload) => {
+    return runOptimisticMutation(
+      (prev) => ({ ...prev, ...payload }),
+      () => request(`/submissions/${submissionId}`, 'PATCH', payload),
+      "Failed to update submission"
+    );
+  };
+
+  const toggleChecklistStep = (stepId) => {
+    const currentChecklist = submissionRef.current?.checklist || [];
+    const nextChecklist = currentChecklist.map(s => s._id === stepId
+      ? { ...s, isCompleted: !s.isCompleted, completedAt: !s.isCompleted ? new Date() : null }
+      : s
+    );
+    return handleUpdate({ checklist: nextChecklist });
   };
 
   const handleDelete = async () => {
@@ -140,30 +187,57 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
 
   const postComment = async (e) => {
     e.preventDefault();
-    if (!comment.trim()) return;
-    const res = await request(`/submissions/${submissionId}`, 'PATCH', {
-      auditTrail: [{ action: 'NOTE', note: comment }]
-    });
-    if (res?.success) {
-      setSubmission(res.data);
-      setComment("");
+    const noteText = comment.trim();
+    if (!noteText) return;
+
+    setComment("");
+    const ok = await runOptimisticMutation(
+      (prev) => ({
+        ...prev,
+        auditTrail: [
+          ...(prev.auditTrail || []),
+          { action: 'NOTE', note: noteText, timestamp: new Date().toISOString() }
+        ]
+      }),
+      () => request(`/submissions/${submissionId}`, 'PATCH', {
+        auditTrail: [{ action: 'NOTE', note: noteText }]
+      }),
+      "Failed to log note"
+    );
+
+    if (ok) {
       toast.success("Note logged");
+    } else {
+      setComment((prev) => prev || noteText);
     }
   };
 
   const injectStep = async (e) => {
     e.preventDefault();
-    if (!newStep.trim()) return;
-    const res = await request(`/submissions/${submissionId}/custom-step`, 'POST', { 
-      text: newStep.toUpperCase(), 
-      index: activeInsertIdx 
-    });
-    if (res?.success) {
-      setSubmission(res.data);
-      setNewStep("");
-      setActiveInsertIdx(null);
-      onUpdate(res.data);
-    }
+    const stepText = newStep.trim().toUpperCase();
+    if (!stepText) return;
+
+    const insertIdx = activeInsertIdx;
+    setNewStep("");
+    setActiveInsertIdx(null);
+
+    await runOptimisticMutation(
+      (prev) => {
+        const list = [...(prev.checklist || [])];
+        const optimisticStep = { _id: `temp-${Date.now()}`, text: stepText, isCompleted: false };
+        if (insertIdx !== null && insertIdx !== undefined) {
+          list.splice(insertIdx, 0, optimisticStep);
+        } else {
+          list.push(optimisticStep);
+        }
+        return { ...prev, checklist: list };
+      },
+      () => request(`/submissions/${submissionId}/custom-step`, 'POST', {
+        text: stepText,
+        index: insertIdx
+      }),
+      "Failed to add checklist step"
+    );
   };
 
   // --- Dynamic Metadata Handlers ---
@@ -172,30 +246,27 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
     if (!newMetaKey.trim() || !newMetaValue.trim()) return;
     
     const formattedKey = newMetaKey.trim().toUpperCase();
-    const currentMeta = submission.metadata || {};
+    const formattedValue = newMetaValue.trim();
+    const currentMeta = submissionRef.current?.metadata || {};
     
-    await handleUpdate({
-      metadata: {
-        ...currentMeta,
-        [formattedKey]: newMetaValue.trim()
-      }
-    });
-
     setNewMetaKey("");
     setNewMetaValue("");
-    toast.success("Field Added");
+
+    const ok = await handleUpdate({
+      metadata: {
+        ...currentMeta,
+        [formattedKey]: formattedValue
+      }
+    });
+    if (ok) toast.success("Field Added");
   };
 
   const removeMetadata = async (keyToRemove) => {
-    const currentMeta = { ...(submission.metadata || {}) };
+    const currentMeta = { ...(submissionRef.current?.metadata || {}) };
     delete currentMeta[keyToRemove];
     
-    const res = await request(`/submissions/${submissionId}`, 'PATCH', { metadata: currentMeta });
-    if (res?.success) {
-      setSubmission(res.data);
-      onUpdate(res.data);
-      toast.success("Field Removed");
-    }
+    const ok = await handleUpdate({ metadata: currentMeta });
+    if (ok) toast.success("Field Removed");
   };
 
   const formatMetaValue = (val) => {
@@ -402,12 +473,7 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
                   {submission.checklist?.map((step, idx) => (
                     <div key={step._id} className="relative group">
                       <div
-                        onClick={() => handleUpdate({
-                          checklist: submission.checklist.map(s => s._id === step._id
-                            ? { ...s, isCompleted: !s.isCompleted, completedAt: !s.isCompleted ? new Date() : null }
-                            : s
-                          )
-                        })}
+                        onClick={() => toggleChecklistStep(step._id)}
                         className={`flex items-center gap-3.5 px-4 py-3 transition-colors cursor-pointer ${
                           step.isCompleted ? 'bg-sky-50/40 dark:bg-sky-400/[0.06]' : 'hover:bg-slate-50/80 dark:hover:bg-white/[0.04]'
                         }`}

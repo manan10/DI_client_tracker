@@ -403,8 +403,8 @@ const BlogManager = ({ lang = "en" }) => {
   if (mode === "list") {
     return (
       <div className="space-y-4 w-full min-w-0">
-        {/* Search, Status Filter & Actions Bar */}
-        <div className="bg-transparent sm:bg-white dark:sm:bg-[#16161A] border-0 sm:border sm:border-slate-200 dark:sm:border-white/[0.09] sm:dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-none sm:rounded-md p-0 sm:p-4 space-y-3">
+        {/* Search, Status Filter & Actions Bar (Unboxed) */}
+        <div className="space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
             <div className="relative flex-1 md:max-w-md min-w-0">
               <Search className="w-4 h-4 text-sky-600 dark:text-sky-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -413,7 +413,7 @@ const BlogManager = ({ lang = "en" }) => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search articles by title or topic..."
-                className="w-full pl-9 pr-3.5 py-2.5 sm:py-2 rounded-md bg-white sm:bg-slate-50 dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] text-xs sm:text-sm text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-sky-500"
+                className="w-full pl-9 pr-3.5 py-2.5 sm:py-2 rounded-md bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] text-xs sm:text-sm text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-sky-500"
               />
             </div>
 
@@ -422,7 +422,7 @@ const BlogManager = ({ lang = "en" }) => {
                 href="/blogs"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-md bg-white sm:bg-slate-50 hover:bg-sky-50/70 dark:bg-[#1D1D23] dark:hover:bg-[#24242C] text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-white/[0.09] text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-md bg-white hover:bg-sky-50/70 dark:bg-[#1D1D23] dark:hover:bg-[#24242C] text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-white/[0.09] text-xs font-semibold transition-colors"
               >
                 <span>Open Public Blogs</span>
                 <ExternalLink className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
@@ -462,10 +462,10 @@ const BlogManager = ({ lang = "en" }) => {
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-3 py-1.5 sm:px-2.5 sm:py-1 rounded text-[11px] font-semibold shrink-0 transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] font-semibold shrink-0 border transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-sky-600 text-white"
-                      : "bg-white sm:bg-slate-100 dark:bg-[#09090B] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 border border-slate-200/80 sm:border-transparent dark:border-white/[0.06]"
+                      ? "bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-500"
+                      : "bg-white dark:bg-[#16161A] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 border-slate-200 dark:border-white/[0.08] hover:border-sky-400 dark:hover:border-sky-400/50"
                   }`}
                 >
                   {tab.label}

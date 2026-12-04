@@ -171,7 +171,102 @@ const generateMarketingMaterial = async (req, res) => {
   }
 };
 
+/**
+ * @route   POST /api/ai/objection-answer
+ * @desc    Generate a 3-part structured advisory response to a client objection in EN, HI, GU
+ */
+const generateObjectionAnswer = async (req, res) => {
+  try {
+    const {
+      question = "",
+      category = "Custom",
+      context = ""
+    } = req.body;
+
+    if (!question.trim() || question.trim().length < 5) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a client question or objection (at least 5 characters)."
+      });
+    }
+
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-flash",
+      generationConfig: {
+        responseMimeType: "application/json"
+      }
+    });
+
+    const prompt = `
+      You are a Senior Mutual Fund Distributor & Behavioral Wealth Coach for "Dalal Investments" (Uday Ashokbhai Dalal, AMFI-Registered Mutual Fund Distributor | ARN-6217) in India.
+      A client has asked the following question or raised this objection. Generate a calm, empathetic, mathematically grounded 3-part advisory playbook entry in THREE languages simultaneously: English ("en"), Hindi ("hi"), and Gujarati ("gu").
+
+      INPUTS:
+      - Client Question / Objection: "${question.trim()}"
+      - Preferred Category: "${category.trim() || "Custom"}"
+      - Optional Client Context: "${context.trim() || "General Indian retail/HNI investor"}"
+
+      RULES:
+      1. "objection": Polish the client's question into a clear, natural quoted question in EN, HI, and GU.
+      2. "reframe": 2-3 sentences shifting the client's mindset without sounding defensive or salesy.
+      3. "mathExample": 2-3 sentences with concrete Indian Rupee (₹) numbers, realistic illustrative math (e.g. @ 12%* CAGR, inflation %, tax slab impact, or compounding timeline). Never guarantee returns or name specific schemes.
+      4. "actionStep": 1-2 sentences giving a practical, actionable next step with Dalal Investments.
+      5. "category": Return a concise 2-3 word category label in English (use "${category.trim()}" if specific, or choose the best fit like "Market Timing", "Fees & Value", "Volatility", "Safety & Tax", "Asset Comparison", "Getting Started", "Insurance vs Investment", "Risk Perception", "Portfolio Overlap", "Profit Booking").
+      6. Natural, idiomatic Hindi and Gujarati (keep terms like SIP, SWP, STP, Mutual Fund, NAV, FD, LTCG natural).
+
+      OUTPUT STRICT JSON:
+      {
+        "category": "string",
+        "objection": { "en": "string", "hi": "string", "gu": "string" },
+        "reframe": { "en": "string", "hi": "string", "gu": "string" },
+        "mathExample": { "en": "string", "hi": "string", "gu": "string" },
+        "actionStep": { "en": "string", "hi": "string", "gu": "string" }
+      }
+    `;
+
+    let lastError = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        const rawText = response.text().trim();
+        const parsed = JSON.parse(rawText);
+
+        return res.status(200).json({
+          success: true,
+          data: parsed
+        });
+      } catch (err) {
+        lastError = err;
+        const isTemporary =
+          err.status === 503 ||
+          err.status === 429 ||
+          (err.message && (err.message.includes("503") || err.message.includes("429")));
+
+        if (isTemporary && attempt < 3) {
+          await wait(attempt * 2000);
+          continue;
+        }
+        break;
+      }
+    }
+
+    throw lastError;
+  } catch (error) {
+    console.error("Objection AI Answer Error:", error);
+    const statusCode = error.status === 503 ? 503 : 500;
+    return res.status(statusCode).json({
+      success: false,
+      message:
+        error.status === 503
+          ? "Google AI is temporarily busy. Please try again in a few seconds."
+          : error.message || "Failed to generate AI answer."
+    });
+  }
+};
+
 module.exports = {
   refineInteractionNotes,
-  generateMarketingMaterial
+  generateMarketingMaterial,
+  generateObjectionAnswer
 };

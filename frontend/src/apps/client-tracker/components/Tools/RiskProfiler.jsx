@@ -24,6 +24,7 @@ import { calculateRiskAssessment } from "./riskProfiler/riskScoringEngine";
 import RiskResultReport from "./riskProfiler/RiskResultReport";
 import RemoteSubmissionInspector from "./riskProfiler/RemoteSubmissionInspector";
 import RemoteSubmissionsLedger from "./riskProfiler/RemoteSubmissionsLedger";
+import ClientRiskDirectory from "./riskProfiler/ClientRiskDirectory";
 
 const LANGUAGES = [
   { code: "en", label: "English" },
@@ -916,6 +917,34 @@ const RiskProfiler = () => {
               onDeleteInvite={handleDeleteInvite}
             />
           </div>
+
+          {/* CLIENT RISK PROFILING DIRECTORY (BY FAMILY) */}
+          <ClientRiskDirectory
+            clients={clients}
+            onSelectClientForAssessment={(client) => {
+              handleSelectClient(client);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onViewClientReport={(client) => {
+              if (!client?.riskAssessment?.answers) return;
+              setSelectedClient(client);
+              setInvestorInput(client.name);
+              setInspectedRecord({
+                source: "crm",
+                clientId: client,
+                investorName: client.name,
+                pan: client.pan,
+                completedAt: client.riskAssessedAt || client.updatedAt,
+                isReviewed: true,
+                syncedToCrm: true,
+                resultSnapshot: {
+                  answers: client.riskAssessment.answers
+                }
+              });
+              setView("inspect");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
         </div>
       )}
 
