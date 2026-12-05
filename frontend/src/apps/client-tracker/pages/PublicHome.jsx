@@ -805,25 +805,35 @@ const PublicHome = () => {
         lang={lang}
         jsonLd={{
           "@context": "https://schema.org",
-          "@type": "FinancialService",
-          name: "Dalal Investment",
-          alternateName: "Dalal Investments",
-          description:
-            "AMFI Registered Mutual Fund Distributor (ARN-6217) led by Uday Ashokbhai Dalal in Surat, Gujarat, serving families, professionals, retirees, HUF, and NRIs.",
-          url: `${window.location.origin}/`,
-          telephone: "+91-98980-65499",
-          founder: {
-            "@type": "Person",
-            name: "Uday Ashokbhai Dalal"
-          },
-          knowsLanguage: ["en", "hi", "gu"],
-          areaServed: "IN",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Surat",
-            addressRegion: "Gujarat",
-            addressCountry: "IN"
-          }
+          "@graph": [
+            {
+              "@type": "WebSite",
+              name: "Dalal Investment",
+              alternateName: ["Dalal Investments", "Dalal Investment Surat"],
+              url: `${window.location.origin}/`
+            },
+            {
+              "@type": "FinancialService",
+              name: "Dalal Investment",
+              alternateName: "Dalal Investments",
+              description:
+                "AMFI Registered Mutual Fund Distributor (ARN-6217) led by Uday Ashokbhai Dalal in Surat, Gujarat, serving families, professionals, retirees, HUF, and NRIs.",
+              url: `${window.location.origin}/`,
+              telephone: "+91-98980-65499",
+              founder: {
+                "@type": "Person",
+                name: "Uday Ashokbhai Dalal"
+              },
+              knowsLanguage: ["en", "hi", "gu"],
+              areaServed: "IN",
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Surat",
+                addressRegion: "Gujarat",
+                addressCountry: "IN"
+              }
+            }
+          ]
         }}
       />
     </div>
