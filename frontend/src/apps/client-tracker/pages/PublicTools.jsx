@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import PublicNavbar from "../components/Shared/PublicNavbar";
 import PublicFooter from "../components/Shared/PublicFooter";
+import SeoHead from "../../../shared/components/SeoHead";
 
 const COPY = {
   en: {
@@ -433,6 +434,25 @@ const PublicTools = () => {
       {/* SEBI / AMFI COMPLIANCE FOOTER                                     */}
       {/* ================================================================= */}
       <PublicFooter disclaimer={t.disclaimer} />
+
+      <SeoHead
+        title="Financial Calculators & Risk Profiler | Dalal Investment (ARN-6217)"
+        description={t.subheadline}
+        canonicalUrl={`${window.location.origin}/investor-tools`}
+        lang={lang}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: "Financial Calculators & Risk Profiler | Dalal Investment",
+          description: t.subheadline,
+          url: `${window.location.origin}/investor-tools`,
+          inLanguage: lang,
+          publisher: {
+            "@type": "FinancialService",
+            name: "Dalal Investment (ARN-6217)"
+          }
+        }}
+      />
     </div>
   );
 };

@@ -33,8 +33,11 @@ exports.getSitemapXml = async (req, res) => {
     const nowIso = new Date().toISOString();
 
     const staticPages = [
+      { loc: `${baseUrl}/`, lastmod: nowIso, changefreq: "weekly", priority: "1.0" },
       { loc: `${baseUrl}/blogs`, lastmod: nowIso, changefreq: "daily", priority: "0.9" },
-      { loc: `${baseUrl}/about-us`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" }
+      { loc: `${baseUrl}/investor-tools`, lastmod: nowIso, changefreq: "weekly", priority: "0.8" },
+      { loc: `${baseUrl}/about-us`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
+      { loc: `${baseUrl}/consult`, lastmod: nowIso, changefreq: "monthly", priority: "0.85" }
     ];
 
     const blogPages = publishedBlogs.map((blog) => ({
@@ -74,11 +77,15 @@ ${allUrls
 exports.getRobotsTxt = (req, res) => {
   const baseUrl = getSiteBaseUrl(req);
   const content = `User-agent: *
+Allow: /
 Allow: /blogs
 Allow: /blogs/
+Allow: /investor-tools
 Allow: /about-us
+Allow: /consult
 Disallow: /api/
 Disallow: /login
+Disallow: /app-picker
 Disallow: /dashboard
 Disallow: /directory
 Disallow: /client

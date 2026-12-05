@@ -1,8 +1,12 @@
 User-agent: *
+Allow: /
 Allow: /blogs
 Allow: /blogs/
+Allow: /investor-tools
 Allow: /about-us
+Allow: /consult
 Disallow: /login
+Disallow: /app-picker
 Disallow: /dashboard
 Disallow: /directory
 Disallow: /client

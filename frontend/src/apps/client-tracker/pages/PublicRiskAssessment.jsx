@@ -13,6 +13,7 @@ import { useApi } from "../../../shared/hooks/useApi";
 import PublicNavbar from "../components/Shared/PublicNavbar";
 import { RISK_QUESTIONS } from "../components/Tools/riskProfiler/riskQuestions";
 import { calculateRiskAssessment } from "../components/Tools/riskProfiler/riskScoringEngine";
+import SeoHead from "../../../shared/components/SeoHead";
 
 const PUBLIC_LABELS = {
   en: {
@@ -340,6 +341,13 @@ const PublicRiskAssessment = () => {
           </div>
         )}
       </main>
+
+      <SeoHead
+        title="Client Risk Assessment | Dalal Investment (ARN-6217)"
+        description={labels.instructions}
+        robots="noindex, nofollow"
+        lang={lang}
+      />
     </div>
   );
 };

@@ -14,6 +14,7 @@ import {
 import Logo from "../../../assets/logo_nobrand.png";
 import PublicNavbar from "../components/Shared/PublicNavbar";
 import PublicFooter from "../components/Shared/PublicFooter";
+import SeoHead from "../../../shared/components/SeoHead";
 
 const LANGUAGES = [
   { code: "en", label: "English", short: "EN" },
@@ -796,6 +797,35 @@ const PublicHome = () => {
       {/* SEBI / AMFI COMPLIANCE FOOTER                                       */}
       {/* =================================================================== */}
       <PublicFooter disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+
+      <SeoHead
+        title="Dalal Investment | Mutual Fund Distributor & Wealth Guides (ARN-6217)"
+        description={t.subheadline}
+        canonicalUrl={`${window.location.origin}/`}
+        lang={lang}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "FinancialService",
+          name: "Dalal Investment",
+          alternateName: "Dalal Investments",
+          description:
+            "AMFI Registered Mutual Fund Distributor (ARN-6217) led by Uday Ashokbhai Dalal in Surat, Gujarat, serving families, professionals, retirees, HUF, and NRIs.",
+          url: `${window.location.origin}/`,
+          telephone: "+91-98980-65499",
+          founder: {
+            "@type": "Person",
+            name: "Uday Ashokbhai Dalal"
+          },
+          knowsLanguage: ["en", "hi", "gu"],
+          areaServed: "IN",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Surat",
+            addressRegion: "Gujarat",
+            addressCountry: "IN"
+          }
+        }}
+      />
     </div>
   );
 };

@@ -14,6 +14,7 @@ import {
 import PublicNavbar from "../components/Shared/PublicNavbar";
 import PublicFooter from "../components/Shared/PublicFooter";
 import Logo from "../../../assets/logo_nobrand.png";
+import SeoHead from "../../../shared/components/SeoHead";
 
 const COPY = {
   en: {
@@ -956,6 +957,51 @@ const AboutUs = () => {
       {/* SEBI / AMFI COMPLIANCE FOOTER                                     */}
       {/* ================================================================= */}
       <PublicFooter disclaimer={t.disclaimer} />
+
+      <SeoHead
+        title="About Uday Ashokbhai Dalal | AMFI Registered MFD (ARN-6217) • Dalal Investment"
+        description={t.subheadline}
+        canonicalUrl={`${window.location.origin}/about-us`}
+        lang={lang}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "AboutPage",
+              name: "About Dalal Investment",
+              description: t.subheadline,
+              url: `${window.location.origin}/about-us`,
+              inLanguage: lang,
+              mainEntity: {
+                "@type": "FinancialService",
+                name: "Dalal Investment",
+                telephone: "+91-98980-65499",
+                founder: {
+                  "@type": "Person",
+                  name: "Uday Ashokbhai Dalal"
+                },
+                address: {
+                  "@type": "PostalAddress",
+                  addressLocality: "Surat",
+                  addressRegion: "Gujarat",
+                  addressCountry: "IN"
+                }
+              }
+            },
+            {
+              "@type": "FAQPage",
+              mainEntity: (t.faqs || []).map((faq) => ({
+                "@type": "Question",
+                name: faq.q,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: faq.a
+                }
+              }))
+            }
+          ]
+        }}
+      />
     </div>
   );
 };

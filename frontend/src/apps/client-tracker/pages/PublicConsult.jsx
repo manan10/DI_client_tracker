@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import PublicNavbar from "../components/Shared/PublicNavbar";
 import PublicFooter from "../components/Shared/PublicFooter";
+import SeoHead from "../../../shared/components/SeoHead";
 
 const COPY = {
   en: {
@@ -755,6 +756,33 @@ const PublicConsult = () => {
       {/* SEBI / AMFI COMPLIANCE FOOTER                                     */}
       {/* ================================================================= */}
       <PublicFooter disclaimer={t.disclaimer} />
+
+      <SeoHead
+        title="Book a 15-Minute Portfolio Checkup | Dalal Investment (ARN-6217)"
+        description={t.subheadline}
+        canonicalUrl={`${window.location.origin}/consult`}
+        lang={lang}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Book a 15-Minute Portfolio Checkup | Dalal Investment",
+          description: t.subheadline,
+          url: `${window.location.origin}/consult`,
+          inLanguage: lang,
+          mainEntity: {
+            "@type": "FinancialService",
+            name: "Dalal Investment",
+            telephone: "+91-98980-65499",
+            areaServed: "IN",
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: "Surat",
+              addressRegion: "Gujarat",
+              addressCountry: "IN"
+            }
+          }
+        }}
+      />
     </div>
   );
 };
