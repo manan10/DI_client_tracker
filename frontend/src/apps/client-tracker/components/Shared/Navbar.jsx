@@ -17,6 +17,7 @@ import {
   Check,
   Home,
   UtensilsCrossed,
+  Globe,
 } from "lucide-react";
 import { useAuth } from "../../../../shared/hooks/useAuth";
 import Logo from "../../../../assets/logo_nobrand.png";
@@ -84,7 +85,10 @@ const Navbar = () => {
   }, [isAppDropdownOpen]);
 
   const [isDark, setIsDark] = useState(() => {
-    if (typeof document !== "undefined" && document.documentElement.classList.contains("dark")) {
+    if (
+      typeof document !== "undefined" &&
+      document.documentElement.classList.contains("dark")
+    ) {
       return true;
     }
     return (
@@ -324,7 +328,11 @@ const Navbar = () => {
                   >
                     <Icon
                       size={15}
-                      className={isActive ? "text-sky-400 dark:text-sky-300" : "text-slate-400 dark:text-zinc-400"}
+                      className={
+                        isActive
+                          ? "text-sky-400 dark:text-sky-300"
+                          : "text-slate-400 dark:text-zinc-400"
+                      }
                       strokeWidth={isActive ? 2.4 : 2}
                     />
                     <span>{item.name}</span>
@@ -335,7 +343,7 @@ const Navbar = () => {
 
             {/* --- RIGHT: ACTIONS & DISCRETE GLYPH USER PROFILE --- */}
             <div className="flex items-center gap-1.5 sm:gap-3.5 shrink-0 z-20">
-              {/* Utility Dock (App Switcher & Theme Toggle) */}
+              {/* Utility Dock (App Switcher, Public Website & Theme Toggle) */}
               <div className="flex items-center p-0.5 rounded-lg bg-[#151923]/80 dark:bg-[#131317] border border-white/[0.08] dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
                 <Link
                   to="/app-picker"
@@ -344,6 +352,19 @@ const Navbar = () => {
                   title="App Switcher"
                 >
                   <Home size={15} strokeWidth={2.2} />
+                </Link>
+
+                <div className="w-px h-4 bg-white/[0.08] mx-0.5" />
+
+                <Link
+                  to="/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-md text-slate-300 hover:text-sky-300 hover:bg-white/[0.06] transition-all outline-none"
+                  aria-label="Open Public Website"
+                  title="Open Public Website"
+                >
+                  <Globe size={15} strokeWidth={2.2} />
                 </Link>
 
                 <div className="w-px h-4 bg-white/[0.08] mx-0.5" />

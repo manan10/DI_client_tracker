@@ -10,51 +10,8 @@ import {
   Check,
   Fingerprint,
   ArrowRight,
-  Users,
-  ReceiptIndianRupee,
-  Clapperboard,
-  UtensilsCrossed,
 } from "lucide-react";
 import { startAuthentication } from "@simplewebauthn/browser";
-
-const getAppBadgeConfig = (appKey, isDark) => {
-  switch (appKey) {
-    case "CLIENT_TRACKER":
-      return {
-        icon: Users,
-        label: "Dalal Investments Co-Pilot",
-        style: isDark
-          ? "bg-sky-500/15 text-sky-300 border-sky-500/30"
-          : "bg-sky-50 text-sky-800 border-sky-200",
-      };
-    case "EXPENSE_TRACKER":
-      return {
-        icon: ReceiptIndianRupee,
-        label: "Kha₹cha Paani",
-        style: isDark
-          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-          : "bg-emerald-50 text-emerald-800 border-emerald-200",
-      };
-    case "SHOW_RATER":
-      return {
-        icon: Clapperboard,
-        label: "plot twist",
-        style: isDark
-          ? "bg-pink-500/15 text-pink-300 border-pink-500/30"
-          : "bg-pink-50 text-pink-800 border-pink-200",
-      };
-    case "SOUS_CHEF":
-      return {
-        icon: UtensilsCrossed,
-        label: "Sous Chef",
-        style: isDark
-          ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-          : "bg-amber-50 text-amber-800 border-amber-200",
-      };
-    default:
-      return null;
-  }
-};
 
 const AuthForm = ({
   users = [],
@@ -251,8 +208,7 @@ const AuthForm = ({
                 ) : selectedUser ? (
                   <>
                     <span
-                      style={{ fontFamily: titleFont }}
-                      className={`font-normal text-base lg:text-lg leading-tight truncate ${
+                      className={`font-sans font-semibold text-sm leading-tight truncate ${
                         isDark ? "text-white" : "text-slate-900"
                       }`}
                     >
@@ -308,18 +264,17 @@ const AuthForm = ({
               >
                 {users.map((u) => {
                   const isSelected = selectedUser?._id === u._id;
-                  const userApps = u.allowedApps || [];
 
                   return (
                     <button
                       key={u._id}
                       type="button"
                       onClick={() => handleSelect(u)}
-                      className={`w-full flex items-center justify-between p-2.5 rounded-lg transition-all mb-1 last:mb-0 cursor-pointer text-left ${
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all mb-1 last:mb-0 cursor-pointer text-left ${
                         isSelected
                           ? isDark
-                            ? "bg-emerald-500/15 text-emerald-200 font-semibold border border-emerald-400/35"
-                            : "bg-[#F3F5EE] text-emerald-950 font-semibold border border-emerald-700/25"
+                            ? "bg-emerald-500/15 text-emerald-200 border border-emerald-400/35"
+                            : "bg-[#F3F5EE] text-emerald-950 border border-emerald-700/25"
                           : isDark
                           ? "hover:bg-white/5 text-slate-200 border border-transparent"
                           : "hover:bg-[#F5F2EB]/70 text-slate-800 border border-transparent"
@@ -327,51 +282,30 @@ const AuthForm = ({
                     >
                       <div className="flex flex-col text-left truncate min-w-0 pr-2.5">
                         <span
-                          style={{ fontFamily: titleFont }}
-                          className={`text-base font-normal truncate ${
-                            isDark ? "text-white" : "text-slate-900"
+                          className={`font-sans text-sm font-semibold leading-snug truncate ${
+                            isDark ? "text-zinc-100" : "text-slate-900"
                           }`}
                         >
                           {u.name}
                         </span>
                         <span
-                          className={`text-[11px] font-mono ${
-                            isDark ? "text-slate-400" : "text-stone-400"
+                          className={`text-[11px] font-mono mt-0.5 ${
+                            isDark ? "text-zinc-400" : "text-slate-500"
                           }`}
                         >
                           @{u.username}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="flex items-center gap-1">
-                          {userApps.map((appKey) => {
-                            const config = getAppBadgeConfig(appKey, isDark);
-                            if (!config) return null;
-                            const IconComp = config.icon;
-                            return (
-                              <span
-                                key={appKey}
-                                title={config.label}
-                                aria-label={config.label}
-                                className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${config.style}`}
-                              >
-                                <IconComp size={13} strokeWidth={2.2} />
-                              </span>
-                            );
-                          })}
-                        </div>
-
-                        {isSelected && (
-                          <Check
-                            size={16}
-                            className={`ml-1 shrink-0 ${
-                              isDark ? "text-emerald-400" : "text-emerald-700"
-                            }`}
-                            strokeWidth={2.6}
-                          />
-                        )}
-                      </div>
+                      {isSelected && (
+                        <Check
+                          size={16}
+                          className={`ml-2 shrink-0 ${
+                            isDark ? "text-emerald-400" : "text-emerald-700"
+                          }`}
+                          strokeWidth={2.5}
+                        />
+                      )}
                     </button>
                   );
                 })}

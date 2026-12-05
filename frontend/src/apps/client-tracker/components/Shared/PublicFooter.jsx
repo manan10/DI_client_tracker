@@ -1,11 +1,12 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "../../../../shared/hooks/useAuth";
 
 const DEFAULT_DISCLAIMER =
   "Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Past performance is not an indicator of future returns. Dalal Investments (ARN-6217) is an AMFI-Registered Mutual Fund Distributor.";
 
 const FOOTER_LINKS = [
-  { label: "Home", to: "/home" },
+  { label: "Home", to: "/" },
   { label: "Blogs", to: "/blogs" },
   { label: "Tools", to: "/investor-tools" },
   { label: "About & Services", to: "/about-us" },
@@ -17,9 +18,10 @@ const PublicFooter = ({
   maxWidthClass = "max-w-[1280px]"
 }) => {
   const { pathname } = useLocation();
+  const { isAuthenticated } = useAuth();
 
   const visibleLinks = FOOTER_LINKS.filter((link) => {
-    if (link.to === "/home" && (pathname === "/" || pathname === "/home")) {
+    if (link.to === "/" && (pathname === "/" || pathname === "/home")) {
       return false;
     }
     return pathname !== link.to;
@@ -49,6 +51,12 @@ const PublicFooter = ({
                 {link.label}
               </Link>
             ))}
+            <Link
+              to={isAuthenticated ? "/app-picker" : "/login"}
+              className="text-slate-400 dark:text-zinc-500 hover:text-slate-950 dark:hover:text-white transition-colors"
+            >
+              {isAuthenticated ? "Team Portal" : "Staff Login"}
+            </Link>
           </div>
         </div>
 

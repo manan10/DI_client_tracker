@@ -73,22 +73,15 @@ function App() {
           <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* Public & Shared Routes */}
+              <Route path="/" element={<PublicHome />} />
+              <Route path="/home" element={<Navigate to="/" replace />} />
               <Route path="/login" element={<Auth />} />
-              <Route path="/home" element={<PublicHome />} />
               <Route path="/assess/:token" element={<PublicRiskAssessment />} />
               <Route path="/blogs" element={<PublicBlogs />} />
               <Route path="/blogs/:slug" element={<PublicBlogDetail />} />
               <Route path="/investor-tools" element={<PublicTools />} />
               <Route path="/about-us" element={<AboutUs />} />
               <Route path="/consult" element={<PublicConsult />} />
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <AppPicker />
-                  </ProtectedRoute>
-                }
-              />
               <Route
                 path="/app-picker"
                 element={

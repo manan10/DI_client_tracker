@@ -737,7 +737,7 @@ const PublicConsult = () => {
                     </button>
 
                     <Link
-                      to="/home"
+                      to="/"
                       className="inline-flex items-center justify-center gap-1.5 px-4 py-3 font-sans text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white"
                     >
                       <span>{t.success.backHomeBtn}</span>

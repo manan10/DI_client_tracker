@@ -52,7 +52,7 @@ const MaintenanceViewExpenses = () => {
           {/* Action Buttons */}
           <div className="space-y-3">
             <button
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/app-picker")}
               className="w-full flex items-center justify-center gap-3 bg-slate-900 text-white p-4 rounded-2xl font-bold transition-all hover:bg-slate-800 active:scale-[0.98] shadow-lg shadow-slate-200"
             >
               <LayoutGrid className="w-5 h-5" />

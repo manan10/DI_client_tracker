@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Sun, Moon, Menu, X, ArrowUpRight } from "lucide-react";
+import { Sun, Moon, Menu, X, ArrowUpRight, LayoutGrid, Lock } from "lucide-react";
+import { useAuth } from "../../../../shared/hooks/useAuth";
 import Logo from "../../../../assets/logo_nobrand.png";
 
 const LANGUAGES = [
@@ -85,6 +86,8 @@ const PublicNavbar = ({
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
+  const { isAuthenticated } = useAuth();
+
   const isPathActive = (to) => location.pathname.startsWith(to);
 
   return (
@@ -113,7 +116,7 @@ const PublicNavbar = ({
           <div className="flex items-center justify-between gap-3">
             {/* Left: Logo + Clean Firm Wordmark (Links to Public Home) */}
             <Link
-              to="/home"
+              to="/"
               title="Back to Dalal Investments Home"
               className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 text-left group outline-none"
             >
@@ -203,6 +206,23 @@ const PublicNavbar = ({
 
               <div className="h-4 w-px bg-slate-200 dark:bg-white/10" />
 
+              {/* Auth-Aware Portal Shortcut (Hidden on mobile top bar to keep brand title untruncated) */}
+              <Link
+                to={isAuthenticated ? "/app-picker" : "/login"}
+                className={`${
+                  showNavLinks ? "hidden sm:inline-flex" : "inline-flex"
+                } items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-sans font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white bg-white/60 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/15 hover:border-slate-300 dark:hover:border-white/25 transition-colors shrink-0`}
+                title={isAuthenticated ? "Open App Picker" : "Staff Login"}
+                aria-label={isAuthenticated ? "Open App Picker" : "Staff Login"}
+              >
+                {isAuthenticated ? (
+                  <LayoutGrid size={13} strokeWidth={1.9} />
+                ) : (
+                  <Lock size={12.5} strokeWidth={1.9} />
+                )}
+                <span>{isAuthenticated ? "Workspace" : "Staff Login"}</span>
+              </Link>
+
               {/* Minimal Editorial Theme Toggle */}
               <button
                 type="button"
@@ -246,9 +266,9 @@ const PublicNavbar = ({
               className="flex flex-col divide-y divide-slate-200/70 dark:divide-white/10"
             >
               <Link
-                to="/home"
+                to="/"
                 className={`py-3 flex items-center justify-between font-serif text-base ${
-                  location.pathname === "/home"
+                  location.pathname === "/"
                     ? "text-emerald-800 dark:text-emerald-400"
                     : "text-slate-900 dark:text-zinc-100"
                 }`}
@@ -281,6 +301,21 @@ const PublicNavbar = ({
                   </Link>
                 );
               })}
+
+              <Link
+                to={isAuthenticated ? "/app-picker" : "/login"}
+                className="py-3 flex items-center justify-between font-serif text-base text-slate-700 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white transition-colors"
+              >
+                <span className="inline-flex items-center gap-2">
+                  {isAuthenticated ? (
+                    <LayoutGrid size={15} strokeWidth={1.9} className="text-slate-500 dark:text-zinc-400" />
+                  ) : (
+                    <Lock size={15} strokeWidth={1.9} className="text-slate-500 dark:text-zinc-400" />
+                  )}
+                  <span>{isAuthenticated ? "Workspace" : "Staff Login"}</span>
+                </span>
+                <ArrowUpRight size={15} className="text-slate-400" />
+              </Link>
             </nav>
           </div>
         )}

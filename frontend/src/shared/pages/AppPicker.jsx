@@ -1,6 +1,6 @@
 // src/pages/AppPicker.jsx
 import React, { useMemo, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import {
   LogOut,
   ArrowRight,
@@ -13,6 +13,7 @@ import {
   Clapperboard,
   Settings,
   UtensilsCrossed,
+  Globe,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import Logo from "../../assets/logo_nobrand.png";
@@ -405,6 +406,22 @@ const AppPicker = () => {
     <div className="h-dvh w-screen bg-[#F5F2EB] dark:bg-[#191C22] text-slate-900 dark:text-slate-100 flex flex-col font-serif overflow-hidden relative selection:bg-emerald-800 selection:text-white transition-colors duration-300">
       {/* --- TOP FLOATING CONTROLS --- */}
       <div className="absolute top-4 sm:top-6 lg:top-7 right-4 sm:right-8 lg:right-10 z-50 flex items-center gap-2 sm:gap-2.5">
+        {/* Public Website Link */}
+        <Link
+          to="/"
+          className="group h-9 sm:h-10 px-2.5 sm:px-3.5 flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-gradient-to-br from-stone-500/10 via-stone-500/5 to-transparent dark:from-white/10 dark:via-white/5 dark:to-transparent hover:from-stone-500/20 hover:to-stone-500/10 dark:hover:from-white/15 dark:hover:to-white/10 text-slate-700 dark:text-slate-200 border border-slate-300/70 dark:border-white/15 shadow-xs active:scale-95 transition-all duration-200 outline-none shrink-0 backdrop-blur-sm"
+          title="Public Website"
+          aria-label="Public Website"
+        >
+          <Globe
+            size={16}
+            className="text-emerald-700 dark:text-emerald-400 transition-transform group-hover:scale-105"
+          />
+          <span className="hidden sm:inline font-sans text-xs sm:text-sm font-semibold tracking-wide">
+            Dalal Investments
+          </span>
+        </Link>
+
         {/* Settings Button */}
         <button
           type="button"
@@ -457,21 +474,21 @@ const AppPicker = () => {
           <div className="mb-2.5 sm:mb-3.5 select-none transition-transform duration-300 hover:scale-105">
             <img
               src={Logo}
-              alt="Dalal Studio Logo"
+              alt="Dalal Investments Logo"
               className="h-16 sm:h-20 md:h-24 lg:h-28 xl:h-32 2xl:h-36 w-auto object-contain"
             />
           </div>
 
-          <div className="inline-flex flex-col items-center">
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-serif font-semibold uppercase tracking-[0.42em] sm:tracking-[0.55em] lg:tracking-[0.65em] text-slate-900 dark:text-slate-100 leading-none pl-[0.42em] sm:pl-[0.55em] lg:pl-[0.65em]">
-              Dalal
+          <div className="inline-flex flex-col items-center max-w-full">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl xl:text-[54px] font-serif font-semibold uppercase tracking-[0.14em] sm:tracking-[0.22em] lg:tracking-[0.28em] text-slate-900 dark:text-slate-100 leading-none pl-[0.14em] sm:pl-[0.22em] lg:pl-[0.28em]">
+              Dalal Investments
             </h1>
-            <div className="flex items-center gap-4 sm:gap-6 mt-3 sm:mt-3.5">
-              <span className="h-px w-14 sm:w-28 lg:w-36 bg-gradient-to-r from-transparent to-amber-500/80 dark:to-amber-400/80" />
-              <span className="font-mono text-sm sm:text-base lg:text-lg xl:text-xl font-bold uppercase tracking-[0.48em] text-emerald-800 dark:text-emerald-400 pl-[0.48em]">
-                Studio
+            <div className="flex items-center gap-3 sm:gap-5 mt-3 sm:mt-3.5">
+              <span className="h-px w-10 sm:w-20 lg:w-28 bg-gradient-to-r from-transparent to-amber-500/80 dark:to-amber-400/80" />
+              <span className="font-mono text-xs sm:text-sm lg:text-base xl:text-lg font-bold uppercase tracking-[0.38em] text-emerald-800 dark:text-emerald-400 pl-[0.38em]">
+                Internal Suite
               </span>
-              <span className="h-px w-14 sm:w-28 lg:w-36 bg-gradient-to-l from-transparent to-amber-500/80 dark:to-amber-400/80" />
+              <span className="h-px w-10 sm:w-20 lg:w-28 bg-gradient-to-l from-transparent to-amber-500/80 dark:to-amber-400/80" />
             </div>
           </div>
 
