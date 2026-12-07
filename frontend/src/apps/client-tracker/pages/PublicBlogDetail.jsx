@@ -27,7 +27,7 @@ import SeoHead from "../../../shared/components/SeoHead";
 
 const DETAIL_TEXT = {
   en: {
-    brandSub: "Uday Ashokbhai Dalal • AMFI Registered Mutual Fund Distributor",
+    brandSub: "Uday Ashokbhai Dalal • AMFI-Registered Mutual Fund Distributor",
     publicationName: "The Investor Journal",
     backBtn: "All Editions",
     keyTakeaways: "Key Takeaways",
@@ -37,25 +37,28 @@ const DETAIL_TEXT = {
     copied: "Copied",
     shareWhatsapp: "Share on WhatsApp",
     authorLabel: "WRITTEN & REVIEWED BY",
-    authorRole: "AMFI Registered Mutual Fund Distributor • ARN-6217",
+    authorRole: "AMFI-Registered Mutual Fund Distributor • ARN-6217",
     aiBadge: "AI-Assisted • Distributor Reviewed",
+    calloutIllustrationNote:
+      "*Figures shown above are hypothetical arithmetic illustrations based on assumed rates of return for educational purposes only, and do not represent actual or guaranteed returns.",
     aiDisclosure:
-      "Editorial Transparency: This educational guide was drafted with AI assistance and reviewed for clarity and accuracy by Dalal Investment.",
+      "Editorial Transparency & Illustration Note: This educational guide was drafted with AI assistance and reviewed for clarity and accuracy by Dalal Investments. All figures, return rates, and examples shown are hypothetical illustrations based on assumed rates of return and do not represent actual scheme performance or guaranteed future returns.",
     sidebarCtaTitle: "Need Help Applying This to Your Portfolio?",
     sidebarCtaSub:
-      "Get a 1-on-1 mutual fund & SIP review tailored to your family's goals.",
+      "Get a 1-on-1 mutual fund & SIP review aligned to your family's goals.",
     sidebarCtaBtn: "Chat on WhatsApp",
-    ctaKicker: "PERSONALIZED PORTFOLIO REVIEW",
+    ctaKicker: "COMPLIMENTARY PORTFOLIO REVIEW",
     ctaTitle: "Have Questions About How This Applies to Your Family?",
     ctaSub:
-      "Speak directly with Uday Ashokbhai Dalal (+91 98980 65499) for transparent, goal-aligned Mutual Fund guidance.",
+      "Speak directly with Uday Ashokbhai Dalal (+91 98980 65499) for transparent, goal-aligned Mutual Fund distribution support.",
+    ctaReviewBtn: "Book a Portfolio Review",
     ctaBtn: "Message on WhatsApp",
     moreGuides: "Continue Reading",
     disclaimer:
-      "Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Past performance is not indicative of future returns. The calculations and examples shown in this article are purely illustrative for investor education. This article was drafted with AI assistance and reviewed by Dalal Investment."
+      "Statutory Disclosure: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The NAVs of the schemes may go up or down depending upon the factors and forces affecting the securities market including the fluctuations in the interest rates. Past performance of the sponsors/AMC/Mutual Fund does not guarantee future performance of the schemes. All numbers, return percentages, calculations, and examples shown in this article are purely hypothetical and arithmetic illustrations based on assumed rates of return for investor education only—they do not represent actual scheme figures or guaranteed outcomes. This educational guide was drafted with AI assistance and reviewed by Dalal Investments. Dalal Investments (Uday Ashokbhai Dalal) is an AMFI-Registered Mutual Fund Distributor (ARN-6217) distributing Regular Plans of mutual funds and earns trail commissions from Asset Management Companies (AMCs). We do not charge investors any separate fee for distribution or incidental guidance, nor do we assure or guarantee returns."
   },
   hi: {
-    brandSub: "उदय अशोकभाई दलाल • AMFI पंजीकृत म्यूचुअल फंड वितरक",
+    brandSub: "उदय अशोकभाई दलाल • AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर",
     publicationName: "निवेशक पत्रिका",
     backBtn: "सभी लेख",
     keyTakeaways: "मुख्य बिंदु",
@@ -65,25 +68,28 @@ const DETAIL_TEXT = {
     copied: "कॉपी हो गया",
     shareWhatsapp: "WhatsApp पर शेयर करें",
     authorLabel: "लेखक एवं समीक्षक",
-    authorRole: "AMFI पंजीकृत म्यूचुअल फंड वितरक • ARN-6217",
-    aiBadge: "AI-सहायता प्राप्त • वितरक द्वारा समीक्षित",
+    authorRole: "AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर • ARN-6217",
+    aiBadge: "AI-सहायता प्राप्त • डिस्ट्रीब्यूटर द्वारा समीक्षित",
+    calloutIllustrationNote:
+      "*ऊपर दिखाए गए आंकड़े केवल शैक्षिक उद्देश्य से अनुमानित रिटर्न दरों पर आधारित काल्पनिक गणितीय चित्रण हैं, और वास्तविक या सुनिश्चित रिटर्न का प्रतिनिधित्व नहीं करते हैं।",
     aiDisclosure:
-      "संपादकीय पारदर्शिता: यह शैक्षिक लेख AI की सहायता से तैयार किया गया है और दलाल इन्वेस्टमेंट द्वारा सटीकता एवं स्पष्टता के लिए समीक्षित है।",
-    sidebarCtaTitle: "अपने पोर्टफोलियो के लिए सलाह चाहिए?",
+      "संपादकीय पारदर्शिता एवं चित्रण नोट: यह शैक्षिक लेख AI की सहायता से तैयार किया गया है और दलाल इन्वेस्टमेंट्स द्वारा सटीकता एवं स्पष्टता के लिए समीक्षित है। इसमें दिखाए गए सभी आंकड़े, रिटर्न दरें और उदाहरण अनुमानित रिटर्न पर आधारित काल्पनिक चित्रण हैं और वास्तविक या गारंटीकृत रिटर्न नहीं हैं।",
+    sidebarCtaTitle: "अपने पोर्टफोलियो के लिए सहायता चाहिए?",
     sidebarCtaSub:
       "अपने परिवार के लक्ष्यों के अनुसार व्यक्तिगत SIP और म्यूचुअल फंड समीक्षा प्राप्त करें।",
     sidebarCtaBtn: "WhatsApp पर बात करें",
-    ctaKicker: "व्यक्तिगत पोर्टफोलियो समीक्षा",
+    ctaKicker: "निःशुल्क पोर्टफोलियो समीक्षा",
     ctaTitle: "क्या आप जानना चाहते हैं कि यह आपके निवेश पर कैसे लागू होता है?",
     ctaSub:
-      "व्यक्तिगत मार्गदर्शन के लिए उदय अशोकभाई दलाल (+91 98980 65499) से सीधे बात करें।",
+      "पारदर्शी म्यूचुअल फंड सहायता के लिए उदय अशोकभाई दलाल (+91 98980 65499) से सीधे बात करें।",
+    ctaReviewBtn: "पोर्टफोलियो समीक्षा बुक करें",
     ctaBtn: "WhatsApp पर संदेश भेजें",
     moreGuides: "अन्य मार्गदर्शिकाएं पढ़ें",
     disclaimer:
-      "म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। इस लेख में दिए गए उदाहरण केवल निवेशक शिक्षा के लिए हैं। यह लेख AI की सहायता से तैयार और दलाल इन्वेस्टमेंट द्वारा समीक्षित है।"
+      "वैधानिक प्रकटीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। प्रतिभूति बाजार को प्रभावित करने वाले कारकों और ब्याज दरों में उतार-चढ़ाव के आधार पर योजनाओं के NAV ऊपर या नीचे जा सकते हैं। प्रायोजकों/AMC/म्यूचुअल फंड का पिछला प्रदर्शन योजनाओं के भविष्य के प्रदर्शन की गारंटी नहीं देता है। इस लेख में दिखाए गए सभी आंकड़े, रिटर्न प्रतिशत, गणनाएं और उदाहरण केवल निवेशक शिक्षा के लिए अनुमानित रिटर्न दरों पर आधारित काल्पनिक और गणितीय चित्रण (illustrations) हैं—ये वास्तविक योजना आंकड़े या सुनिश्चित परिणाम नहीं हैं। यह शैक्षिक लेख AI की सहायता से तैयार और दलाल इन्वेस्टमेंट्स द्वारा समीक्षित है। दलाल इन्वेस्टमेंट्स (उदय अशोकभाई दलाल) एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217) है जो म्यूचुअल फंड के रेगुलर प्लान वितरित करता है और एसेट मैनेजमेंट कंपनियों (AMCs) से ट्रेल कमीशन प्राप्त करता है। हम निवेशकों से वितरण या प्रासंगिक मार्गदर्शन के लिए कोई अलग शुल्क नहीं लेते हैं, और न ही रिटर्न का आश्वासन या गारंटी देते हैं।"
   },
   gu: {
-    brandSub: "ઉદય અશોકભાઈ દલાલ • AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
+    brandSub: "ઉદય અશોકભાઈ દલાલ • AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
     publicationName: "રોકાણકાર જર્નલ",
     backBtn: "બધા લેખો",
     keyTakeaways: "મુખ્ય મુદ્દાઓ",
@@ -93,22 +99,25 @@ const DETAIL_TEXT = {
     copied: "કોપી થઈ ગયું",
     shareWhatsapp: "WhatsApp પર શેર કરો",
     authorLabel: "લેખક અને સમીક્ષક",
-    authorRole: "AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર • ARN-6217",
+    authorRole: "AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર • ARN-6217",
     aiBadge: "AI-સહાયિત • ડિસ્ટ્રિબ્યુટર દ્વારા સમીક્ષિત",
+    calloutIllustrationNote:
+      "*ઉપર દર્શાવેલ આંકડા માત્ર શૈક્ષણિક હેતુથી અંદાજિત વળતર દરો પર આધારિત કાલ્પનિક ગાણિતિક ચિત્રણ છે, અને વાસ્તવિક કે ખાતરીપૂર્વકના વળતર દર્શાવતા નથી.",
     aiDisclosure:
-      "પારદર્શિતા નોંધ: આ શૈક્ષણિક માર્ગદર્શિકા AI ની મદદથી તૈયાર કરવામાં આવી છે અને દલાલ ઇન્વેસ્ટમેન્ટ દ્વારા ચકાસવામાં આવી છે.",
-    sidebarCtaTitle: "તમારા પોર્ટફોલિયો માટે માર્ગદર્શન જોઈએ છે?",
+      "પારદર્શિતા અને ચિત્રણ નોંધ: આ શૈક્ષણિક માર્ગદર્શિકા AI ની મદદથી તૈયાર કરવામાં આવી છે અને દલાલ ઇન્વેસ્ટમેન્ટ્સ દ્વારા ચકાસવામાં આવી છે. તેમાં દર્શાવેલ તમામ આંકડા, વળતર દરો અને ઉદાહરણો અંદાજિત વળતર પર આધારિત કાલ્પનિક ચિત્રણ છે અને વાસ્તવિક કે ખાતરીપૂર્વકના વળતર નથી.",
+    sidebarCtaTitle: "તમારા પોર્ટફોલિયો માટે સહાય જોઈએ છે?",
     sidebarCtaSub:
       "તમારા પરિવારના લક્ષ્યો મુજબ વ્યક્તિગત SIP અને મ્યુચ્યુઅલ ફંડ સમીક્ષા મેળવો.",
     sidebarCtaBtn: "WhatsApp પર વાત કરો",
-    ctaKicker: "વ્યક્તિગત પોર્ટફોલિયો સમીક્ષા",
+    ctaKicker: "વિનામૂલ્યે પોર્ટફોલિયો રિવ્યુ",
     ctaTitle: "શું તમે જાણવા માંગો છો કે આ તમારા રોકાણ પર કેવી રીતે લાગુ પડે છે?",
     ctaSub:
-      "વ્યક્તિગત માર્ગદર્શન માટે ઉદય અશોકભાઈ દલાલ (+91 98980 65499) સાથે સીધી વાત કરો.",
+      "પારદર્શક મ્યુચ્યુઅલ ફંડ સહાય માટે ઉદય અશોકભાઈ દલાલ (+91 98980 65499) સાથે સીધી વાત કરો.",
+    ctaReviewBtn: "પોર્ટફોલિયો રિવ્યુ બુક કરો",
     ctaBtn: "WhatsApp પર સંદેશ મોકલો",
     moreGuides: "વધુ માર્ગદર્શિકાઓ વાંચો",
     disclaimer:
-      "મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. આ લેખમાં દર્શાવેલ ગણતરીઓ માત્ર રોકાણકાર શિક્ષણ માટે છે. આ લેખ AI ની મદદથી તૈયાર અને દલાલ ઇન્વેસ્ટમેન્ટ દ્વારા સમીક્ષિત છે."
+      "વૈધાનિક જાહેરાત: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. વ્યાજ દરોમાં થતી વધઘટ સહિત સિક્યોરિટીઝ માર્કેટને અસર કરતા પરિબળોને આધારે યોજનાઓના NAV વધી કે ઘટી શકે છે. સ્પોન્સર્સ/AMC/મ્યુચ્યુઅલ ફંડનું ભૂતકાળનું પ્રદર્શન યોજનાઓના ભવિષ્યના પ્રદર્શનની ખાતરી આપતું નથી. આ લેખમાં દર્શાવેલ તમામ આંકડા, વળતર ટકાવારી, ગણતરીઓ અને ઉદાહરણો માત્ર રોકાણકાર શિક્ષણ માટે અંદાજિત વળતર દરો પર આધારિત કાલ્પનિક અને ગાણિતિક ચિત્રણ (illustrations) છે—તે વાસ્તવિક સ્કીમ આંકડા કે ખાતરીપૂર્વકના પરિણામો નથી. આ શૈક્ષણિક લેખ AI ની મદદથી તૈયાર અને દલાલ ઇન્વેસ્ટમેન્ટ્સ દ્વારા સમીક્ષિત છે. દલાલ ઇન્વેસ્ટમેન્ટ્સ (ઉદય અશોકભાઈ દલાલ) એ AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217) છે જે મ્યુચ્યુઅલ ફંડના રેગ્યુલર પ્લાનનું વિતરણ કરે છે અને એસેટ મેનેજમેન્ટ કંપનીઓ (AMCs) પાસેથી ટ્રેલ કમિશન મેળવે છે. અમે રોકાણકારો પાસેથી વિતરણ કે પ્રાસંગિક માર્ગદર્શન માટે કોઈ અલગ ફી લેતા નથી, કે વળતરની ખાતરી આપતા નથી."
   }
 };
 
@@ -178,7 +187,6 @@ const parseArticleContent = (rawBody) => {
     });
   };
 
-  // Normalize single-line inline bullet clusters so each bullet starts on its own line
   const normalizedBody = String(rawBody).replace(/\s+•\s+/g, "\n• ");
 
   const rawBlocks = normalizedBody
@@ -196,7 +204,6 @@ const parseArticleContent = (rawBody) => {
 
     const isBulletLine = (line) => /^[•\-*]\s*/.test(line);
 
-    // Handle mixed blocks (e.g. a heading line followed immediately by bullet lines without a blank line)
     if (lines.some(isBulletLine)) {
       let currentBullets = [];
 
@@ -208,7 +215,10 @@ const parseArticleContent = (rawBody) => {
             pushBullets(currentBullets);
             currentBullets = [];
           }
-          if (line.startsWith("## ") || (line.length < 85 && !/[.!?।]$/.test(line))) {
+          if (
+            line.startsWith("## ") ||
+            (line.length < 85 && !/[.!?।]$/.test(line))
+          ) {
             registerHeading(line);
           } else {
             pushParagraph(line);
@@ -222,7 +232,6 @@ const parseArticleContent = (rawBody) => {
       return;
     }
 
-    // Explicit Markdown Heading (## Heading or ## Heading\nParagraph)
     if (block.startsWith("## ")) {
       registerHeading(lines[0]);
       const rest = lines.slice(1).join(" ").trim();
@@ -230,7 +239,6 @@ const parseArticleContent = (rawBody) => {
       return;
     }
 
-    // Inline "Title: Subtitle Body..." pattern
     const inlineHeadingMatch = block.match(
       /^([A-Z][^.!?\n]{3,42}:\s+[A-Z][a-zA-Z0-9\s,&'-]{3,45})\s+([A-Z][a-z].{40,})$/
     );
@@ -240,13 +248,11 @@ const parseArticleContent = (rawBody) => {
       return;
     }
 
-    // Short standalone heading line without terminal period
     if (block.length < 75 && !/[.!?।]$/.test(block) && lines.length === 1) {
       registerHeading(block);
       return;
     }
 
-    // Standard Editorial Paragraph
     pushParagraph(lines.join(" "));
   });
 
@@ -345,7 +351,7 @@ const PublicBlogDetail = () => {
     const url = window.location.href;
     const msg =
       loc.whatsappShareText?.trim() ||
-      `*${loc.title}*\n\n${loc.subtitle || ""}\n\nRead full guide: ${url}\n\n_— Dalal Investment | Uday Ashokbhai Dalal (ARN-6217)_`;
+      `*${loc.title}*\n\n${loc.subtitle || ""}\n\nRead full guide: ${url}\n\n_Mutual Fund investments are subject to market risks. Illustrations shown are for educational purposes only. — Dalal Investments | Uday Ashokbhai Dalal (AMFI-Registered Mutual Fund Distributor • ARN-6217)_`;
     window.open(
       `https://wa.me/?text=${encodeURIComponent(msg)}`,
       "_blank",
@@ -373,6 +379,11 @@ const PublicBlogDetail = () => {
       })
     : "";
 
+  const origin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://dalal-investment.vercel.app";
+
   return (
     <div className="mayfair-blog-detail min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col pb-20 lg:pb-0 selection:bg-emerald-500/20">
       <style>{`
@@ -393,7 +404,7 @@ const PublicBlogDetail = () => {
           font-variant-numeric: lining-nums tabular-nums;
         }
       `}</style>
-      <PublicNavbar lang={lang} setLang={setLang} subtitle={t.brandSub} />
+      <PublicNavbar lang={lang} setLang={setLang} />
 
       {/* Live Reading Progress Bar */}
       <div className="sticky top-[72px] z-30 w-full h-[3px] bg-slate-200/60 dark:bg-white/[0.06]">
@@ -519,7 +530,7 @@ const PublicBlogDetail = () => {
                   <div className="flex items-center gap-3">
                     <img
                       src={Logo}
-                      alt="Dalal Investment"
+                      alt="Dalal Investments"
                       className="h-9 w-auto object-contain shrink-0"
                     />
                     <div>
@@ -607,6 +618,10 @@ const PublicBlogDetail = () => {
                         {callout.highlightNote}
                       </div>
                     )}
+
+                    <p className="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-white/10">
+                      {t.calloutIllustrationNote}
+                    </p>
                   </div>
                 )}
 
@@ -667,7 +682,7 @@ const PublicBlogDetail = () => {
                     <div className="flex items-center gap-3.5">
                       <img
                         src={Logo}
-                        alt="Dalal Investment"
+                        alt="Dalal Investments"
                         className="h-10 w-auto object-contain shrink-0"
                       />
                       <div>
@@ -675,7 +690,7 @@ const PublicBlogDetail = () => {
                           {t.authorLabel}
                         </span>
                         <div className="text-sm font-extrabold text-slate-950 dark:text-white">
-                          Dalal Investment • Uday Ashokbhai Dalal
+                          Dalal Investments • Uday Ashokbhai Dalal
                         </div>
                         <div className="text-xs text-slate-500 dark:text-zinc-400">
                           {t.authorRole} • +91 98980 65499
@@ -693,7 +708,7 @@ const PublicBlogDetail = () => {
                     </button>
                   </div>
 
-                  {/* Subtle AI Content Transparency Note */}
+                  {/* Subtle AI Content & Illustration Transparency Note */}
                   <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg bg-white dark:bg-[#12151C] border border-slate-200/80 dark:border-white/[0.07] text-[11.5px] text-slate-500 dark:text-zinc-400 leading-relaxed">
                     <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
                     <span>{t.aiDisclosure}</span>
@@ -769,7 +784,7 @@ const PublicBlogDetail = () => {
                   </div>
                 </div>
 
-                {/* 3. Direct Advisory Sidebar Card */}
+                {/* 3. Direct Portfolio Review Sidebar Card */}
                 <div className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 space-y-3">
                   <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-amber-400 block">
                     ARN-6217 • SURAT
@@ -785,7 +800,7 @@ const PublicBlogDetail = () => {
                       href={`https://wa.me/919898065499?text=${encodeURIComponent(
                         `Hello Udaybhai, I just read "${
                           loc.title || blog.content?.en?.title
-                        }" on Dalal Investment and would like to discuss my investments.`
+                        }" on Dalal Investments and would like to discuss my mutual fund folios.`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -836,7 +851,7 @@ const PublicBlogDetail = () => {
             </div>
 
             {/* =============================================================== */}
-            {/* BOTTOM INSTITUTIONAL ADVISORY BANNER                            */}
+            {/* BOTTOM PORTFOLIO REVIEW BANNER                                  */}
             {/* =============================================================== */}
             <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
@@ -853,17 +868,17 @@ const PublicBlogDetail = () => {
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
                 <Link
-                  to="/consult"
+                  to="/contact"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
                 >
-                  <span>Book a Checkup</span>
+                  <span>{t.ctaReviewBtn}</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
                 <a
                   href={`https://wa.me/919898065499?text=${encodeURIComponent(
                     `Hello Udaybhai, I just read "${
                       loc.title || blog.content?.en?.title
-                    }" on Dalal Investment and would like to discuss my investments.`
+                    }" on Dalal Investments and would like to discuss my mutual fund folios.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -885,12 +900,13 @@ const PublicBlogDetail = () => {
 
       {blog && (
         <SeoHead
-          title={`${loc.title || blog.content?.en?.title} | Dalal Investment`}
+          title={`${loc.title || blog.content?.en?.title} | Dalal Investments`}
           description={
             loc.subtitle ||
             blog.content?.en?.subtitle ||
-            "Investor education guide by Uday Ashokbhai Dalal (ARN-6217)."
+            "Investor education guide by Uday Ashokbhai Dalal (AMFI-Registered Mutual Fund Distributor • ARN-6217)."
           }
+          canonicalUrl={`${origin}/blogs/${blog.slug}`}
           ogType="article"
           lang={lang}
           jsonLd={{
@@ -907,9 +923,9 @@ const PublicBlogDetail = () => {
             },
             publisher: {
               "@type": "Organization",
-              name: "Dalal Investment (ARN-6217)"
+              name: "Dalal Investments (ARN-6217)"
             },
-            mainEntityOfPage: window.location.href.split("?")[0]
+            mainEntityOfPage: `${origin}/blogs/${blog.slug}`
           }}
         />
       )}

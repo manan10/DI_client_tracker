@@ -12,36 +12,36 @@ const LANGUAGES = [
 
 const NAV_LABELS = {
   en: {
-    subtitleDesktop: "Uday Dalal • AMFI Distributor (ARN-6217)",
+    subtitleDesktop: "Uday Dalal • AMFI-Registered Mutual Fund Distributor (ARN-6217)",
     subtitleMobile: "Uday Dalal • ARN-6217",
     homeLabel: "Home",
     links: [
       { label: "Blog", to: "/blogs" },
       { label: "Tools", to: "/investor-tools" },
       { label: "About Us", to: "/about-us" },
-      { label: "Contact Us", to: "/consult" }
+      { label: "Contact Us", to: "/contact" }
     ]
   },
   hi: {
-    subtitleDesktop: "उदय दलाल • AMFI डिस्ट्रीब्यूटर (ARN-6217)",
+    subtitleDesktop: "उदय दलाल • AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217)",
     subtitleMobile: "उदय दलाल • ARN-6217",
     homeLabel: "होम",
     links: [
       { label: "ब्लॉग्स", to: "/blogs" },
       { label: "टूल्स", to: "/investor-tools" },
       { label: "हमारे बारे में", to: "/about-us" },
-      { label: "संपर्क करें", to: "/consult" }
+      { label: "संपर्क करें", to: "/contact" }
     ]
   },
   gu: {
-    subtitleDesktop: "ઉદય દલાલ • AMFI ડિસ્ટ્રિબ્યુટર (ARN-6217)",
+    subtitleDesktop: "ઉદય દલાલ • AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217)",
     subtitleMobile: "ઉદય દલાલ • ARN-6217",
     homeLabel: "હોમ",
     links: [
       { label: "બ્લોગ્સ", to: "/blogs" },
       { label: "ટૂલ્સ", to: "/investor-tools" },
       { label: "અમારા વિશે", to: "/about-us" },
-      { label: "સંપર્ક કરો", to: "/consult" }
+      { label: "સંપર્ક કરો", to: "/contact" }
     ]
   }
 };

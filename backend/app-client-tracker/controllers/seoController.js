@@ -37,7 +37,7 @@ exports.getSitemapXml = async (req, res) => {
       { loc: `${baseUrl}/blogs`, lastmod: nowIso, changefreq: "daily", priority: "0.9" },
       { loc: `${baseUrl}/investor-tools`, lastmod: nowIso, changefreq: "weekly", priority: "0.8" },
       { loc: `${baseUrl}/about-us`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
-      { loc: `${baseUrl}/consult`, lastmod: nowIso, changefreq: "monthly", priority: "0.85" }
+      { loc: `${baseUrl}/contact`, lastmod: nowIso, changefreq: "monthly", priority: "0.85" }
     ];
 
     const blogPages = publishedBlogs.map((blog) => ({
@@ -82,7 +82,7 @@ Allow: /blogs
 Allow: /blogs/
 Allow: /investor-tools
 Allow: /about-us
-Allow: /consult
+Allow: /contact
 Disallow: /api/
 Disallow: /login
 Disallow: /app-picker

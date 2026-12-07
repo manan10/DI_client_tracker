@@ -16,32 +16,19 @@ import PublicNavbar from "../components/Shared/PublicNavbar";
 import PublicFooter from "../components/Shared/PublicFooter";
 import SeoHead from "../../../shared/components/SeoHead";
 
-const LANGUAGES = [
-  { code: "en", label: "English", short: "EN" },
-  { code: "hi", label: "हिंदी", short: "हिं" },
-  { code: "gu", label: "ગુજરાતી", short: "ગુ" }
-];
-
 const COPY = {
   en: {
-    navSubtitle: "Uday Ashokbhai Dalal • AMFI Registered Mutual Fund Distributor • ARN-6217",
-    navSubtitleMobile: "Uday Ashokbhai Dalal • ARN-6217",
-    navLinks: [
-      { label: "Blogs", to: "/blogs" },
-      { label: "Tools", to: "/investor-tools" },
-      { label: "About & Services", to: "/about-us" },
-      { label: "Book a Checkup", to: "/consult" }
-    ],
-    kicker: "AMFI REGISTERED • ARN-6217",
+    kicker: "AMFI-REGISTERED MUTUAL FUND DISTRIBUTOR • ARN-6217",
     headlineLine1: "Disciplined Investing",
     headlineLine2: "Built for Generations.",
     subheadline:
       "Clear, jargon-free mutual fund distribution and goal-based portfolio assistance for families, professionals, retirees, and NRIs—led by Uday Ashokbhai Dalal.",
     exploreCta: "Explore More",
-    consultCta: "Book a 15-Min Checkup",
+    consultCta: "Book a Portfolio Review",
     whatsappCta: "WhatsApp Udaybhai",
     brandTitle: "Dalal Investments",
     distributorName: "Uday Ashokbhai Dalal",
+    brandTagline: "AMFI-Registered Mutual Fund Distributor",
     brandMeta: "ARN-6217 • Surat, Gujarat",
     trustPoints: [
       "100% held directly in your own folio",
@@ -72,9 +59,9 @@ const COPY = {
       },
       {
         num: "04",
-        title: "Portfolio Checkup",
-        sub: "Request a 15-min callback",
-        to: "/consult",
+        title: "Portfolio Review",
+        sub: "Request a callback",
+        to: "/contact",
         icon: CalendarCheck
       }
     ],
@@ -83,19 +70,19 @@ const COPY = {
     pillars: [
       {
         num: "01",
-        tag: "Wealth Creation",
+        tag: "Long-Term Goals",
         title: "Goal-Based SIP & Step-Up Investing",
         desc: "Build long-term corpuses for children's education, marriage, and financial milestones through disciplined monthly SIPs aligned with your cashflow."
       },
       {
         num: "02",
         tag: "Regular Cashflow",
-        title: "Retirement & SWP Cashflow Planning",
+        title: "Retirement & SWP Cashflow Structuring",
         desc: "Transition smoothly from accumulating assets to structuring systematic monthly withdrawals (SWP) tailored to your post-retirement needs."
       },
       {
         num: "03",
-        tag: "Folio Checkup",
+        tag: "Folio Review",
         title: "Existing Mutual Fund Folio Review",
         desc: "Consolidate scattered folios, identify overlapping schemes, and align your mutual fund holdings with your investment horizon and risk profile."
       },
@@ -107,14 +94,14 @@ const COPY = {
       }
     ],
     toolsEyebrow: "SELF-SERVE INVESTOR DESK",
-    toolsHeading: "Plan With Clarity Before You Invest",
+    toolsHeading: "Explore With Clarity Before You Invest",
     toolsDesc:
       "Interactive calculators, risk profiling, and plain-language educational articles.",
     toolCards: [
       {
         roman: "I",
         badge: "Illustrative Calculators",
-        title: "SIP, Step-Up & Retirement SWP Planners",
+        title: "SIP, Step-Up & Retirement SWP Calculators",
         desc: "Explore how annual SIP step-ups or systematic withdrawal rates illustrate potential long-term outcomes over 10 to 25 years.",
         cta: "Open Calculators",
         to: "/investor-tools"
@@ -157,20 +144,13 @@ const COPY = {
     ],
     ctaBannerTitle: "Want a second look at your existing mutual fund folios?",
     ctaBannerDesc:
-      "Schedule a complimentary, no-obligation portfolio checkup with Uday Ashokbhai Dalal (AMFI Registered Mutual Fund Distributor, ARN-6217).",
+      "Schedule a complimentary, no-obligation portfolio review with Uday Ashokbhai Dalal (AMFI-Registered Mutual Fund Distributor, ARN-6217).",
+    ctaAboutBtn: "About & Services",
     disclaimer:
-      "Statutory Disclosure: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The NAVs of the schemes may go up or down depending upon the factors and forces affecting the securities market including the fluctuations in the interest rates. Past performance of the sponsors/AMC/Mutual Fund does not guarantee future performance of the schemes. Dalal Investments (Uday Ashokbhai Dalal) is an AMFI-Registered Mutual Fund Distributor (ARN-6217) distributing Regular Plans of mutual funds and receives trail commissions from Asset Management Companies (AMCs). We do not charge investors any separate fee for distribution or incidental guidance, nor do we assure or guarantee returns."
+      "Statutory Disclosure: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The NAVs of the schemes may go up or down depending upon the factors and forces affecting the securities market including the fluctuations in the interest rates. Past performance of the sponsors/AMC/Mutual Fund does not guarantee future performance of the schemes. All figures, return rates, examples, and projections shown on this website are purely hypothetical and arithmetic illustrations for investor education and planning purposes only—they do not represent actual scheme performance or assured outcomes. Dalal Investments (Uday Ashokbhai Dalal) is an AMFI-Registered Mutual Fund Distributor (ARN-6217) distributing Regular Plans of mutual funds and earns trail commissions from Asset Management Companies (AMCs). We do not charge investors any separate fee for distribution or incidental guidance, nor do we assure or guarantee returns."
   },
   hi: {
-    navSubtitle: "उदय अशोकभाई दलाल • AMFI पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर • ARN-6217",
-    navSubtitleMobile: "उदय अशोकभाई दलाल • ARN-6217",
-    navLinks: [
-      { label: "ब्लॉग्स", to: "/blogs" },
-      { label: "टूल्स", to: "/investor-tools" },
-      { label: "हमारे बारे में", to: "/about-us" },
-      { label: "चेकअप बुक करें", to: "/consult" }
-    ],
-    kicker: "AMFI पंजीकृत • ARN-6217",
+    kicker: "AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर • ARN-6217",
     headlineLine1: "अनुशासित निवेश,",
     headlineLine2: "पीढ़ियों की समृद्धि के लिए।",
     subheadline:
@@ -180,6 +160,7 @@ const COPY = {
     whatsappCta: "WhatsApp पर बात करें",
     brandTitle: "Dalal Investments",
     distributorName: "उदय अशोकभाई दलाल",
+    brandTagline: "AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर",
     brandMeta: "ARN-6217 • सूरत, गुजरात",
     trustPoints: [
       "100% निवेश सीधे आपके अपने फोलियो में",
@@ -212,7 +193,7 @@ const COPY = {
         num: "04",
         title: "पोर्टफोलियो चेकअप",
         sub: "15-मिनट कॉल अनुरोध करें",
-        to: "/consult",
+        to: "/contact",
         icon: CalendarCheck
       }
     ],
@@ -221,15 +202,15 @@ const COPY = {
     pillars: [
       {
         num: "01",
-        tag: "संपत्ति निर्माण",
+        tag: "दीर्घकालिक लक्ष्य",
         title: "लक्ष्य-आधारित SIP और स्टेप-अप निवेश",
         desc: "बच्चों की शिक्षा, विवाह और पारिवारिक लक्ष्यों के लिए आपकी आय के अनुसार अनुशासित मासिक SIP द्वारा दीर्घकालिक कोष बनाएं।"
       },
       {
         num: "02",
         tag: "नियमित कैशफ्लो",
-        title: "रिटायरमेंट और SWP कैशफ्लो प्लानिंग",
-        desc: "सिस्टमैटिक विड्रॉल प्लान (SWP) के माध्यम से अपनी रिटायरमेंट आवश्यकताओं के अनुसार नियमित निकासी की योजना बनाएं।"
+        title: "रिटायरमेंट और SWP कैशफ्लो संरचना",
+        desc: "सिस्टमैटिक विड्रॉल प्लान (SWP) के माध्यम से अपनी रिटायरमेंट आवश्यकताओं के अनुसार नियमित निकासी की संरचना तैयार करें।"
       },
       {
         num: "03",
@@ -245,14 +226,14 @@ const COPY = {
       }
     ],
     toolsEyebrow: "निवेशक टूल्स डेस्क",
-    toolsHeading: "निवेश से पहले स्पष्ट योजना बनाएं",
+    toolsHeading: "निवेश से पहले स्पष्ट जानकारी प्राप्त करें",
     toolsDesc:
       "इंटरैक्टिव कैलकुलेटर, रिस्क प्रोफाइलर और सरल भाषा में लिखे शैक्षिक लेख।",
     toolCards: [
       {
         roman: "I",
         badge: "उदाहरणात्मक कैलकुलेटर",
-        title: "SIP, स्टेप-अप और रिटायरमेंट SWP प्लानर",
+        title: "SIP, स्टेप-अप और रिटायरमेंट SWP कैलकुलेटर",
         desc: "देखें कि वार्षिक SIP बढ़ोतरी या SWP निकासी दर 10 से 25 वर्षों के संभावित परिणामों को कैसे दर्शाती है।",
         cta: "कैलकुलेटर खोलें",
         to: "/investor-tools"
@@ -295,20 +276,13 @@ const COPY = {
     ],
     ctaBannerTitle: "क्या आप अपने मौजूदा म्यूचुअल फंड फोलियो की समीक्षा चाहते हैं?",
     ctaBannerDesc:
-      "उदय अशोकभाई दलाल (AMFI पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर, ARN-6217) के साथ निःशुल्क पोर्टफोलियो चेकअप बुक करें।",
+      "उदय अशोकभाई दलाल (AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर, ARN-6217) के साथ निःशुल्क पोर्टफोलियो चेकअप बुक करें।",
+    ctaAboutBtn: "हमारे बारे में",
     disclaimer:
-      "वैधानिक प्रकटीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। पिछला प्रदर्शन भविष्य के रिटर्न की गारंटी नहीं है। दलाल इन्वेस्टमेंट्स (उदय अशोकभाई दलाल) एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217) है जो म्यूचुअल फंड के रेगुलर प्लान वितरित करता है और AMC से कमीशन प्राप्त करता है; हम निवेशकों से कोई अलग शुल्क नहीं लेते हैं और न ही किसी निश्चित रिटर्न की गारंटी देते हैं।"
+      "वैधानिक प्रकटीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। प्रतिभूति बाजार को प्रभावित करने वाले कारकों और ब्याज दरों में उतार-चढ़ाव के आधार पर योजनाओं के NAV ऊपर या नीचे जा सकते हैं। प्रायोजकों/AMC/म्यूचुअल फंड का पिछला प्रदर्शन योजनाओं के भविष्य के प्रदर्शन की गारंटी नहीं देता है। इस वेबसाइट पर दिखाए गए सभी आंकड़े, रिटर्न दरें, उदाहरण और अनुमान केवल निवेशक शिक्षा के उद्देश्य से काल्पनिक और गणितीय चित्रण (illustrations) हैं—ये वास्तविक योजना प्रदर्शन या सुनिश्चित परिणामों का प्रतिनिधित्व नहीं करते हैं। दलाल इन्वेस्टमेंट्स (उदय अशोकभाई दलाल) एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217) है जो म्यूचुअल फंड के रेगुलर प्लान वितरित करता है और एसेट मैनेजमेंट कंपनियों (AMCs) से ट्रेल कमीशन प्राप्त करता है। हम निवेशकों से वितरण या प्रासंगिक मार्गदर्शन के लिए कोई अलग शुल्क नहीं लेते हैं, और न ही रिटर्न का आश्वासन या गारंटी देते हैं।"
   },
   gu: {
-    navSubtitle: "ઉદય અશોકભાઈ દલાલ • AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર • ARN-6217",
-    navSubtitleMobile: "ઉદય અશોકભાઈ દલાલ • ARN-6217",
-    navLinks: [
-      { label: "બ્લોગ્સ", to: "/blogs" },
-      { label: "ટૂલ્સ", to: "/investor-tools" },
-      { label: "અમારા વિશે", to: "/about-us" },
-      { label: "ચેકઅપ બુક કરો", to: "/consult" }
-    ],
-    kicker: "AMFI રજિસ્ટર્ડ • ARN-6217",
+    kicker: "AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર • ARN-6217",
     headlineLine1: "શિસ્તબદ્ધ રોકાણ,",
     headlineLine2: "પેઢીઓની સમૃદ્ધિ માટે.",
     subheadline:
@@ -318,6 +292,7 @@ const COPY = {
     whatsappCta: "WhatsApp પર સંપર્ક કરો",
     brandTitle: "Dalal Investments",
     distributorName: "ઉદય અશોકભાઈ દલાલ",
+    brandTagline: "AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
     brandMeta: "ARN-6217 • સુરત, ગુજરાત",
     trustPoints: [
       "100% રોકાણ સીધું તમારા પોતાના ફોલિયોમાં",
@@ -350,7 +325,7 @@ const COPY = {
         num: "04",
         title: "પોર્ટફોલિયો ચેકઅપ",
         sub: "15-મિનિટ કોલબેક બુક કરો",
-        to: "/consult",
+        to: "/contact",
         icon: CalendarCheck
       }
     ],
@@ -359,15 +334,15 @@ const COPY = {
     pillars: [
       {
         num: "01",
-        tag: "સંપત્તિ નિર્માણ",
+        tag: "લાંબા ગાળાના ધ્યેયો",
         title: "ધ્યેય-આધારિત SIP અને સ્ટેપ-અપ રોકાણ",
         desc: "બાળકોના શિક્ષણ, લગ્ન અને પારિવારિક ધ્યેયો માટે તમારી આવક મુજબ શિસ્તબદ્ધ માસિક SIP દ્વારા લાંબા ગાળાનું ભંડોળ બનાવો."
       },
       {
         num: "02",
         tag: "નિયમિત કેશફ્લો",
-        title: "નિવૃત્તિ અને SWP કેશફ્લો પ્લાનિંગ",
-        desc: "સિસ્ટમેટિક વિડ્રોઅલ પ્લાન (SWP) દ્વારા તમારી નિવૃત્તિ જરૂરિયાતો મુજબ નિયમિત ઉપાડનું આયોજન કરો."
+        title: "નિવૃત્તિ અને SWP કેશફ્લો માળખું",
+        desc: "સિસ્ટમેટિક વિડ્રોઅલ પ્લાન (SWP) દ્વારા તમારી નિવૃત્તિ જરૂરિયાતો મુજબ નિયમિત ઉપાડનું માળખું ગોઠવો."
       },
       {
         num: "03",
@@ -383,14 +358,14 @@ const COPY = {
       }
     ],
     toolsEyebrow: "ઇન્વેસ્ટર ટૂલ્સ ડેસ્ક",
-    toolsHeading: "રોકાણ કરતા પહેલા સ્પષ્ટ આયોજન કરો",
+    toolsHeading: "રોકાણ કરતા પહેલા સ્પષ્ટ સમજ મેળવો",
     toolsDesc:
       "ઇન્ટરેક્ટિવ કેલ્ક્યુલેટર, રિસ્ક પ્રોફાઇલર અને સરળ ભાષામાં લખાયેલા શૈક્ષણિક લેખો.",
     toolCards: [
       {
         roman: "I",
         badge: "ઉદાહરણાત્મક કેલ્ક્યુલેટર",
-        title: "SIP, સ્ટેપ-અપ અને રિટાયરમેન્ટ SWP પ્લાનર",
+        title: "SIP, સ્ટેપ-અપ અને રિટાયરમેન્ટ SWP કેલ્ક્યુલેટર",
         desc: "જુઓ કે વાર્ષિક SIP વધારો અથવા SWP ઉપાડ દર 10 થી 25 વર્ષના સંભવિત પરિણામોને કેવી રીતે દર્શાવે છે.",
         cta: "કેલ્ક્યુલેટર ખોલો",
         to: "/investor-tools"
@@ -433,9 +408,10 @@ const COPY = {
     ],
     ctaBannerTitle: "શું તમે તમારા વર્તમાન મ્યુચ્યુઅલ ફંડ ફોલિયોની સમીક્ષા કરવા માંગો છો?",
     ctaBannerDesc:
-      "ઉદય અશોકભાઈ દલાલ (AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર, ARN-6217) સાથે વિનામૂલ્યે પોર્ટફોલિયો ચેકઅપ બુક કરો.",
+      "ઉદય અશોકભાઈ દલાલ (AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર, ARN-6217) સાથે વિનામૂલ્યે પોર્ટફોલિયો ચેકઅપ બુક કરો.",
+    ctaAboutBtn: "અમારા વિશે",
     disclaimer:
-      "વૈધાનિક જાહેરાત: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. ભૂતકાળનું પ્રદર્શન ભવિષ્યના વળતરની ખાતરી નથી. દલાલ ઇન્વેસ્ટમેન્ટ્સ (ઉદય અશોકભાઈ દલાલ) AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217) છે જે મ્યુચ્યુઅલ ફંડના રેગ્યુલર પ્લાનનું વિતરણ કરે છે અને AMC પાસેથી કમિશન મેળવે છે; અમે રોકાણકારો પાસેથી કોઈ અલગ ફી લેતા નથી કે કોઈ નિશ્ચિત વળતરની ખાતરી આપતા નથી."
+      "વૈધાનિક જાહેરાત: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. વ્યાજ દરોમાં થતી વધઘટ સહિત સિક્યોરિટીઝ માર્કેટને અસર કરતા પરિબળોને આધારે યોજનાઓના NAV વધી કે ઘટી શકે છે. સ્પોન્સર્સ/AMC/મ્યુચ્યુઅલ ફંડનું ભૂતકાળનું પ્રદર્શન યોજનાઓના ભવિષ્યના પ્રદર્શનની ખાતરી આપતું નથી. આ વેબસાઇટ પર દર્શાવેલ તમામ આંકડા, વળતરના દરો, ઉદાહરણો અને અંદાજો માત્ર રોકાણકાર શિક્ષણના હેતુથી કાલ્પનિક અને ગાણિતિક ચિત્રણ (illustrations) છે—તે વાસ્તવિક સ્કીમ પ્રદર્શન કે ખાતરીપૂર્વકના પરિણામો દર્શાવતા નથી. દલાલ ઇન્વેસ્ટમેન્ટ્સ (ઉદય અશોકભાઈ દલાલ) એ AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217) છે જે મ્યુચ્યુઅલ ફંડના રેગ્યુલર પ્લાનનું વિતરણ કરે છે અને એસેટ મેનેજમેન્ટ કંપનીઓ (AMCs) પાસેથી ટ્રેલ કમિશન મેળવે છે. અમે રોકાણકારો પાસેથી વિતરણ કે પ્રાસંગિક માર્ગદર્શન માટે કોઈ અલગ ફી લેતા નથી, કે વળતરની ખાતરી આપતા નથી."
   }
 };
 
@@ -451,8 +427,13 @@ const PublicHome = () => {
   };
 
   const whatsappUrl = `https://wa.me/919898065499?text=${encodeURIComponent(
-    "Hello Udaybhai, I visited Dalal Investments and would like to discuss mutual fund planning."
+    "Hello Udaybhai, I visited Dalal Investments and would like to discuss mutual fund investments."
   )}`;
+
+  const origin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://dalal-investment.vercel.app";
 
   return (
     <div className="mayfair-home min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col overflow-x-hidden transition-colors duration-300 selection:bg-emerald-500/20">
@@ -518,7 +499,7 @@ const PublicHome = () => {
                 </button>
 
                 <Link
-                  to="/consult"
+                  to="/contact"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-[#111318] hover:bg-slate-50 dark:hover:bg-white/5 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-white/15 font-sans text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <CalendarCheck
@@ -575,6 +556,9 @@ const PublicHome = () => {
 
               <p className="font-sans text-xs sm:text-sm font-semibold text-slate-800 dark:text-zinc-200 tracking-wide">
                 {t.distributorName}
+              </p>
+              <p className="font-sans text-[11px] sm:text-xs font-medium text-emerald-800 dark:text-emerald-400 mt-1">
+                {t.brandTagline}
               </p>
               <p className="font-sans text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 mt-1 tracking-wider uppercase">
                 {t.brandMeta}
@@ -776,7 +760,7 @@ const PublicHome = () => {
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <Link
-                to="/consult"
+                to="/contact"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
               >
                 <CalendarCheck size={16} />
@@ -786,7 +770,7 @@ const PublicHome = () => {
                 to="/about-us"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
               >
-                <span>About &amp; Services</span>
+                <span>{t.ctaAboutBtn}</span>
               </Link>
             </div>
           </div>
@@ -799,26 +783,26 @@ const PublicHome = () => {
       <PublicFooter disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
 
       <SeoHead
-        title="Dalal Investment | Mutual Fund Distributor & Wealth Guides (ARN-6217)"
+        title="Dalal Investments | AMFI-Registered Mutual Fund Distributor (ARN-6217)"
         description={t.subheadline}
-        canonicalUrl={`${window.location.origin}/`}
+        canonicalUrl={`${origin}/`}
         lang={lang}
         jsonLd={{
           "@context": "https://schema.org",
           "@graph": [
             {
               "@type": "WebSite",
-              name: "Dalal Investment",
-              alternateName: ["Dalal Investments", "Dalal Investment Surat"],
-              url: `${window.location.origin}/`
+              name: "Dalal Investments",
+              alternateName: ["Dalal Investment", "Dalal Investments Surat"],
+              url: `${origin}/`
             },
             {
               "@type": "FinancialService",
-              name: "Dalal Investment",
-              alternateName: "Dalal Investments",
+              name: "Dalal Investments",
+              alternateName: "Dalal Investment",
               description:
-                "AMFI Registered Mutual Fund Distributor (ARN-6217) led by Uday Ashokbhai Dalal in Surat, Gujarat, serving families, professionals, retirees, HUF, and NRIs.",
-              url: `${window.location.origin}/`,
+                "AMFI-Registered Mutual Fund Distributor (ARN-6217) led by Uday Ashokbhai Dalal in Surat, Gujarat, serving families, professionals, retirees, HUF, and NRIs.",
+              url: `${origin}/`,
               telephone: "+91-98980-65499",
               founder: {
                 "@type": "Person",

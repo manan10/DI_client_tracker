@@ -4,8 +4,18 @@ const BlogPost = require("../models/BlogPost");
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const SEBI_BLOG_COMPLIANCE_RULES = `
+MANDATORY SEBI & AMFI COMPLIANCE RULES (STRICTLY ENFORCED):
+1. Distributor Identity: Always identify the firm as "Dalal Investments" and the distributor as "Uday Ashokbhai Dalal, AMFI-Registered Mutual Fund Distributor (ARN-6217)".
+2. Prohibited Titles & Advisory Framing: NEVER use restricted SEBI Investment Adviser titles such as "Investment Adviser", "Financial Adviser", "Wealth Adviser", "Financial Planner", "Wealth Coach", or "Advisory" to describe Dalal Investments, Uday Ashokbhai Dalal, or the services offered. Frame content strictly around "investor education" and "mutual fund distribution".
+3. No Specific Scheme Recommendations or Return Guarantees: NEVER recommend, rank, or name specific mutual fund schemes (e.g., do not write "Invest in SBI Bluechip Fund"). NEVER promise assured, guaranteed, or predictable returns.
+4. Illustrative Numbers & Assumed Returns Only: Whenever using return percentages (e.g., "@ 12%*") or Rupee compounding tables in "comparisonCallout" or "body", explicitly state that all figures are hypothetical arithmetic illustrations based on assumed rates of return for investor education purposes only, and do not represent actual scheme performance or guaranteed future outcomes.
+5. Fee Transparency: Never imply that Dalal Investments charges a consultation or advisory fee; if compensation is mentioned, state that trail commissions are earned from Asset Management Companies (AMCs) under Regular Plans with zero separate fee charged to investors.
+6. Mandatory Statutory End-Note: End the "body" in each language with a concise statutory risk & illustration disclosure, and include the exact mandatory SEBI sign-off in "whatsappShareText".
+`;
+
 const slugify = (text) => {
-  const base = String(text || "wealth-insight")
+  const base = String(text || "investor-insight")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
@@ -95,7 +105,9 @@ exports.getPublicBlogBySlug = async (req, res) => {
     })
       .sort({ publishedAt: -1 })
       .limit(3)
-      .select("slug category themeAccent publishedAt content.en.title content.hi.title content.gu.title content.en.readTime")
+      .select(
+        "slug category themeAccent publishedAt content.en.title content.hi.title content.gu.title content.en.readTime"
+      )
       .lean();
 
     return res.status(200).json({
@@ -147,13 +159,14 @@ exports.createBlog = async (req, res) => {
       payload.slug ||
       payload.content?.en?.title ||
       payload.category ||
-      "wealth-insight";
+      "investor-insight";
 
     const slug = await ensureUniqueSlug(titleSeed);
     const isPublished = payload.status === "PUBLISHED";
 
     const blog = await BlogPost.create({
       ...payload,
+      firmName: payload.firmName || "Dalal Investments",
       slug,
       publishedAt: isPublished ? payload.publishedAt || new Date() : null
     });
@@ -257,7 +270,7 @@ exports.generateBlogDraftWithAI = async (req, res) => {
     const {
       topic = "",
       suppliedData = "",
-      category = "Wealth Strategy",
+      category = "SIP & Goal Investing",
       frontendOrigin = "https://dalalinvestment.in"
     } = req.body;
 
@@ -278,10 +291,12 @@ exports.generateBlogDraftWithAI = async (req, res) => {
     const suggestedSlug = slugify(topic || category);
 
     const prompt = `
-      You are a Senior Financial Educator & Content Strategist writing on behalf of:
-      - Firm: Dalal Investment
-      - Distributor: Uday Ashokbhai Dalal (AMFI Registered Mutual Fund Distributor | ARN-6217)
+      You are a Senior Investor Education Writer drafting an educational guide on behalf of:
+      - Firm: Dalal Investments
+      - Distributor: Uday Ashokbhai Dalal (AMFI-Registered Mutual Fund Distributor | ARN-6217)
       - Contact: +91 98980 65499 (Surat, Gujarat, India)
+
+      ${SEBI_BLOG_COMPLIANCE_RULES}
 
       Create an authoritative, easy-to-understand, client-friendly investor education blog article in THREE languages simultaneously: English ("en"), Hindi ("hi"), and Gujarati ("gu").
 
@@ -290,34 +305,43 @@ exports.generateBlogDraftWithAI = async (req, res) => {
       - Category: "${category}"
       - Reference Data / Notes: "${suppliedData.trim() || "Use realistic, accurate Indian personal finance examples & illustrative compounding math."}"
 
-      WRITING & COMPLIANCE RULES:
+      WRITING & STRUCTURE RULES:
       1. Write clearly for Indian families, business owners, and salaried professionals — avoid dry textbook jargon.
       2. Structure the "body" field in clean, readable paragraphs separated by blank lines (use "## Heading" for 3–4 clear subheadings and "• " for bullet points). Keep total length around 350–450 words per language.
-      3. Include a concrete "comparisonCallout" comparing two clear numbers (e.g., Regular Flat SIP vs 10% Step-Up SIP, or Bank FD vs Inflation).
-      4. SEBI Compliance: NEVER promise guaranteed/assured returns or recommend specific mutual fund schemes. Use "illustrative" for calculations and include a standard SEBI risk note at the end of the article and WhatsApp share message.
-      5. Include a ready-to-forward "whatsappShareText" in each language that hooks the reader and links to: ${frontendOrigin}/blogs/${suggestedSlug}
+      3. Include a concrete "comparisonCallout" comparing two clear illustrative figures (e.g., Flat Monthly SIP vs 10% Annual Step-Up SIP at an assumed 12%* return, or Bank FD vs Inflation). Explicitly include "*" on assumed return rates.
+      4. End the "body" in each language with a short bolded note reminding readers that all numbers are hypothetical arithmetic illustrations based on assumed returns for investor education only, and Mutual Fund investments are subject to market risks.
+      5. Include a ready-to-forward "whatsappShareText" in each language that hooks the reader, links to ${frontendOrigin}/blogs/${suggestedSlug}, and ends with the exact compliant sign-off:
+         - English:
+           _— Dalal Investments | Uday Ashokbhai Dalal (AMFI-Registered Mutual Fund Distributor • ARN-6217)_
+           _*Illustrations shown are based on assumed returns for educational purposes only. Mutual Fund investments are subject to market risks, read all scheme related documents carefully._
+         - Hindi:
+           _— दलाल इन्वेस्टमेंट्स | उदय अशोकभाई दलाल (AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर • ARN-6217)_
+           _*दर्शाए गए उदाहरण केवल शैक्षिक उद्देश्य से अनुमानित रिटर्न पर आधारित हैं। म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें।_
+         - Gujarati:
+           _— દલાલ ઇન્વેસ્ટમેન્ટ્સ | ઉદય અશોકભાઈ દલાલ (AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર • ARN-6217)_
+           _*દર્શાવેલ ઉદાહરણો માત્ર શૈક્ષણિક હેતુથી અંદાજિત વળતર પર આધારિત છે. મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો._
       6. Natural, idiomatic Hindi (Devanagari) and Gujarati (Gujarati script), keeping familiar terms like SIP, Mutual Fund, SWP, NAV, FD natural.
 
       OUTPUT STRICT JSON:
       {
         "slug": "${suggestedSlug}",
         "category": "${category}",
-        "tags": ["SIP", "Wealth Creation", "Financial Planning"],
+        "tags": ["SIP", "Mutual Funds", "Investor Education"],
         "en": {
           "title": "Engaging SEO-friendly headline",
           "subtitle": "Crisp 1-sentence summary hook",
           "readTime": "4 min read",
           "keyTakeaways": ["Point 1", "Point 2", "Point 3"],
           "comparisonCallout": {
-            "heading": "Illustrative Comparison",
+            "heading": "Illustrative Comparison (Assumed 12%* p.a.)",
             "leftLabel": "Option A",
             "leftValue": "₹75.6 L",
             "rightLabel": "Option B",
             "rightValue": "₹1.49 Cr",
-            "highlightNote": "+₹73.4 Lakhs extra wealth created"
+            "highlightNote": "+₹73.4 Lakhs illustrative difference*"
           },
-          "body": "Multi-paragraph article with ## Subheadings and bullet points...",
-          "whatsappShareText": "Short persuasive WhatsApp forward with link & Dalal Investment / Uday Ashokbhai Dalal / ARN-6217 signature"
+          "body": "Multi-paragraph educational article with ## Subheadings, bullet points, and final illustrative-numbers & market-risk note...",
+          "whatsappShareText": "Short persuasive WhatsApp forward with link & mandatory SEBI sign-off"
         },
         "hi": { ...exact same structure in Hindi... },
         "gu": { ...exact same structure in Gujarati... }

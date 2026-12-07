@@ -9,7 +9,11 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
-  ArrowRight
+  ArrowRight,
+  ArrowUpRight,
+  Copy,
+  Check,
+  MessageCircle
 } from "lucide-react";
 import PublicNavbar from "../components/Shared/PublicNavbar";
 import PublicFooter from "../components/Shared/PublicFooter";
@@ -20,15 +24,68 @@ const COPY = {
   en: {
     eyebrow: "About the Practice",
     headlineStart: "A Steady Hand for ",
-    headlineItalic: "Generational Wealth",
+    headlineItalic: "Generational Investing",
     subheadline:
-      "Dalal Investments is an AMFI-registered Mutual Fund Distribution practice in Surat, Gujarat—built on personal accountability, plain-language guidance, and long-term discipline.",
-    credentialLine:
-      "AMFI Registered Mutual Fund Distributor (ARN-6217)  •  Surat, Gujarat  •  English, हिंदी & ગુજરાતી",
+      "Dalal Investments is an AMFI-Registered Mutual Fund Distribution practice in Surat, Gujarat—built on personal accountability, plain-language guidance, and long-term discipline.",
+    credentialPrefix: "AMFI-Registered Mutual Fund Distributor",
+    credentialSuffix: "Surat, Gujarat  •  English, हिंदी & ગુજરાતી",
+    copiedLabel: "Copied",
+    copyArnTitle: "Click to copy ARN-6217",
+    stats: [
+      { value: "20+ Years", label: "Practice Experience" },
+      { value: "550+", label: "Household Families" },
+      { value: "900+", label: "Active Investors" },
+      { value: "25+ AMCs", label: "Fund House Partnerships" }
+    ],
+    teamEyebrow: "People & Office",
+    teamHeadingStart: "Our Team & ",
+    teamHeadingItalic: "Surat Office",
+    teamMembers: [
+      {
+        initials: "UD",
+        name: "Uday Ashokbhai Dalal",
+        role: "Founder & Principal Mutual Fund Distributor",
+        credentials: "AMFI-Registered Mutual Fund Distributor • ARN-6217",
+        bio: "Leads investor relationships, goal-based mutual fund portfolio structuring, retirement SWP cashflow structuring, and family folio reviews across Surat and NRI households."
+      },
+      {
+        initials: "PD",
+        name: "Panthini Uday Dalal",
+        role: "Partner & Head of Client Experience",
+        credentials: "Client Experience & Practice Management",
+        bio: "Shapes the firm's service standards and investor hospitality, coordinating family review meetings and maintaining long-term continuity across multi-generational households."
+      },
+      {
+        initials: "MD",
+        name: "Manan Uday Dalal",
+        role: "Operations and Technology Lead",
+        credentials: "Digital Systems & Practice Operations",
+        bio: "Oversees digital portfolio reporting, client onboarding workflows, compliance documentation, and technology infrastructure to keep investor servicing fast, accurate, and paperless."
+      },
+      {
+        initials: "AD",
+        name: "Aman Uday Dalal",
+        role: "Lead Accountant",
+        credentials: "Practice Finance, Compliance & Reconciliation",
+        bio: "Manages practice accounting, statutory compliance, trail commission reconciliation, and AMC capital gains statement coordination for investors' annual tax filing."
+      }
+    ],
+    officeDetails: {
+      heading: "Surat Office",
+      firm: "Dalal Investments",
+      proprietor: "Uday Ashokbhai Dalal",
+      address:
+        "S-81,82 Silicon Shoppers, Udhana Main Rd, Udhana, Surat, Gujarat - 394210",
+      phone: "+91 98980 65499",
+      email: "udaydalal24@gmail.com",
+      hours: "Monday – Saturday • 10:00 AM – 5:00 PM IST",
+      mapsLabel: "Open in Google Maps",
+      whatsappLabel: "WhatsApp Desk"
+    },
     founderSectionEyebrow: "From the Founder",
     founderName: "Uday Ashokbhai Dalal",
     founderRole: "Founder & Principal Mutual Fund Distributor",
-    founderCredentials: "AMFI ARN-6217 • Surat, India",
+    founderCredentials: "AMFI-Registered • ARN-6217 • Surat, India",
     founderQuote:
       "“Successful mutual fund investing rarely comes from predicting the market. It comes from choosing sensible funds aligned with your family’s timeline—and having the discipline to stay the course when headlines turn noisy.”",
     storyParagraphs: [
@@ -108,39 +165,6 @@ const COPY = {
         diy: "Lower expense ratio under Direct Plans with zero human guidance."
       }
     ],
-    teamEyebrow: "People & Office",
-    teamHeadingStart: "Our Team & ",
-    teamHeadingItalic: "Surat Office",
-    teamMembers: [
-      {
-        name: "Uday Ashokbhai Dalal",
-        role: "Founder & Principal Mutual Fund Distributor",
-        credentials: "AMFI Registered • ARN-6217",
-        bio: "Leads investor relationships, goal-based mutual fund portfolio structuring, retirement SWP planning, and family folio reviews across Surat and NRI households."
-      },
-      {
-        name: "Client Servicing & Operations Lead [Placeholder]",
-        role: "Investor Onboarding & Folio Support",
-        credentials: "KYC, CAMS / KFintech & Compliance Desk",
-        bio: "Assists investors with digital KYC verification, NRE/NRO and HUF documentation, mandate registration, and periodic consolidated portfolio statements."
-      },
-      {
-        name: "Investor Relations Associate [Placeholder]",
-        role: "SIP Tracking & Client Coordination",
-        credentials: "Customer Support Desk",
-        bio: "Coordinates review appointments, assists with routine service requests, and ensures smooth communication in English, Hindi, and Gujarati."
-      }
-    ],
-    officeDetails: {
-      heading: "Surat Office",
-      firm: "Dalal Investments",
-      proprietor: "Uday Ashokbhai Dalal • ARN-6217",
-      address:
-        "304, Shivalik Business Center, Ring Road, Surat – 395002, Gujarat, India [Placeholder Address]",
-      phone: "+91 98980 65499",
-      email: "connect@dalalinvestments.in [Placeholder Email]",
-      hours: "Monday – Saturday • 10:00 AM – 7:00 PM IST"
-    },
     faqEyebrow: "Frequently Asked Questions",
     faqHeadingStart: "Common Questions From ",
     faqHeadingItalic: "Investors",
@@ -155,7 +179,7 @@ const COPY = {
       },
       {
         q: "Can you review mutual funds I already bought elsewhere or on DIY apps?",
-        a: "Yes. You can book a 15-minute portfolio checkup with us. We review your existing folios for scheme overlap, asset allocation drift, and goal alignment with zero obligation."
+        a: "Yes. You can book a 15-minute portfolio review with us. We review your existing folios for scheme overlap, asset allocation drift, and goal alignment with zero obligation."
       },
       {
         q: "What is the minimum amount needed to start a SIP?",
@@ -170,23 +194,77 @@ const COPY = {
     ctaTitleItalic: "mutual fund roadmap?",
     ctaSub:
       "Schedule a 15-minute introductory call or send a quick message on WhatsApp.",
-    ctaPrimary: "Book a 15-Min Checkup",
+    ctaPrimary: "Book a Portfolio Review",
     ctaSecondary: "Chat on WhatsApp",
+    ctaGuidesBtn: "Investor Guides",
     disclaimer:
-      "Statutory Disclosure: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The NAVs of the schemes may go up or down depending upon the factors and forces affecting the securities market including the fluctuations in the interest rates. Past performance of the sponsors/AMC/Mutual Fund does not guarantee future performance of the schemes. Dalal Investments (Uday Ashokbhai Dalal) is an AMFI-Registered Mutual Fund Distributor (ARN-6217) distributing Regular Plans of mutual funds and earns trail commissions from Asset Management Companies (AMCs). We do not charge investors any separate advisory fee, nor do we assure or guarantee returns."
+      "Statutory Disclosure: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The NAVs of the schemes may go up or down depending upon the factors and forces affecting the securities market including the fluctuations in the interest rates. Past performance of the sponsors/AMC/Mutual Fund does not guarantee future performance of the schemes. All figures, return rates, examples, and projections shown on this website are purely hypothetical and arithmetic illustrations for investor education and planning purposes only—they do not represent actual scheme performance or assured outcomes. Dalal Investments (Uday Ashokbhai Dalal) is an AMFI-Registered Mutual Fund Distributor (ARN-6217) distributing Regular Plans of mutual funds and earns trail commissions from Asset Management Companies (AMCs). We do not charge investors any separate fee for distribution or incidental guidance, nor do we assure or guarantee returns."
   },
   hi: {
     eyebrow: "हमारे बारे में",
-    headlineStart: "पीढ़ियों की संपत्ति के लिए ",
+    headlineStart: "पीढ़ियों के निवेश के लिए ",
     headlineItalic: "विश्वसनीय मार्गदर्शन",
     subheadline:
       "दलाल इन्वेस्टमेंट्स सूरत, गुजरात स्थित एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूशन प्रैक्टिस है—जो व्यक्तिगत जिम्मेदारी, सरल भाषा और दीर्घकालिक अनुशासन पर आधारित है।",
-    credentialLine:
-      "AMFI पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217)  •  सूरत, गुजरात  •  English, हिंदी और ગુજરાતી",
+    credentialPrefix: "AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर",
+    credentialSuffix: "सूरत, गुजरात  •  English, हिंदी और ગુજરાતી",
+    copiedLabel: "कॉपी हो गया",
+    copyArnTitle: "ARN-6217 कॉपी करने के लिए क्लिक करें",
+    stats: [
+      { value: "20+ वर्ष", label: "प्रैक्टिस अनुभव" },
+      { value: "550+", label: "परिवार जुड़े हुए" },
+      { value: "900+", label: "सक्रिय निवेशक" },
+      { value: "25+ AMCs", label: "फंड हाउस साझेदारी" }
+    ],
+    teamEyebrow: "टीम और कार्यालय",
+    teamHeadingStart: "हमारी टीम और ",
+    teamHeadingItalic: "सूरत कार्यालय",
+    teamMembers: [
+      {
+        initials: "UD",
+        name: "उदय अशोकभाई दलाल",
+        role: "संस्थापक और प्रमुख म्यूचुअल फंड डिस्ट्रीब्यूटर",
+        credentials: "AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर • ARN-6217",
+        bio: "सूरत और NRI परिवारों के लिए निवेशक संबंध, लक्ष्य-आधारित पोर्टफोलियो संरचना, रिटायरमेंट SWP कैशफ्लो संरचना और फोलियो समीक्षा का नेतृत्व करते हैं।"
+      },
+      {
+        initials: "PD",
+        name: "पंथिनी उदय दलाल",
+        role: "पार्टनर और क्लाइंट एक्सपीरियंस प्रमुख",
+        credentials: "क्लाइंट एक्सपीरियंस और प्रैक्टिस मैनेजमेंट",
+        bio: "फर्म के सेवा मानकों और निवेशक आतिथ्य को दिशा देती हैं, पारिवारिक समीक्षा बैठकों का समन्वय करती हैं और कई पीढ़ियों के परिवारों के साथ दीर्घकालिक निरंतरता बनाए रखती हैं।"
+      },
+      {
+        initials: "MD",
+        name: "मनन उदय दलाल",
+        role: "ऑपरेशंस और टेक्नोलॉजी लीड",
+        credentials: "डिजिटल सिस्टम और प्रैक्टिस ऑपरेशंस",
+        bio: "डिजिटल पोर्टफोलियो रिपोर्टिंग, क्लाइंट ऑनबोर्डिंग वर्कफ़्लो, अनुपालन दस्तावेज़ीकरण और तकनीकी प्रणालियों का संचालन करते हैं।"
+      },
+      {
+        initials: "AD",
+        name: "अमन उदय दलाल",
+        role: "लीड अकाउंटेंट",
+        credentials: "प्रैक्टिस फाइनेंस, अनुपालन और रिकंसिलिएशन",
+        bio: "प्रैक्टिस अकाउंटिंग, वैधानिक अनुपालन, कमीशन रिकंसिलिएशन और निवेशकों की वार्षिक टैक्स फाइलिंग के लिए AMC कैपिटल गेन्स विवरणों का समन्वय करते हैं।"
+      }
+    ],
+    officeDetails: {
+      heading: "सूरत कार्यालय",
+      firm: "Dalal Investments",
+      proprietor: "उदय अशोकभाई दलाल",
+      address:
+        "S-81,82 सिलिकॉन शॉपर्स, उधना मेन रोड, उधना, सूरत, गुजरात - 394210",
+      phone: "+91 98980 65499",
+      email: "udaydalal24@gmail.com",
+      hours: "सोमवार – शनिवार • सुबह 10:00 – शाम 5:00 IST",
+      mapsLabel: "Google Maps में देखें",
+      whatsappLabel: "WhatsApp डेस्क"
+    },
     founderSectionEyebrow: "संस्थापक का संदेश",
     founderName: "उदय अशोकभाई दलाल",
     founderRole: "संस्थापक और प्रमुख म्यूचुअल फंड डिस्ट्रीब्यूटर",
-    founderCredentials: "AMFI ARN-6217 • सूरत, भारत",
+    founderCredentials: "AMFI-पंजीकृत • ARN-6217 • सूरत, भारत",
     founderQuote:
       "“सफल म्यूचुअल फंड निवेश बाजार की भविष्यवाणी करने से नहीं आता। यह आपके परिवार की समय-सीमा के अनुरूप सही फंड चुनने और बाजार के उतार-चढ़ाव में धैर्य बनाए रखने से आता है।”",
     storyParagraphs: [
@@ -266,39 +344,6 @@ const COPY = {
         diy: "कम एक्सपेंस रेशियो लेकिन कोई व्यक्तिगत मार्गदर्शन उपलब्ध नहीं।"
       }
     ],
-    teamEyebrow: "टीम और कार्यालय",
-    teamHeadingStart: "हमारी टीम और ",
-    teamHeadingItalic: "सूरत कार्यालय",
-    teamMembers: [
-      {
-        name: "उदय अशोकभाई दलाल",
-        role: "संस्थापक और प्रमुख म्यूचुअल फंड डिस्ट्रीब्यूटर",
-        credentials: "AMFI पंजीकृत • ARN-6217",
-        bio: "सूरत और NRI परिवारों के लिए निवेशक संबंध, लक्ष्य-आधारित पोर्टफोलियो संरचना, रिटायरमेंट SWP प्लानिंग और फोलियो समीक्षा का नेतृत्व करते हैं।"
-      },
-      {
-        name: "क्लाइंट सर्विसिंग और ऑपरेशंस लीड [प्लेसहोल्डर]",
-        role: "निवेशक ऑनबोर्डिंग और फोलियो सहायता",
-        credentials: "KYC, CAMS / KFintech और अनुपालन डेस्क",
-        bio: "डिजिटल KYC सत्यापन, NRE/NRO और HUF दस्तावेजीकरण, मैंडेट पंजीकरण और समेकित पोर्टफोलियो विवरण में सहायता करते हैं।"
-      },
-      {
-        name: "इन्वेस्टर रिलेशंस एसोसिएट [प्लेसहोल्डर]",
-        role: "SIP ट्रैकिंग और क्लाइंट समन्वय",
-        credentials: "ग्राहक सहायता डेस्क",
-        bio: "समीक्षा अपॉइंटमेंट समन्वय, नियमित सेवा अनुरोध और अंग्रेजी, हिंदी व गुजराती में सुगम संवाद सुनिश्चित करते हैं।"
-      }
-    ],
-    officeDetails: {
-      heading: "सूरत कार्यालय",
-      firm: "Dalal Investments",
-      proprietor: "उदय अशोकभाई दलाल • ARN-6217",
-      address:
-        "304, शिवालिक बिज़नेस सेंटर, रिंग रोड, सूरत – 395002, गुजरात, भारत [प्लेसहोल्डर पता]",
-      phone: "+91 98980 65499",
-      email: "connect@dalalinvestments.in [प्लेसहोल्डर ईमेल]",
-      hours: "सोमवार – शनिवार • सुबह 10:00 – शाम 7:00 IST"
-    },
     faqEyebrow: "अक्सर पूछे जाने वाले प्रश्न",
     faqHeadingStart: "निवेशकों के ",
     faqHeadingItalic: "सामान्य प्रश्न",
@@ -330,21 +375,75 @@ const COPY = {
       "15-मिनट प्रारंभिक चर्चा बुक करें या WhatsApp पर संदेश भेजें।",
     ctaPrimary: "15-मिनट चेकअप बुक करें",
     ctaSecondary: "WhatsApp पर बात करें",
+    ctaGuidesBtn: "निवेशक गाइड",
     disclaimer:
-      "वैधानिक प्रकटीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। पिछला प्रदर्शन भविष्य के रिटर्न की गारंटी नहीं है। दलाल इन्वेस्टमेंट्स (उदय अशोकभाई दलाल) एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217) है जो म्यूचुअल फंड के रेगुलर प्लान वितरित करता है और AMC से कमीशन प्राप्त करता है।"
+      "वैधानिक प्रकटीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। प्रतिभूति बाजार को प्रभावित करने वाले कारकों और ब्याज दरों में उतार-चढ़ाव के आधार पर योजनाओं के NAV ऊपर या नीचे जा सकते हैं। प्रायोजकों/AMC/म्यूचुअल फंड का पिछला प्रदर्शन योजनाओं के भविष्य के प्रदर्शन की गारंटी नहीं देता है। इस वेबसाइट पर दिखाए गए सभी आंकड़े, रिटर्न दरें, उदाहरण और अनुमान केवल निवेशक शिक्षा के उद्देश्य से काल्पनिक और गणितीय चित्रण (illustrations) हैं—ये वास्तविक योजना प्रदर्शन या सुनिश्चित परिणामों का प्रतिनिधित्व नहीं करते हैं। दलाल इन्वेस्टमेंट्स (उदय अशोकभाई दलाल) एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217) है जो म्यूचुअल फंड के रेगुलर प्लान वितरित करता है और एसेट मैनेजमेंट कंपनियों (AMCs) से ट्रेल कमीशन प्राप्त करता है। हम निवेशकों से वितरण या प्रासंगिक मार्गदर्शन के लिए कोई अलग शुल्क नहीं लेते हैं, और न ही रिटर्न का आश्वासन या गारंटी देते हैं।"
   },
   gu: {
     eyebrow: "અમારા વિશે",
-    headlineStart: "પેઢીઓની સંપત્તિ માટે ",
+    headlineStart: "પેઢીઓના રોકાણ માટે ",
     headlineItalic: "વિશ્વસનીય માર્ગદર્શન",
     subheadline:
       "દલાલ ઇન્વેસ્ટમેન્ટ્સ સુરત, ગુજરાત સ્થિત AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુશન પ્રેક્ટિસ છે—જે વ્યક્તિગત જવાબદારી, સરળ ભાષા અને લાંબા ગાળાની શિસ્ત પર આધારિત છે.",
-    credentialLine:
-      "AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217)  •  સુરત, ગુજરાત  •  English, हिंदी અને ગુજરાતી",
+    credentialPrefix: "AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
+    credentialSuffix: "સુરત, ગુજરાત  •  English, हिंदी અને ગુજરાતી",
+    copiedLabel: "કોપી થયું",
+    copyArnTitle: "ARN-6217 કોપી કરવા માટે ક્લિક કરો",
+    stats: [
+      { value: "20+ વર્ષ", label: "પ્રેક્ટિસ અનુભવ" },
+      { value: "550+", label: "પરિવારો જોડાયેલા" },
+      { value: "900+", label: "સક્રિય રોકાણકારો" },
+      { value: "25+ AMCs", label: "ફંડ હાઉસ ભાગીદારી" }
+    ],
+    teamEyebrow: "ટીમ અને ઓફિસ",
+    teamHeadingStart: "અમારી ટીમ અને ",
+    teamHeadingItalic: "સુરત ઓફિસ",
+    teamMembers: [
+      {
+        initials: "UD",
+        name: "ઉદય અશોકભાઈ દલાલ",
+        role: "સ્થાપક અને મુખ્ય મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
+        credentials: "AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર • ARN-6217",
+        bio: "સુરત અને NRI પરિવારો માટે રોકાણકાર સંબંધો, ધ્યેય-આધારિત પોર્ટફોલિયો રચના, રિટાયરમેન્ટ SWP કેશફ્લો માળખું અને ફોલિયો રિવ્યુનું નેતૃત્વ કરે છે."
+      },
+      {
+        initials: "PD",
+        name: "પંથિની ઉદય દલાલ",
+        role: "પાર્ટનર અને ક્લાયન્ટ એક્સપિરિયન્સ હેડ",
+        credentials: "ક્લાયન્ટ એક્સપિરિયન્સ અને પ્રેક્ટિસ મેનેજમેન્ટ",
+        bio: "ફર્મના સેવા ધોરણો અને રોકાણકાર આતિથ્યને આકાર આપે છે, પારિવારિક રિવ્યુ મીટિંગ્સનું સંકલન કરે છે અને બહુ-પેઢીના પરિવારો સાથે લાંબા ગાળાની સાતત્યતા જાળવી રાખે છે."
+      },
+      {
+        initials: "MD",
+        name: "મનન ઉદય દલાલ",
+        role: "ઓપરેશન્સ અને ટેકનોલોજી લીડ",
+        credentials: "ડિજિટલ સિસ્ટમ્સ અને પ્રેક્ટિસ ઓપરેશન્સ",
+        bio: "ડિજિટલ પોર્ટફોલિયો રિપોર્ટિંગ, ક્લાયન્ટ ઓનબોર્ડિંગ વર્કફ્લો, કમ્પ્લાયન્સ દસ્તાવેજીકરણ અને ટેકનોલોજી ઇન્ફ્રાસ્ટ્રક્ચરનું સંચાલન કરે છે."
+      },
+      {
+        initials: "AD",
+        name: "અમન ઉદય દલાલ",
+        role: "લીડ એકાઉન્ટન્ટ",
+        credentials: "પ્રેક્ટિસ ફાઇનાન્સ, કમ્પ્લાયન્સ અને રિકન્સિલિએશન",
+        bio: "પ્રેક્ટિસ એકાઉન્ટિંગ, વૈધાનિક અનુપાલન, કમિશન રિકન્સિલિએશન અને રોકાણકારોના વાર્ષિક ટેક્સ ફાઇલિંગ માટે AMC કેપિટલ ગેઇન્સ સ્ટેટમેન્ટ્સનું સંકલન કરે છે."
+      }
+    ],
+    officeDetails: {
+      heading: "સુરત ઓફિસ",
+      firm: "Dalal Investments",
+      proprietor: "ઉદય અશોકભાઈ દલાલ",
+      address:
+        "S-81,82 સિલિકોન શોપર્સ, ઉધના મેઈન રોડ, ઉધના, સુરત, ગુજરાત - 394210",
+      phone: "+91 98980 65499",
+      email: "udaydalal24@gmail.com",
+      hours: "સોમવાર – શનિવાર • સવારે 10:00 – સાંજે 5:00 IST",
+      mapsLabel: "Google Maps માં જુઓ",
+      whatsappLabel: "WhatsApp ડેસ્ક"
+    },
     founderSectionEyebrow: "સ્થાપકનો સંદેશ",
     founderName: "ઉદય અશોકભાઈ દલાલ",
     founderRole: "સ્થાપક અને મુખ્ય મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
-    founderCredentials: "AMFI ARN-6217 • સુરત, ભારત",
+    founderCredentials: "AMFI-રજિસ્ટર્ડ • ARN-6217 • સુરત, ભારત",
     founderQuote:
       "“સફળ મ્યુચ્યુઅલ ફંડ રોકાણ બજારની આગાહી કરવાથી નથી આવતું. તે તમારા પરિવારની સમયમર્યાદા મુજબ યોગ્ય ફંડ પસંદ કરવાથી અને બજારની વધઘટમાં ધીરજ જાળવી રાખવાથી આવે છે.”",
     storyParagraphs: [
@@ -384,7 +483,7 @@ const COPY = {
       {
         num: "02",
         title: "બિઝનેસ ઓનર્સ અને HUF સંસ્થાઓ",
-        desc: "લિક્વિડ, ડેટ, હાઇબ્રिड અને ઇક્વિટી મ્યુચ્યુઅલ ફંડ શ્રેણીઓમાં વધારાની મૂડીનું શિસ્તબદ્ધ રોકાણ."
+        desc: "લિક્વિડ, ડેટ, હાઇબ્રિડ અને ઇક્વિટી મ્યુચ્યુઅલ ફંડ શ્રેણીઓમાં વધારાની મૂડીનું શિસ્તબદ્ધ રોકાણ."
       },
       {
         num: "03",
@@ -424,39 +523,6 @@ const COPY = {
         diy: "ઓછો એક્સપેન્સ રેશિયો પરંતુ કોઈ વ્યક્તિગત માર્ગદર્શન ઉપલબ્ધ નથી."
       }
     ],
-    teamEyebrow: "ટીમ અને ઓફિસ",
-    teamHeadingStart: "અમારી ટીમ અને ",
-    teamHeadingItalic: "સુરત ઓફિસ",
-    teamMembers: [
-      {
-        name: "ઉદય અશોકભાઈ દલાલ",
-        role: "સ્થાપક અને મુખ્ય મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
-        credentials: "AMFI રજિસ્ટર્ડ • ARN-6217",
-        bio: "સુરત અને NRI પરિવારો માટે રોકાણકાર સંબંધો, ધ્યેય-આધારિત પોર્ટફોલિયો રચના, રિટાયરમેન્ટ SWP પ્લાનિંગ અને ફોલિયો રિવ્યુનું નેતૃત્વ કરે છે."
-      },
-      {
-        name: "ક્લાયન્ટ સર્વિસિંગ અને ઓપરેશન્સ લીડ [પ્લેસહોલ્ડર]",
-        role: "ઇન્વેસ્ટર ઓનબોર્ડિંગ અને ફોલિયો સપોર્ટ",
-        credentials: "KYC, CAMS / KFintech અને અનુપાલન ડેસ્ક",
-        bio: "ડિજિટલ KYC ચકાસણી, NRE/NRO અને HUF દસ્તાવેજીકરણ, મેન્ડેટ રજિસ્ટ્રેશન અને પોર્ટફોલિયો સ્ટેટમેન્ટ્સમાં મદદ કરે છે."
-      },
-      {
-        name: "ઇન્વેસ્ટર રિલેશન્સ એસોસિયેટ [પ્લેસહોલ્ડર]",
-        role: "SIP ટ્રેકિંગ અને ક્લાયન્ટ સંકલન",
-        credentials: "ગ્રાહક સહાય ડેસ્ક",
-        bio: "રિવ્યુ એપોઇન્ટમેન્ટ સંકલન, નિયમિત સર્વિસ વિનંતીઓ અને અંગ્રેજી, હિન્દી તથા ગુજરાતીમાં સરળ સંવાદ સુનિશ્ચિત કરે છે."
-      }
-    ],
-    officeDetails: {
-      heading: "સુરત ઓફિસ",
-      firm: "Dalal Investments",
-      proprietor: "ઉદય અશોકભાઈ દલાલ • ARN-6217",
-      address:
-        "304, શિવાલિક બિઝનેસ સેન્ટર, રિંગ રોડ, સુરત – 395002, ગુજરાત, ભારત [પ્લેસહોલ્ડર સરનામું]",
-      phone: "+91 98980 65499",
-      email: "connect@dalalinvestments.in [પ્લેસહોલ્ડર ઈમેલ]",
-      hours: "સોમવાર – શનિવાર • સવારે 10:00 – સાંજે 7:00 IST"
-    },
     faqEyebrow: "વારંવાર પૂછાતા પ્રશ્નો",
     faqHeadingStart: "રોકાણકારોના ",
     faqHeadingItalic: "સામાન્ય પ્રશ્નો",
@@ -488,19 +554,37 @@ const COPY = {
       "15-મિનિટ પ્રારંભિક ચર્ચા બુક કરો અથવા WhatsApp પર મેસેજ મોકલો.",
     ctaPrimary: "15-મિનિટ ચેકઅપ બુક કરો",
     ctaSecondary: "WhatsApp પર વાત કરો",
+    ctaGuidesBtn: "રોકાણકાર ગાઇડ્સ",
     disclaimer:
-      "વૈધાનિક જાહેરાત: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. ભૂતકાળનું પ્રદર્શન ભવિષ્યના વળતરની ખાતરી નથી. દલાલ ઇન્વેસ્ટમેન્ટ્સ (ઉદય અશોકભાઈ દલાલ) AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217) છે."
+      "વૈધાનિક જાહેરાત: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. વ્યાજ દરોમાં થતી વધઘટ સહિત સિક્યોરિટીઝ માર્કેટને અસર કરતા પરિબળોને આધારે યોજનાઓના NAV વધી કે ઘટી શકે છે. સ્પોન્સર્સ/AMC/મ્યુચ્યુઅલ ફંડનું ભૂતકાળનું પ્રદર્શન યોજનાઓના ભવિષ્યના પ્રદર્શનની ખાતરી આપતું નથી. આ વેબસાઇટ પર દર્શાવેલ તમામ આંકડા, વળતરના દરો, ઉદાહરણો અને અંદાજો માત્ર રોકાણકાર શિક્ષણના હેતુથી કાલ્પનિક અને ગાણિતિક ચિત્રણ (illustrations) છે—તે વાસ્તવિક સ્કીમ પ્રદર્શન કે ખાતરીપૂર્વકના પરિણામો દર્શાવતા નથી. દલાલ ઇન્વેસ્ટમેન્ટ્સ (ઉદય અશોકભાઈ દલાલ) એ AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217) છે જે મ્યુચ્યુઅલ ફંડના રેગ્યુલર પ્લાનનું વિતરણ કરે છે અને એસેટ મેનેજમેન્ટ કંપનીઓ (AMCs) પાસેથી ટ્રેલ કમિશન મેળવે છે. અમે રોકાણકારો પાસેથી વિતરણ કે પ્રાસંગિક માર્ગદર્શન માટે કોઈ અલગ ફી લેતા નથી, કે વળતરની ખાતરી આપતા નથી."
   }
 };
 
 const AboutUs = () => {
   const [lang, setLang] = useState("en");
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [arnCopied, setArnCopied] = useState(false);
   const t = COPY[lang] || COPY.en;
 
   const whatsappUrl = `https://wa.me/919898065499?text=${encodeURIComponent(
     "Hello Udaybhai, I visited the Dalal Investments website and would like to connect."
   )}`;
+
+  const googleMapsUrl =
+    "https://www.google.com/maps/search/?api=1&query=Silicon+Shoppers+Udhana+Main+Rd+Surat+394210";
+
+  const handleCopyArn = () => {
+    if (navigator?.clipboard) {
+      navigator.clipboard.writeText("ARN-6217");
+      setArnCopied(true);
+      setTimeout(() => setArnCopied(false), 2000);
+    }
+  };
+
+  const origin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://dalal-investment.vercel.app";
 
   return (
     <div className="mayfair-about min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-hidden transition-colors duration-300">
@@ -527,7 +611,7 @@ const AboutUs = () => {
 
       <main className="flex-1 w-full">
         {/* ================================================================= */}
-        {/* 1. CLEAN EDITORIAL HEADER (NO BOXED METRICS STRIP)                */}
+        {/* 1. CLEAN EDITORIAL HEADER & PRACTICE STATS                        */}
         {/* ================================================================= */}
         <section className="border-b border-slate-200/90 dark:border-white/10">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-16">
@@ -549,33 +633,237 @@ const AboutUs = () => {
               {t.subheadline}
             </p>
 
-            {/* Quiet Unboxed Credential Byline */}
-            <div className="mt-8 pt-5 border-t border-slate-200/80 dark:border-white/10">
-              <p className="font-sans text-xs sm:text-[13px] font-medium text-slate-500 dark:text-zinc-400 tracking-wide">
-                {t.credentialLine}
-              </p>
+            {/* Quiet Credential Byline with One-Tap ARN Copy */}
+            <div className="mt-8 pt-5 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center gap-x-2.5 gap-y-2 font-sans text-xs sm:text-[13px] font-medium text-slate-500 dark:text-zinc-400 tracking-wide">
+              <span>{t.credentialPrefix}</span>
+              <button
+                type="button"
+                onClick={handleCopyArn}
+                title={t.copyArnTitle}
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/15 border border-amber-600/25 dark:border-amber-400/25 text-amber-900 dark:text-amber-300 font-semibold text-xs transition-colors cursor-pointer"
+              >
+                <span>ARN-6217</span>
+                {arnCopied ? (
+                  <span className="inline-flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400 text-[11px]">
+                    <Check size={12} />
+                    {t.copiedLabel}
+                  </span>
+                ) : (
+                  <Copy size={11} className="opacity-70" />
+                )}
+              </button>
+              <span className="hidden sm:inline text-slate-300 dark:text-zinc-700">
+                •
+              </span>
+              <span>{t.credentialSuffix}</span>
+            </div>
+
+            {/* 4-Column Practice Stats Strip */}
+            <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 border border-slate-200 dark:border-white/10 rounded-xl bg-white dark:bg-[#111318] divide-y lg:divide-y-0 divide-x divide-slate-200 dark:divide-white/10 overflow-hidden shadow-2xs">
+              {t.stats.map((stat, idx) => (
+                <div key={idx} className="p-4 sm:p-6">
+                  <p className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-white leading-tight">
+                    {stat.value}
+                  </p>
+                  <p className="font-sans text-xs font-medium text-slate-500 dark:text-zinc-400 mt-1">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
         {/* ================================================================= */}
-        {/* 2. FOUNDER'S LETTER & FIRM STORY (UNBOXED EDITORIAL ESSAY)        */}
+        {/* 2. TEAM & SURAT OFFICE LOCATION                                   */}
         {/* ================================================================= */}
         <section className="border-b border-slate-200/90 dark:border-white/10">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
+            <div className="mb-8 sm:mb-10">
+              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-2">
+                {t.teamEyebrow}
+              </span>
+              <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+                {t.teamHeadingStart}
+                {t.teamHeadingItalic}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              {/* Left 8 Cols: Team Roster with Editorial Monograms */}
+              <div className="lg:col-span-8 divide-y divide-slate-200 dark:divide-white/10 border-t border-b border-slate-200 dark:border-white/10">
+                {t.teamMembers.map((member, idx) => (
+                  <div
+                    key={idx}
+                    className="py-5 sm:py-6 flex items-start gap-4 sm:gap-5"
+                  >
+                    {/* Serif Monogram Crest (or photo if added later) */}
+                    {member.photo ? (
+                      <img
+                        src={member.photo}
+                        alt={member.name}
+                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-slate-200 dark:border-white/15 shrink-0 mt-0.5"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-serif text-sm sm:text-base shrink-0 mt-0.5 border ${
+                          idx === 0
+                            ? "bg-amber-500/10 border-amber-600/30 text-amber-900 dark:text-amber-300"
+                            : "bg-white dark:bg-[#111318] border-slate-200 dark:border-white/15 text-slate-700 dark:text-zinc-300"
+                        }`}
+                      >
+                        {member.initials}
+                      </div>
+                    )}
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                        <div>
+                          <h3 className="font-serif text-lg sm:text-xl text-slate-950 dark:text-white">
+                            {member.name}
+                          </h3>
+                          <p className="font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 mt-0.5">
+                            {member.role}
+                          </p>
+                        </div>
+                        <span className="font-sans text-[11px] font-medium text-slate-500 dark:text-zinc-400 shrink-0">
+                          {member.credentials}
+                        </span>
+                      </div>
+                      <p className="mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                        {member.bio}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Right 4 Cols: Interactive Surat Office Ledger */}
+              <div className="lg:col-span-4 p-6 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-4 shadow-2xs">
+                <div>
+                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block mb-1">
+                    {t.officeDetails.heading}
+                  </span>
+                  <p className="font-serif text-xl text-slate-950 dark:text-white">
+                    Dalal Investments
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <span className="font-sans text-xs font-medium text-slate-600 dark:text-zinc-400">
+                      {t.officeDetails.proprietor}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyArn}
+                      title={t.copyArnTitle}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/10 text-[11px] font-semibold text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    >
+                      <span>ARN-6217</span>
+                      {arnCopied ? (
+                        <Check
+                          size={11}
+                          className="text-emerald-600 dark:text-emerald-400"
+                        />
+                      ) : (
+                        <Copy size={10} className="opacity-65" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 dark:border-white/10 space-y-3 font-sans text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
+                  <div className="flex items-start gap-2.5">
+                    <MapPin
+                      size={16}
+                      className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+                    />
+                    <span className="leading-relaxed">
+                      {t.officeDetails.address}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <PhoneCall
+                      size={15}
+                      className="text-emerald-700 dark:text-emerald-400 shrink-0"
+                    />
+                    <a
+                      href="tel:+919898065499"
+                      className="font-semibold hover:underline"
+                    >
+                      {t.officeDetails.phone}
+                    </a>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <Mail
+                      size={15}
+                      className="text-[#0F5288] dark:text-sky-400 shrink-0"
+                    />
+                    <a
+                      href={`mailto:${t.officeDetails.email}`}
+                      className="break-all hover:text-[#0F5288] dark:hover:text-sky-300 hover:underline transition-colors"
+                    >
+                      {t.officeDetails.email}
+                    </a>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <Clock
+                      size={15}
+                      className="text-slate-500 dark:text-zinc-400 shrink-0"
+                    />
+                    <span>{t.officeDetails.hours}</span>
+                  </div>
+                </div>
+
+                {/* Direct Office Actions */}
+                <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center gap-2">
+                  <a
+                    href={googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/10 text-slate-800 dark:text-zinc-200 font-sans text-xs font-semibold transition-colors"
+                  >
+                    <span>{t.officeDetails.mapsLabel}</span>
+                    <ArrowUpRight size={13} />
+                  </a>
+
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/15 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-sans text-xs font-semibold transition-colors"
+                  >
+                    <MessageCircle size={13} />
+                    <span>{t.officeDetails.whatsappLabel}</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* 3. FOUNDER'S LETTER & FIRM STORY (WARM TINTED EDITORIAL BAND)     */}
+        {/* ================================================================= */}
+        <section className="border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-              {/* Left 4 Cols: Founder Identity & Crest (Unboxed) */}
+              {/* Left 4 Cols: Founder Identity & Crest */}
               <div className="lg:col-span-4 lg:sticky lg:top-24">
-                <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block mb-5">
+                <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400 block mb-5">
                   {t.founderSectionEyebrow}
                 </span>
 
                 <div className="flex items-center gap-4 lg:flex-col lg:items-start">
-                  <img
-                    src={Logo}
-                    alt="Dalal Investments"
-                    className="h-14 sm:h-16 lg:h-20 w-auto object-contain shrink-0"
-                  />
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={Logo}
+                      alt="Dalal Investments"
+                      className="h-14 sm:h-16 lg:h-18 w-auto object-contain shrink-0"
+                    />
+                  </div>
                   <div className="lg:mt-4">
                     <h2 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white">
                       {t.founderName}
@@ -593,7 +881,7 @@ const AboutUs = () => {
 
                 <div className="mt-6 lg:mt-0 flex flex-wrap lg:flex-col items-start gap-3">
                   <Link
-                    to="/consult"
+                    to="/contact"
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs font-semibold transition-colors"
                   >
                     <CalendarCheck size={14} />
@@ -613,7 +901,7 @@ const AboutUs = () => {
 
               {/* Right 8 Cols: Narrative Essay & Integrated Pull-Quote */}
               <div className="lg:col-span-8 space-y-6">
-                <blockquote className="font-serif italic font-normal text-xl sm:text-2xl lg:text-[1.65rem] text-slate-900 dark:text-slate-100 leading-relaxed pb-6 border-b border-slate-200/80 dark:border-white/10">
+                <blockquote className="font-serif italic font-normal text-xl sm:text-2xl lg:text-[1.65rem] text-slate-900 dark:text-slate-100 leading-relaxed pb-6 border-b border-slate-300/80 dark:border-white/10">
                   {t.founderQuote}
                 </blockquote>
 
@@ -621,7 +909,7 @@ const AboutUs = () => {
                   {t.storyParagraphs.map((para, i) => (
                     <p
                       key={i}
-                      className="font-sans text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed"
+                      className="font-sans text-sm sm:text-base text-slate-700 dark:text-zinc-300 leading-relaxed"
                     >
                       {para}
                     </p>
@@ -633,7 +921,7 @@ const AboutUs = () => {
         </section>
 
         {/* ================================================================= */}
-        {/* 3. GUIDING PRINCIPLES (3 UNBOXED EDITORIAL COLUMNS)               */}
+        {/* 4. GUIDING PRINCIPLES (3 UNBOXED EDITORIAL COLUMNS)               */}
         {/* ================================================================= */}
         <section className="border-b border-slate-200/90 dark:border-white/10">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
@@ -675,7 +963,7 @@ const AboutUs = () => {
         </section>
 
         {/* ================================================================= */}
-        {/* 4. WHO WE SERVE (2x2 ARCHITECTURAL INDEX)                         */}
+        {/* 5. WHO WE SERVE (2x2 ARCHITECTURAL INDEX)                         */}
         {/* ================================================================= */}
         <section className="border-b border-slate-200/90 dark:border-white/10">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
@@ -715,9 +1003,9 @@ const AboutUs = () => {
         </section>
 
         {/* ================================================================= */}
-        {/* 5. MFD VS DIY APPS COMPARISON                                     */}
+        {/* 6. MFD VS DIY APPS COMPARISON (WARM TINTED BAND)                  */}
         {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10">
+        <section className="border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
             <div className="max-w-3xl mb-8 sm:mb-10">
               <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-2">
@@ -732,7 +1020,7 @@ const AboutUs = () => {
               </p>
             </div>
 
-            <div className="border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden bg-white dark:bg-[#111318] divide-y divide-slate-200 dark:divide-white/10">
+            <div className="border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden bg-white dark:bg-[#111318] divide-y divide-slate-200 dark:divide-white/10 shadow-2xs">
               {t.comparisonRows.map((row, idx) => (
                 <div
                   key={idx}
@@ -769,105 +1057,6 @@ const AboutUs = () => {
                   </div>
                 </div>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================= */}
-        {/* 6. TEAM & SURAT OFFICE LOCATION                                   */}
-        {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-            <div className="mb-8 sm:mb-10">
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-2">
-                {t.teamEyebrow}
-              </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
-                {t.teamHeadingStart}
-                {t.teamHeadingItalic}
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              {/* Left 8 Cols: Team Roster */}
-              <div className="lg:col-span-8 divide-y divide-slate-200 dark:divide-white/10 border-t border-b border-slate-200 dark:border-white/10">
-                {t.teamMembers.map((member, idx) => (
-                  <div key={idx} className="py-5 sm:py-6">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                      <div>
-                        <h3 className="font-serif text-lg sm:text-xl text-slate-950 dark:text-white">
-                          {member.name}
-                        </h3>
-                        <p className="font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 mt-0.5">
-                          {member.role}
-                        </p>
-                      </div>
-                      <span className="font-sans text-[11px] font-medium text-slate-500 dark:text-zinc-400">
-                        {member.credentials}
-                      </span>
-                    </div>
-                    <p className="mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
-                      {member.bio}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Right 4 Cols: Office Ledger */}
-              <div className="lg:col-span-4 p-6 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-4">
-                <div>
-                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block mb-1">
-                    {t.officeDetails.heading}
-                  </span>
-                  <p className="font-serif text-xl text-slate-950 dark:text-white">
-                    Dalal Investments
-                  </p>
-                  <p className="font-sans text-xs font-medium text-slate-600 dark:text-zinc-400 mt-0.5">
-                    {t.officeDetails.proprietor}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-slate-100 dark:border-white/10 space-y-3 font-sans text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
-                  <div className="flex items-start gap-2.5">
-                    <MapPin
-                      size={16}
-                      className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
-                    />
-                    <span className="leading-relaxed">
-                      {t.officeDetails.address}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <PhoneCall
-                      size={15}
-                      className="text-emerald-700 dark:text-emerald-400 shrink-0"
-                    />
-                    <a
-                      href="tel:+919898065499"
-                      className="font-semibold hover:underline"
-                    >
-                      {t.officeDetails.phone}
-                    </a>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <Mail
-                      size={15}
-                      className="text-[#0F5288] dark:text-sky-400 shrink-0"
-                    />
-                    <span className="break-all">{t.officeDetails.email}</span>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <Clock
-                      size={15}
-                      className="text-slate-500 dark:text-zinc-400 shrink-0"
-                    />
-                    <span>{t.officeDetails.hours}</span>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -933,7 +1122,7 @@ const AboutUs = () => {
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <Link
-                to="/consult"
+                to="/contact"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
               >
                 <CalendarCheck size={16} />
@@ -946,7 +1135,7 @@ const AboutUs = () => {
                 className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
               >
                 <BookOpen size={15} />
-                <span>Investor Guides</span>
+                <span>{t.ctaGuidesBtn}</span>
               </Link>
             </div>
           </div>
@@ -959,22 +1148,22 @@ const AboutUs = () => {
       <PublicFooter disclaimer={t.disclaimer} />
 
       <SeoHead
-        title="About Uday Ashokbhai Dalal | AMFI Registered MFD (ARN-6217) • Dalal Investment"
+        title="About Uday Ashokbhai Dalal | AMFI-Registered Mutual Fund Distributor (ARN-6217) • Dalal Investments"
         description={t.subheadline}
-        canonicalUrl={`${window.location.origin}/about-us`}
+        canonicalUrl={`${origin}/about-us`}
         lang={lang}
         jsonLd={{
           "@context": "https://schema.org",
           "@graph": [
             {
               "@type": "AboutPage",
-              name: "About Dalal Investment",
+              name: "About Dalal Investments",
               description: t.subheadline,
-              url: `${window.location.origin}/about-us`,
+              url: `${origin}/about-us`,
               inLanguage: lang,
               mainEntity: {
                 "@type": "FinancialService",
-                name: "Dalal Investment",
+                name: "Dalal Investments",
                 telephone: "+91-98980-65499",
                 founder: {
                   "@type": "Person",
@@ -982,8 +1171,10 @@ const AboutUs = () => {
                 },
                 address: {
                   "@type": "PostalAddress",
+                  streetAddress: "S-81,82 Silicon Shoppers, Udhana Main Rd, Udhana",
                   addressLocality: "Surat",
                   addressRegion: "Gujarat",
+                  postalCode: "394210",
                   addressCountry: "IN"
                 }
               }

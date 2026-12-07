@@ -19,12 +19,12 @@ import SeoHead from "../../../shared/components/SeoHead";
 
 const UI_TEXT = {
   en: {
-    brandSub: "Uday Ashokbhai Dalal • AMFI Registered Mutual Fund Distributor",
+    brandSub: "Uday Ashokbhai Dalal • AMFI-Registered Mutual Fund Distributor",
     publicationName: "The Investor Journal",
-    editionTag: "WEALTH & WEALTH-PRESERVATION DESK",
-    heroTitle: "Clear, Jargon-Free Guides for Smarter Wealth Decisions",
+    editionTag: "INVESTOR EDUCATION & INSIGHTS DESK",
+    heroTitle: "Clear, Jargon-Free Guides for Smarter Financial Decisions",
     heroSub:
-      "Practical research and commentary on SIP compounding, retirement cashflows, tax efficiency, and disciplined long-term investing for Indian families.",
+      "Practical investor education on SIP compounding, retirement cashflows, taxation rules, and disciplined long-term mutual fund investing for Indian families.",
     searchPlaceholder: "Search articles (e.g. Step-Up SIP, Inflation, SWP)...",
     allCategories: "All Editions",
     featuredBadge: "Lead Story",
@@ -35,21 +35,22 @@ const UI_TEXT = {
     emptySub:
       "Clear your search term or select 'All Editions' to browse all investor guides.",
     clearFilters: "Reset Filters",
-    ctaKicker: "PERSONALIZED PORTFOLIO REVIEW",
-    ctaTitle: "Align Your SIPs & Family Goals With Expert Guidance",
+    ctaKicker: "COMPLIMENTARY PORTFOLIO REVIEW",
+    ctaTitle: "Align Your SIPs & Family Goals With Clear Guidance",
     ctaSub:
-      "Speak directly with Uday Ashokbhai Dalal (AMFI Registered MFD • ARN-6217) for a transparent review of your mutual fund portfolio.",
+      "Speak directly with Uday Ashokbhai Dalal (AMFI-Registered Mutual Fund Distributor • ARN-6217) for a transparent review of your mutual fund folios.",
+    ctaReviewBtn: "Book a Portfolio Review",
     ctaBtn: "Chat on WhatsApp",
     disclaimer:
-      "Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Past performance is not indicative of future returns. Dalal Investment (ARN-6217) is an AMFI-registered Mutual Fund Distributor."
+      "Statutory Disclosure: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The NAVs of the schemes may go up or down depending upon the factors and forces affecting the securities market including the fluctuations in the interest rates. Past performance of the sponsors/AMC/Mutual Fund does not guarantee future performance of the schemes. All articles and calculations on this page are purely for investor education and illustrative purposes. Dalal Investments (Uday Ashokbhai Dalal) is an AMFI-Registered Mutual Fund Distributor (ARN-6217) distributing Regular Plans of mutual funds and earns trail commissions from Asset Management Companies (AMCs). We do not charge investors any separate fee for distribution or incidental guidance, nor do we assure or guarantee returns."
   },
   hi: {
-    brandSub: "उदय अशोकभाई दलाल • AMFI पंजीकृत म्यूचुअल फंड वितरक",
+    brandSub: "उदय अशोकभाई दलाल • AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर",
     publicationName: "निवेशक पत्रिका",
-    editionTag: "वेल्थ एवं निवेश शिक्षा डेस्क",
-    heroTitle: "समझदारी भरे निवेश निर्णयों के लिए सरल और स्पष्ट मार्गदर्शिका",
+    editionTag: "निवेशक शिक्षा एवं इनसाइट्स डेस्क",
+    heroTitle: "समझदारी भरे वित्तीय निर्णयों के लिए सरल और स्पष्ट मार्गदर्शिका",
     heroSub:
-      "भारतीय परिवारों के लिए SIP कंपाउंडिंग, रिटायरमेंट आय, टैक्स बचत और अनुशासित दीर्घकालिक निवेश पर व्यावहारिक लेख।",
+      "भारतीय परिवारों के लिए SIP कंपाउंडिंग, रिटायरमेंट कैशफ्लो, टैक्स नियमों और अनुशासित दीर्घकालिक म्यूचुअल फंड निवेश पर व्यावहारिक शैक्षिक लेख।",
     searchPlaceholder: "लेख खोजें (जैसे Step-Up SIP, महंगाई, SWP)...",
     allCategories: "सभी विषय",
     featuredBadge: "मुख्य लेख",
@@ -60,21 +61,22 @@ const UI_TEXT = {
     emptySub:
       "कृपया सर्च फ़िल्टर साफ़ करें या सभी लेख देखने के लिए 'सभी विषय' चुनें।",
     clearFilters: "फ़िल्टर साफ़ करें",
-    ctaKicker: "व्यक्तिगत पोर्टफोलियो समीक्षा",
+    ctaKicker: "निःशुल्क पोर्टफोलियो समीक्षा",
     ctaTitle: "अपने लक्ष्यों और SIP को सही दिशा दें",
     ctaSub:
-      "अपने म्यूचुअल फंड पोर्टफोलियो की स्पष्ट समीक्षा के लिए उदय अशोकभाई दलाल (ARN-6217) से सीधे जुड़ें।",
+      "अपने म्यूचुअल फंड फोलियो की स्पष्ट समीक्षा के लिए उदय अशोकभाई दलाल (AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर • ARN-6217) से सीधे जुड़ें।",
+    ctaReviewBtn: "पोर्टफोलियो समीक्षा बुक करें",
     ctaBtn: "WhatsApp पर बात करें",
     disclaimer:
-      "म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें।"
+      "वैधानिक प्रकटीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। प्रतिभूति बाजार को प्रभावित करने वाले कारकों और ब्याज दरों में उतार-चढ़ाव के आधार पर योजनाओं के NAV ऊपर या नीचे जा सकते हैं। प्रायोजकों/AMC/म्यूचुअल फंड का पिछला प्रदर्शन योजनाओं के भविष्य के प्रदर्शन की गारंटी नहीं देता है। इस पृष्ठ पर दिए गए सभी लेख और गणनाएं केवल निवेशक शिक्षा और उदाहरणात्मक उद्देश्यों के लिए हैं। दलाल इन्वेस्टमेंट्स (उदय अशोकभाई दलाल) एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217) है जो म्यूचुअल फंड के रेगुलर प्लान वितरित करता है और एसेट मैनेजमेंट कंपनियों (AMCs) से ट्रेल कमीशन प्राप्त करता है। हम निवेशकों से वितरण या प्रासंगिक मार्गदर्शन के लिए कोई अलग शुल्क नहीं लेते हैं, और न ही रिटर्न का आश्वासन या गारंटी देते हैं।"
   },
   gu: {
-    brandSub: "ઉદય અશોકભાઈ દલાલ • AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
+    brandSub: "ઉદય અશોકભાઈ દલાલ • AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
     publicationName: "રોકાણકાર જર્નલ",
-    editionTag: "વેલ્થ અને રોકાણ શિક્ષણ ડેસ્ક",
+    editionTag: "રોકાણકાર શિક્ષણ અને ઇનસાઇટ્સ ડેસ્ક",
     heroTitle: "સમજદારીભર્યા નાણાકીય નિર્ણયો માટે સરળ અને સ્પષ્ટ માર્ગદર્શિકા",
     heroSub:
-      "ભારતીય પરિવારો માટે SIP કમ્પાઉન્ડિંગ, રિટાયરમેન્ટ આવક, ટેક્સ બચત અને શિસ્તબદ્ધ લાંબા ગાળાના રોકાણ પર ઉપયોગી લેખો.",
+      "ભારતીય પરિવારો માટે SIP કમ્પાઉન્ડિંગ, રિટાયરમેન્ટ કેશફ્લો, ટેક્સ નિયમો અને શિસ્તબદ્ધ લાંબા ગાળાના મ્યુચ્યુઅલ ફંડ રોકાણ પર ઉપયોગી શૈક્ષણિક લેખો.",
     searchPlaceholder: "લેખ શોધો (જેમ કે Step-Up SIP, મોંઘવારી, SWP)...",
     allCategories: "બધા વિષયો",
     featuredBadge: "મુખ્ય લેખ",
@@ -85,13 +87,14 @@ const UI_TEXT = {
     emptySub:
       "કૃપા કરીને સર્ચ ફિલ્ટર દૂર કરો અથવા બધા લેખો જોવા માટે 'બધા વિષયો' પસંદ કરો.",
     clearFilters: "ફિલ્ટર દૂર કરો",
-    ctaKicker: "વ્યક્તિગત પોર્ટફોલિયો સમીક્ષા",
+    ctaKicker: "વિનામૂલ્યે પોર્ટફોલિયો રિવ્યુ",
     ctaTitle: "તમારા લક્ષ્યો અને SIP નું યોગ્ય આયોજન કરો",
     ctaSub:
-      "તમારા મ્યુચ્યુઅલ ફંડ પોર્ટફોલિયોની પારદર્શક સમીક્ષા માટે ઉદય અશોકભાઈ દલાલ (ARN-6217) સાથે સીધા જોડાઓ.",
+      "તમારા મ્યુચ્યુઅલ ફંડ ફોલિયોની પારદર્શક સમીક્ષા માટે ઉદય અશોકભાઈ દલાલ (AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર • ARN-6217) સાથે સીધા જોડાઓ.",
+    ctaReviewBtn: "પોર્ટફોલિયો રિવ્યુ બુક કરો",
     ctaBtn: "WhatsApp પર વાત કરો",
     disclaimer:
-      "મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો."
+      "વૈધાનિક જાહેરાત: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. વ્યાજ દરોમાં થતી વધઘટ સહિત સિક્યોરિટીઝ માર્કેટને અસર કરતા પરિબળોને આધારે યોજનાઓના NAV વધી કે ઘટી શકે છે. સ્પોન્સર્સ/AMC/મ્યુચ્યુઅલ ફંડનું ભૂતકાળનું પ્રદર્શન યોજનાઓના ભવિષ્યના પ્રદર્શનની ખાતરી આપતું નથી. આ પૃષ્ઠ પરના તમામ લેખો અને ગણતરીઓ માત્ર રોકાણકાર શિક્ષણ અને ઉદાહરણાત્મક હેતુઓ માટે છે. દલાલ ઇન્વેસ્ટમેન્ટ્સ (ઉદય અશોકભાઈ દલાલ) એ AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217) છે જે મ્યુચ્યુઅલ ફંડના રેગ્યુલર પ્લાનનું વિતરણ કરે છે અને એસેટ મેનેજમેન્ટ કંપનીઓ (AMCs) પાસેથી ટ્રેલ કમિશન મેળવે છે. અમે રોકાણકારો પાસેથી વિતરણ કે પ્રાસંગિક માર્ગદર્શન માટે કોઈ અલગ ફી લેતા નથી, કે વળતરની ખાતરી આપતા નથી."
   }
 };
 
@@ -205,6 +208,11 @@ const PublicBlogs = () => {
     });
   }, []);
 
+  const origin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://dalal-investment.vercel.app";
+
   return (
     <div className="mayfair-blogs min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col pb-20 lg:pb-0 selection:bg-emerald-500/20">
       <style>{`
@@ -225,7 +233,7 @@ const PublicBlogs = () => {
           font-variant-numeric: lining-nums tabular-nums;
         }
       `}</style>
-      <PublicNavbar lang={lang} setLang={setLang} subtitle={t.brandSub} />
+      <PublicNavbar lang={lang} setLang={setLang} />
 
       {/* =================================================================== */}
       {/* EDITORIAL PUBLICATION MASTHEAD                                      */}
@@ -632,7 +640,7 @@ const PublicBlogs = () => {
         )}
 
         {/* =================================================================== */}
-        {/* INSTITUTIONAL ADVISORY BANNER                                       */}
+        {/* INVESTOR PORTFOLIO REVIEW BANNER                                    */}
         {/* =================================================================== */}
         <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
@@ -649,15 +657,15 @@ const PublicBlogs = () => {
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
             <Link
-              to="/consult"
+              to="/contact"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
             >
-              <span>Book a Checkup</span>
+              <span>{t.ctaReviewBtn}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
               href={`https://wa.me/919898065499?text=${encodeURIComponent(
-                "Hello Udaybhai, I was reading the investor guides on Dalal Investment and would like to discuss my investment plan."
+                "Hello Udaybhai, I was reading the investor guides on Dalal Investments and would like to discuss my mutual fund folios."
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -676,15 +684,16 @@ const PublicBlogs = () => {
       <PublicFooter disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
 
       <SeoHead
-        title="The Investor Journal | Mutual Fund & SIP Guides • Dalal Investment"
+        title="The Investor Journal | Mutual Fund & SIP Guides • Dalal Investments"
         description={t.heroSub}
+        canonicalUrl={`${origin}/blogs`}
         lang={lang}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "FinancialService",
-          name: "Dalal Investment",
+          name: "Dalal Investments",
           description:
-            "AMFI Registered Mutual Fund Distributor (ARN-6217) led by Uday Ashokbhai Dalal in Surat, Gujarat.",
+            "AMFI-Registered Mutual Fund Distributor (ARN-6217) led by Uday Ashokbhai Dalal in Surat, Gujarat.",
           telephone: "+91-98980-65499",
           address: {
             "@type": "PostalAddress",
@@ -692,7 +701,7 @@ const PublicBlogs = () => {
             addressRegion: "Gujarat",
             addressCountry: "IN"
           },
-          url: window.location.href.split("?")[0]
+          url: `${origin}/blogs`
         }}
       />
     </div>

@@ -4,7 +4,7 @@ Allow: /blogs
 Allow: /blogs/
 Allow: /investor-tools
 Allow: /about-us
-Allow: /consult
+Allow: /contact
 Disallow: /login
 Disallow: /app-picker
 Disallow: /dashboard

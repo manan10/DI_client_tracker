@@ -81,7 +81,7 @@ function App() {
               <Route path="/blogs/:slug" element={<PublicBlogDetail />} />
               <Route path="/investor-tools" element={<PublicTools />} />
               <Route path="/about-us" element={<AboutUs />} />
-              <Route path="/consult" element={<PublicConsult />} />
+              <Route path="/contact" element={<PublicConsult />} />
               <Route
                 path="/app-picker"
                 element={

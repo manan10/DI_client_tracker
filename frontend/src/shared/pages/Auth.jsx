@@ -454,7 +454,7 @@ const Auth = () => {
                   </Link>
 
                   <Link
-                    to="/consult"
+                    to="/contact"
                     className={`inline-flex items-center gap-1.5 text-xs font-sans font-medium transition-colors ${
                       isDark
                         ? "text-zinc-300 hover:text-white"
@@ -626,7 +626,7 @@ const Auth = () => {
               About & Services
             </Link>
             <Link
-              to="/consult"
+              to="/contact"
               className={
                 isDark ? "hover:text-zinc-200" : "hover:text-slate-900"
               }

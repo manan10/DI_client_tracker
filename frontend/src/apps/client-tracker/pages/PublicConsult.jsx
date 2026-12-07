@@ -16,14 +16,14 @@ import SeoHead from "../../../shared/components/SeoHead";
 
 const COPY = {
   en: {
-    eyebrow: "Investor Service & Portfolio Checkup Desk",
+    eyebrow: "Investor Service & Portfolio Review Desk",
     headlineStart: "Book a 15-Minute ",
-    headlineItalic: "Portfolio Checkup",
+    headlineItalic: "Portfolio Review",
     subheadline:
-      "Have a clear, no-obligation conversation with Uday Ashokbhai Dalal regarding goal-based SIP planning, retirement SWP cashflows, NRI/HUF folios, or a second look at your existing mutual fund holdings.",
+      "Have a clear, no-obligation conversation with Uday Ashokbhai Dalal regarding goal-based SIP investing, retirement SWP cashflows, NRI/HUF folios, or a second look at your existing mutual fund holdings.",
     credentialLine:
-      "Uday Ashokbhai Dalal  •  AMFI Registered Mutual Fund Distributor (ARN-6217)  •  Surat, Gujarat",
-    stepsTitle: "How the Checkup Works",
+      "Uday Ashokbhai Dalal  •  AMFI-Registered Mutual Fund Distributor (ARN-6217)  •  Surat, Gujarat",
+    stepsTitle: "How the Review Works",
     steps: [
       {
         num: "I",
@@ -42,8 +42,9 @@ const COPY = {
       }
     ],
     officeTitle: "Direct Contact & Office",
-    officeLocation: "Surat, Gujarat, India",
-    officeHours: "Monday – Saturday • 10:00 AM – 7:00 PM IST",
+    officeLocation:
+      "S-81,82 Silicon Shoppers, Udhana Main Rd, Udhana, Surat, Gujarat - 394210",
+    officeHours: "Monday – Saturday • 10:00 AM – 5:00 PM IST",
     whatsappHeading: "Prefer a quick message first?",
     whatsappDesc:
       "Write directly to Udaybhai on WhatsApp for quick queries or to coordinate a call.",
@@ -93,7 +94,7 @@ const COPY = {
       "Evening (5:00 PM – 8:00 PM)",
       "WhatsApp Message First"
     ],
-    submitBtn: "Request Portfolio Checkup",
+    submitBtn: "Request Portfolio Review",
     submittingBtn: "Submitting Request...",
     errors: {
       nameRequired: "Please enter your full name.",
@@ -103,23 +104,23 @@ const COPY = {
     success: {
       badge: "Request Received",
       titleStart: "Thank you, ",
-      desc: "Your portfolio checkup request has been recorded. Uday Ashokbhai Dalal will reach out to you during your preferred window.",
+      desc: "Your portfolio review request has been recorded. Uday Ashokbhai Dalal will reach out to you during your preferred window.",
       refLabel: "Reference ID",
       whatsappForwardBtn: "Also Send Summary via WhatsApp",
       resetBtn: "Submit Another Request",
       backHomeBtn: "Back to Home"
     },
     disclaimer:
-      "Statutory Disclosure: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The NAVs of the schemes may go up or down depending upon the factors and forces affecting the securities market including the fluctuations in the interest rates. Past performance of the sponsors/AMC/Mutual Fund does not guarantee future performance of the schemes. Dalal Investments (Uday Ashokbhai Dalal) is an AMFI-Registered Mutual Fund Distributor (ARN-6217) distributing Regular Plans of mutual funds and earns trail commissions from Asset Management Companies (AMCs). We do not charge investors any separate advisory fee, nor do we assure or guarantee returns."
+      "Statutory Disclosure: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The NAVs of the schemes may go up or down depending upon the factors and forces affecting the securities market including the fluctuations in the interest rates. Past performance of the sponsors/AMC/Mutual Fund does not guarantee future performance of the schemes. All figures, return rates, examples, and projections shown on this website are purely hypothetical and arithmetic illustrations for investor education and planning purposes only—they do not represent actual scheme performance or assured outcomes. Dalal Investments (Uday Ashokbhai Dalal) is an AMFI-Registered Mutual Fund Distributor (ARN-6217) distributing Regular Plans of mutual funds and earns trail commissions from Asset Management Companies (AMCs). We do not charge investors any separate fee for distribution or incidental guidance, nor do we assure or guarantee returns."
   },
   hi: {
     eyebrow: "निवेशक सेवा और पोर्टफोलियो चेकअप डेस्क",
     headlineStart: "15-मिनट ",
     headlineItalic: "पोर्टफोलियो चेकअप बुक करें",
     subheadline:
-      "लक्ष्य-आधारित SIP प्लानिंग, रिटायरमेंट SWP कैशफ्लो, NRI/HUF फोलियो या अपने मौजूदा म्यूचुअल फंड निवेश की समीक्षा के लिए उदय अशोकभाई दलाल के साथ निःशुल्क चर्चा करें।",
+      "लक्ष्य-आधारित SIP निवेश, रिटायरमेंट SWP कैशफ्लो, NRI/HUF फोलियो या अपने मौजूदा म्यूचुअल फंड निवेश की समीक्षा के लिए उदय अशोकभाई दलाल के साथ निःशुल्क चर्चा करें।",
     credentialLine:
-      "उदय अशोकभाई दलाल  •  AMFI पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217)  •  सूरत, गुजरात",
+      "उदय अशोकभाई दलाल  •  AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217)  •  सूरत, गुजरात",
     stepsTitle: "प्रक्रिया कैसे काम करती है",
     steps: [
       {
@@ -139,8 +140,9 @@ const COPY = {
       }
     ],
     officeTitle: "सीधा संपर्क और कार्यालय",
-    officeLocation: "सूरत, गुजरात, भारत",
-    officeHours: "सोमवार – शनिवार • सुबह 10:00 – शाम 7:00 IST",
+    officeLocation:
+      "S-81,82 सिलिकॉन शॉपर्स, उधना मेन रोड, उधना, सूरत, गुजरात - 394210",
+    officeHours: "सोमवार – शनिवार • सुबह 10:00 – शाम 5:00 IST",
     whatsappHeading: "पहले WhatsApp पर संदेश भेजना चाहते हैं?",
     whatsappDesc:
       "त्वरित प्रश्नों या कॉल का समय तय करने के लिए सीधे उदयभाई को WhatsApp करें।",
@@ -207,16 +209,16 @@ const COPY = {
       backHomeBtn: "होम पेज पर जाएं"
     },
     disclaimer:
-      "वैधानिक प्रकटीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। पिछला प्रदर्शन भविष्य के रिटर्न की गारंटी नहीं है। दलाल इन्वेस्टमेंट्स (उदय अशोकभाई दलाल) एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217) है जो म्यूचुअल फंड के रेगुलर प्लान वितरित करता है और AMC से कमीशन प्राप्त करता है।"
+      "वैधानिक प्रकटीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें। प्रतिभूति बाजार को प्रभावित करने वाले कारकों और ब्याज दरों में उतार-चढ़ाव के आधार पर योजनाओं के NAV ऊपर या नीचे जा सकते हैं। प्रायोजकों/AMC/म्यूचुअल फंड का पिछला प्रदर्शन योजनाओं के भविष्य के प्रदर्शन की गारंटी नहीं देता है। इस वेबसाइट पर दिखाए गए सभी आंकड़े, रिटर्न दरें, उदाहरण और अनुमान केवल निवेशक शिक्षा के उद्देश्य से काल्पनिक और गणितीय चित्रण (illustrations) हैं—ये वास्तविक योजना प्रदर्शन या सुनिश्चित परिणामों का प्रतिनिधित्व नहीं करते हैं। दलाल इन्वेस्टमेंट्स (उदय अशोकभाई दलाल) एक AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर (ARN-6217) है जो म्यूचुअल फंड के रेगुलर प्लान वितरित करता है और एसेट मैनेजमेंट कंपनियों (AMCs) से ट्रेल कमीशन प्राप्त करता है। हम निवेशकों से वितरण या प्रासंगिक मार्गदर्शन के लिए कोई अलग शुल्क नहीं लेते हैं, और न ही रिटर्न का आश्वासन या गारंटी देते हैं।"
   },
   gu: {
     eyebrow: "ઇન્વેસ્ટર સર્વિસ અને પોર્ટફોલિયો ચેકઅપ ડેસ્ક",
     headlineStart: "15-મિનિટ ",
     headlineItalic: "પોર્ટફોલિયો ચેકઅપ બુક કરો",
     subheadline:
-      "ધ્યેય-આધારિત SIP પ્લાનિંગ, નિવૃત્તિ SWP કેશફ્લો, NRI/HUF ફોલિયો અથવા તમારા વર્તમાન મ્યુચ્યુઅલ ફંડ રોકાણની સમીક્ષા માટે ઉદય અશોકભાઈ દલાલ સાથે વિનામૂલ્યે ચર્ચા કરો.",
+      "ધ્યેય-આધારિત SIP રોકાણ, નિવૃત્તિ SWP કેશફ્લો, NRI/HUF ફોલિયો અથવા તમારા વર્તમાન મ્યુચ્યુઅલ ફંડ રોકાણની સમીક્ષા માટે ઉદય અશોકભાઈ દલાલ સાથે વિનામૂલ્યે ચર્ચા કરો.",
     credentialLine:
-      "ઉદય અશોકભાઈ દલાલ  •  AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217)  •  સુરત, ગુજરાત",
+      "ઉદય અશોકભાઈ દલાલ  •  AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217)  •  સુરત, ગુજરાત",
     stepsTitle: "પ્રક્રિયા કેવી રીતે કામ કરે છે",
     steps: [
       {
@@ -236,8 +238,9 @@ const COPY = {
       }
     ],
     officeTitle: "સીધો સંપર્ક અને ઓફિસ",
-    officeLocation: "સુરત, ગુજરાત, ભારત",
-    officeHours: "સોમવાર – શનિવાર • સવારે 10:00 – સાંજે 7:00 IST",
+    officeLocation:
+      "S-81,82 સિલિકોન શોપર્સ, ઉધના મેઈન રોડ, ઉધના, સુરત, ગુજરાત - 394210",
+    officeHours: "સોમવાર – શનિવાર • સવારે 10:00 – સાંજે 5:00 IST",
     whatsappHeading: "પહેલા WhatsApp પર મેસેજ કરવા માંગો છો?",
     whatsappDesc:
       "ઝડપી પ્રશ્નો અથવા કોલનો સમય નક્કી કરવા માટે સીધા ઉદયભાઈને WhatsApp કરો.",
@@ -304,7 +307,7 @@ const COPY = {
       backHomeBtn: "હોમ પેજ પર જાઓ"
     },
     disclaimer:
-      "વૈધાનિક જાહેરાત: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. ભૂતકાળનું પ્રદર્શન ભવિષ્યના વળતરની ખાતરી નથી. દલાલ ઇન્વેસ્ટમેન્ટ્સ (ઉદય અશોકભાઈ દલાલ) AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217) છે."
+      "વૈધાનિક જાહેરાત: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. વ્યાજ દરોમાં થતી વધઘટ સહિત સિક્યોરિટીઝ માર્કેટને અસર કરતા પરિબળોને આધારે યોજનાઓના NAV વધી કે ઘટી શકે છે. સ્પોન્સર્સ/AMC/મ્યુચ્યુઅલ ફંડનું ભૂતકાળનું પ્રદર્શન યોજનાઓના ભવિષ્યના પ્રદર્શનની ખાતરી આપતું નથી. આ વેબસાઇટ પર દર્શાવેલ તમામ આંકડા, વળતરના દરો, ઉદાહરણો અને અંદાજો માત્ર રોકાણકાર શિક્ષણના હેતુથી કાલ્પનિક અને ગાણિતિક ચિત્રણ (illustrations) છે—તે વાસ્તવિક સ્કીમ પ્રદર્શન કે ખાતરીપૂર્વકના પરિણામો દર્શાવતા નથી. દલાલ ઇન્વેસ્ટમેન્ટ્સ (ઉદય અશોકભાઈ દલાલ) એ AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર (ARN-6217) છે જે મ્યુચ્યુઅલ ફંડના રેગ્યુલર પ્લાનનું વિતરણ કરે છે અને એસેટ મેનેજમેન્ટ કંપનીઓ (AMCs) પાસેથી ટ્રેલ કમિશન મેળવે છે. અમે રોકાણકારો પાસેથી વિતરણ કે પ્રાસંગિક માર્ગદર્શન માટે કોઈ અલગ ફી લેતા નથી, કે વળતરની ખાતરી આપતા નથી."
   }
 };
 
@@ -395,12 +398,17 @@ const PublicConsult = () => {
   };
 
   const directWhatsappUrl = `https://wa.me/919898065499?text=${encodeURIComponent(
-    "Hello Udaybhai, I visited Dalal Investments and would like to book a 15-minute mutual fund portfolio checkup."
+    "Hello Udaybhai, I visited Dalal Investments and would like to book a 15-minute mutual fund portfolio review."
   )}`;
 
   const receiptWhatsappUrl = submittedReceipt
     ? buildWhatsappUrl(submittedReceipt)
     : directWhatsappUrl;
+
+  const origin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://dalal-investment.vercel.app";
 
   return (
     <div className="mayfair-consult min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-hidden transition-colors duration-300">
@@ -506,10 +514,10 @@ const PublicConsult = () => {
                 </div>
 
                 <div className="pt-2 space-y-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-start gap-2.5">
                     <MapPin
                       size={15}
-                      className="text-amber-700 dark:text-amber-400 shrink-0"
+                      className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
                     />
                     <span>{t.officeLocation}</span>
                   </div>
@@ -758,26 +766,29 @@ const PublicConsult = () => {
       <PublicFooter disclaimer={t.disclaimer} />
 
       <SeoHead
-        title="Book a 15-Minute Portfolio Checkup | Dalal Investment (ARN-6217)"
+        title="Book a 15-Minute Portfolio Review | Dalal Investments (ARN-6217)"
         description={t.subheadline}
-        canonicalUrl={`${window.location.origin}/consult`}
+        canonicalUrl={`${origin}/contact`}
         lang={lang}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ContactPage",
-          name: "Book a 15-Minute Portfolio Checkup | Dalal Investment",
+          name: "Book a 15-Minute Portfolio Review | Dalal Investments",
           description: t.subheadline,
-          url: `${window.location.origin}/consult`,
+          url: `${origin}/contact`,
           inLanguage: lang,
           mainEntity: {
             "@type": "FinancialService",
-            name: "Dalal Investment",
+            name: "Dalal Investments",
             telephone: "+91-98980-65499",
             areaServed: "IN",
             address: {
               "@type": "PostalAddress",
+              streetAddress:
+                "S-81,82 Silicon Shoppers, Udhana Main Rd, Udhana",
               addressLocality: "Surat",
               addressRegion: "Gujarat",
+              postalCode: "394210",
               addressCountry: "IN"
             }
           }

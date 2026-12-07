@@ -4,6 +4,15 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const SEBI_COMPLIANCE_RULES = `
+MANDATORY SEBI & AMFI COMPLIANCE RULES (STRICTLY ENFORCED):
+1. Distributor Identity: Always identify the firm as "Dalal Investments" and the distributor as "Uday Ashokbhai Dalal, AMFI-Registered Mutual Fund Distributor (ARN-6217)".
+2. Prohibited Titles: NEVER use restricted SEBI Investment Adviser terms such as "Investment Adviser", "Financial Adviser", "Wealth Adviser", "Financial Planner", "Wealth Coach", or "Advisory" to describe the firm, distributor, or service. Use "Mutual Fund Distributor", "investor education", or "incidental distribution guidance" instead.
+3. No Guarantees or Forecasts: NEVER promise assured returns, guaranteed wealth, or predictable NAVs. Never recommend or name specific mutual fund schemes (e.g., do not write "Invest in HDFC Mid-Cap Opportunities Fund").
+4. Illustrative Numbers Only: Whenever using return assumptions (e.g., "@ 12%*") or compounding examples, explicitly clarify that figures are hypothetical arithmetic illustrations based on assumed rates of return for investor education purposes only, and do not represent actual or guaranteed scheme performance.
+5. Fee Transparency: Never imply that Dalal Investments charges a consultation or advisory fee; if compensation is mentioned, state that trail commissions are received from AMCs under Regular Plans with zero separate fee charged to investors.
+`;
+
 /**
  * @route   POST /api/ai/refine-notes
  * @desc    Refine shorthand interaction notes into professional ledger summaries
@@ -19,13 +28,13 @@ const refineInteractionNotes = async (req, res) => {
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     const fullPrompt = `
-      You are a high-end Mutual Fund Distributor's Assistant. 
+      You are an executive Mutual Fund Distributor's Assistant for Dalal Investments (ARN-6217). 
       Your goal is to take messy, shorthand, or voice-dictated notes and turn them into 
       professional, grammatically correct interaction summaries for a corporate ledger.
       
       Rules:
-      1. Maintain all financial figures, fund names, and dates.
-      2. Use professional terminology (e.g., change 'wants to buy' to 'intends to allocate').
+      1. Maintain all financial figures, fund names, and dates accurately.
+      2. Use professional, compliant MFD terminology (e.g., change 'wants to buy' to 'intends to allocate', avoid calling the distributor an 'adviser').
       3. Keep the output concise without losing any context (under 50 words only if possible).
       4. If the input is already professional, return it exactly as is.
       5. Do not add conversational filler like 'Here is your refined note'.
@@ -78,11 +87,13 @@ const generateMarketingMaterial = async (req, res) => {
     });
 
     const prompt = `
-      You are an Advertising Creative Director for "Dalal Investment" — Distributor Name: "Uday Ashokbhai Dalal", AMFI-Registered Mutual Fund Distributor (ARN-6217) in Surat, Gujarat, India.
-      Generate ULTRA-CLEAN, VISUAL-FIRST poster copy and a persuasive WhatsApp broadcast in THREE languages simultaneously: English ("en"), Hindi ("hi"), and Gujarati ("gu").
+      You are an Investor Education Creative Director for "Dalal Investments" — Distributor Name: "Uday Ashokbhai Dalal", AMFI-Registered Mutual Fund Distributor (ARN-6217) in Surat, Gujarat, India.
+      Generate ULTRA-CLEAN, VISUAL-FIRST poster copy and an educational WhatsApp broadcast in THREE languages simultaneously: English ("en"), Hindi ("hi"), and Gujarati ("gu").
+
+      ${SEBI_COMPLIANCE_RULES}
 
       INPUTS:
-      - Topic: "${topic.trim() || "Long-Term Wealth Creation"}"
+      - Topic: "${topic.trim() || "Long-Term Disciplined Investing"}"
       - User-Supplied Data / Facts: "${suppliedData.trim() || "None supplied — use concrete Indian Rupee examples & realistic illustrative compounding math."}"
       - Tone: "${tone}"
 
@@ -92,26 +103,25 @@ const generateMarketingMaterial = async (req, res) => {
       3. Strict Poster Character Limits:
          - categoryTag: max 18 chars (e.g., "STEP-UP SIP", "FD VS INFLATION")
          - headline: max 42 chars, punchy 5–7 word hook
-         - comparisonTitle: max 38 chars (e.g., "₹10,000/mo SIP for 20 Years (@ 12%*)")
+         - comparisonTitle: max 38 chars (e.g., "₹10,000/mo SIP for 20 Yrs (@ 12%*)")
          - barA: { "label": "max 20 chars", "valueText": "max 11 chars (big Rupee number)", "percent": number 35-85 }
          - barB: { "label": "max 20 chars", "valueText": "max 11 chars (big Rupee number)", "percent": number 65-100 }
-         - keyMetric: { "value": "max 14 chars (e.g., +₹73.4 Lakhs)", "label": "max 30 chars (UPPERCASE, e.g., EXTRA WEALTH CREATED)" }
-         - takeaway: max 68 chars, 1 short crystal-clear sentence
-      4. SEBI Compliance: Never guarantee returns or name specific mutual fund schemes. Use "illustrative" / "*" where appropriate.
-      5. whatsappPost: 110–150 words explaining the poster's numbers clearly with bullet points, a call-to-action, and the EXACT mandatory sign-off in each language:
+         - keyMetric: { "value": "max 14 chars (e.g., +₹73.4 Lakhs)", "label": "max 30 chars (UPPERCASE, e.g., ILLUSTRATIVE DIFFERENCE)" }
+         - takeaway: max 68 chars, 1 short crystal-clear educational sentence
+      4. whatsappPost: 110–150 words explaining the poster's illustrative numbers clearly with bullet points, an explicit note that numbers are hypothetical illustrations based on assumed returns, a gentle call-to-action, and the EXACT mandatory sign-off in each language:
          - English sign-off:
-           _— Dalal Investment_
-           _Uday Ashokbhai Dalal (AMFI Registered Mutual Fund Distributor | ARN-6217)_
-           _*Mutual Fund investments are subject to market risks, read all scheme related documents carefully._
+           _— Dalal Investments_
+           _Uday Ashokbhai Dalal (AMFI-Registered Mutual Fund Distributor | ARN-6217)_
+           _*Figures are hypothetical illustrations for investor education only. Mutual Fund investments are subject to market risks, read all scheme related documents carefully._
          - Hindi sign-off:
-           _— दलाल इन्वेस्टमेंट_
-           _उदय अशोकभाई दलाल (AMFI रजिस्टर्ड म्यूचुअल फंड डिस्ट्रीब्यूटर | ARN-6217)_
-           _*म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं।_
+           _— दलाल इन्वेस्टमेंट्स_
+           _उदय अशोकभाई दलाल (AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर | ARN-6217)_
+           _*ये आंकड़े केवल निवेशक शिक्षा के लिए काल्पनिक चित्रण हैं। म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से जुड़े सभी दस्तावेजों को ध्यान से पढ़ें।_
          - Gujarati sign-off:
-           _— દલાલ ઇન્વેસ્ટમેન્ટ_
-           _ઉદય અશોકભાઈ દલાલ (AMFI રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર | ARN-6217)_
-           _*મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે._
-      6. Natural, idiomatic Hindi and Gujarati (keep SIP, Mutual Fund, NAV, FD natural).
+           _— દલાલ ઇન્વેસ્ટમેન્ટ્સ_
+           _ઉદય અશોકભાઈ દલાલ (AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર | ARN-6217)_
+           _*આ આંકડા માત્ર રોકાણકાર શિક્ષણ માટે કાલ્પનિક ચિત્રણ છે. મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો._
+      5. Natural, idiomatic Hindi and Gujarati (keep SIP, Mutual Fund, NAV, FD natural).
 
       OUTPUT STRICT JSON:
       {
@@ -173,7 +183,7 @@ const generateMarketingMaterial = async (req, res) => {
 
 /**
  * @route   POST /api/ai/objection-answer
- * @desc    Generate a 3-part structured advisory response to a client objection in EN, HI, GU
+ * @desc    Generate a 3-part structured investor education response to a client question in EN, HI, GU
  */
 const generateObjectionAnswer = async (req, res) => {
   try {
@@ -198,20 +208,22 @@ const generateObjectionAnswer = async (req, res) => {
     });
 
     const prompt = `
-      You are a Senior Mutual Fund Distributor & Behavioral Wealth Coach for "Dalal Investments" (Uday Ashokbhai Dalal, AMFI-Registered Mutual Fund Distributor | ARN-6217) in India.
-      A client has asked the following question or raised this objection. Generate a calm, empathetic, mathematically grounded 3-part advisory playbook entry in THREE languages simultaneously: English ("en"), Hindi ("hi"), and Gujarati ("gu").
+      You are a Senior Mutual Fund Distributor for "Dalal Investments" (Uday Ashokbhai Dalal, AMFI-Registered Mutual Fund Distributor | ARN-6217) in India.
+      An investor has asked the following question or raised a common concern. Generate a calm, empathetic, mathematically grounded 3-part investor education guide in THREE languages simultaneously: English ("en"), Hindi ("hi"), and Gujarati ("gu").
+
+      ${SEBI_COMPLIANCE_RULES}
 
       INPUTS:
-      - Client Question / Objection: "${question.trim()}"
+      - Investor Question / Concern: "${question.trim()}"
       - Preferred Category: "${category.trim() || "Custom"}"
-      - Optional Client Context: "${context.trim() || "General Indian retail/HNI investor"}"
+      - Optional Context: "${context.trim() || "General Indian retail/family investor"}"
 
       RULES:
-      1. "objection": Polish the client's question into a clear, natural quoted question in EN, HI, and GU.
-      2. "reframe": 2-3 sentences shifting the client's mindset without sounding defensive or salesy.
-      3. "mathExample": 2-3 sentences with concrete Indian Rupee (₹) numbers, realistic illustrative math (e.g. @ 12%* CAGR, inflation %, tax slab impact, or compounding timeline). Never guarantee returns or name specific schemes.
-      4. "actionStep": 1-2 sentences giving a practical, actionable next step with Dalal Investments.
-      5. "category": Return a concise 2-3 word category label in English (use "${category.trim()}" if specific, or choose the best fit like "Market Timing", "Fees & Value", "Volatility", "Safety & Tax", "Asset Comparison", "Getting Started", "Insurance vs Investment", "Risk Perception", "Portfolio Overlap", "Profit Booking").
+      1. "objection": Polish the investor's question into a clear, natural quoted question in EN, HI, and GU.
+      2. "reframe": 2-3 sentences shifting the investor's perspective without sounding defensive, salesy, or like a paid financial adviser.
+      3. "mathExample": 2-3 sentences with concrete Indian Rupee (₹) numbers and realistic illustrative math (explicitly stating "@ 12%* assumed illustrative return" where applicable). Never guarantee returns or name specific schemes.
+      4. "actionStep": 1-2 sentences giving a practical, compliant next step with Dalal Investments (AMFI-Registered Mutual Fund Distributor, ARN-6217) — e.g., reviewing existing Regular Plan folios, aligning SIP horizon, or assessing risk suitability.
+      5. "category": Return a concise 2-3 word category label in English (use "${category.trim()}" if specific, or choose the best fit like "Market Timing", "Regular vs Direct", "Volatility", "Safety & Tax", "Asset Comparison", "Getting Started", "Insurance vs Mutual Funds", "Risk Perception", "Portfolio Overlap", "Profit Booking").
       6. Natural, idiomatic Hindi and Gujarati (keep terms like SIP, SWP, STP, Mutual Fund, NAV, FD, LTCG natural).
 
       OUTPUT STRICT JSON:
