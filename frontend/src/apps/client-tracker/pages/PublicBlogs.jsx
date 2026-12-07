@@ -22,9 +22,10 @@ const UI_TEXT = {
     brandSub: "Uday Ashokbhai Dalal • AMFI-Registered Mutual Fund Distributor",
     publicationName: "The Investor Journal",
     editionTag: "INVESTOR EDUCATION & INSIGHTS DESK",
-    heroTitle: "Clear, Jargon-Free Guides for Smarter Financial Decisions",
+    headlineStart: "Disciplined Investing, ",
+    headlineItalic: "Explained Simply",
     heroSub:
-      "Practical investor education on SIP compounding, retirement cashflows, taxation rules, and disciplined long-term mutual fund investing for Indian families.",
+      "Practical explainers on SIP compounding, inflation, SWP cashflows, and long-term mutual fund habits—without the market noise.",
     searchPlaceholder: "Search articles (e.g. Step-Up SIP, Inflation, SWP)...",
     allCategories: "All Editions",
     featuredBadge: "Lead Story",
@@ -48,9 +49,10 @@ const UI_TEXT = {
     brandSub: "उदय अशोकभाई दलाल • AMFI-पंजीकृत म्यूचुअल फंड डिस्ट्रीब्यूटर",
     publicationName: "निवेशक पत्रिका",
     editionTag: "निवेशक शिक्षा एवं इनसाइट्स डेस्क",
-    heroTitle: "समझदारी भरे वित्तीय निर्णयों के लिए सरल और स्पष्ट मार्गदर्शिका",
+    headlineStart: "अनुशासित निवेश, ",
+    headlineItalic: "सरल शब्दों में",
     heroSub:
-      "भारतीय परिवारों के लिए SIP कंपाउंडिंग, रिटायरमेंट कैशफ्लो, टैक्स नियमों और अनुशासित दीर्घकालिक म्यूचुअल फंड निवेश पर व्यावहारिक शैक्षिक लेख।",
+      "SIP कंपाउंडिंग, महंगाई, SWP कैशफ्लो और दीर्घकालिक म्यूचुअल फंड आदतों पर व्यावहारिक लेख—बाजार के शोर से दूर।",
     searchPlaceholder: "लेख खोजें (जैसे Step-Up SIP, महंगाई, SWP)...",
     allCategories: "सभी विषय",
     featuredBadge: "मुख्य लेख",
@@ -74,9 +76,10 @@ const UI_TEXT = {
     brandSub: "ઉદય અશોકભાઈ દલાલ • AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર",
     publicationName: "રોકાણકાર જર્નલ",
     editionTag: "રોકાણકાર શિક્ષણ અને ઇનસાઇટ્સ ડેસ્ક",
-    heroTitle: "સમજદારીભર્યા નાણાકીય નિર્ણયો માટે સરળ અને સ્પષ્ટ માર્ગદર્શિકા",
+    headlineStart: "શિસ્તબદ્ધ રોકાણ, ",
+    headlineItalic: "સરળ સમજૂતી સાથે",
     heroSub:
-      "ભારતીય પરિવારો માટે SIP કમ્પાઉન્ડિંગ, રિટાયરમેન્ટ કેશફ્લો, ટેક્સ નિયમો અને શિસ્તબદ્ધ લાંબા ગાળાના મ્યુચ્યુઅલ ફંડ રોકાણ પર ઉપયોગી શૈક્ષણિક લેખો.",
+      "SIP કમ્પાઉન્ડિંગ, મોંઘવારી, SWP કેશફ્લો અને લાંબા ગાળાની મ્યુચ્યુઅલ ફંડ આદતો પર ઉપયોગી લેખો—બજારના શોરબકોરથી દૂર.",
     searchPlaceholder: "લેખ શોધો (જેમ કે Step-Up SIP, મોંઘવારી, SWP)...",
     allCategories: "બધા વિષયો",
     featuredBadge: "મુખ્ય લેખ",
@@ -263,8 +266,11 @@ const PublicBlogs = () => {
           {/* Editorial Headline & Search Row */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-7">
             <div className="lg:col-span-8 space-y-3">
-              <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.25rem] text-slate-950 dark:text-slate-100 leading-[1.12]">
-                {t.heroTitle}
+              <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12]">
+                {t.headlineStart}
+                <span className="italic font-normal">
+                  {t.headlineItalic}
+                </span>
               </h1>
               <p className="font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
                 {t.heroSub}
