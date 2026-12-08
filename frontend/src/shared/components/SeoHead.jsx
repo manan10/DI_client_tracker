@@ -51,7 +51,7 @@ const SeoHead = ({
 
     upsertMeta("name", "description", description);
     upsertMeta("name", "robots", robots);
-    upsertMeta("property", "og:site_name", "Dalal Investment");
+    upsertMeta("property", "og:site_name", "Dalal Investments");
     upsertMeta("property", "og:locale", OG_LOCALES[resolvedLang] || "en_IN");
     upsertMeta("property", "og:title", title);
     upsertMeta("property", "og:description", description);
@@ -65,10 +65,14 @@ const SeoHead = ({
 
     upsertCanonical(resolvedUrl);
 
+    const staticScriptEl = document.getElementById("dalal-static-jsonld");
     const scriptId = "dalal-seo-jsonld";
     let scriptEl = document.getElementById(scriptId);
 
     if (jsonLd) {
+      if (staticScriptEl) {
+        staticScriptEl.remove();
+      }
       if (!scriptEl) {
         scriptEl = document.createElement("script");
         scriptEl.id = scriptId;
