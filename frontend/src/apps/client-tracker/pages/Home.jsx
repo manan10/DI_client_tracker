@@ -1,141 +1,448 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import Navbar from "../components/Shared/Navbar";
-import WorkspaceShell from "../../../shared/components/WorkspaceShell";
+import HomeHeader from "../components/Home/HomeHeader";
+import MarketWatchStrip from "../components/Home/MarketWatchStrip";
+import OperationsWorkspace from "../components/Home/OperationsWorkspace";
+import BookOverviewRail from "../components/Home/BookOverviewRail";
+import MobileWorkspace from "../components/Home/MobileWorkspace";
 import InteractionModal from "../components/Shared/InteractionModal";
-
-import StatCards from "../components/Home/StatCards";
-import TallyPulse from "../components/Home/TallyPulse";
-import UniversalSearch from "../components/Home/UniversalSearch";
-import QuickActionsGrid from "../components/Home/QuickActionsGrid";
-import InteractionTimeline from "../components/Home/InteractionTimeline";
-import FollowUpWidget from "../components/Home/FollowupWidget";
-import ActiveTasksWidget from "../components/Home/ActiveTasksWidget";
-import DormancyWidget from "../components/Home/DormancyWidget";
-
 import NewSubmission from "../components/Operations/Submissions/NewSubmission";
 import NewTicketPanel from "../components/Operations/TaskBoard/NewTicketPanel";
 
-import { Plus, Activity, Layers, Compass, Zap, LayoutDashboard } from "lucide-react";
+import { useApi } from "../../../shared/hooks/useApi";
+import { useAuth } from "../../../shared/hooks/useAuth";
+import { useTasks } from "../hooks/useTasks";
+import { tallyTemplates } from "../utils/tallyTemplates";
+import { toTitleCase, TIER_STYLES } from "../components/Home/homeUtils";
+
+import {
+  BookOpen,
+  Landmark,
+  BadgePercent,
+  DatabaseZap,
+  Settings,
+  Globe,
+} from "lucide-react";
+
+const DEFAULT_WATCHLIST = [
+  "^BSESN",
+  "^NSEI",
+  "^NSEBANK",
+  "^CNXIT",
+  "^INDIAVIX",
+  "INR=X",
+  "GC=F",
+];
 
 const Home = () => {
+  const { request } = useApi();
+  const { user } = useAuth();
+  const { tasks, fetchTasks } = useTasks();
+  const navigate = useNavigate();
+
+  // Modal & Refresh States
   const [selectedClient, setSelectedClient] = useState(null);
   const [isInteractionOpen, setIsInteractionOpen] = useState(false);
   const [isSubmissionOpen, setIsSubmissionOpen] = useState(false);
   const [isTaskOpen, setIsTaskOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const triggerRefresh = () => setRefreshKey((k) => k + 1);
+  // Live Data States
+  const [stats, setStats] = useState({
+    totalClients: 0,
+    totalFamilies: 0,
+    totalAUM: 0,
+    totalInteractions: 0,
+  });
+  const [clientsList, setClientsList] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
+  const [followUps, setFollowUps] = useState([]);
+  const [interactions, setInteractions] = useState([]);
+  const [isTallyOnline, setIsTallyOnline] = useState(false);
+
+  // Market Watchlist States
+  const [watchlistSymbols, setWatchlistSymbols] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("market-watchlist-v1"));
+      return Array.isArray(saved) && saved.length > 0
+        ? saved
+        : DEFAULT_WATCHLIST;
+    } catch {
+      return DEFAULT_WATCHLIST;
+    }
+  });
+  const [marketIndices, setMarketIndices] = useState([]);
+  const [marketUpdatedAt, setMarketUpdatedAt] = useState(null);
+  const [isMarketRefreshing, setIsMarketRefreshing] = useState(false);
+
+  const fetchMarketIndices = useCallback(
+    async (force = false, symbolsOverride = null) => {
+      const activeSymbols = symbolsOverride || watchlistSymbols;
+      if (!activeSymbols.length) {
+        setMarketIndices([]);
+        return;
+      }
+      setIsMarketRefreshing(true);
+      try {
+        const params = new URLSearchParams();
+        params.set("symbols", activeSymbols.join(","));
+        if (force) params.set("force", "true");
+
+        const res = await request(`/market/indices?${params.toString()}`);
+        if (res?.success && Array.isArray(res.data)) {
+          setMarketIndices(res.data);
+          setMarketUpdatedAt(res.updatedAt || Date.now());
+        }
+      } catch {
+        if (force) toast.error("Failed to refresh market indices");
+      } finally {
+        setIsMarketRefreshing(false);
+      }
+    },
+    [request, watchlistSymbols]
+  );
+
+  const updateWatchlist = (nextSymbols) => {
+    const unique = [...new Set(nextSymbols)].slice(0, 15);
+    if (unique.length === 0) {
+      toast.error("Keep at least one index in your watchlist");
+      return;
+    }
+    setWatchlistSymbols(unique);
+    try {
+      localStorage.setItem("market-watchlist-v1", JSON.stringify(unique));
+    } catch {
+      // ignore storage errors
+    }
+    fetchMarketIndices(false, unique);
+  };
+
+  const handleResetWatchlist = () => {
+    updateWatchlist(DEFAULT_WATCHLIST);
+    toast.success("Watchlist reset to defaults");
+  };
+
+  const triggerRefresh = () => {
+    setIsRefreshing(true);
+    setRefreshKey((k) => k + 1);
+  };
+
+  const loadWorkspace = useCallback(async () => {
+    try {
+      const [statsRes, clientsRes, submissionsRes, followUpsRes, recentRes] =
+        await Promise.all([
+          request("/stats/dashboard").catch(() => null),
+          request("/clients/").catch(() => null),
+          request("/submissions").catch(() => null),
+          request("/interactions/pending").catch(() => []),
+          request("/interactions/recent").catch(() => []),
+        ]);
+
+      if (statsRes) {
+        setStats({
+          totalClients: statsRes.totalClients || 0,
+          totalFamilies: statsRes.totalFamilies || 0,
+          totalAUM: statsRes.totalAUM || 0,
+          totalInteractions: statsRes.totalInteractions || 0,
+        });
+      }
+
+      if (clientsRes?.success && Array.isArray(clientsRes.data)) {
+        setClientsList(clientsRes.data);
+      } else if (Array.isArray(clientsRes)) {
+        setClientsList(clientsRes);
+      }
+
+      if (submissionsRes?.success && Array.isArray(submissionsRes.data)) {
+        setSubmissions(submissionsRes.data);
+      } else if (Array.isArray(submissionsRes)) {
+        setSubmissions(submissionsRes);
+      }
+
+      setFollowUps(Array.isArray(followUpsRes) ? followUpsRes : []);
+      setInteractions(Array.isArray(recentRes) ? recentRes : []);
+
+      request("/tally/proxy", "POST", { xml: tallyTemplates.getCompanies() })
+        .then((res) => {
+          if (res) {
+            const matches = [...res.matchAll(/<NAME[^>]*>(.*?)<\/NAME>/g)].map(
+              (m) => m[1]
+            );
+            setIsTallyOnline(
+              [...new Set(matches)].filter((n) => !n.includes("migrated-to"))
+                .length > 0
+            );
+          } else {
+            setIsTallyOnline(false);
+          }
+        })
+        .catch(() => setIsTallyOnline(false));
+
+      fetchMarketIndices(false);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, [request, fetchMarketIndices]);
+
+  useEffect(() => {
+    loadWorkspace();
+    fetchTasks();
+  }, [loadWorkspace, fetchTasks, refreshKey]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      fetchMarketIndices(false);
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [fetchMarketIndices]);
+
+  const handleCompleteFollowUp = async (e, id) => {
+    if (e) e.stopPropagation();
+    try {
+      await request(`/interactions/${id}/status`, "PATCH", {
+        status: "Completed",
+      });
+      setFollowUps((prev) => prev.filter((item) => item._id !== id));
+      toast.success("Follow-up completed");
+    } catch {
+      toast.error("Failed to update follow-up status");
+    }
+  };
+
+  const handleQuickLogForClient = (e, client) => {
+    if (e) e.stopPropagation();
+    setSelectedClient(client);
+    setIsInteractionOpen(true);
+  };
+
+  const openNewInteraction = () => {
+    setSelectedClient(null);
+    setIsInteractionOpen(true);
+  };
+
+  const firstName = useMemo(() => {
+    if (!user?.name) return null;
+    return toTitleCase(user.name.trim().split(/\s+/)[0]);
+  }, [user]);
+
+  const wealthInsights = useMemo(() => {
+    const avgFamilyAUM =
+      stats.totalFamilies > 0 ? stats.totalAUM / stats.totalFamilies : 0;
+
+    const topClients = [...clientsList]
+      .filter((c) => (c.aum || 0) > 0)
+      .sort((a, b) => (b.aum || 0) - (a.aum || 0))
+      .slice(0, 6);
+
+    const maxClientAUM = topClients[0]?.aum || 1;
+
+    const tiers = { Diamond: 0, Gold: 0, Silver: 0, Bronze: 0 };
+    const tierAUM = { Diamond: 0, Gold: 0, Silver: 0, Bronze: 0 };
+    clientsList.forEach((c) => {
+      if (tiers[c.category] !== undefined) {
+        tiers[c.category] += 1;
+        tierAUM[c.category] += Number(c.aum) || 0;
+      }
+    });
+    const totalTiered = Object.values(tiers).reduce((sum, n) => sum + n, 0);
+
+    const tierChartData = ["Diamond", "Gold", "Silver", "Bronze"].map(
+      (tier) => ({
+        tier,
+        clients: tiers[tier],
+        aumCr: Number((tierAUM[tier] / 10000000).toFixed(2)),
+        rawAum: tierAUM[tier],
+        color: TIER_STYLES[tier].hex,
+      })
+    );
+
+    return {
+      avgFamilyAUM,
+      topClients,
+      maxClientAUM,
+      tiers,
+      tierAUM,
+      totalTiered,
+      tierChartData,
+    };
+  }, [clientsList, stats]);
+
+  const submissionStats = useMemo(() => {
+    const totalAmount = submissions.reduce(
+      (sum, s) => sum + (Number(s.amount) || 0),
+      0
+    );
+    return {
+      count: submissions.length,
+      totalAmount,
+      recent: submissions.slice(0, 6),
+    };
+  }, [submissions]);
+
+  const activeTasks = useMemo(
+    () =>
+      tasks
+        .filter((t) => t.status !== "COMPLETED")
+        .sort((a, b) => {
+          const order = { IN_PROGRESS: 1, PENDING_CLIENT: 2, BACKLOG: 3 };
+          return (order[a.status] || 4) - (order[b.status] || 4);
+        }),
+    [tasks]
+  );
+
+  const inProgressCount = useMemo(
+    () => activeTasks.filter((t) => t.status === "IN_PROGRESS").length,
+    [activeTasks]
+  );
+
+  const overdueCount = useMemo(() => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return followUps.filter((item) => {
+      if (!item.followUpDate) return false;
+      const d = new Date(item.followUpDate);
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate()) < today;
+    }).length;
+  }, [followUps]);
+
+  const topQuickLinks = useMemo(
+    () => [
+      {
+        label: "Client Directory",
+        shortLabel: "Directory",
+        icon: BookOpen,
+        onClick: () => navigate("/directory"),
+      },
+      {
+        label: "Bank Accounts",
+        shortLabel: "Banks",
+        icon: Landmark,
+        onClick: () =>
+          navigate("/accounts", { state: { activeTab: "balances" } }),
+      },
+      {
+        label: "Commissions",
+        shortLabel: "Commissions",
+        icon: BadgePercent,
+        onClick: () =>
+          navigate("/accounts", { state: { activeTab: "commissions" } }),
+      },
+      {
+        label: "Tally Sync",
+        shortLabel: "Tally Sync",
+        icon: DatabaseZap,
+        onClick: () => navigate("/accounts", { state: { activeTab: "audit" } }),
+      },
+      {
+        label: "Public Website",
+        shortLabel: "Website",
+        icon: Globe,
+        external: true,
+        onClick: () => window.open("/home", "_blank", "noopener,noreferrer"),
+      },
+      {
+        label: "Settings",
+        shortLabel: "Settings",
+        icon: Settings,
+        onClick: () => navigate("/settings"),
+      },
+    ],
+    [navigate]
+  );
 
   return (
-    <>
-      <WorkspaceShell
-        navbar={<Navbar />}
-        badge="Executive Workspace • Live Overview"
-        badgeIcon={LayoutDashboard}
-        title="Dalal Investment"
-        accent="Co-Pilot"
-        description="Track investor relationships, monitor portfolio growth, and manage daily business operations from one centralized command hub."
-        rightSlot={
-          <div className="w-full lg:w-[28rem] xl:w-[32rem]">
-            <UniversalSearch />
-          </div>
+    <div className="home-split min-h-screen flex flex-col bg-white dark:bg-[#0D1017] text-slate-900 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
+        .home-split,
+        .home-split *:not(.font-mono) {
+          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
         }
-      >
-        {/* KPI METRICS (Full Width) */}
-        <section className="w-full mb-8 sm:mb-10">
-          <StatCards refreshKey={refreshKey} />
-        </section>
+        @keyframes ticker-marquee {
+          0% { transform: translate3d(0, 0, 0); }
+          100% { transform: translate3d(-50%, 0, 0); }
+        }
+        .ticker-track {
+          display: flex;
+          width: max-content;
+          animation: ticker-marquee 70s linear infinite;
+        }
+        .ticker-wrap:hover .ticker-track {
+          animation-play-state: paused;
+        }
+      `}</style>
 
-        {/* FLUID TWO-COLUMN LAYOUT */}
-        <div className="flex flex-col xl:flex-row gap-8 xl:gap-10 items-start">
-          {/* LEFT COLUMN: CORE OPERATIONS (~65%) */}
-          <div className="flex-1 w-full min-w-0 flex flex-col gap-8 sm:gap-10">
-            {/* Quick Actions */}
-            <div className="w-full">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-zinc-400 shrink-0">
-                  <Zap size={16} strokeWidth={2.25} />
-                </div>
-                <div>
-                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-zinc-200 leading-none">
-                    Quick Actions
-                  </h2>
-                </div>
-              </div>
-              <QuickActionsGrid
-                onLogInteraction={() => {
-                  setSelectedClient(null);
-                  setIsInteractionOpen(true);
-                }}
-                onNewSubmission={() => setIsSubmissionOpen(true)}
-                onNewTask={() => setIsTaskOpen(true)}
-              />
-            </div>
+      <Navbar />
 
-            {/* Activity Feed */}
-            <div className="w-full flex flex-col">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-zinc-400 shrink-0">
-                  <Activity size={16} strokeWidth={2.25} />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-zinc-200 leading-none truncate">
-                    Global Activity Log
-                  </h2>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 mt-1 truncate">
-                    Real-time chronological feed of all client interactions
-                  </p>
-                </div>
-              </div>
+      <HomeHeader
+        firstName={firstName}
+        isTallyOnline={isTallyOnline}
+        isRefreshing={isRefreshing}
+        onRefresh={triggerRefresh}
+        onOpenInteraction={openNewInteraction}
+        onOpenSubmission={() => setIsSubmissionOpen(true)}
+        onOpenTask={() => setIsTaskOpen(true)}
+        quickLinks={topQuickLinks}
+      />
 
-              <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg p-4 sm:p-6 min-h-96 shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
-                <InteractionTimeline refreshKey={refreshKey} />
-              </div>
-            </div>
-          </div>
+      <MarketWatchStrip
+        marketIndices={marketIndices}
+        marketUpdatedAt={marketUpdatedAt}
+        isMarketRefreshing={isMarketRefreshing}
+        watchlistSymbols={watchlistSymbols}
+        onRefetch={() => fetchMarketIndices(true)}
+        onUpdateWatchlist={updateWatchlist}
+        onResetWatchlist={handleResetWatchlist}
+      />
 
-          {/* RIGHT COLUMN: INTELLIGENCE RAIL (~35%) */}
-          <aside className="w-full xl:w-96 2xl:w-[420px] shrink-0 flex flex-col gap-8">
-            <div className="w-full">
-              <TallyPulse />
-            </div>
+      {/* MOBILE WORKSPACE (< lg) */}
+      <MobileWorkspace
+        isLoading={isLoading}
+        stats={stats}
+        wealthInsights={wealthInsights}
+        submissionStats={submissionStats}
+        interactions={interactions}
+        followUps={followUps}
+        overdueCount={overdueCount}
+        activeTasks={activeTasks}
+        quickLinks={topQuickLinks}
+        onOpenInteraction={openNewInteraction}
+        onOpenSubmission={() => setIsSubmissionOpen(true)}
+        onOpenTask={() => setIsTaskOpen(true)}
+        onCompleteFollowUp={handleCompleteFollowUp}
+        onQuickLogForClient={handleQuickLogForClient}
+      />
 
-            <div className="w-full flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-zinc-400 shrink-0">
-                  <Compass size={16} strokeWidth={2.25} />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="sora-font text-[13px] font-bold uppercase tracking-widest text-slate-900 dark:text-zinc-200 leading-none truncate">
-                    Actionable Intelligence
-                  </h2>
-                </div>
-              </div>
+      {/* DESKTOP SPLIT-PANE WORKSPACE (>= lg) */}
+      <div className="hidden lg:flex flex-1 w-full max-w-[1460px] mx-auto">
+        <OperationsWorkspace
+          isLoading={isLoading}
+          stats={stats}
+          submissionStats={submissionStats}
+          interactions={interactions}
+          followUps={followUps}
+          overdueCount={overdueCount}
+          activeTasks={activeTasks}
+          inProgressCount={inProgressCount}
+          onOpenInteraction={openNewInteraction}
+          onOpenSubmission={() => setIsSubmissionOpen(true)}
+          onCompleteFollowUp={handleCompleteFollowUp}
+        />
 
-              <FollowUpWidget refreshKey={refreshKey} />
-              <DormancyWidget />
-            </div>
+        <BookOverviewRail
+          isLoading={isLoading}
+          stats={stats}
+          wealthInsights={wealthInsights}
+          onQuickLogForClient={handleQuickLogForClient}
+        />
+      </div>
 
-            <div className="w-full flex flex-col gap-4">
-              <ActiveTasksWidget refreshKey={refreshKey} />
-            </div>
-          </aside>
-        </div>
-      </WorkspaceShell>
-
-      {/* MOBILE FAB */}
-      <button
-        type="button"
-        onClick={() => {
-          setSelectedClient(null);
-          setIsInteractionOpen(true);
-        }}
-        className="fixed bottom-24 right-6 z-50 flex items-center justify-center w-14 h-14 bg-sky-600 text-white rounded-full shadow-[0_8px_30px_rgba(14,165,233,0.4)] hover:bg-sky-500 hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all xl:hidden border border-sky-400/50 cursor-pointer"
-      >
-        <Plus size={26} strokeWidth={2.5} />
-      </button>
-
-      {/* GLOBAL DRAWERS & MODALS */}
+      {/* GLOBAL MODALS */}
       <InteractionModal
         key={selectedClient?._id || "new-interaction"}
         isOpen={isInteractionOpen}
@@ -155,7 +462,7 @@ const Home = () => {
         onClose={() => setIsTaskOpen(false)}
         onCreated={triggerRefresh}
       />
-    </>
+    </div>
   );
 };
 

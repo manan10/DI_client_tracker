@@ -1,16 +1,23 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Search, User, ArrowRight, X, Command, Activity } from "lucide-react";
-import { useNavigate } from "react-router-dom"; 
-import { useApi } from '../../../../shared/hooks/useApi';
+import { useNavigate } from "react-router-dom";
+import { useApi } from "../../../../shared/hooks/useApi";
 
-const UniversalSearch = () => { 
+const toTitleCase = (str) =>
+  str
+    ? str
+        .toLowerCase()
+        .replace(/\b\w/g, (char) => char.toUpperCase())
+    : "";
+
+const UniversalSearch = () => {
   const [clients, setClients] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const { request } = useApi();
   const wrapperRef = useRef(null);
   const inputRef = useRef(null);
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchClients = async () => {
@@ -21,17 +28,21 @@ const UniversalSearch = () => {
         } else {
           setClients([]);
         }
-      } catch (err) { 
-        console.error("Search fetch error:", err); 
-        setClients([]); 
+      } catch (err) {
+        console.error("Search fetch error:", err);
+        setClients([]);
       }
     };
     fetchClients();
 
     const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         inputRef.current?.focus();
+      }
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        inputRef.current?.blur();
       }
     };
 
@@ -49,34 +60,34 @@ const UniversalSearch = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const filteredClients = clients?.filter(c => 
-    c.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    c.pan?.toLowerCase().includes(searchTerm.toLowerCase())
-  ).slice(0, 6);
+  const filteredClients = clients
+    ?.filter(
+      (c) =>
+        c.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        c.pan?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .slice(0, 6);
 
   const handleSelect = (client) => {
-    navigate(`/client/${client._id}`); 
+    navigate(`/client/${client._id}`);
     setSearchTerm("");
     setIsOpen(false);
   };
 
   return (
     <div className="relative w-full" ref={wrapperRef}>
-      
-      {/* 1. THE COMMAND INPUT */}
+      {/* COMMAND INPUT */}
       <div className="relative flex items-center w-full group">
-        
-        {/* Dynamic Search Icon - Lights up on focus */}
-        <div className="absolute left-3.5 flex items-center justify-center text-slate-400 group-focus-within:text-sky-500 transition-colors duration-300 pointer-events-none">
-          <Search className="w-4 h-4" strokeWidth={2.5} />
+        <div className="absolute left-3.5 flex items-center justify-center text-slate-400 dark:text-slate-400 group-focus-within:text-sky-600 dark:group-focus-within:text-sky-400 transition-colors duration-200 pointer-events-none">
+          <Search className="w-4 h-4" strokeWidth={2.4} />
         </div>
-        
+
         <input
           ref={inputRef}
           type="text"
-          placeholder="Search client by Name or PAN..."
+          placeholder="Search investor by Name or PAN..."
           autoComplete="off"
-          className="w-full pl-10 pr-24 py-2.5 bg-white dark:bg-[#09090B] text-sm font-semibold text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 border border-slate-200 dark:border-white/[0.12] rounded-lg outline-none focus:border-sky-500 dark:focus:border-white/[0.25] focus:ring-2 focus:ring-sky-500/20 dark:focus:ring-white/[0.08] transition-all shadow-sm dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]"
+          className="w-full pl-10 pr-20 py-2.5 bg-slate-100/80 dark:bg-[#131720] text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 border border-slate-300/90 dark:border-slate-600/80 rounded-md outline-none focus:bg-white dark:focus:bg-[#232B3B] focus:border-sky-500 dark:focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 transition-all shadow-2xs"
           value={searchTerm}
           onChange={(e) => {
             setSearchTerm(e.target.value);
@@ -86,94 +97,97 @@ const UniversalSearch = () => {
         />
 
         {/* Action Controls (Right) */}
-        <div className="absolute right-2 flex items-center gap-1.5 z-10">
+        <div className="absolute right-2.5 flex items-center gap-1.5 z-10">
           {searchTerm ? (
-            <button 
+            <button
+              type="button"
               onClick={() => {
                 setSearchTerm("");
                 inputRef.current?.focus();
               }}
-              className="p-1.5 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors focus:outline-none cursor-pointer"
+              className="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors focus:outline-none cursor-pointer"
               aria-label="Clear search"
             >
               <X className="w-4 h-4" strokeWidth={2.5} />
             </button>
           ) : (
-            <div className="hidden sm:flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-400 dark:text-zinc-400 bg-slate-50 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] rounded-md pointer-events-none select-none group-focus-within:opacity-0 transition-opacity duration-200">
-              <Command className="w-3 h-3" strokeWidth={2} /> K
-            </div>
+            <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-300 bg-white dark:bg-[#1B212E] border border-slate-200 dark:border-slate-600 rounded shadow-2xs pointer-events-none select-none group-focus-within:opacity-0 transition-opacity duration-150">
+              <Command className="w-2.5 h-2.5" strokeWidth={2.25} />K
+            </kbd>
           )}
         </div>
       </div>
 
-      {/* 2. THE RESULTS PALETTE */}
+      {/* RESULTS PALETTE */}
       {isOpen && searchTerm.length > 0 && (
-        <div className="absolute z-50 w-full mt-1.5 bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.1] rounded-lg shadow-xl dark:shadow-[0_16px_48px_-12px_rgba(0,0,0,0.85)] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
-          
-          {/* Header Bar */}
-          <div className="px-3 py-2 bg-slate-50/80 dark:bg-white/[0.025] border-b border-slate-200/80 dark:border-white/[0.06] flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5 text-sky-500 dark:text-zinc-400" strokeWidth={2.5} />
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
-              Directory Matches
+        <div className="absolute z-50 w-full mt-2 bg-white dark:bg-[#1B212E] border border-slate-200 dark:border-slate-600 rounded-lg shadow-[0_18px_45px_-10px_rgba(15,23,42,0.2)] dark:shadow-[0_22px_55px_-10px_rgba(0,0,0,0.75)] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+          <div className="px-3.5 py-2 bg-slate-50 dark:bg-[#151A24] border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Activity
+                className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400"
+                strokeWidth={2.4}
+              />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300">
+                Investor Directory
+              </span>
+            </div>
+            <span className="text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400">
+              {filteredClients.length}{" "}
+              {filteredClients.length === 1 ? "match" : "matches"}
             </span>
           </div>
-          
-          {/* Scrollable Results */}
+
           <div className="max-h-[50vh] overflow-y-auto p-1.5 scroll-smooth">
             {filteredClients.length > 0 ? (
-              <div className="flex flex-col gap-0.5">
+              <div className="flex flex-col gap-1">
                 {filteredClients.map((c) => (
-                  <button 
-                    key={c._id} 
-                    onClick={() => handleSelect(c)} 
-                    className="group relative flex items-center justify-between w-full p-2 hover:bg-slate-50 dark:hover:bg-white/[0.05] rounded-md cursor-pointer transition-all outline-none focus:bg-slate-50 dark:focus:bg-white/[0.05] text-left border border-transparent hover:border-slate-200 dark:hover:border-white/[0.08]"
+                  <button
+                    key={c._id}
+                    type="button"
+                    onClick={() => handleSelect(c)}
+                    className="group relative flex items-center justify-between w-full p-2.5 hover:bg-slate-100/80 dark:hover:bg-[#232B3B] rounded-md cursor-pointer transition-all outline-none text-left border border-transparent hover:border-slate-200 dark:hover:border-slate-600"
                   >
-                    
-                    {/* Left: Info Stack */}
                     <div className="flex items-center gap-3 min-w-0">
-                      
-                      {/* Avatar Square - Interactive Color Swap */}
-                      <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center text-slate-400 group-hover:bg-sky-600 dark:group-hover:bg-zinc-100 group-hover:border-sky-600 dark:group-hover:border-zinc-100 group-hover:text-white dark:group-hover:text-zinc-950 transition-all duration-200 shrink-0">
-                        <User className="w-4 h-4" strokeWidth={2.5} />
+                      <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-[#131720] border border-slate-200 dark:border-slate-600 flex items-center justify-center text-slate-600 dark:text-slate-300 group-hover:bg-sky-600 dark:group-hover:bg-sky-500 group-hover:border-sky-600 dark:group-hover:border-sky-400 group-hover:text-white dark:group-hover:text-slate-950 transition-all duration-150 shrink-0">
+                        <User className="w-4 h-4" strokeWidth={2.4} />
                       </div>
-                      
-                      {/* Name & Badge Container */}
+
                       <div className="flex flex-col items-start min-w-0">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate group-hover:text-sky-600 dark:group-hover:text-white transition-colors">
-                          {c.name}
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                          {toTitleCase(c.name)}
                         </span>
-                        
-                        {/* Sharp Tech Badge for PAN */}
-                        <span className="mt-0.5 inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold bg-slate-100 dark:bg-white/[0.04] text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-white/[0.07] tracking-widest">
-                          {c.pan}
-                        </span>
+
+                        {c.pan && (
+                          <span className="mt-0.5 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 dark:bg-[#131720] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 tracking-wider uppercase">
+                            {c.pan}
+                          </span>
+                        )}
                       </div>
                     </div>
-                    
-                    {/* Right: Slide-in Action Arrow */}
-                    <div className="w-6 h-6 flex items-center justify-center text-slate-300 dark:text-slate-600 group-hover:text-sky-500 dark:group-hover:text-sky-400 shrink-0 ml-2 overflow-hidden">
-                      <ArrowRight className="w-4 h-4 -translate-x-4 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 ease-out" strokeWidth={2.5} />
+
+                    <div className="w-6 h-6 flex items-center justify-center text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 shrink-0 ml-2">
+                      <ArrowRight
+                        className="w-4 h-4 -translate-x-1 opacity-70 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-150"
+                        strokeWidth={2.4}
+                      />
                     </div>
                   </button>
                 ))}
               </div>
             ) : (
-              
-              /* Empty State */
               <div className="px-4 py-8 flex flex-col items-center justify-center text-center">
-                <div className="w-10 h-10 rounded-md bg-slate-50 dark:bg-[#131720] border border-slate-200 dark:border-slate-800 flex items-center justify-center mb-3">
+                <div className="w-10 h-10 rounded-md bg-slate-100 dark:bg-[#131720] border border-slate-200 dark:border-slate-700 flex items-center justify-center mb-2.5">
                   <Search className="w-4 h-4 text-slate-400" strokeWidth={2} />
                 </div>
-                <span className="text-[11px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300">
-                  No records found
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  No matching investors
                 </span>
-                <span className="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-55">
-                  Adjust your search criteria to find missing clients.
+                <span className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-56">
+                  Verify the client spelling or 10-character PAN number.
                 </span>
               </div>
             )}
           </div>
-
         </div>
       )}
     </div>

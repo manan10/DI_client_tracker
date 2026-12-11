@@ -16,6 +16,7 @@ router.use("/blogs", require("../app-client-tracker/routes/blogRoutes"));
 router.use("/interactions", require("../app-client-tracker/routes/interactionRoutes"));
 router.use("/upload", require("../app-client-tracker/routes/uploadRoutes"));
 router.use("/stats", require("../app-client-tracker/routes/statsRoutes"));
+router.use("/market", require("../app-client-tracker/routes/marketRoutes"));
 router.use("/settings", require("../app-client-tracker/routes/settingsRoutes"));
 router.use("/vault", require("../app-client-tracker/routes/vaultRoutes"));
 router.use("/accounts", require("../app-client-tracker/routes/accountRoutes"));

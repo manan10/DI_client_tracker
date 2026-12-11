@@ -6,24 +6,9 @@ import PageHeader from "./Auth/PageHeader";
  * Universal WorkspaceShell Component (Sora Architectural Edition)
  *
  * - Applies Sora technical geometric typography across the entire workspace shell
- * - Wide full-bleed elevated header band (max-w-[1840px]) with adaptive desktop
- *   navigation decks and docked mobile tab rails
- * - Slightly narrower recessed workspace canvas (max-w-[96rem]) below so content
- *   reads comfortably inside the wider header frame
- *
- * @param {React.ReactNode} navbar - Top Navbar component
- * @param {React.ReactNode} [customHeader] - Optional full-bleed header override (e.g. ClientProfileHeader)
- * @param {string} [title] - Primary PageHeader title
- * @param {string} [accent] - Optional PageHeader accent word
- * @param {string} [description] - Optional PageHeader subtitle
- * @param {string} [badge] - Optional eyebrow badge label (e.g. "Advisory Workspace")
- * @param {React.ElementType} [badgeIcon] - Optional Lucide icon for the eyebrow badge
- * @param {Array<{ id: string, name: string, mobileName?: string, subtitle?: string, icon: React.ElementType, isLocked?: boolean }>} [tabs] - Optional navigation tabs
- * @param {string} [activeTab] - Currently active tab ID
- * @param {(id: string, tab?: object) => void} [onTabChange] - Tab selection handler
- * @param {React.ReactNode} [rightSlot] - Optional custom right-side header controls (used when `tabs` is omitted)
- * @param {string} [mainClassName] - Optional override for the main container spacing
- * @param {React.ReactNode} children - Main page workspace content
+ * - Breathable Slate-Graphite dark mode (#131720) with lifted #1B212E header
+ * - Warm Stone light mode (#F3F5F8) with crisp #FFFFFF elevated header
+ * - Clean, flat institutional surfaces without ambient glow effects
  */
 const WorkspaceShell = ({
   navbar,
@@ -58,7 +43,7 @@ const WorkspaceShell = ({
       : "grid-cols-3";
 
   return (
-    <div className="workspace-sora-shell min-h-screen bg-[#F6F8FB] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300 relative overflow-x-hidden">
+    <div className="workspace-sora-shell min-h-screen bg-[#F3F5F8] dark:bg-[#131720] text-slate-900 dark:text-slate-100 transition-colors duration-300 relative overflow-x-hidden">
       {/* Global Sora Font Enforcement for WorkspaceShell (preserving font-mono) */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
@@ -71,18 +56,15 @@ const WorkspaceShell = ({
       {navbar}
 
       {/* ===================================================================== */}
-      {/* WIDE FULL-BLEED ELEVATED HEADER BAND                                  */}
+      {/* ELEVATED FULL-WIDTH HEADER BAND                                       */}
       {/* ===================================================================== */}
       {customHeader ? (
         customHeader
       ) : (
-        <header className="relative bg-white dark:bg-gradient-to-b dark:from-[#121216] dark:to-[#0C0C0E] border-b border-slate-200/90 dark:border-white/[0.09] shadow-[0_4px_20px_-12px_rgba(15,23,42,0.05)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_12px_32px_-12px_rgba(0,0,0,0.85)] transition-colors duration-300">
-          {/* Specular Top Horizon Line */}
-          <div className="pointer-events-none absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-sky-500/45 dark:via-sky-400/35 to-transparent" />
-
+        <header className="relative bg-white dark:bg-[#1B212E] border-b border-slate-200/90 dark:border-slate-700/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)] dark:shadow-[0_6px_20px_-8px_rgba(0,0,0,0.35)] transition-colors duration-300">
           <div
-            className={`w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-14 pt-6 ${
-              hasTabs ? "pb-0 sm:py-8" : "pb-6 sm:py-8"
+            className={`relative z-10 w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-14 pt-6 ${
+              hasTabs ? "pb-0 sm:py-7" : "pb-6 sm:py-7"
             }`}
           >
             <div
@@ -92,11 +74,16 @@ const WorkspaceShell = ({
                   : "w-full"
               }
             >
-              {/* Left: Optional Eyebrow Badge + Standard PageHeader */}
+              {/* Left: Eyebrow Badge + PageHeader */}
               <div className={hasRightContent ? "lg:col-span-5 xl:col-span-5" : "w-full"}>
                 {badge && (
-                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-sky-50 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/20 text-sky-700 dark:text-sky-300/85 text-[10px] font-semibold uppercase tracking-widest mb-3">
-                    {BadgeIcon && <BadgeIcon size={11} />}
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-400/30 text-sky-700 dark:text-sky-300 text-[10px] font-semibold uppercase tracking-widest mb-3">
+                    {BadgeIcon && (
+                      <BadgeIcon
+                        size={11}
+                        className="text-sky-600 dark:text-sky-400"
+                      />
+                    )}
                     <span>{badge}</span>
                   </div>
                 )}
@@ -108,10 +95,10 @@ const WorkspaceShell = ({
                 />
               </div>
 
-              {/* Right Option A: Adaptive Interactive Navigation Deck (Desktop & Tablet) */}
+              {/* Right Option A: Adaptive Interactive Navigation Deck */}
               {hasTabs && (
                 <div
-                  className={`hidden sm:grid lg:col-span-7 xl:col-span-7 ${desktopDeckCols} gap-2.5 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-[#09090B] border border-slate-200/80 dark:border-white/[0.11] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]`}
+                  className={`hidden sm:grid lg:col-span-7 xl:col-span-7 ${desktopDeckCols} gap-2.5 p-1.5 rounded-xl bg-slate-100 dark:bg-[#131720] border border-slate-200/90 dark:border-slate-700/80`}
                 >
                   {tabs.map((tab) => {
                     const isActive = activeTab === tab.id;
@@ -123,23 +110,23 @@ const WorkspaceShell = ({
                         key={tab.id}
                         type="button"
                         onClick={() => onTabChange?.(tab.id, tab)}
-                        className={`p-3.5 rounded-xl text-left transition-all duration-200 flex flex-col justify-between gap-2.5 border ${
+                        className={`p-3 rounded-lg text-left transition-all duration-200 flex flex-col justify-between gap-2 border ${
                           isLocked
-                            ? "bg-transparent border-transparent text-slate-400 dark:text-zinc-600 opacity-60 cursor-not-allowed"
+                            ? "bg-transparent border-transparent text-slate-400 dark:text-slate-600 opacity-60 cursor-not-allowed"
                             : isActive
-                            ? "bg-white border-sky-300/80 shadow-[0_6px_16px_-6px_rgba(14,165,233,0.16)] dark:bg-gradient-to-b dark:from-[#1E1E24] dark:to-[#15151A] dark:border-sky-400/35 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.10),0_8px_20px_-6px_rgba(0,0,0,0.75)] cursor-pointer"
-                            : "bg-transparent hover:bg-white/60 border-transparent text-slate-600 dark:hover:bg-white/[0.04] dark:hover:border-white/[0.08] dark:text-zinc-400 cursor-pointer"
+                            ? "bg-white border-sky-400/80 shadow-xs dark:bg-[#232A3B] dark:border-sky-400/50 cursor-pointer"
+                            : "bg-white/75 hover:bg-white border-slate-200/70 text-slate-600 dark:bg-[#1B212E]/70 dark:hover:bg-[#222938] dark:border-slate-700/60 dark:text-slate-300 cursor-pointer"
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <div
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors border ${
+                            className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors border ${
                               isActive && !isLocked
-                                ? "bg-sky-50 text-sky-600 border-sky-200/80 dark:bg-sky-400/12 dark:text-sky-300 dark:border-sky-400/25"
-                                : "bg-white/80 text-slate-500 border-slate-200/70 dark:bg-white/[0.04] dark:text-zinc-400 dark:border-white/[0.08]"
+                                ? "bg-sky-600 text-white border-sky-600 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-400/40"
+                                : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-[#131720] dark:text-slate-300 dark:border-slate-700"
                             }`}
                           >
-                            {Icon && <Icon size={16} strokeWidth={2.2} />}
+                            {Icon && <Icon size={14} strokeWidth={2.2} />}
                           </div>
                           {isActive && !isLocked && (
                             <span className="w-1.5 h-1.5 rounded-full bg-sky-500 dark:bg-sky-400" />
@@ -148,20 +135,20 @@ const WorkspaceShell = ({
 
                         <div className="min-w-0">
                           <div
-                            className={`text-xs font-semibold tracking-tight truncate transition-colors ${
+                            className={`text-xs font-semibold tracking-tight truncate ${
                               isActive && !isLocked
-                                ? "text-slate-900 dark:text-zinc-100"
-                                : "text-slate-600 dark:text-zinc-300"
+                                ? "text-slate-900 dark:text-white"
+                                : "text-slate-700 dark:text-slate-200"
                             }`}
                           >
                             {tab.name}
                           </div>
                           {tab.subtitle && (
                             <div
-                              className={`text-[10px] truncate mt-0.5 transition-colors ${
+                              className={`text-[10px] truncate mt-0.5 ${
                                 isActive && !isLocked
-                                  ? "text-sky-700/80 dark:text-sky-300/80 font-medium"
-                                  : "text-slate-400 dark:text-zinc-500"
+                                  ? "text-sky-700 dark:text-sky-300 font-medium"
+                                  : "text-slate-500 dark:text-slate-400"
                               }`}
                             >
                               {tab.subtitle}
@@ -174,7 +161,7 @@ const WorkspaceShell = ({
                 </div>
               )}
 
-              {/* Right Option B: Custom Header Controls (Search, Filters, Primary CTAs) */}
+              {/* Right Option B: Custom Header Controls */}
               {!hasTabs && rightSlot && (
                 <div className="lg:col-span-7 xl:col-span-7 flex flex-wrap items-center justify-start lg:justify-end gap-3 w-full">
                   {rightSlot}
@@ -182,12 +169,12 @@ const WorkspaceShell = ({
               )}
             </div>
 
-            {/* Mobile: Docked Bottom Tab Rail Flush Against Header Border */}
+            {/* Mobile: Docked Bottom Tab Rail */}
             {hasTabs && (
               <div
                 role="tablist"
                 aria-label={`${title} Navigation`}
-                className={`sm:hidden grid ${mobileRailCols} w-full mt-5 -mb-px border-t border-slate-200/70 dark:border-white/[0.06]`}
+                className={`sm:hidden grid ${mobileRailCols} w-full mt-5 -mb-px border-t border-slate-200 dark:border-slate-700/80`}
               >
                 {tabs.map((tab) => {
                   const isActive = activeTab === tab.id;
@@ -207,7 +194,7 @@ const WorkspaceShell = ({
                           isLocked
                             ? "border-transparent text-slate-400 dark:text-slate-600 opacity-50 cursor-not-allowed"
                             : isActive
-                            ? "border-sky-600 dark:border-sky-400 text-slate-950 dark:text-white font-semibold bg-sky-500/[0.04] dark:bg-sky-400/[0.05] cursor-pointer"
+                            ? "border-sky-600 dark:border-sky-400 text-slate-950 dark:text-white font-semibold bg-sky-500/[0.06] dark:bg-sky-400/[0.08] cursor-pointer"
                             : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-normal cursor-pointer"
                         }
                       `}
@@ -219,11 +206,13 @@ const WorkspaceShell = ({
                           className={`shrink-0 ${
                             isActive && !isLocked
                               ? "text-sky-600 dark:text-sky-400"
-                              : "text-slate-400 dark:text-slate-500"
+                              : "text-slate-400 dark:text-slate-400"
                           }`}
                         />
                       )}
-                      <span className="truncate">{tab.mobileName || tab.name}</span>
+                      <span className="truncate">
+                        {tab.mobileName || tab.name}
+                      </span>
                     </button>
                   );
                 })}
@@ -234,12 +223,12 @@ const WorkspaceShell = ({
       )}
 
       {/* ===================================================================== */}
-      {/* RECESSED WORKSPACE CANVAS (SLIGHTLY NARROWER THAN HEADER)             */}
+      {/* RECESSED WORKSPACE CANVAS                                             */}
       {/* ===================================================================== */}
       <main
         className={
           mainClassName ||
-          "w-full max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 sm:py-9 pb-32"
+          "w-full max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 py-6 sm:py-8 pb-32"
         }
       >
         <div

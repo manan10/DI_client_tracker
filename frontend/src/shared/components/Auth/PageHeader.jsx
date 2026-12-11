@@ -36,10 +36,10 @@ const PageHeader = ({
 
       <div className="workspace-sora-header flex flex-col text-left w-full min-w-0">
         {/* Title Row */}
-        <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-tight text-slate-900 dark:text-zinc-100 leading-tight">
+        <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
           {title}
           {hasAccent && (
-            <span className="ml-2 font-normal text-sky-600 dark:text-sky-300/85">
+            <span className="ml-2 font-normal text-sky-600 dark:text-sky-300">
               {accent}
             </span>
           )}
@@ -47,14 +47,14 @@ const PageHeader = ({
 
         {/* Segmented Sky Micro-Ticks */}
         <div className="flex items-center gap-1.5 mt-2.5 mb-2.5">
-          <span className="h-[2.5px] w-6 rounded-full bg-sky-600 dark:bg-sky-400/75" />
-          <span className="h-[2.5px] w-2 rounded-full bg-sky-500/60 dark:bg-sky-400/40" />
-          <span className="h-[2.5px] w-1 rounded-full bg-cyan-400/60 dark:bg-cyan-300/25" />
+          <span className="h-[2.5px] w-6 rounded-full bg-sky-600 dark:bg-sky-400" />
+          <span className="h-[2.5px] w-2 rounded-full bg-sky-500/60 dark:bg-sky-400/60" />
+          <span className="h-[2.5px] w-1 rounded-full bg-cyan-400/60 dark:bg-cyan-300/50" />
         </div>
 
         {/* Explainer Subtitle */}
         {description && (
-          <p className="text-xs sm:text-sm font-normal text-slate-600 dark:text-zinc-400 leading-relaxed max-w-xl">
+          <p className="text-xs sm:text-sm font-normal text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
             {description}
           </p>
         )}
