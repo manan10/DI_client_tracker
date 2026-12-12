@@ -2,6 +2,7 @@ import React, { lazy } from "react";
 import { Route } from "react-router-dom";
 
 const ShowRaterHome = lazy(() => import("./pages/ShowRaterHome"));
+const Books = lazy(() => import("./pages/Books"));
 const Lists = lazy(() => import("./pages/Lists"));
 const Stats = lazy(() => import("./pages/Stats"));
 const Catalog = lazy(() => import("./pages/Catalog"));
@@ -14,6 +15,14 @@ export const renderTvRankerRoutes = (ProtectedRoute) => (
       element={
         <ProtectedRoute>
           <ShowRaterHome />
+        </ProtectedRoute>
+      }
+    />
+    <Route
+      path="/tv-rater/books"
+      element={
+        <ProtectedRoute>
+          <Books />
         </ProtectedRoute>
       }
     />

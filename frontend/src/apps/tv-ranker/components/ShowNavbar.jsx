@@ -4,6 +4,7 @@ import {
   Home,
   List,
   BarChart3,
+  BookOpen,
   Plus, 
   Sun, 
   Moon, 
@@ -13,7 +14,6 @@ import {
   ReceiptIndianRupee,
   Clapperboard,
   Check,
-  Tv,
   UtensilsCrossed
 } from 'lucide-react';
 import { useAuth } from '../../../shared/hooks/useAuth';
@@ -38,7 +38,7 @@ const allApps = [
     path: '/tv-rater',
     icon: Clapperboard,
   },
-    {
+  {
     id: 'SOUS_CHEF',
     title: 'Sous Chef',
     path: '/sous-chef/recipes',
@@ -46,7 +46,7 @@ const allApps = [
   },
 ];
 
-const ShowNavbar = ({ onOpenAddShow }) => {
+const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -133,9 +133,10 @@ const ShowNavbar = ({ onOpenAddShow }) => {
     navigate(path);
   };
 
-  // Navigation Links including Catalog & Stats
+  // Navigation Links including Books, Lists, Catalog & Stats
   const navItems = [
     { name: 'Home', path: '/tv-rater', icon: Home },
+    { name: 'Books', path: '/tv-rater/books', icon: BookOpen },
     { name: 'Lists', path: '/tv-rater/lists', icon: List },
     { name: 'Catalog', path: '/tv-rater/catalog', icon: List },
     { name: 'Stats', path: '/tv-rater/stats', icon: BarChart3 },
@@ -163,7 +164,6 @@ const ShowNavbar = ({ onOpenAddShow }) => {
         }}
         className="sticky top-0 z-40 w-full transition-colors duration-300 bg-[#12171F] border-b border-[#2C3545] shadow-[0_4px_25px_rgba(0,0,0,0.5)] select-none font-sans"
       >
-        
         {/* Fine Pink Horizon Accent Line */}
         <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-pink-500/60 to-transparent pointer-events-none" />
 
@@ -191,7 +191,7 @@ const ShowNavbar = ({ onOpenAddShow }) => {
                   <Link
                     to="/tv-rater"
                     className="group/brand flex items-center gap-2 outline-none py-0.5"
-                    title="Plot Twist — Screen Vault"
+                    title="Plot Twist — Screen & Book Vault"
                   >
                     <div
                       style={{ fontFamily: "'Bungee', sans-serif" }}
@@ -302,9 +302,9 @@ const ShowNavbar = ({ onOpenAddShow }) => {
             </div>
 
             {/* ========================================================================= */}
-            {/* CENTER: DESKTOP TACTILE DECK RAIL (Home, Lists, Stats, Catalog)           */}
+            {/* CENTER: DESKTOP TACTILE DECK RAIL (Home, Books, Lists, Catalog, Stats)    */}
             {/* ========================================================================= */}
-            <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center rounded-xs p-1 shadow-inner z-10 bg-[#161B22]/90 border border-[#2C3545] backdrop-blur-md">
+            <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center rounded-xs p-1 shadow-inner z-10 bg-[#161B22]/90 border border-[#2C3545] backdrop-blur-md">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
@@ -313,7 +313,7 @@ const ShowNavbar = ({ onOpenAddShow }) => {
                   <Link
                     key={item.name}
                     to={item.path}
-                    className={`relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-2xs text-xs font-mono tracking-wide transition-all outline-none select-none ${
+                    className={`relative flex items-center gap-2 px-3.5 py-2 rounded-2xs text-xs font-mono tracking-wide transition-all outline-none select-none ${
                       isActive
                         ? 'bg-[#1B2230] text-white border border-pink-400/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)] font-bold'
                         : 'text-stone-400 hover:text-white hover:bg-white/5 border border-transparent font-normal'
@@ -335,7 +335,7 @@ const ShowNavbar = ({ onOpenAddShow }) => {
             {/* ========================================================================= */}
             <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 z-20 font-sans">
               
-              {/* Rate New Show Button (Hidden on mobile view) */}
+              {/* Primary Action Button (Hidden on mobile view) */}
               {onOpenAddShow && (
                 <button
                   type="button"
@@ -343,7 +343,7 @@ const ShowNavbar = ({ onOpenAddShow }) => {
                   className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xs bg-pink-500 hover:bg-pink-600 text-white font-mono font-bold border border-pink-400/60 text-[11px] uppercase tracking-wider active:scale-95 transition-all cursor-pointer outline-none shadow-xs shrink-0"
                 >
                   <Plus size={14} strokeWidth={3} className="shrink-0 text-white" />
-                  <span>Add Rating</span>
+                  <span>{primaryActionLabel}</span>
                 </button>
               )}
 
@@ -403,7 +403,7 @@ const ShowNavbar = ({ onOpenAddShow }) => {
       </header>
 
       {/* ========================================================================= */}
-      {/* MOBILE BOTTOM NAVIGATION BAR (Home, Lists, Stats, Catalog, Rate New)      */}
+      {/* MOBILE / TABLET BOTTOM NAVIGATION BAR                                     */}
       {/* ========================================================================= */}
       <div
         style={{
@@ -411,9 +411,9 @@ const ShowNavbar = ({ onOpenAddShow }) => {
           '--font-mono': "'Space Mono', monospace",
           fontFamily: "'Space Grotesk', sans-serif",
         }}
-        className="md:hidden fixed bottom-0 left-0 w-full z-40 pb-[env(safe-area-inset-bottom)] font-sans border-t bg-[#12171F]/95 border-[#2C3545] backdrop-blur-2xl transition-all shadow-[0_-8px_30px_rgba(0,0,0,0.7)]"
+        className="lg:hidden fixed bottom-0 left-0 w-full z-40 pb-[env(safe-area-inset-bottom)] font-sans border-t bg-[#12171F]/95 border-[#2C3545] backdrop-blur-2xl transition-all shadow-[0_-8px_30px_rgba(0,0,0,0.7)]"
       >
-        <div className="flex items-center justify-around h-16 px-3 max-w-md mx-auto">
+        <div className="flex items-center justify-around h-16 px-2 max-w-lg mx-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -432,7 +432,7 @@ const ShowNavbar = ({ onOpenAddShow }) => {
                     isActive ? 'text-pink-400' : 'text-stone-400 hover:text-white'
                   }`}
                 >
-                  <Icon size={19} strokeWidth={isActive ? 2.5 : 2} />
+                  <Icon size={18} strokeWidth={isActive ? 2.5 : 2} />
                 </div>
                 <span
                   className={`text-[10px] font-mono tracking-wide ${
@@ -445,7 +445,7 @@ const ShowNavbar = ({ onOpenAddShow }) => {
             );
           })}
 
-          {/* Quick Mobile Action for "Add Rating" */}
+          {/* Quick Mobile Action */}
           {onOpenAddShow && (
             <button
               type="button"
@@ -453,10 +453,10 @@ const ShowNavbar = ({ onOpenAddShow }) => {
               className="relative flex flex-col items-center justify-center w-full h-full gap-1 outline-none select-none text-stone-300 hover:text-white cursor-pointer"
             >
               <div className="mt-0.5 p-1 rounded-xs bg-pink-500 text-white shadow-xs">
-                <Plus size={15} strokeWidth={3} />
+                <Plus size={14} strokeWidth={3} />
               </div>
               <span className="text-[10px] font-mono tracking-wide text-stone-300">
-                Add Rating
+                Add
               </span>
             </button>
           )}
