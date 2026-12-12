@@ -12,7 +12,8 @@ import {
   PauseCircle,
   XCircle,
   BookOpen,
-  ChevronDown
+  ChevronDown,
+  Sparkles
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
@@ -146,6 +147,8 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
   const [author, setAuthor] = useState('');
   const [genre, setGenre] = useState('');
   const [series, setSeries] = useState('');
+  const [seriesOrder, setSeriesOrder] = useState(null);
+  const [overview, setOverview] = useState('');
   const [difficulty, setDifficulty] = useState(3);
   const [difficultyTier, setDifficultyTier] = useState('Beginner');
   const [goodreadsRating, setGoodreadsRating] = useState('');
@@ -157,6 +160,8 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [notes, setNotes] = useState('');
 
+  const [isAutoFilling, setIsAutoFilling] = useState(false);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -166,6 +171,8 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
       setAuthor(b.author || '');
       setGenre(b.genre || '');
       setSeries(b.series || '');
+      setSeriesOrder(b.seriesOrder ?? null);
+      setOverview(b.overview || '');
       setDifficulty(b.difficulty ?? 3);
       setDifficultyTier(b.difficultyTier || 'Beginner');
       setGoodreadsRating(b.goodreadsRating ?? '');
@@ -182,6 +189,8 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
       setAuthor('');
       setGenre('');
       setSeries('');
+      setSeriesOrder(null);
+      setOverview('');
       setDifficulty(3);
       setDifficultyTier('Beginner');
       setGoodreadsRating('');
@@ -208,6 +217,50 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
   const adjustScore = (delta) => {
     setHasPersonalRating(true);
     setRating((prev) => Math.min(10, Math.max(0, parseFloat((prev + delta).toFixed(1)))));
+  };
+
+  // Fetch Author, Genre, Series, Goodreads Rating, Popularity & Difficulty via Gemini
+  const handleAutoFill = async () => {
+    if (!title.trim()) {
+      toast.error('Enter a book title first');
+      return;
+    }
+
+    setIsAutoFilling(true);
+    try {
+      const res = await request('/books/autofill', 'POST', {
+        title: title.trim(),
+        author: author.trim()
+      });
+
+      if (res?.success && res?.data) {
+        const info = res.data;
+        if (info.title) setTitle(info.title);
+        if (info.author) setAuthor(info.author);
+        if (info.genre) setGenre(info.genre);
+        setSeries(info.series || '');
+        setSeriesOrder(info.seriesOrder ?? null);
+        if (info.goodreadsRating !== null && info.goodreadsRating !== undefined) {
+          setGoodreadsRating(String(info.goodreadsRating));
+        }
+        if (info.popularityTier) setPopularityTier(info.popularityTier);
+        if (info.difficulty) {
+          handleDifficultyChange(info.difficulty);
+        }
+        if (info.overview) setOverview(info.overview);
+
+        toast.success('Book details auto-filled!', {
+          description: `${info.title} by ${info.author}`
+        });
+      } else {
+        toast.error(res?.message || 'Could not auto-fill book details');
+      }
+    } catch (err) {
+      console.error('Auto-fill error:', err);
+      toast.error(err.message || 'Auto-fill failed');
+    } finally {
+      setIsAutoFilling(false);
+    }
   };
 
   const getTierDetails = (val) => {
@@ -253,6 +306,8 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
       author: author.trim(),
       genre: genre.trim() || 'Uncategorized',
       series: series.trim(),
+      seriesOrder,
+      overview: overview.trim(),
       difficulty: Number(difficulty) || null,
       difficultyTier,
       goodreadsRating: goodreadsRating !== '' ? parseFloat(goodreadsRating) : null,
@@ -320,11 +375,13 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                     {isEditing ? 'Edit Book' : 'Log a Book'}
                   </h2>
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400 bg-pink-500/10 border border-pink-500/30 px-2 py-0.5 rounded-2xs">
-                    {isEditing ? 'Update' : 'New Entry'}
+                    {isEditing ? 'Update' : 'AI Auto-Fill'}
                   </span>
                 </div>
                 <p className="text-[11px] font-mono text-slate-500 dark:text-stone-400 mt-1 font-medium">
-                  {isEditing ? 'Modify status, score, or notes' : 'Add to your read list or backlog'}
+                  {isEditing
+                    ? 'Modify status, score, or notes'
+                    : 'Enter a book title & click Auto-Fill to fetch details'}
                 </p>
               </div>
             </div>
@@ -345,22 +402,58 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
           onSubmit={handleSubmit}
           className="flex-1 overflow-y-auto no-scrollbar p-4 sm:p-6 space-y-4 text-left"
         >
-          {/* Book Title & Author */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+          {/* Book Title + Magic Auto-Fill Button */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300">
                 Book Title *
               </label>
+              <span className="text-[10px] font-mono text-slate-400 dark:text-stone-400">
+                Press Auto-Fill to fetch Author, GR & Genre
+              </span>
+            </div>
+
+            <div className="flex items-stretch gap-2">
               <input
                 type="text"
                 required
+                autoFocus
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Project Hail Mary"
-                className="w-full h-10 px-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-500 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !isEditing && !author.trim()) {
+                    e.preventDefault();
+                    handleAutoFill();
+                  }
+                }}
+                placeholder="e.g. Project Hail Mary, Atomic Habits..."
+                className="flex-1 min-w-0 h-10 px-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-500 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors"
               />
-            </div>
 
+              <button
+                type="button"
+                onClick={handleAutoFill}
+                disabled={isAutoFilling || !title.trim()}
+                className="h-10 px-3.5 rounded-xs bg-pink-500/15 hover:bg-pink-500 text-pink-600 dark:text-pink-400 hover:text-white border-2 border-pink-500/50 hover:border-pink-500 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shrink-0 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_2px_0_0_rgba(236,72,153,0.25)]"
+                title="Fetch Author, Genre, Series & Goodreads Rating with Gemini"
+              >
+                {isAutoFilling ? (
+                  <>
+                    <Loader2 size={13} className="animate-spin" />
+                    <span>Fetching...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={13} />
+                    <span>Auto-Fill</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Author & Genre */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
                 Author *
@@ -374,10 +467,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 className="w-full h-10 px-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-500 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors"
               />
             </div>
-          </div>
 
-          {/* Genre & Series */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
                 Genre
@@ -390,20 +480,31 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 className="w-full h-10 px-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-500 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors"
               />
             </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
-                Series (Optional)
-              </label>
-              <input
-                type="text"
-                value={series}
-                onChange={(e) => setSeries(e.target.value)}
-                placeholder="e.g. Harry Potter"
-                className="w-full h-10 px-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-500 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors"
-              />
-            </div>
           </div>
+
+          {/* Series (Optional) */}
+          <div className="space-y-1">
+            <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+              Series (Optional)
+            </label>
+            <input
+              type="text"
+              value={series}
+              onChange={(e) => setSeries(e.target.value)}
+              placeholder="e.g. Harry Potter, The Shiva Trilogy"
+              className="w-full h-10 px-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-500 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors"
+            />
+          </div>
+
+          {/* AI Synopsis Preview (if populated) */}
+          {overview && (
+            <div className="p-2.5 rounded-xs bg-pink-500/5 border border-pink-500/25 text-[11px] font-mono text-slate-600 dark:text-stone-300 leading-relaxed">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400 block mb-0.5">
+                Synopsis
+              </span>
+              {overview}
+            </div>
+          )}
 
           {/* Reading Status Selector */}
           <div className="space-y-1.5">

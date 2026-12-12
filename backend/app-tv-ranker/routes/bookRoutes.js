@@ -5,10 +5,9 @@ const multer = require('multer');
 const bookController = require('../controllers/bookController');
 const { protect } = require('../../authentication/authmiddleware');
 
-// Memory storage for Excel file uploads (.xlsx / .xls)
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (
       file.originalname.match(/\.(xlsx|xls)$/i) ||
@@ -22,10 +21,10 @@ const upload = multer({
   }
 });
 
-// Protect all book routes
 router.use(protect);
 
-// --- Bulk Import ---
+// --- AI Auto-Fill & Bulk Import ---
+router.post('/autofill', bookController.autofillBookDetails);
 router.post('/import-excel', upload.single('file'), bookController.importFromExcel);
 
 // --- Analytics & Catalog Search ---

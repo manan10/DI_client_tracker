@@ -34,6 +34,158 @@ const extractSeriesOrder = (title) => {
 };
 
 // =========================================================================
+// 0. GEMINI AI AUTO-FILL BOOK METADATA
+// =========================================================================
+
+/**
+ * @desc    Fetch book metadata (author, genre, series, Goodreads rating, difficulty, popularity) via Gemini
+ * @route   POST /api/books/autofill
+ * @access  Private
+ */
+exports.autofillBookDetails = async (req, res) => {
+  try {
+    const { title, author } = req.body;
+
+    if (!title || !title.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter a book title first'
+      });
+    }
+
+    const cleanQuery = title.trim();
+    const authorHint = author && author.trim() ? ` by ${author.trim()}` : '';
+
+    // 1. Check if this book already exists in your local canonical Book catalog first
+    const existingBook = await Book.findOne({
+      title: { $regex: new RegExp(`^${cleanQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+    }).lean();
+
+    if (existingBook && existingBook.author && existingBook.goodreadsRating) {
+      return res.status(200).json({
+        success: true,
+        source: 'catalog',
+        data: {
+          title: existingBook.title,
+          author: existingBook.author,
+          genre: existingBook.genre || 'Fiction & Literature',
+          series: existingBook.series || '',
+          seriesOrder: existingBook.seriesOrder ?? null,
+          difficulty: existingBook.difficulty ?? 3,
+          difficultyTier: existingBook.difficultyTier || deriveDifficultyTier(existingBook.difficulty ?? 3),
+          goodreadsRating: existingBook.goodreadsRating,
+          popularityTier: existingBook.popularityTier || 'Bestseller',
+          overview: existingBook.overview || ''
+        }
+      });
+    }
+
+    // 2. Call Gemini API with Structured JSON Schema
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({
+        success: false,
+        message: 'GEMINI_API_KEY is not configured on the server'
+      });
+    }
+
+    const prompt = `Identify the published book "${cleanQuery}"${authorHint} and return accurate bibliographic metadata.
+Rules:
+- title: Official canonical English title of the book (include "(Book N)" suffix ONLY if it is part of a numbered series, e.g., "The Lightning Thief (Book 1)").
+- author: Primary author's full name.
+- genre: Pick the single best matching category from: "Sci-Fi", "Fiction & Literature", "Mystery & Thriller", "Mythological Fiction", "Self-Help & Motivational", "Science & History", "Finance & Business", "Psychology & Relationships", "Biography & Memoir", "Philosophy & Spirituality", "Fantasy", "Horror & Supernatural", "Historical Fiction", "Graphic Novels & Manga", "True Crime & Investigative Journalism", "Romance", "Young Adult (YA)".
+- series: Name of the book series if it belongs to one (e.g., "Harry Potter", "The Shiva Trilogy"), otherwise empty string "".
+- seriesOrder: Numeric position in the series (e.g., 1, 2) if part of a series, otherwise null.
+- goodreadsRating: Typical Goodreads average rating out of 5.0 (e.g., 4.25).
+- popularityTier: Must be one of "Mega-Bestseller", "Bestseller", "Popular", or "Niche / Regional Hit".
+- difficulty: Reading complexity score from 1 (very light/easy) to 10 (dense academic/philosophical/literary prose).
+- overview: Concise 1-2 sentence synopsis.`;
+
+    const responseSchema = {
+      type: 'OBJECT',
+      properties: {
+        title: { type: 'STRING' },
+        author: { type: 'STRING' },
+        genre: { type: 'STRING' },
+        series: { type: 'STRING' },
+        seriesOrder: { type: 'NUMBER', nullable: true },
+        goodreadsRating: { type: 'NUMBER' },
+        popularityTier: {
+          type: 'STRING',
+          enum: ['Mega-Bestseller', 'Bestseller', 'Popular', 'Niche / Regional Hit']
+        },
+        difficulty: { type: 'INTEGER' },
+        overview: { type: 'STRING' }
+      },
+      required: ['title', 'author', 'genre', 'series', 'goodreadsRating', 'popularityTier', 'difficulty', 'overview']
+    };
+
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+    const aiResponse = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
+          responseSchema
+        }
+      })
+    });
+
+    if (!aiResponse.ok) {
+      const errText = await aiResponse.text();
+      console.error('Gemini API HTTP Error:', aiResponse.status, errText);
+      return res.status(502).json({
+        success: false,
+        message: 'Could not fetch book details from Gemini right now'
+      });
+    }
+
+    const aiJson = await aiResponse.json();
+    const rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+    if (!rawText) {
+      return res.status(502).json({
+        success: false,
+        message: 'Empty response received from Gemini'
+      });
+    }
+
+    const parsed = JSON.parse(rawText);
+    const clampedDifficulty = Math.min(10, Math.max(1, Number(parsed.difficulty) || 3));
+    const clampedGr = parsed.goodreadsRating
+      ? Number(Math.min(5, Math.max(0, Number(parsed.goodreadsRating))).toFixed(2))
+      : null;
+
+    return res.status(200).json({
+      success: true,
+      source: 'gemini',
+      data: {
+        title: String(parsed.title || cleanQuery).trim(),
+        author: String(parsed.author || '').trim(),
+        genre: String(parsed.genre || 'Fiction & Literature').trim(),
+        series: String(parsed.series || '').trim(),
+        seriesOrder: parsed.seriesOrder ?? extractSeriesOrder(parsed.title),
+        goodreadsRating: clampedGr,
+        popularityTier: parsed.popularityTier || 'Bestseller',
+        difficulty: clampedDifficulty,
+        difficultyTier: deriveDifficultyTier(clampedDifficulty),
+        overview: String(parsed.overview || '').trim()
+      }
+    });
+  } catch (error) {
+    console.error('Autofill Book Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to auto-fill book details'
+    });
+  }
+};
+
+// =========================================================================
 // 1. USER SHELF & READING ENTRIES
 // =========================================================================
 
@@ -59,10 +211,8 @@ exports.getMyBooks = async (req, res) => {
       .populate('book')
       .lean();
 
-    // Filter out orphaned entries if any
     entries = entries.filter((e) => Boolean(e.book));
 
-    // Apply catalog-level filters
     if (genre && genre !== 'ALL') {
       entries = entries.filter((e) => e.book.genre?.toLowerCase() === genre.trim().toLowerCase());
     }
@@ -83,7 +233,6 @@ exports.getMyBooks = async (req, res) => {
       );
     }
 
-    // Sorting
     entries.sort((a, b) => {
       switch (sortBy) {
         case 'title':
@@ -141,9 +290,12 @@ exports.getReadingStats = async (req, res) => {
       ? Number((difficulties.reduce((sum, d) => sum + d, 0) / difficulties.length).toFixed(2))
       : 0;
 
-    // Group by Genre & Difficulty Tier
     const genreMap = {};
-    const difficultyMap = { Beginner: { total: 0, read: 0 }, Medium: { total: 0, read: 0 }, Advanced: { total: 0, read: 0 } };
+    const difficultyMap = {
+      Beginner: { total: 0, read: 0 },
+      Medium: { total: 0, read: 0 },
+      Advanced: { total: 0, read: 0 }
+    };
 
     for (const entry of valid) {
       const g = entry.book.genre || 'Uncategorized';
@@ -199,7 +351,7 @@ exports.getReadingStats = async (req, res) => {
 };
 
 /**
- * @desc    Add a new book (upserts canonical Book + creates/updates user's BookEntry)
+ * @desc    Add a new book (upserts canonical Book + creates user's BookEntry)
  * @route   POST /api/books
  * @access  Private
  */
@@ -239,7 +391,6 @@ exports.addBook = async (req, res) => {
     const cleanTitle = title.trim();
     const cleanAuthor = author.trim();
 
-    // 1. Find or create canonical Book
     let book = await Book.findOne({
       title: { $regex: new RegExp(`^${cleanTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
       author: { $regex: new RegExp(`^${cleanAuthor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
@@ -264,7 +415,6 @@ exports.addBook = async (req, res) => {
       });
     }
 
-    // 2. Check if already on user's shelf
     const existingEntry = await BookEntry.findOne({ user: userId, book: book._id });
     if (existingEntry) {
       return res.status(409).json({
@@ -326,7 +476,6 @@ exports.updateBookEntry = async (req, res) => {
     }
 
     const {
-      // Canonical Book fields
       title,
       author,
       genre,
@@ -339,7 +488,6 @@ exports.updateBookEntry = async (req, res) => {
       totalPages,
       overview,
       coverUrl,
-      // User Entry fields
       status,
       rating,
       ratingReason,
@@ -352,7 +500,6 @@ exports.updateBookEntry = async (req, res) => {
       finishedDate
     } = req.body;
 
-    // 1. Update canonical Book if any metadata fields were passed
     const book = await Book.findById(entry.book);
     if (book) {
       if (title !== undefined && title.trim()) book.title = title.trim();
@@ -377,7 +524,6 @@ exports.updateBookEntry = async (req, res) => {
       await book.save();
     }
 
-    // 2. Update user's personal BookEntry
     if (status !== undefined) {
       const nextStatus = normalizeStatus(status);
       if (nextStatus === 'READ' && entry.status !== 'READ' && !finishedDate && !entry.finishedDate) {
@@ -447,7 +593,7 @@ exports.toggleFavorite = async (req, res) => {
 };
 
 /**
- * @desc    Quick update reading status (e.g. moving from TO_READ -> READING -> READ)
+ * @desc    Quick update reading status
  * @route   PATCH /api/books/entries/:entryId/status
  * @access  Private
  */
@@ -480,7 +626,7 @@ exports.updateStatus = async (req, res) => {
 };
 
 /**
- * @desc    Remove a book from the user's shelf (keeps canonical Book in catalog for other users)
+ * @desc    Remove a book from the user's shelf
  * @route   DELETE /api/books/entries/:entryId
  * @access  Private
  */
@@ -513,7 +659,7 @@ exports.removeBookEntry = async (req, res) => {
 };
 
 // =========================================================================
-// 2. BULK EXCEL IMPORT (Matches your books.xlsx Reading Tracker schema)
+// 2. BULK EXCEL IMPORT
 // =========================================================================
 
 /**
@@ -534,7 +680,6 @@ exports.importFromExcel = async (req, res) => {
 
     const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
 
-    // Prefer 'Reading Tracker' sheet if present, otherwise fall back to first sheet
     const targetSheetName = workbook.SheetNames.includes('Reading Tracker')
       ? 'Reading Tracker'
       : workbook.SheetNames[0];
@@ -558,7 +703,6 @@ exports.importFromExcel = async (req, res) => {
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
 
-      // Flexible column header mapping matching your Excel headers
       const rawTitle = String(row['Book Title'] || row['Title'] || '').trim();
       const rawAuthor = String(row['Author'] || '').trim();
 
@@ -578,7 +722,6 @@ exports.importFromExcel = async (req, res) => {
         const status = normalizeStatus(row['Status']);
         const notes = String(row['Notes'] || '').trim();
 
-        // Excel has "Personal Rating (1-5)"; convert to 0-10 scale if provided
         let normalizedRating = null;
         const rawPersonalRating = row['Personal Rating (1-5)'] ?? row['Rating'];
         if (rawPersonalRating !== '' && rawPersonalRating !== null && rawPersonalRating !== undefined) {
@@ -588,7 +731,6 @@ exports.importFromExcel = async (req, res) => {
           }
         }
 
-        // 1. Upsert canonical Book
         let book = await Book.findOne({
           title: { $regex: new RegExp(`^${rawTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
           author: { $regex: new RegExp(`^${rawAuthor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
@@ -609,7 +751,6 @@ exports.importFromExcel = async (req, res) => {
           });
           createdCatalogCount++;
         } else {
-          // Enrich missing metadata on existing catalog entry
           let dirty = false;
           if (!book.series && series) { book.series = series; dirty = true; }
           if (!book.difficulty && difficulty) { book.difficulty = difficulty; dirty = true; }
@@ -619,7 +760,6 @@ exports.importFromExcel = async (req, res) => {
           if (dirty) await book.save();
         }
 
-        // 2. Upsert user's BookEntry
         let entry = await BookEntry.findOne({ user: userId, book: book._id });
         if (!entry) {
           await BookEntry.create({
@@ -667,11 +807,11 @@ exports.importFromExcel = async (req, res) => {
 };
 
 // =========================================================================
-// 3. SHARED CATALOG SEARCH & ADMIN CLEANUP
+// 3. SHARED CATALOG SEARCH
 // =========================================================================
 
 /**
- * @desc    Search shared canonical Book catalog (so users can add existing books without retyping)
+ * @desc    Search shared canonical Book catalog
  * @route   GET /api/books/catalog
  * @access  Private
  */
