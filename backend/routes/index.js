@@ -45,7 +45,9 @@ router.use("/categories", require("../app-expense-tracker/routes/categoryRoutes"
 // Show Rater Routes
 router.use("/shows", require("../app-tv-ranker/routes/showRoutes"));
 router.use("/lists", require("../app-tv-ranker/routes/showListRoutes"));
-router.use('/books', require('../app-tv-ranker/routes/bookRoutes'));
+
+// Book Tracker Routes
+router.use('/books', require('../app-book-tracker/routes/bookRoutes'));
 
 // Sous Chef Routes
 router.use("/recipes", require("../app-sous-chef/routes/recipeRoutes"));

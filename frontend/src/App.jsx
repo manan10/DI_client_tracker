@@ -14,6 +14,7 @@ import { renderClientTrackerRoutes } from "./apps/client-tracker/routes";
 import { renderExpenseTrackerRoutes } from "./apps/expense-tracker/routes";
 import { renderTvRankerRoutes } from "./apps/tv-ranker/routes";
 import { renderSousChefRoutes } from "./apps/sous-chef/routes";
+import { renderBookTrackerRoutes } from "./apps/book-tracker/routes";
 
 // Shared & Public Pages
 const Auth = lazy(() => import("./shared/pages/Auth"));
@@ -104,7 +105,7 @@ function App() {
               {renderExpenseTrackerRoutes(ProtectedRoute)}
               {renderTvRankerRoutes(ProtectedRoute)}
               {renderSousChefRoutes(ProtectedRoute)}
-
+              {renderBookTrackerRoutes(ProtectedRoute)}
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>
           </Suspense>

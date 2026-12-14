@@ -14,6 +14,7 @@ import {
   Settings,
   UtensilsCrossed,
   Globe,
+  BookOpen,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import Logo from "../../assets/logo_nobrand.png";
@@ -31,7 +32,6 @@ const allApps = [
     icon: Users,
     badge: "Business App",
     theme: {
-      // Crisp Architectural Slate + Sky Blue
       cardBg:
         "bg-[#F0F7FF] dark:bg-[#1E2738] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]",
       primary: "bg-sky-600 dark:bg-sky-400",
@@ -65,7 +65,6 @@ const allApps = [
     icon: ReceiptIndianRupee,
     badge: "Expense Tracker",
     theme: {
-      // Warm Parchment Ledger + Sage Emerald
       cardBg:
         "bg-[#F3F5EE] dark:bg-[#212622] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]",
       primary: "bg-emerald-700 dark:bg-[#4EA885]",
@@ -99,7 +98,6 @@ const allApps = [
     icon: Clapperboard,
     badge: "Cinema Vault",
     theme: {
-      // Screening-Room Cinema Surface + Electric Rose/Pink
       cardBg:
         "bg-[#FDF2F8] dark:bg-[#1E222E] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]",
       primary: "bg-pink-600 dark:bg-pink-400",
@@ -133,7 +131,6 @@ const allApps = [
     icon: UtensilsCrossed,
     badge: "Culinary App",
     theme: {
-      // Warm Saffron / Shahi Rasoi Amber
       cardBg:
         "bg-[#FFF9EB] dark:bg-[#28221A] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]",
       primary: "bg-amber-600 dark:bg-amber-400",
@@ -153,6 +150,40 @@ const allApps = [
         "bg-white/90 dark:bg-amber-950/60 text-amber-950 dark:text-amber-100 border border-amber-200 dark:border-amber-500/30",
       arrowHover:
         "group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600 dark:group-hover:bg-amber-400 dark:group-hover:text-slate-950 dark:group-hover:border-amber-400",
+    },
+  },
+  {
+    id: "BOOK_TRACKER",
+    title: "Bookmark’d",
+    subtitle: "Reading Ledger & Vault",
+    category: "Library",
+    description:
+      "Lock in your daily reading streak, track progress across books, and organize your personal shelf.",
+    features: ["Calendar", "Vault", "Stats"],
+    path: "/book-tracker/calendar",
+    icon: BookOpen,
+    badge: "Reading App",
+    theme: {
+      // Bookprint Ink & Crisp Paper
+      cardBg:
+        "bg-[#F8F8F7] dark:bg-[#191A1F] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]",
+      primary: "bg-zinc-900 dark:bg-zinc-100",
+      text: "text-zinc-700 dark:text-zinc-300",
+      descText: "text-zinc-600 dark:text-zinc-300",
+      indexText:
+        "text-zinc-900/[0.06] dark:text-zinc-100/[0.06] group-hover:text-zinc-900/[0.13] dark:group-hover:text-zinc-100/[0.13]",
+      accentBg:
+        "bg-zinc-900/10 dark:bg-white/10 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700",
+      border:
+        "border-2 border-zinc-300 dark:border-zinc-800 hover:border-zinc-900 dark:hover:border-zinc-200",
+      cardHover:
+        "hover:shadow-[0_18px_40px_rgba(24,24,27,0.14)] dark:hover:shadow-[0_18px_40px_rgba(0,0,0,0.6)]",
+      badgeBg:
+        "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700",
+      pillBg:
+        "bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-300/90 dark:border-zinc-800",
+      arrowHover:
+        "group-hover:bg-zinc-900 group-hover:text-white group-hover:border-zinc-900 dark:group-hover:bg-zinc-100 dark:group-hover:text-zinc-950 dark:group-hover:border-zinc-100",
     },
   },
 ];
@@ -256,6 +287,31 @@ const renderAppTitle = (app, variant = "desktop") => {
         </div>
       );
 
+    case "BOOK_TRACKER":
+      return (
+        <div className="inline-flex items-center gap-1.5 select-none">
+          <span
+            style={{ fontFamily: "'Spectral', Georgia, serif" }}
+            className={`font-bold tracking-[-0.025em] text-zinc-950 dark:text-zinc-50 leading-none ${
+              isMobile ? "text-[18px]" : "text-xl xl:text-[23px]"
+            }`}
+          >
+            Bookmark
+          </span>
+          <span
+            style={{
+              fontFamily: "'Spectral', Georgia, serif",
+              clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)",
+            }}
+            className={`inline-flex items-center justify-center px-1.5 pt-0.5 pb-[6px] rounded-t-[2px] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-bold italic leading-none ${
+              isMobile ? "text-xs" : "text-sm"
+            }`}
+          >
+            ’d
+          </span>
+        </div>
+      );
+
     default:
       return (
         <h3 className="text-xl xl:text-2xl font-serif font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
@@ -295,11 +351,6 @@ const AppPicker = () => {
 
   const toggleTheme = () => setIsDark((prev) => !prev);
 
-  // Load app-authentic fonts:
-  // - Sora (Dalal Investments Co-Pilot)
-  // - Lora, Nunito Sans & IBM Plex Mono (Kha₹cha Paani)
-  // - Bungee, Space Grotesk & Space Mono (plot twist)
-  // - Playfair Display & Plus Jakarta Sans (Sous Chef)
   useEffect(() => {
     const fonts = [
       {
@@ -318,6 +369,10 @@ const AppPicker = () => {
         id: "sous-chef-culinary-fonts",
         href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
       },
+      {
+        id: "bookmarkd-locked-fonts",
+        href: "https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Spectral:ital,wght@0,600;0,700;1,600;1,700&family=Work+Sans:wght@400;500;600;700&display=swap",
+      },
     ];
 
     fonts.forEach(({ id, href }) => {
@@ -334,7 +389,6 @@ const AppPicker = () => {
     });
   }, []);
 
-  // Strict check: only render apps included in allowedApps
   const authorizedApps = useMemo(() => {
     const userPermissions = user?.allowedApps || [];
     return allApps.filter((app) => userPermissions.includes(app.id));
@@ -345,16 +399,15 @@ const AppPicker = () => {
     return user.name.trim().split(" ")[0];
   }, [user]);
 
-  // Adaptive Wide Desktop Grid (1 to 4+ cards)
   const desktopGridClass = useMemo(() => {
     const count = authorizedApps.length;
     if (count === 1) return "grid-cols-1 max-w-md";
     if (count === 2) return "grid-cols-2 max-w-3xl";
     if (count === 3) return "grid-cols-3 max-w-6xl";
-    return "grid-cols-2 lg:grid-cols-4 w-full";
+    if (count === 4) return "grid-cols-2 lg:grid-cols-4 w-full";
+    return "grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 w-full";
   }, [authorizedApps.length]);
 
-  // App-authentic font family & corner geometry helper
   const getAppStyleMeta = (appId) => {
     switch (appId) {
       case "CLIENT_TRACKER":
@@ -389,6 +442,15 @@ const AppPicker = () => {
           pillClass:
             "font-mono font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded-sm",
         };
+      case "BOOK_TRACKER":
+        return {
+          fontStyle: { fontFamily: "'Work Sans', sans-serif" },
+          radiusDesktop: "rounded-xl",
+          radiusMobile: "rounded-lg",
+          metaClass: "font-bold uppercase tracking-[0.14em] text-[10px]",
+          descClass: "font-normal text-xs xl:text-[13px]",
+          pillClass: "font-semibold text-[10.5px] px-2 py-0.5 rounded-md",
+        };
       case "SOUS_CHEF":
       default:
         return {
@@ -406,7 +468,6 @@ const AppPicker = () => {
     <div className="h-dvh w-screen bg-[#F5F2EB] dark:bg-[#191C22] text-slate-900 dark:text-slate-100 flex flex-col font-serif overflow-hidden relative selection:bg-emerald-800 selection:text-white transition-colors duration-300">
       {/* --- TOP FLOATING CONTROLS --- */}
       <div className="absolute top-4 sm:top-6 lg:top-7 right-4 sm:right-8 lg:right-10 z-50 flex items-center gap-2 sm:gap-2.5">
-        {/* Public Website Link */}
         <Link
           to="/"
           className="group h-9 sm:h-10 px-2.5 sm:px-3.5 flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-gradient-to-br from-stone-500/10 via-stone-500/5 to-transparent dark:from-white/10 dark:via-white/5 dark:to-transparent hover:from-stone-500/20 hover:to-stone-500/10 dark:hover:from-white/15 dark:hover:to-white/10 text-slate-700 dark:text-slate-200 border border-slate-300/70 dark:border-white/15 shadow-xs active:scale-95 transition-all duration-200 outline-none shrink-0 backdrop-blur-sm"
@@ -422,7 +483,6 @@ const AppPicker = () => {
           </span>
         </Link>
 
-        {/* Settings Button */}
         <button
           type="button"
           onClick={() => navigate("/settings")}
@@ -436,7 +496,6 @@ const AppPicker = () => {
           />
         </button>
 
-        {/* Theme Toggle Button */}
         <button
           type="button"
           onClick={toggleTheme}
@@ -450,7 +509,6 @@ const AppPicker = () => {
           )}
         </button>
 
-        {/* Sign Out Button */}
         <button
           onClick={logout}
           className="group h-9 sm:h-10 px-2.5 sm:px-3.5 flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg bg-gradient-to-br from-rose-500/15 via-pink-500/10 to-rose-500/5 dark:from-rose-400/20 dark:via-pink-400/10 dark:to-rose-500/5 hover:from-rose-500/25 hover:to-pink-500/15 text-rose-800 dark:text-rose-300 border border-rose-300/60 dark:border-rose-500/30 shadow-xs active:scale-95 transition-all duration-200 outline-none cursor-pointer shrink-0 backdrop-blur-sm"
@@ -517,9 +575,7 @@ const AppPicker = () => {
           </div>
         ) : (
           <>
-            {/* ======================================================== */}
-            {/* 📱 MOBILE VIEW: SOLID APP-STYLED ACTION PODS (< lg)       */}
-            {/* ======================================================== */}
+            {/* 📱 MOBILE VIEW */}
             <div className="flex lg:hidden flex-col gap-2.5 w-full max-w-md mx-auto overflow-y-auto no-scrollbar max-h-[54dvh] py-1 px-1">
               {authorizedApps.map((app) => {
                 const meta = getAppStyleMeta(app.id);
@@ -561,9 +617,7 @@ const AppPicker = () => {
               })}
             </div>
 
-            {/* ======================================================== */}
-            {/* 💻 DESKTOP VIEW: SOLID APP-AUTHENTIC CARDS               */}
-            {/* ======================================================== */}
+            {/* 💻 DESKTOP VIEW */}
             <div
               className={`hidden lg:grid gap-5 xl:gap-6 2xl:gap-7 mx-auto py-1 px-1 ${desktopGridClass}`}
             >
@@ -588,16 +642,16 @@ const AppPicker = () => {
                     style={meta.fontStyle}
                     className={`group relative flex flex-col justify-between p-4 xl:p-5 ${meta.radiusDesktop} ${app.theme.cardBg} ${app.theme.border} transition-all duration-300 ${app.theme.cardHover} cursor-pointer overflow-hidden shadow-xs hover:-translate-y-1 active:scale-[0.99] outline-none`}
                   >
-                    {/* Solid Top Accent Datum Bar */}
                     <div
                       className={`absolute top-0 inset-x-0 h-[3px] ${app.theme.primary} opacity-80 group-hover:opacity-100 transition-opacity`}
                     />
 
-                    {/* Background Index Marker */}
                     <div
                       style={
                         isKharchaPaani
                           ? { fontFamily: "'IBM Plex Mono', monospace" }
+                          : app.id === "BOOK_TRACKER"
+                          ? { fontFamily: "'Fira Code', monospace" }
                           : undefined
                       }
                       className={`absolute bottom-2.5 right-4 text-3xl xl:text-4xl font-bold leading-none pointer-events-none select-none transition-colors ${app.theme.indexText}`}
@@ -605,7 +659,6 @@ const AppPicker = () => {
                       0{idx + 1}
                     </div>
 
-                    {/* Top Header Row: Icon + Badge + Launch Arrow */}
                     <div className="relative z-10 flex items-center justify-between mb-2.5 pt-0.5">
                       <div
                         className={`w-10 h-10 ${meta.radiusMobile} flex items-center justify-center ${app.theme.accentBg} group-hover:scale-105 transition-transform duration-200`}
@@ -633,7 +686,6 @@ const AppPicker = () => {
                       </div>
                     </div>
 
-                    {/* Main Body: Category, Single-Line Navbar Title & Description */}
                     <div className="relative z-10 text-left space-y-1">
                       <div className="flex items-center gap-1.5">
                         <span
@@ -655,7 +707,6 @@ const AppPicker = () => {
                       </p>
                     </div>
 
-                    {/* Solid Bottom Micro-Pills */}
                     <div className="relative z-10 flex flex-wrap gap-1.5 pt-3">
                       {app.features.map((feat) => (
                         <span
@@ -663,6 +714,8 @@ const AppPicker = () => {
                           style={
                             isKharchaPaani
                               ? { fontFamily: "'IBM Plex Mono', monospace" }
+                              : app.id === "BOOK_TRACKER"
+                              ? { fontFamily: "'Fira Code', monospace" }
                               : undefined
                           }
                           className={`${meta.pillClass} ${app.theme.pillBg}`}

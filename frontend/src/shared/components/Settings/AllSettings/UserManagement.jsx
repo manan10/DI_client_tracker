@@ -3,7 +3,7 @@ import {
   UserPlus, Key, X, Loader2, User, Trash2, Edit3, 
   ShieldCheck, AlertTriangle, Check, Clapperboard,
   Mail, Phone, Shield, Search, ChevronRight, LayoutGrid,
-  UtensilsCrossed
+  UtensilsCrossed, BookOpen
 } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "../../../hooks/useApi";
@@ -60,6 +60,19 @@ const APP_ENTITLEMENTS = [
       badge: "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
       indicator: "bg-amber-600 dark:bg-amber-500",
       dot: "bg-amber-500"
+    }
+  },
+  { 
+    id: "BOOK_TRACKER", 
+    label: "Reading Vault",
+    subtitle: "Library & Habits",
+    icon: BookOpen,
+    theme: {
+      activeBorder: "border-orange-500/70 dark:border-orange-500/60",
+      activeBg: "bg-orange-50/80 dark:bg-orange-500/10 text-orange-950 dark:text-orange-200",
+      badge: "bg-orange-50 text-orange-700 border-orange-200/80 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30",
+      indicator: "bg-orange-600 dark:bg-orange-500",
+      dot: "bg-orange-500"
     }
   }
 ];
@@ -563,7 +576,7 @@ const UserManagement = () => {
           
           <form 
             onSubmit={handleSaveUser} 
-            className="relative z-10 w-full sm:max-w-xl bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t sm:border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-t-lg sm:rounded-lg shadow-2xl flex flex-col max-h-[92dvh] sm:max-h-[85vh] overflow-hidden"
+            className="relative z-10 w-full sm:max-w-2xl bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t sm:border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-t-lg sm:rounded-lg shadow-2xl flex flex-col max-h-[92dvh] sm:max-h-[85vh] overflow-hidden"
           >
             {/* Modal Header: Pinned at top */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/[0.08] shrink-0 bg-white dark:bg-white/[0.025]">
@@ -678,7 +691,7 @@ const UserManagement = () => {
                 <label className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
                   Application Access
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                   {APP_ENTITLEMENTS.map((app) => {
                     const hasAccess = formData.allowedApps?.includes(app.id);
                     const Icon = app.icon;
@@ -817,7 +830,7 @@ const UserManagement = () => {
               Delete User?
             </h3>
             <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 mb-5">
-              Are you sure you want to remove <strong className="text-slate-900 dark:text-zinc-100">{deleteConfirm.name}</strong>? They will immediately lose access to all portals.
+              Are you sure you want to remove <strong className="text-slate-900 dark:text-white">{deleteConfirm.name}</strong>? They will immediately lose access to all portals.
             </p>
             
             <div className="grid grid-cols-2 gap-2.5">

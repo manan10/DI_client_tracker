@@ -44,6 +44,12 @@ const allApps = [
     path: '/sous-chef/recipes',
     icon: UtensilsCrossed,
   },
+  {
+    id: 'BOOK_TRACKER',
+    title: 'Bookmark’d',
+    path: '/book-tracker/books',
+    icon: BookOpen,
+  },
 ];
 
 const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
@@ -133,10 +139,8 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
     navigate(path);
   };
 
-  // Navigation Links including Books, Lists, Catalog & Stats
   const navItems = [
     { name: 'Home', path: '/tv-rater', icon: Home },
-    { name: 'Books', path: '/tv-rater/books', icon: BookOpen },
     { name: 'Lists', path: '/tv-rater/lists', icon: List },
     { name: 'Catalog', path: '/tv-rater/catalog', icon: List },
     { name: 'Stats', path: '/tv-rater/stats', icon: BarChart3 },
@@ -170,12 +174,9 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
         <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 2xl:px-16 relative z-10">
           <div className="relative flex justify-between items-center h-[72px]">
             
-            {/* ========================================================================= */}
-            {/* LEFT: TV GLYPH & HYBRID PLOT TWIST LOGO LOCKUP                            */}
-            {/* ========================================================================= */}
+            {/* LEFT: TV GLYPH & HYBRID PLOT TWIST LOGO LOCKUP */}
             <div className="flex items-center shrink-0 min-w-0 z-20">
               <div className="flex items-center gap-2.5 sm:gap-3.5">
-                {/* TV Glyph Container */}
                 <Link
                   to="/tv-rater"
                   className="group flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xs bg-[#161B22] border border-[#2C3545] hover:border-pink-400/60 hover:bg-[#1B2230] text-stone-300 hover:text-pink-400 shadow-inner transition-all duration-200 outline-none shrink-0"
@@ -184,14 +185,11 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
                   <Clapperboard size={18} strokeWidth={2.3} className="text-pink-400 group-hover:scale-105 transition-transform" />
                 </Link>
 
-                {/* Responsive Container: Stacks vertically on mobile, horizontal row on sm+ */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 items-start justify-center">
-                  
-                  {/* Brand Lockup */}
                   <Link
                     to="/tv-rater"
                     className="group/brand flex items-center gap-2 outline-none py-0.5"
-                    title="Plot Twist — Screen & Book Vault"
+                    title="Plot Twist — Screen Vault"
                   >
                     <div
                       style={{ fontFamily: "'Bungee', sans-serif" }}
@@ -205,7 +203,6 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
                       </span>
                     </div>
 
-                    {/* Tri-Dot Trio */}
                     <div className="flex items-center gap-1 shrink-0 pb-0.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-pink-500 shadow-[0_0_6px_rgba(236,72,153,0.6)]" />
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.6)]" />
@@ -213,7 +210,6 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
                     </div>
                   </Link>
 
-                  {/* Divider visible only on sm+ screens */}
                   <span className="hidden sm:inline text-stone-600 font-light select-none text-xs">
                     |
                   </span>
@@ -260,7 +256,11 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
                                 (app.id === 'EXPENSE_TRACKER' &&
                                   location.pathname.startsWith('/expenses')) ||
                                 (app.id === 'CLIENT_TRACKER' &&
-                                  location.pathname.startsWith('/dashboard'));
+                                  location.pathname.startsWith('/dashboard')) ||
+                                (app.id === 'SOUS_CHEF' &&
+                                  location.pathname.startsWith('/sous-chef')) ||
+                                (app.id === 'BOOK_TRACKER' &&
+                                  location.pathname.startsWith('/book-tracker'));
 
                               return (
                                 <button
@@ -301,9 +301,7 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
               </div>
             </div>
 
-            {/* ========================================================================= */}
-            {/* CENTER: DESKTOP TACTILE DECK RAIL (Home, Books, Lists, Catalog, Stats)    */}
-            {/* ========================================================================= */}
+            {/* CENTER: DESKTOP TACTILE DECK RAIL */}
             <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center rounded-xs p-1 shadow-inner z-10 bg-[#161B22]/90 border border-[#2C3545] backdrop-blur-md">
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -330,12 +328,8 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
               })}
             </div>
 
-            {/* ========================================================================= */}
-            {/* RIGHT: ACTIONS                                                            */}
-            {/* ========================================================================= */}
+            {/* RIGHT: ACTIONS */}
             <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 z-20 font-sans">
-              
-              {/* Primary Action Button (Hidden on mobile view) */}
               {onOpenAddShow && (
                 <button
                   type="button"
@@ -347,7 +341,6 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
                 </button>
               )}
 
-              {/* Utility Dock (App Picker & Theme Toggle) */}
               <div className="flex items-center p-0.5 rounded-xs bg-[#161B22] border border-[#2C3545] shrink-0">
                 <Link
                   to="/app-picker"
@@ -375,10 +368,8 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
                 </button>
               </div>
 
-              {/* Hardware Vertical Divider */}
               <div className="hidden sm:block w-px h-6 bg-[#2C3545] mx-0.5 shrink-0" />
 
-              {/* User Profile Glyph & Logout */}
               <div className="flex items-center gap-2 shrink-0">
                 <div
                   className="w-8 h-8 rounded-full bg-[#161B22] text-stone-200 border border-[#2C3545] flex items-center justify-center font-mono font-bold text-xs select-none shadow-xs"
@@ -396,7 +387,6 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
                   <LogOut size={16} />
                 </button>
               </div>
-
             </div>
           </div>
         </div>
@@ -445,7 +435,6 @@ const ShowNavbar = ({ onOpenAddShow, primaryActionLabel = 'Add Rating' }) => {
             );
           })}
 
-          {/* Quick Mobile Action */}
           {onOpenAddShow && (
             <button
               type="button"
