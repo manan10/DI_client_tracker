@@ -469,7 +469,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
           </div>
         </div>
 
-        {/* Active Month Book Ribbon Key (Especially helpful on mobile!) */}
+        {/* Active Month Book Ribbon Key */}
         {monthBooksLegend.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap pt-2.5 pb-1">
             {monthBooksLegend.map((item) => {
@@ -519,7 +519,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
 
               return (
                 <div key={week.weekIndex} className="relative">
-                  {/* 7-Day Base Card Row (gap-1 = 4px on mobile, gap-2 = 8px on sm+) */}
+                  {/* 7-Day Base Card Row */}
                   <div className="grid grid-cols-7 gap-1 sm:gap-2 [--cal-gap:4px] sm:[--cal-gap:8px]">
                     {week.cells.map((cell) => {
                       if (cell.type === 'BLANK') {
@@ -548,7 +548,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                               : 'bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-[#262E3B] hover:border-pink-500/60 text-slate-500 dark:text-stone-400 cursor-pointer group'
                           }`}
                         >
-                          {/* Top of Day Card: Date Number + Desktop Output Pill */}
+                          {/* Top of Day Card */}
                           <div className="flex items-center justify-between gap-0.5">
                             <span
                               className={`text-[10px] sm:text-sm font-mono font-bold leading-none ${
@@ -575,10 +575,9 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                             ) : null}
                           </div>
 
-                          {/* Bottom of Day Card: Compact mobile metric / Desktop note */}
+                          {/* Bottom of Day Card */}
                           {hasLogs && (
                             <div className="mt-auto pt-0.5">
-                              {/* Mobile compact metric */}
                               <div className="sm:hidden text-[8px] font-mono font-bold text-slate-600 dark:text-stone-300 truncate leading-none">
                                 {summary.totalMinutes > 0
                                   ? `${summary.totalMinutes}m`
@@ -587,7 +586,6 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                                   : `${summary.sessions.length}x`}
                               </div>
 
-                              {/* Desktop note preview */}
                               <div className="hidden sm:block">
                                 {summary.sessions.find((s) => s.note)?.note ? (
                                   <p className="text-[9px] font-mono text-slate-500 dark:text-stone-400 truncate">
@@ -607,14 +605,13 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                     })}
                   </div>
 
-                  {/* Continuous Horizontal Book Ribbons (Spanning Seamlessly Across Days) */}
+                  {/* Continuous Horizontal Book Ribbons */}
                   {week.spans.length > 0 && (
                     <div className="pointer-events-none absolute inset-x-0 top-6 sm:top-9 z-10 [--cal-gap:4px] sm:[--cal-gap:8px]">
                       {week.spans.slice(0, 2).map((span) => {
                         const palette =
                           BOOK_RIBBON_PALETTES[span.paletteIdx] || BOOK_RIBBON_PALETTES[0];
 
-                        // Flush across consecutive days (bridges the column gap seamlessly)
                         const leftExpr = `calc(${span.startCol} * ((100% - 6 * var(--cal-gap)) / 7 + var(--cal-gap)) + 2px)`;
                         const widthExpr = `calc(${span.spanCols} * ((100% - 6 * var(--cal-gap)) / 7) + ${
                           span.spanCols - 1
@@ -643,7 +640,6 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                             className={`pointer-events-auto absolute h-4 sm:h-6 px-1 sm:px-2 rounded-2xs border text-[8px] sm:text-[10px] font-mono font-bold uppercase tracking-tight flex items-center justify-between gap-1.5 overflow-hidden transition-transform hover:brightness-110 cursor-pointer [--lane-step:18px] sm:[--lane-step:26px] ${palette.bar}`}
                             title={`${span.title}${metricText ? ` (${metricText})` : ''} — Click for details`}
                           >
-                            {/* On mobile, show book title if spanning 2+ days, or short code if 1 day */}
                             <span className="truncate">
                               <span className={span.spanCols === 1 ? 'hidden sm:inline' : ''}>
                                 {span.title}
@@ -685,60 +681,69 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
       </div>
 
       {/* =================================================================== */}
-      {/* 3. DAY & BOOK PROGRESS MODAL                                        */}
+      {/* 3. DAY & BOOK PROGRESS BOTTOM DRAWER (Mobile) / MODAL (Desktop)     */}
       {/* =================================================================== */}
       {activeDayModalKey && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/70 dark:bg-black/80 backdrop-blur-xs animate-in fade-in"
+          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/75 dark:bg-black/85 backdrop-blur-sm animate-in fade-in duration-150 select-none"
           onClick={() => setActiveDayModalKey(null)}
         >
           <div
-            className="w-full sm:max-w-lg bg-white dark:bg-[#161B22] border-t-2 sm:border-2 border-slate-300 dark:border-[#2C3545] rounded-t-xs sm:rounded-xs shadow-2xl overflow-hidden text-left"
+            className="w-full sm:max-w-lg bg-white dark:bg-[#161B22] border-t-2 sm:border-2 border-slate-300 dark:border-[#2C3545] rounded-t-xl sm:rounded-xs shadow-[0_-10px_40px_rgba(0,0,0,0.3)] sm:shadow-2xl flex flex-col max-h-[85dvh] overflow-hidden text-left relative animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div className="px-4 sm:px-5 py-3.5 bg-slate-50 dark:bg-[#12171F] border-b-2 border-slate-200 dark:border-[#262E3B] flex items-center justify-between gap-3">
-              <div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400 block">
-                  {activeDayModalKey === todayKey ? 'Today’s Reading Log' : 'Daily Reading Log'}
-                </span>
-                <h3
-                  style={{ fontFamily: "'Bungee', sans-serif" }}
-                  className="text-sm sm:text-base font-normal uppercase text-slate-950 dark:text-white mt-0.5"
-                >
-                  {formatDisplayDate(activeDayModalKey)}
-                </h3>
+            {/* Top Pink Accent Line */}
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-pink-500 to-transparent pointer-events-none z-30" />
+
+            {/* Mobile Grab Handle + Header */}
+            <div className="shrink-0 bg-slate-50 dark:bg-[#12171F] border-b-2 border-slate-200 dark:border-[#262E3B]">
+              <div className="w-full flex sm:hidden items-center justify-center pt-2.5 pb-1">
+                <div className="w-12 h-1.5 bg-slate-300 dark:bg-stone-600 rounded-full" />
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const targetDate = activeDayModalKey;
-                    const firstBookEntry = activeModalRecord?.sessions?.[0]?.bookEntry || null;
-                    setActiveDayModalKey(null);
-                    onOpenQuickLog(firstBookEntry, targetDate);
-                  }}
-                  className="inline-flex items-center gap-1 h-8 px-3 rounded-xs bg-pink-500 hover:bg-pink-600 text-white text-[10px] font-mono font-bold uppercase tracking-wider cursor-pointer"
-                >
-                  <Plus size={12} strokeWidth={3} />
-                  <span>Add Log</span>
-                </button>
+              <div className="px-4 sm:px-5 pt-2 pb-3.5 sm:py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400 block">
+                    {activeDayModalKey === todayKey ? 'Today’s Reading Log' : 'Daily Reading Log'}
+                  </span>
+                  <h3
+                    style={{ fontFamily: "'Bungee', sans-serif" }}
+                    className="text-sm sm:text-base font-normal uppercase text-slate-950 dark:text-white mt-0.5"
+                  >
+                    {formatDisplayDate(activeDayModalKey)}
+                  </h3>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveDayModalKey(null)}
-                  className="w-8 h-8 rounded-full bg-white dark:bg-[#161B22] border border-slate-300 dark:border-[#2C3545] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                >
-                  <X size={14} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetDate = activeDayModalKey;
+                      const firstBookEntry = activeModalRecord?.sessions?.[0]?.bookEntry || null;
+                      setActiveDayModalKey(null);
+                      onOpenQuickLog(firstBookEntry, targetDate);
+                    }}
+                    className="inline-flex items-center gap-1 h-8 px-3 rounded-xs bg-pink-500 hover:bg-pink-600 text-white text-[10px] font-mono font-bold uppercase tracking-wider cursor-pointer active:scale-95 transition-all shadow-xs"
+                  >
+                    <Plus size={12} strokeWidth={3} />
+                    <span>Add Log</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveDayModalKey(null)}
+                    className="w-8 h-8 rounded-full bg-white dark:bg-[#161B22] border border-slate-300 dark:border-[#2C3545] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-95 transition-all"
+                  >
+                    <X size={14} strokeWidth={2.4} />
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-4 sm:p-5 max-h-[70dvh] overflow-y-auto space-y-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-5">
+            {/* Scrollable Drawer Body */}
+            <div className="flex-1 p-4 sm:p-5 overflow-y-auto no-scrollbar space-y-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pb-5">
               {!activeModalRecord || activeModalRecord.sessions.length === 0 ? (
-                <div className="py-8 text-center space-y-2 border border-dashed border-slate-300 dark:border-[#2C3545] rounded-xs">
+                <div className="py-8 text-center space-y-2.5 border border-dashed border-slate-300 dark:border-[#2C3545] rounded-xs">
                   <p className="text-xs font-mono font-bold text-slate-700 dark:text-stone-300">
                     No sessions recorded on this date
                   </p>
@@ -749,7 +754,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                       setActiveDayModalKey(null);
                       onOpenQuickLog(null, targetDate);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-pink-500 text-white text-xs font-mono font-bold uppercase cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs bg-pink-500 text-white text-xs font-mono font-bold uppercase cursor-pointer"
                   >
                     <Plus size={13} />
                     <span>Log Progress Now</span>
@@ -797,7 +802,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                       </div>
 
                       {session.note && (
-                        <p className="text-xs font-mono text-slate-600 dark:text-stone-300 pt-1 border-t border-slate-200/70 dark:border-[#262E3B]">
+                        <p className="text-xs font-mono text-slate-600 dark:text-stone-300 pt-1.5 border-t border-slate-200/70 dark:border-[#262E3B]">
                           "{session.note}"
                         </p>
                       )}
