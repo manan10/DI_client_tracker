@@ -17,7 +17,9 @@ import {
   Check,
   Library,
   BookOpen,
-  RotateCcw
+  RotateCcw,
+  Flame,
+  Calendar as CalendarIcon
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
@@ -25,12 +27,15 @@ import { useApi } from '../../../shared/hooks/useApi';
 import ShowNavbar from '../components/ShowNavbar';
 import AddBookModal from '../components/AddBookModal';
 import BulkImportBooksModal from '../components/BulkImportBooksModal';
+import ReadingCalendar from '../components/ReadingCalendar';
+import QuickLogModal from '../components/QuickLogModal';
 
 const TABS = [
-  { id: 'TO_READ', label: 'To Read', shortLabel: 'Backlog', icon: Bookmark },
-  { id: 'READING', label: 'Reading', shortLabel: 'Reading', icon: BookMarked },
-  { id: 'READ', label: 'Finished', shortLabel: 'Read', icon: CheckCircle2 },
-  { id: 'FAVORITES', label: 'Favorites', shortLabel: 'Favs', icon: Star }
+  { id: 'CALENDAR', label: 'Calendar', shortLabel: 'Calendar', icon: CalendarIcon },
+  { id: 'READING', label: 'Currently Reading', shortLabel: 'Reading', icon: BookMarked },
+  { id: 'TO_READ', label: 'Backlog', shortLabel: 'Backlog', icon: Bookmark },
+  { id: 'READ', label: 'Read', shortLabel: 'Read', icon: CheckCircle2 },
+  { id: 'FAVORITES', label: 'Favs', shortLabel: 'Favs', icon: Star }
 ];
 
 const STATUS_OPTIONS = [
@@ -69,6 +74,14 @@ const SORTS = [
   { value: 'author', label: 'Author (A - Z)' },
   { value: 'difficulty', label: 'Difficulty' }
 ];
+
+const getLocalTodayKey = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
 
 // =========================================================================
 // CUSTOM INLINE STATUS POPOVER (Zero Native <select>)
@@ -141,18 +154,19 @@ const StatusBadgeDropdown = ({ status, onChange }) => {
 };
 
 // =========================================================================
-// MAIN BOOKS PAGE (Modeled on ShowRaterHome + HomeHeroBanner)
+// MAIN BOOKS PAGE
 // =========================================================================
 const Books = () => {
   const { request, loading: apiLoading } = useApi();
+  const todayKey = useMemo(() => getLocalTodayKey(), []);
 
   // Primary Data
   const [entries, setEntries] = useState([]);
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Filters & Sort
-  const [activeTab, setActiveTab] = useState('TO_READ');
+  // Filters & Sort (Defaults to CALENDAR as the first tab)
+  const [activeTab, setActiveTab] = useState('CALENDAR');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('ALL');
   const [selectedDifficulty, setSelectedDifficulty] = useState('ALL');
@@ -168,6 +182,12 @@ const Books = () => {
   const [editingEntry, setEditingEntry] = useState(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [deletingEntry, setDeletingEntry] = useState(null);
+
+  // Daily Habit Check-In Drawer State
+  const [isQuickLogOpen, setIsQuickLogOpen] = useState(false);
+  const [quickLogBookId, setQuickLogBookId] = useState(null);
+  const [quickLogDateKey, setQuickLogDateKey] = useState(null);
+  const [calendarRefreshTrigger, setCalendarRefreshTrigger] = useState(0);
 
   // Close sort popover on outside click
   useEffect(() => {
@@ -189,7 +209,7 @@ const Books = () => {
     try {
       const [booksRes, statsRes] = await Promise.all([
         request('/books/my', 'GET'),
-        request('/books/stats', 'GET')
+        request(`/books/stats?todayKey=${todayKey}`, 'GET')
       ]);
 
       const booksData = Array.isArray(booksRes)
@@ -208,7 +228,7 @@ const Books = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [request]);
+  }, [request, todayKey]);
 
   useEffect(() => {
     fetchBooksAndStats();
@@ -217,12 +237,13 @@ const Books = () => {
   // Tab Counts
   const tabCounts = useMemo(() => {
     return {
-      TO_READ: entries.filter((e) => e.status === 'TO_READ').length,
+      CALENDAR: stats?.streak?.currentStreak ?? 0,
       READING: entries.filter((e) => e.status === 'READING').length,
+      TO_READ: entries.filter((e) => e.status === 'TO_READ').length,
       READ: entries.filter((e) => e.status === 'READ').length,
       FAVORITES: entries.filter((e) => Boolean(e.isFavorite)).length
     };
-  }, [entries]);
+  }, [entries, stats]);
 
   // Unique Genres
   const availableGenres = useMemo(() => {
@@ -272,6 +293,7 @@ const Books = () => {
 
   // Filter -> Segregate by Genre -> Group by Series vs Standalone
   const groupedByGenre = useMemo(() => {
+    if (activeTab === 'CALENDAR') return [];
     const q = searchQuery.toLowerCase().trim();
 
     const filtered = entries.filter((entry) => {
@@ -349,7 +371,7 @@ const Books = () => {
         setEntries((prev) => prev.map((item) => (item._id === entryId ? res.data : item)));
         const label = STATUS_OPTIONS.find((o) => o.value === nextStatus)?.label || nextStatus;
         toast.success(`Moved to ${label}`);
-        const statsRes = await request('/books/stats', 'GET');
+        const statsRes = await request(`/books/stats?todayKey=${todayKey}`, 'GET');
         if (statsRes?.data) setStats(statsRes.data);
       }
     } catch (err) {
@@ -379,8 +401,9 @@ const Books = () => {
         toast.success(`"${deletingEntry.book?.title || 'Book'}" removed from shelf`);
         setEntries((prev) => prev.filter((item) => item._id !== deletingEntry._id));
         setDeletingEntry(null);
-        const statsRes = await request('/books/stats', 'GET');
+        const statsRes = await request(`/books/stats?todayKey=${todayKey}`, 'GET');
         if (statsRes?.data) setStats(statsRes.data);
+        setCalendarRefreshTrigger((n) => n + 1);
       } else {
         toast.error(res?.message || 'Could not remove book');
       }
@@ -396,6 +419,25 @@ const Books = () => {
     setIsBookDrawerOpen(true);
   };
 
+  const handleOpenQuickLog = (bookEntryId = null, customDateKey = null) => {
+    setQuickLogBookId(bookEntryId);
+    setQuickLogDateKey(customDateKey);
+    setIsQuickLogOpen(true);
+  };
+
+  const handleSessionLogged = (payload) => {
+    if (payload?.entry) {
+      setEntries((prev) =>
+        prev.map((item) => (item._id === payload.entry._id ? payload.entry : item))
+      );
+    }
+    if (payload?.streak) {
+      setStats((prev) => (prev ? { ...prev, streak: payload.streak } : prev));
+    }
+    setCalendarRefreshTrigger((n) => n + 1);
+    fetchBooksAndStats();
+  };
+
   const overview = stats?.overview || {
     totalBooks: entries.length,
     read: tabCounts.READ,
@@ -404,7 +446,21 @@ const Books = () => {
     avgGoodreadsRating: 0
   };
 
+  const streak = stats?.streak || {
+    currentStreak: 0,
+    longestStreak: 0,
+    readToday: false
+  };
+
   const inlineTallies = [
+    {
+      label: 'Streak',
+      count: `${streak.currentStreak}d`,
+      dot: streak.readToday ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse',
+      text: streak.readToday
+        ? 'text-emerald-600 dark:text-emerald-400'
+        : 'text-amber-500 dark:text-amber-400'
+    },
     {
       label: 'Read',
       count: overview.read || 0,
@@ -425,12 +481,14 @@ const Books = () => {
     }
   ];
 
-  // Clean, Responsive Book Row (No image placeholders, full wrapping titles, uncluttered mobile footer)
+  // Clean, Responsive Book Row
   const renderBookRow = (entry, indexNumber, isNestedInSeries = false) => {
     const b = entry.book || {};
     const diffStyle =
       DIFFICULTY_BADGE_STYLES[b.difficultyTier] ||
       'bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-stone-300 border-slate-300 dark:border-[#2C3545]';
+
+    const hasProgress = (entry.currentPage || 0) > 0 || (entry.currentChapter || 0) > 0;
 
     return (
       <div
@@ -473,6 +531,16 @@ const Books = () => {
               style={{ fontFamily: "'Space Mono', monospace" }}
               className="flex items-center gap-1.5 flex-wrap"
             >
+              {hasProgress && entry.status !== 'READ' && (
+                <span className="px-1.5 py-0.2 rounded-xs text-[9px] font-bold uppercase bg-sky-500/15 border border-sky-500/40 text-sky-700 dark:text-sky-300">
+                  {entry.currentPage > 0
+                    ? `p.${entry.currentPage}${b.totalPages ? `/${b.totalPages}` : ''}`
+                    : ''}
+                  {entry.currentPage > 0 && entry.currentChapter > 0 ? ' • ' : ''}
+                  {entry.currentChapter > 0 ? `Ch.${entry.currentChapter}` : ''}
+                </span>
+              )}
+
               {b.difficultyTier && (
                 <span
                   className={`px-1.5 py-0.2 rounded-xs text-[9px] font-bold uppercase border ${diffStyle}`}
@@ -513,8 +581,21 @@ const Books = () => {
             onChange={(nextStatus) => handleQuickStatusChange(entry._id, nextStatus)}
           />
 
-          {/* Right side: Favorite, Edit, Delete */}
+          {/* Right side: Quick Log, Favorite, Edit, Delete */}
           <div className="flex items-center gap-1.5">
+            {entry.status !== 'READ' && (
+              <button
+                type="button"
+                onClick={() => handleOpenQuickLog(entry._id, todayKey)}
+                style={{ fontFamily: "'Space Mono', monospace" }}
+                className="h-7 px-2 rounded-xs bg-pink-500/15 hover:bg-pink-500 text-pink-700 dark:text-pink-400 hover:text-white border border-pink-500/40 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1"
+                title="Log today's reading progress"
+              >
+                <Flame size={11} />
+                <span>Log</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={(e) => handleToggleFavorite(entry._id, e)}
@@ -565,7 +646,7 @@ const Books = () => {
       }}
       className="min-h-screen bg-[#F8FAFC] dark:bg-[#1B2230] text-slate-950 dark:text-stone-100 font-sans selection:bg-pink-500/20 selection:text-slate-950 dark:selection:bg-pink-500/30 dark:selection:text-white transition-colors duration-300 pb-28 lg:pb-16 relative overflow-x-hidden"
     >
-      {/* Background Atmosphere (Matches ShowRaterHome) */}
+      {/* Background Atmosphere */}
       <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-pink-500/10 dark:from-pink-500/5 via-transparent to-transparent pointer-events-none" />
 
       {/* Top Navbar */}
@@ -579,7 +660,7 @@ const Books = () => {
 
       <main className="relative z-10 w-full max-w-[1700px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-3 sm:pt-6 flex flex-col gap-5 sm:gap-6">
         {/* ================================================================= */}
-        {/* 1. EDITORIAL HEADER & COMMAND DECK (Mirrors HomeHeroBanner)       */}
+        {/* 1. EDITORIAL HEADER & COMMAND DECK                                  */}
         {/* ================================================================= */}
         <div className="relative w-full font-sans select-none flex flex-col gap-4 sm:gap-6 pt-1">
           {/* Header Row */}
@@ -600,13 +681,13 @@ const Books = () => {
                 style={{ fontFamily: "'Space Mono', monospace" }}
                 className="text-[11px] sm:text-xs font-normal text-slate-600 dark:text-stone-400 leading-[1.75] max-w-xl"
               >
-                Every book finished, currently open, or queued in the backlog—grouped by genre and series with personal ratings and difficulty tiers.
+                Every book finished, currently open, or queued in the backlog—plus a daily habit calendar to keep your reading streak unbroken.
               </p>
             </div>
 
-            {/* Right: Inline Tallies + Import Excel Action */}
-            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 sm:gap-6 self-stretch md:self-end pt-1 md:pt-0">
-              <div className="flex items-center gap-4 sm:gap-5">
+            {/* Right: Inline Tallies + Daily Check-In & Import Actions */}
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 sm:gap-5 self-stretch md:self-end pt-1 md:pt-0">
+              <div className="flex items-center gap-3.5 sm:gap-5">
                 {inlineTallies.map((item, idx) => (
                   <div key={idx} className="flex items-center gap-1.5">
                     <span className={`w-2 h-2 rounded-full ${item.dot} shrink-0`} />
@@ -625,13 +706,27 @@ const Books = () => {
               </div>
 
               <div className="flex items-center gap-2">
+                {/* Primary Habit Enforcement CTA */}
+                <button
+                  type="button"
+                  onClick={() => handleOpenQuickLog(null, todayKey)}
+                  className={`inline-flex items-center gap-1.5 h-8 sm:h-9 px-3.5 rounded-xs text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shadow-xs ${
+                    streak.readToday
+                      ? 'bg-emerald-500/15 border-2 border-emerald-500/50 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500 hover:text-white'
+                      : 'bg-pink-500 hover:bg-pink-600 border-2 border-pink-600 text-white shadow-[0_3px_10px_rgba(236,72,153,0.35)]'
+                  }`}
+                >
+                  <Flame size={13} className={streak.readToday ? '' : 'fill-white'} />
+                  <span>{streak.readToday ? 'Logged Today' : 'Log Today'}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setIsImportOpen(true)}
                   className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] hover:border-pink-500 dark:hover:border-pink-400 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider text-slate-800 dark:text-stone-200 transition-all cursor-pointer shadow-xs"
                 >
                   <UploadCloud size={13} className="text-pink-500 dark:text-pink-400" />
-                  <span>Import Excel</span>
+                  <span className="hidden xs:inline">Import</span>
                 </button>
 
                 <button
@@ -640,140 +735,22 @@ const Books = () => {
                     setEditingEntry(null);
                     setIsBookDrawerOpen(true);
                   }}
-                  className="sm:hidden inline-flex items-center gap-1 h-8 px-3 rounded-xs bg-pink-500 hover:bg-pink-600 text-white text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shadow-xs"
+                  className="sm:hidden inline-flex items-center gap-1 h-8 px-2.5 rounded-xs bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shadow-xs"
                 >
                   <Plus size={13} strokeWidth={3} />
-                  <span>Add</span>
                 </button>
               </div>
             </div>
           </div>
 
           {/* =============================================================== */}
-          {/* 2. COMMAND BAR (Search, Sort Popover, Expandable Filters)       */}
+          {/* 2. COMMAND BAR (5 Docked Tabs + Search/Sort on Shelf Tabs)      */}
           {/* =============================================================== */}
           <div className="flex flex-col gap-3">
-            {/* ROW 1: Search, Sort, Filters Button */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              {/* Search Input */}
-              <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-stone-400 size-3.5 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search books, authors, series, genres..."
-                  className="w-full h-9 pl-9 pr-8 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-500 outline-none focus:border-pink-500 dark:focus:border-pink-400 transition-all shadow-xs"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-                    title="Clear Search"
-                  >
-                    <X size={13} />
-                  </button>
-                )}
-              </div>
-
-              {/* Action Tools Cluster: Sort & Filters */}
-              <div className="flex items-center justify-between sm:justify-start gap-1.5 shrink-0">
-                {/* Sort Popover */}
-                <div
-                  className={`relative shrink-0 flex-1 sm:flex-initial ${
-                    isSortOpen ? 'z-50' : 'z-10'
-                  }`}
-                  ref={sortRef}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setIsSortOpen((prev) => !prev)}
-                    className={`w-full sm:w-auto flex items-center justify-center h-9 px-3 rounded-xs border-2 text-xs font-mono font-bold transition-all cursor-pointer shadow-xs ${
-                      sortBy !== 'default'
-                        ? 'bg-pink-500/15 border-pink-500 dark:border-pink-400 text-pink-700 dark:text-pink-400'
-                        : 'bg-white dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545] text-slate-900 dark:text-stone-200 hover:border-pink-500 dark:hover:border-pink-400'
-                    }`}
-                  >
-                    <ArrowUpDown
-                      size={13}
-                      strokeWidth={2.4}
-                      className={
-                        sortBy !== 'default'
-                          ? 'text-pink-500 dark:text-pink-400'
-                          : 'text-slate-400'
-                      }
-                    />
-                    <span className="ml-1.5 text-[10px] uppercase font-mono tracking-tight truncate">
-                      {SORTS.find((s) => s.value === sortBy)?.label}
-                    </span>
-                  </button>
-
-                  {isSortOpen && (
-                    <div className="absolute left-0 sm:left-auto sm:right-0 top-[calc(100%+6px)] w-44 rounded-xs bg-white dark:bg-[#161B22] border-2 border-slate-300 dark:border-[#2C3545] shadow-2xl p-1 z-50 animate-in fade-in zoom-in-95 duration-100">
-                      <div className="px-2 py-1 text-[8px] font-mono tracking-wider uppercase text-slate-400 select-none">
-                        Sort Order
-                      </div>
-                      <div className="flex flex-col gap-0.5">
-                        {SORTS.map((opt) => {
-                          const isSelected = sortBy === opt.value;
-                          return (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              onClick={() => {
-                                setSortBy(opt.value);
-                                setIsSortOpen(false);
-                              }}
-                              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-2xs text-xs font-mono font-bold transition-colors cursor-pointer text-left ${
-                                isSelected
-                                  ? 'bg-pink-500 text-white font-black'
-                                  : 'text-slate-700 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-white/5'
-                              }`}
-                            >
-                              <span className="text-[11px] truncate">{opt.label}</span>
-                              {isSelected && <Check size={11} strokeWidth={3} className="shrink-0" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Filters Toggle Button (Expands clean pill drawer on mobile & desktop) */}
-                <button
-                  type="button"
-                  onClick={() => setIsMoreFiltersOpen((prev) => !prev)}
-                  className={`flex items-center justify-center gap-1.5 h-9 px-3 rounded-xs border-2 text-xs font-mono font-bold transition-all cursor-pointer shrink-0 shadow-xs ${
-                    isMoreFiltersOpen || activeExtraFiltersCount > 0
-                      ? 'bg-pink-500/15 border-pink-500 dark:border-pink-400 text-pink-700 dark:text-pink-400'
-                      : 'bg-white dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545] text-slate-900 dark:text-stone-200 hover:border-pink-500 dark:hover:border-pink-400'
-                  }`}
-                >
-                  <SlidersHorizontal size={13} strokeWidth={2.4} />
-                  <span className="text-[10px] uppercase font-mono tracking-tight">
-                    Filters
-                  </span>
-                  {activeExtraFiltersCount > 0 && (
-                    <span className="w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black flex items-center justify-center font-mono">
-                      {activeExtraFiltersCount}
-                    </span>
-                  )}
-                  <ChevronDown
-                    size={12}
-                    className={`transition-transform duration-200 ${
-                      isMoreFiltersOpen ? 'rotate-180 text-pink-500 dark:text-pink-400' : 'text-slate-400'
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-
-            {/* ROW 2: Open Docked Tabs (4-Column Grid on Mobile = Zero Horizontal Scroll) */}
+            {/* ROW 1: 5 Open Docked Tabs (Calendar -> Currently Reading -> Backlog -> Read -> Favs) */}
             <div className="w-full border-b border-slate-200/90 dark:border-white/10 pt-1">
               <div className="flex items-center justify-between -mb-px">
-                <div className="grid grid-cols-4 sm:flex items-center gap-1 sm:gap-2 w-full sm:w-auto">
+                <div className="grid grid-cols-5 sm:flex items-center gap-0.5 sm:gap-2 w-full sm:w-auto">
                   {TABS.map((tab) => {
                     const isActive = activeTab === tab.id;
                     const count = tabCounts[tab.id] ?? 0;
@@ -784,7 +761,7 @@ const Books = () => {
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`group relative flex items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1.5 sm:px-4 py-2.5 text-xs font-bold transition-all duration-150 cursor-pointer text-center border-b-2 ${
+                        className={`group relative flex items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 text-xs font-bold transition-all duration-150 cursor-pointer text-center border-b-2 ${
                           isActive
                             ? 'border-pink-500 dark:border-pink-400 text-slate-950 dark:text-pink-400'
                             : 'border-transparent text-slate-500 dark:text-stone-400 hover:text-slate-900 dark:hover:text-stone-200 hover:border-slate-300 dark:hover:border-white/20'
@@ -799,7 +776,7 @@ const Books = () => {
                           }`}
                         />
 
-                        <span className="inline sm:hidden tracking-tight text-[11px]">
+                        <span className="inline sm:hidden tracking-tight text-[10px]">
                           {tab.shortLabel}
                         </span>
                         <span className="hidden sm:inline tracking-wide">{tab.label}</span>
@@ -811,26 +788,146 @@ const Books = () => {
                               : 'bg-slate-200/80 dark:bg-white/10 text-slate-500 dark:text-stone-400'
                           }`}
                         >
-                          {count}
+                          {tab.id === 'CALENDAR' ? `${count}d` : count}
                         </span>
                       </button>
                     );
                   })}
                 </div>
 
-                <span className="text-[11px] font-mono text-slate-500 dark:text-stone-400 shrink-0 ml-auto pb-2 hidden sm:inline font-bold">
-                  <strong className="text-slate-950 dark:text-white font-bold">
-                    {totalVisible}
-                  </strong>{' '}
-                  books in {groupedByGenre.length} genres
-                </span>
+                {activeTab !== 'CALENDAR' && (
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-stone-400 shrink-0 ml-auto pb-2 hidden sm:inline font-bold">
+                    <strong className="text-slate-950 dark:text-white font-bold">
+                      {totalVisible}
+                    </strong>{' '}
+                    books in {groupedByGenre.length} genres
+                  </span>
+                )}
               </div>
             </div>
 
-            {/* INLINE EXPANDABLE FILTER DRAWER (Difficulty + Genre Pills) */}
-            {isMoreFiltersOpen && (
+            {/* ROW 2: Search, Sort & Filters (Shown on Shelf Tabs) */}
+            {activeTab !== 'CALENDAR' && (
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                {/* Search Input */}
+                <div className="relative flex-1 min-w-0">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-stone-400 size-3.5 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search books, authors, series, genres..."
+                    className="w-full h-9 pl-9 pr-8 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-500 outline-none focus:border-pink-500 dark:focus:border-pink-400 transition-all shadow-xs"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                      title="Clear Search"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Action Tools Cluster: Sort & Filters */}
+                <div className="flex items-center justify-between sm:justify-start gap-1.5 shrink-0">
+                  <div
+                    className={`relative shrink-0 flex-1 sm:flex-initial ${
+                      isSortOpen ? 'z-50' : 'z-10'
+                    }`}
+                    ref={sortRef}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setIsSortOpen((prev) => !prev)}
+                      className={`w-full sm:w-auto flex items-center justify-center h-9 px-3 rounded-xs border-2 text-xs font-mono font-bold transition-all cursor-pointer shadow-xs ${
+                        sortBy !== 'default'
+                          ? 'bg-pink-500/15 border-pink-500 dark:border-pink-400 text-pink-700 dark:text-pink-400'
+                          : 'bg-white dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545] text-slate-900 dark:text-stone-200 hover:border-pink-500 dark:hover:border-pink-400'
+                      }`}
+                    >
+                      <ArrowUpDown
+                        size={13}
+                        strokeWidth={2.4}
+                        className={
+                          sortBy !== 'default'
+                            ? 'text-pink-500 dark:text-pink-400'
+                            : 'text-slate-400'
+                        }
+                      />
+                      <span className="ml-1.5 text-[10px] uppercase font-mono tracking-tight truncate">
+                        {SORTS.find((s) => s.value === sortBy)?.label}
+                      </span>
+                    </button>
+
+                    {isSortOpen && (
+                      <div className="absolute left-0 sm:left-auto sm:right-0 top-[calc(100%+6px)] w-44 rounded-xs bg-white dark:bg-[#161B22] border-2 border-slate-300 dark:border-[#2C3545] shadow-2xl p-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+                        <div className="px-2 py-1 text-[8px] font-mono tracking-wider uppercase text-slate-400 select-none">
+                          Sort Order
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                          {SORTS.map((opt) => {
+                            const isSelected = sortBy === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => {
+                                  setSortBy(opt.value);
+                                  setIsSortOpen(false);
+                                }}
+                                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-2xs text-xs font-mono font-bold transition-colors cursor-pointer text-left ${
+                                  isSelected
+                                    ? 'bg-pink-500 text-white font-black'
+                                    : 'text-slate-700 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-white/5'
+                                }`}
+                              >
+                                <span className="text-[11px] truncate">{opt.label}</span>
+                                {isSelected && <Check size={11} strokeWidth={3} className="shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsMoreFiltersOpen((prev) => !prev)}
+                    className={`flex items-center justify-center gap-1.5 h-9 px-3 rounded-xs border-2 text-xs font-mono font-bold transition-all cursor-pointer shrink-0 shadow-xs ${
+                      isMoreFiltersOpen || activeExtraFiltersCount > 0
+                        ? 'bg-pink-500/15 border-pink-500 dark:border-pink-400 text-pink-700 dark:text-pink-400'
+                        : 'bg-white dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545] text-slate-900 dark:text-stone-200 hover:border-pink-500 dark:hover:border-pink-400'
+                    }`}
+                  >
+                    <SlidersHorizontal size={13} strokeWidth={2.4} />
+                    <span className="text-[10px] uppercase font-mono tracking-tight">
+                      Filters
+                    </span>
+                    {activeExtraFiltersCount > 0 && (
+                      <span className="w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black flex items-center justify-center font-mono">
+                        {activeExtraFiltersCount}
+                      </span>
+                    )}
+                    <ChevronDown
+                      size={12}
+                      className={`transition-transform duration-200 ${
+                        isMoreFiltersOpen
+                          ? 'rotate-180 text-pink-500 dark:text-pink-400'
+                          : 'text-slate-400'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* INLINE EXPANDABLE FILTER DRAWER */}
+            {activeTab !== 'CALENDAR' && isMoreFiltersOpen && (
               <div className="pt-2 pb-3 space-y-3 animate-in slide-in-from-top-2 duration-150 border-b-2 border-slate-300 dark:border-[#262E3B]">
-                {/* Difficulty Tier Row */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono font-black uppercase tracking-wider text-slate-400 dark:text-stone-400">
@@ -869,7 +966,6 @@ const Books = () => {
                   </div>
                 </div>
 
-                {/* Genre Pills Row */}
                 {availableGenres.length > 0 && (
                   <div className="space-y-1.5">
                     <span className="text-[10px] font-mono font-black uppercase tracking-wider text-slate-400 dark:text-stone-400 block">
@@ -913,7 +1009,7 @@ const Books = () => {
             )}
 
             {/* ACTIVE FILTER RIBBON */}
-            {activeExtraFiltersCount > 0 && !isMoreFiltersOpen && (
+            {activeTab !== 'CALENDAR' && activeExtraFiltersCount > 0 && !isMoreFiltersOpen && (
               <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] font-mono">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-slate-400 dark:text-stone-400 uppercase font-bold">
@@ -964,9 +1060,15 @@ const Books = () => {
         </div>
 
         {/* ================================================================= */}
-        {/* 3. GENRE-SEGREGATED SECTIONS WITH SERIES GROUPING                 */}
+        {/* 3. TAB CONTENT: HABIT CALENDAR OR GENRE-SEGREGATED BOOK SHELF     */}
         {/* ================================================================= */}
-        {isLoading ? (
+        {activeTab === 'CALENDAR' ? (
+          <ReadingCalendar
+            onOpenQuickLog={handleOpenQuickLog}
+            refreshTrigger={calendarRefreshTrigger}
+            onLogsChanged={fetchBooksAndStats}
+          />
+        ) : isLoading ? (
           <div className="w-full h-72 flex flex-col items-center justify-center gap-3">
             <Loader2 size={32} className="text-pink-500 dark:text-pink-400 animate-spin" />
             <p
@@ -1001,7 +1103,6 @@ const Books = () => {
 
               return (
                 <section key={genreSection.genre} className="flex flex-col gap-2.5">
-                  {/* Editorial Genre Divider Bar (Matches HomeShowCatalog Meta Line) */}
                   <div className="flex items-center justify-between pb-2 border-b-2 border-slate-300 dark:border-[#262E3B]">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="w-2 h-2 rounded-full bg-pink-500 shrink-0" />
@@ -1029,15 +1130,12 @@ const Books = () => {
                     </div>
                   </div>
 
-                  {/* Genre Ledger Container */}
                   <div className="flex flex-col divide-y-2 divide-slate-200 dark:divide-[#262E3B] border-2 border-slate-300 dark:border-[#2C3545] rounded-xs bg-white dark:bg-[#12171F] shadow-[3px_3px_0px_0px_rgba(15,23,42,0.85)] sm:shadow-[4px_4px_0px_0px_rgba(15,23,42,0.85)] overflow-hidden">
-                    {/* 1. Series Sets within this Genre */}
                     {genreSection.seriesGroups.map((seriesGroup) => (
                       <div
                         key={seriesGroup.seriesName}
                         className="divide-y divide-slate-200/80 dark:divide-[#262E3B]"
                       >
-                        {/* Series Parent Header */}
                         <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-slate-100 dark:bg-[#161B22]">
                           <div className="flex items-center gap-2 min-w-0">
                             <Library size={13} className="text-pink-500 shrink-0" />
@@ -1066,7 +1164,6 @@ const Books = () => {
                           </span>
                         </div>
 
-                        {/* Nested Books in Series */}
                         {seriesGroup.items.map((entry) => {
                           runningIndex += 1;
                           return renderBookRow(entry, runningIndex, true);
@@ -1074,7 +1171,6 @@ const Books = () => {
                       </div>
                     ))}
 
-                    {/* 2. Standalone Books within this Genre */}
                     {genreSection.standalones.map((entry) => {
                       runningIndex += 1;
                       return renderBookRow(entry, runningIndex, false);
@@ -1140,6 +1236,20 @@ const Books = () => {
           </div>
         </div>
       )}
+
+      {/* Daily Habit Check-In Slide-Over Drawer */}
+      <QuickLogModal
+        isOpen={isQuickLogOpen}
+        onClose={() => {
+          setIsQuickLogOpen(false);
+          setQuickLogBookId(null);
+          setQuickLogDateKey(null);
+        }}
+        entries={entries}
+        initialBookEntryId={quickLogBookId}
+        initialDateKey={quickLogDateKey}
+        onLogged={handleSessionLogged}
+      />
 
       {/* Slide-Over Add / Edit Book Drawer */}
       <AddBookModal

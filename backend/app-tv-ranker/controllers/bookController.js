@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const xlsx = require('xlsx');
 const Book = require('../models/Book');
 const BookEntry = require('../models/BookEntry');
+const ReadingLog = require('../models/ReadingLog');
 
 // =========================================================================
 // HELPERS
@@ -31,6 +32,68 @@ const deriveDifficultyTier = (score, rawTier) => {
 const extractSeriesOrder = (title) => {
   const match = String(title || '').match(/\(Book\s*(\d+(?:\.\d+)?)\)/i);
   return match ? parseFloat(match[1]) : null;
+};
+
+// Returns "YYYY-MM-DD" in server local time if client doesn't pass one
+const getFallbackDateKey = (dateObj = new Date()) => {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+// Pure UTC-noon date arithmetic on "YYYY-MM-DD" strings so DST/timezones never shift days
+const shiftDateKey = (dateKey, deltaDays) => {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  const ny = dt.getUTCFullYear();
+  const nm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const nd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${ny}-${nm}-${nd}`;
+};
+
+// Computes current streak, longest streak, and total active days from all user logs
+const computeUserStreakStats = async (userId, todayKey) => {
+  const distinctDates = await ReadingLog.distinct('dateKey', { user: userId });
+  const validDates = distinctDates
+    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort();
+
+  const dateSet = new Set(validDates);
+  const readToday = dateSet.has(todayKey);
+  const yesterdayKey = shiftDateKey(todayKey, -1);
+
+  // Current streak stays alive if user read today OR read yesterday (giving them until midnight tonight)
+  let currentStreak = 0;
+  let cursor = readToday ? todayKey : dateSet.has(yesterdayKey) ? yesterdayKey : null;
+
+  while (cursor && dateSet.has(cursor)) {
+    currentStreak += 1;
+    cursor = shiftDateKey(cursor, -1);
+  }
+
+  // Longest all-time streak
+  let longestStreak = 0;
+  let running = 0;
+  let prevDate = null;
+
+  for (const d of validDates) {
+    if (prevDate && shiftDateKey(prevDate, 1) === d) {
+      running += 1;
+    } else {
+      running = 1;
+    }
+    if (running > longestStreak) longestStreak = running;
+    prevDate = d;
+  }
+
+  return {
+    currentStreak,
+    longestStreak,
+    totalActiveDays: validDates.length,
+    readToday,
+    todayKey
+  };
 };
 
 // =========================================================================
@@ -75,6 +138,7 @@ exports.autofillBookDetails = async (req, res) => {
           difficultyTier: existingBook.difficultyTier || deriveDifficultyTier(existingBook.difficulty ?? 3),
           goodreadsRating: existingBook.goodreadsRating,
           popularityTier: existingBook.popularityTier || 'Bestseller',
+          totalPages: existingBook.totalPages ?? null,
           overview: existingBook.overview || ''
         }
       });
@@ -99,6 +163,7 @@ Rules:
 - goodreadsRating: Typical Goodreads average rating out of 5.0 (e.g., 4.25).
 - popularityTier: Must be one of "Mega-Bestseller", "Bestseller", "Popular", or "Niche / Regional Hit".
 - difficulty: Reading complexity score from 1 (very light/easy) to 10 (dense academic/philosophical/literary prose).
+- totalPages: Typical standard paperback/hardcover page count as an integer (e.g., 320).
 - overview: Concise 1-2 sentence synopsis.`;
 
     const responseSchema = {
@@ -115,6 +180,7 @@ Rules:
           enum: ['Mega-Bestseller', 'Bestseller', 'Popular', 'Niche / Regional Hit']
         },
         difficulty: { type: 'INTEGER' },
+        totalPages: { type: 'INTEGER', nullable: true },
         overview: { type: 'STRING' }
       },
       required: ['title', 'author', 'genre', 'series', 'goodreadsRating', 'popularityTier', 'difficulty', 'overview']
@@ -173,6 +239,7 @@ Rules:
         popularityTier: parsed.popularityTier || 'Bestseller',
         difficulty: clampedDifficulty,
         difficultyTier: deriveDifficultyTier(clampedDifficulty),
+        totalPages: parsed.totalPages ? Number(parsed.totalPages) : null,
         overview: String(parsed.overview || '').trim()
       }
     });
@@ -186,7 +253,281 @@ Rules:
 };
 
 // =========================================================================
-// 1. USER SHELF & READING ENTRIES
+// 1. DAILY HABIT CALENDAR & READING LOGS
+// =========================================================================
+
+/**
+ * @desc    Get daily reading logs for a month + streak stats
+ * @route   GET /api/books/logs?month=YYYY-MM&todayKey=YYYY-MM-DD
+ * @access  Private
+ */
+exports.getReadingLogs = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(req.query.todayKey || '')
+      ? req.query.todayKey
+      : getFallbackDateKey();
+
+    const targetMonth = /^\d{4}-\d{2}$/.test(req.query.month || '')
+      ? req.query.month
+      : todayKey.slice(0, 7);
+
+    const monthRegex = new RegExp(`^${targetMonth}-\\d{2}$`);
+
+    const [logs, streakStats] = await Promise.all([
+      ReadingLog.find({ user: userId, dateKey: { $regex: monthRegex } })
+        .populate('book', 'title author genre series seriesOrder totalPages')
+        .sort({ dateKey: -1, createdAt: -1 })
+        .lean(),
+      computeUserStreakStats(userId, todayKey)
+    ]);
+
+    // Group logs by dateKey for fast calendar rendering
+    const byDate = {};
+    let monthPages = 0;
+    let monthMinutes = 0;
+    let monthChapters = 0;
+
+    for (const log of logs) {
+      if (!byDate[log.dateKey]) {
+        byDate[log.dateKey] = {
+          dateKey: log.dateKey,
+          totalPages: 0,
+          totalMinutes: 0,
+          totalChapters: 0,
+          sessions: []
+        };
+      }
+      byDate[log.dateKey].totalPages += log.pagesRead || 0;
+      byDate[log.dateKey].totalMinutes += log.minutesRead || 0;
+      byDate[log.dateKey].totalChapters += log.chaptersRead || 0;
+      byDate[log.dateKey].sessions.push(log);
+
+      monthPages += log.pagesRead || 0;
+      monthMinutes += log.minutesRead || 0;
+      monthChapters += log.chaptersRead || 0;
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        month: targetMonth,
+        streak: streakStats,
+        monthSummary: {
+          activeDays: Object.keys(byDate).length,
+          totalSessions: logs.length,
+          totalPages: monthPages,
+          totalMinutes: monthMinutes,
+          totalChapters: monthChapters
+        },
+        byDate,
+        logs
+      }
+    });
+  } catch (error) {
+    console.error('Get Reading Logs Error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * @desc    Log a daily reading session (Pages, Minutes, or Chapters) and sync BookEntry progress
+ * @route   POST /api/books/logs
+ * @access  Private
+ */
+exports.logReadingSession = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const {
+      bookEntryId,
+      dateKey,
+      todayKey,
+      unit = 'PAGES', // 'PAGES' | 'MINUTES' | 'CHAPTERS'
+      entryMode = 'DELTA', // 'DELTA' (+N read) | 'ABSOLUTE' (stopped at page/chapter N)
+      value,
+      note,
+      markFinished
+    } = req.body;
+
+    if (!bookEntryId || !mongoose.Types.ObjectId.isValid(bookEntryId)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a valid book from your shelf'
+      });
+    }
+
+    const numericValue = Number(value);
+    if (isNaN(numericValue) || numericValue <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter a progress amount greater than 0'
+      });
+    }
+
+    const normalizedUnit = ['PAGES', 'MINUTES', 'CHAPTERS'].includes(String(unit).toUpperCase())
+      ? String(unit).toUpperCase()
+      : 'PAGES';
+
+    const normalizedMode = ['DELTA', 'ABSOLUTE'].includes(String(entryMode).toUpperCase())
+      ? String(entryMode).toUpperCase()
+      : 'DELTA';
+
+    const resolvedTodayKey = /^\d{4}-\d{2}-\d{2}$/.test(todayKey || '')
+      ? todayKey
+      : getFallbackDateKey();
+
+    const resolvedDateKey = /^\d{4}-\d{2}-\d{2}$/.test(dateKey || '')
+      ? dateKey
+      : resolvedTodayKey;
+
+    const entry = await BookEntry.findOne({ _id: bookEntryId, user: userId }).populate('book');
+    if (!entry || !entry.book) {
+      return res.status(404).json({
+        success: false,
+        message: 'Book entry not found on your shelf'
+      });
+    }
+
+    let pagesRead = 0;
+    let minutesRead = 0;
+    let chaptersRead = 0;
+    let startProgress = null;
+    let endProgress = null;
+
+    if (normalizedUnit === 'PAGES') {
+      const prevPage = entry.currentPage || 0;
+      startProgress = prevPage;
+
+      if (normalizedMode === 'ABSOLUTE') {
+        endProgress = numericValue;
+        pagesRead = Math.max(1, numericValue - prevPage);
+        entry.currentPage = numericValue;
+      } else {
+        pagesRead = numericValue;
+        endProgress = prevPage + numericValue;
+        entry.currentPage = endProgress;
+      }
+    } else if (normalizedUnit === 'CHAPTERS') {
+      const prevChapter = entry.currentChapter || 0;
+      startProgress = prevChapter;
+
+      if (normalizedMode === 'ABSOLUTE') {
+        endProgress = numericValue;
+        chaptersRead = Math.max(1, numericValue - prevChapter);
+        entry.currentChapter = numericValue;
+      } else {
+        chaptersRead = numericValue;
+        endProgress = prevChapter + numericValue;
+        entry.currentChapter = endProgress;
+      }
+    } else if (normalizedUnit === 'MINUTES') {
+      minutesRead = numericValue;
+    }
+
+    // Auto-promote TO_READ -> READING when logging progress
+    if (entry.status === 'TO_READ') {
+      entry.status = 'READING';
+      if (!entry.startedDate) entry.startedDate = new Date();
+    }
+
+    // If user explicitly checked "Finished book today", mark as READ
+    if (markFinished) {
+      entry.status = 'READ';
+      if (!entry.finishedDate) entry.finishedDate = new Date();
+      if (entry.book.totalPages && entry.currentPage < entry.book.totalPages) {
+        entry.currentPage = entry.book.totalPages;
+      }
+    }
+
+    await entry.save();
+
+    const createdLog = await ReadingLog.create({
+      user: userId,
+      bookEntry: entry._id,
+      book: entry.book._id,
+      dateKey: resolvedDateKey,
+      unit: normalizedUnit,
+      entryMode: normalizedMode,
+      pagesRead,
+      minutesRead,
+      chaptersRead,
+      startProgress,
+      endProgress,
+      note: note ? String(note).trim() : ''
+    });
+
+    const [populatedLog, updatedEntry, streakStats] = await Promise.all([
+      ReadingLog.findById(createdLog._id)
+        .populate('book', 'title author genre series seriesOrder totalPages')
+        .lean(),
+      BookEntry.findById(entry._id).populate('book').lean(),
+      computeUserStreakStats(userId, resolvedTodayKey)
+    ]);
+
+    const reachedTotalPages = Boolean(
+      entry.book.totalPages &&
+      entry.currentPage >= entry.book.totalPages &&
+      entry.status !== 'READ'
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: `Reading logged for "${entry.book.title}"`,
+      data: {
+        log: populatedLog,
+        entry: updatedEntry,
+        streak: streakStats,
+        reachedTotalPages
+      }
+    });
+  } catch (error) {
+    console.error('Log Reading Session Error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * @desc    Delete a daily reading log entry
+ * @route   DELETE /api/books/logs/:logId
+ * @access  Private
+ */
+exports.deleteReadingLog = async (req, res) => {
+  try {
+    const { logId } = req.params;
+    const userId = req.user._id;
+
+    if (!mongoose.Types.ObjectId.isValid(logId)) {
+      return res.status(400).json({ success: false, message: 'Invalid log ID' });
+    }
+
+    const deleted = await ReadingLog.findOneAndDelete({ _id: logId, user: userId });
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Reading log not found' });
+    }
+
+    const resolvedTodayKey = /^\d{4}-\d{2}-\d{2}$/.test(req.query.todayKey || '')
+      ? req.query.todayKey
+      : getFallbackDateKey();
+
+    const streakStats = await computeUserStreakStats(userId, resolvedTodayKey);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Reading log removed',
+      data: {
+        _id: deleted._id,
+        dateKey: deleted.dateKey,
+        streak: streakStats
+      }
+    });
+  } catch (error) {
+    console.error('Delete Reading Log Error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// =========================================================================
+// 2. USER SHELF & READING ENTRIES
 // =========================================================================
 
 /**
@@ -269,7 +610,15 @@ exports.getMyBooks = async (req, res) => {
 exports.getReadingStats = async (req, res) => {
   try {
     const userId = req.user._id;
-    const entries = await BookEntry.find({ user: userId }).populate('book').lean();
+    const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(req.query.todayKey || '')
+      ? req.query.todayKey
+      : getFallbackDateKey();
+
+    const [entries, streakStats] = await Promise.all([
+      BookEntry.find({ user: userId }).populate('book').lean(),
+      computeUserStreakStats(userId, todayKey)
+    ]);
+
     const valid = entries.filter((e) => Boolean(e.book));
 
     const total = valid.length;
@@ -340,6 +689,7 @@ exports.getReadingStats = async (req, res) => {
           avgGoodreadsRating,
           avgDifficulty
         },
+        streak: streakStats,
         byDifficultyTier: difficultyMap,
         byGenre
       }
@@ -374,6 +724,7 @@ exports.addBook = async (req, res) => {
       status,
       rating,
       currentPage,
+      currentChapter,
       isFavorite,
       notes,
       review,
@@ -436,6 +787,7 @@ exports.addBook = async (req, res) => {
           ? [{ score: numericRating, reason: 'Initial rating', changedAt: new Date() }]
           : [],
       currentPage: currentPage ? Number(currentPage) : 0,
+      currentChapter: currentChapter ? Number(currentChapter) : 0,
       isFavorite: Boolean(isFavorite),
       notes: notes ? notes.trim() : '',
       review: review ? review.trim() : '',
@@ -492,6 +844,7 @@ exports.updateBookEntry = async (req, res) => {
       rating,
       ratingReason,
       currentPage,
+      currentChapter,
       rereadCount,
       isFavorite,
       notes,
@@ -541,6 +894,7 @@ exports.updateBookEntry = async (req, res) => {
     }
 
     if (currentPage !== undefined) entry.currentPage = Number(currentPage) || 0;
+    if (currentChapter !== undefined) entry.currentChapter = Number(currentChapter) || 0;
     if (rereadCount !== undefined) entry.rereadCount = Number(rereadCount) || 0;
     if (isFavorite !== undefined) entry.isFavorite = Boolean(isFavorite);
     if (notes !== undefined) entry.notes = notes.trim();
@@ -626,7 +980,7 @@ exports.updateStatus = async (req, res) => {
 };
 
 /**
- * @desc    Remove a book from the user's shelf
+ * @desc    Remove a book from the user's shelf (also cleans up its daily logs)
  * @route   DELETE /api/books/entries/:entryId
  * @access  Private
  */
@@ -647,6 +1001,8 @@ exports.removeBookEntry = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Book entry not found' });
     }
 
+    await ReadingLog.deleteMany({ user: req.user._id, bookEntry: deleted._id });
+
     return res.status(200).json({
       success: true,
       message: 'Book removed from your shelf',
@@ -659,7 +1015,7 @@ exports.removeBookEntry = async (req, res) => {
 };
 
 // =========================================================================
-// 2. BULK EXCEL IMPORT
+// 3. BULK EXCEL IMPORT
 // =========================================================================
 
 /**
@@ -807,7 +1163,7 @@ exports.importFromExcel = async (req, res) => {
 };
 
 // =========================================================================
-// 3. SHARED CATALOG SEARCH
+// 4. SHARED CATALOG SEARCH
 // =========================================================================
 
 /**

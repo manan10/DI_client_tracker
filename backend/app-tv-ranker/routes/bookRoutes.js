@@ -31,6 +31,11 @@ router.post('/import-excel', upload.single('file'), bookController.importFromExc
 router.get('/stats', bookController.getReadingStats);
 router.get('/catalog', bookController.searchCatalog);
 
+// --- Daily Habit Calendar & Reading Logs ---
+router.get('/logs', bookController.getReadingLogs);
+router.post('/logs', bookController.logReadingSession);
+router.delete('/logs/:logId', bookController.deleteReadingLog);
+
 // --- User Reading Shelf CRUD ---
 router.get('/my', bookController.getMyBooks);
 router.post('/', bookController.addBook);

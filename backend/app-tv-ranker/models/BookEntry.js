@@ -54,6 +54,11 @@ const bookEntrySchema = new mongoose.Schema(
       min: 0,
       default: 0
     },
+    currentChapter: {
+      type: Number,
+      min: 0,
+      default: 0
+    },
     rereadCount: {
       type: Number,
       min: 0,

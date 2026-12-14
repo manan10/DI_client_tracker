@@ -153,8 +153,11 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
   const [difficultyTier, setDifficultyTier] = useState('Beginner');
   const [goodreadsRating, setGoodreadsRating] = useState('');
   const [popularityTier, setPopularityTier] = useState('Bestseller');
+  const [totalPages, setTotalPages] = useState('');
 
   const [status, setStatus] = useState('TO_READ');
+  const [currentPage, setCurrentPage] = useState(0);
+  const [currentChapter, setCurrentChapter] = useState(0);
   const [hasPersonalRating, setHasPersonalRating] = useState(false);
   const [rating, setRating] = useState(8.5);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -177,8 +180,11 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
       setDifficultyTier(b.difficultyTier || 'Beginner');
       setGoodreadsRating(b.goodreadsRating ?? '');
       setPopularityTier(b.popularityTier || '');
+      setTotalPages(b.totalPages ?? '');
 
       setStatus(initialEntry.status || 'TO_READ');
+      setCurrentPage(initialEntry.currentPage ?? 0);
+      setCurrentChapter(initialEntry.currentChapter ?? 0);
       const existingScore = initialEntry.rating;
       setHasPersonalRating(existingScore !== null && existingScore !== undefined);
       setRating(existingScore !== null && existingScore !== undefined ? Number(existingScore) : 8.5);
@@ -195,8 +201,11 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
       setDifficultyTier('Beginner');
       setGoodreadsRating('');
       setPopularityTier('Bestseller');
+      setTotalPages('');
 
       setStatus('TO_READ');
+      setCurrentPage(0);
+      setCurrentChapter(0);
       setHasPersonalRating(false);
       setRating(8.5);
       setIsFavorite(false);
@@ -219,7 +228,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
     setRating((prev) => Math.min(10, Math.max(0, parseFloat((prev + delta).toFixed(1)))));
   };
 
-  // Fetch Author, Genre, Series, Goodreads Rating, Popularity & Difficulty via Gemini
+  // Fetch Author, Genre, Series, Goodreads Rating, Popularity, Total Pages & Difficulty via Gemini
   const handleAutoFill = async () => {
     if (!title.trim()) {
       toast.error('Enter a book title first');
@@ -244,6 +253,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
           setGoodreadsRating(String(info.goodreadsRating));
         }
         if (info.popularityTier) setPopularityTier(info.popularityTier);
+        if (info.totalPages) setTotalPages(String(info.totalPages));
         if (info.difficulty) {
           handleDifficultyChange(info.difficulty);
         }
@@ -312,7 +322,10 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
       difficultyTier,
       goodreadsRating: goodreadsRating !== '' ? parseFloat(goodreadsRating) : null,
       popularityTier,
+      totalPages: totalPages !== '' ? Number(totalPages) : null,
       status,
+      currentPage: Number(currentPage) || 0,
+      currentChapter: Number(currentChapter) || 0,
       rating: hasPersonalRating ? parseFloat(rating) : null,
       isFavorite: Boolean(isFavorite),
       notes: notes.trim()
@@ -380,7 +393,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 </div>
                 <p className="text-[11px] font-mono text-slate-500 dark:text-stone-400 mt-1 font-medium">
                   {isEditing
-                    ? 'Modify status, score, or notes'
+                    ? 'Modify status, progress, score, or notes'
                     : 'Enter a book title & click Auto-Fill to fetch details'}
                 </p>
               </div>
@@ -494,6 +507,49 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
               placeholder="e.g. Harry Potter, The Shiva Trilogy"
               className="w-full h-10 px-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-500 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors"
             />
+          </div>
+
+          {/* Reading Progress Row (Current Page / Total Pages / Current Chapter) */}
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+                Current Page
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={currentPage}
+                onChange={(e) => setCurrentPage(e.target.value)}
+                className="w-full h-9 px-2.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white outline-none focus:border-pink-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+                Total Pages
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={totalPages}
+                onChange={(e) => setTotalPages(e.target.value)}
+                placeholder="e.g. 320"
+                className="w-full h-9 px-2.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white outline-none focus:border-pink-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+                Current Ch.
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={currentChapter}
+                onChange={(e) => setCurrentChapter(e.target.value)}
+                className="w-full h-9 px-2.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white outline-none focus:border-pink-500"
+              />
+            </div>
           </div>
 
           {/* AI Synopsis Preview (if populated) */}
