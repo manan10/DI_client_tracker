@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
   ChevronRight,
@@ -22,29 +23,29 @@ const WEEKDAYS_SHORT = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 const BOOK_RIBBON_PALETTES = [
   {
-    bar: 'bg-pink-500 text-white border-pink-600 shadow-[0_2px_0_0_#be185d]',
-    dot: 'bg-pink-500',
-    chip: 'bg-pink-500/15 text-pink-700 dark:text-pink-300 border-pink-500/40'
+    bar: 'bg-[#7C2D36] text-[#FAF6EC] border-[#5E1F27] shadow-[0_2px_0_0_#4A171D]',
+    dot: 'bg-[#7C2D36] dark:bg-[#E88B95]',
+    chip: 'bg-[#7C2D36]/10 dark:bg-[#E88B95]/15 text-[#7C2D36] dark:text-[#E88B95] border-[#7C2D36]/30 dark:border-[#E88B95]/35'
   },
   {
-    bar: 'bg-emerald-600 text-white border-emerald-700 shadow-[0_2px_0_0_#047857]',
-    dot: 'bg-emerald-600',
-    chip: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+    bar: 'bg-[#2B4C3F] text-[#F2EAD9] border-[#1E362C] shadow-[0_2px_0_0_#14241E]',
+    dot: 'bg-[#2B4C3F] dark:bg-[#6CA88E]',
+    chip: 'bg-[#2B4C3F]/10 dark:bg-[#6CA88E]/15 text-[#2B4C3F] dark:text-[#6CA88E] border-[#2B4C3F]/30 dark:border-[#6CA88E]/35'
   },
   {
-    bar: 'bg-amber-500 text-slate-950 border-amber-600 shadow-[0_2px_0_0_#b45309]',
-    dot: 'bg-amber-500',
-    chip: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40'
+    bar: 'bg-[#8C6D46] text-[#FAF6EC] border-[#6B5132] shadow-[0_2px_0_0_#4D3922]',
+    dot: 'bg-[#8C6D46] dark:bg-[#D9B675]',
+    chip: 'bg-[#8C6D46]/12 dark:bg-[#D9B675]/15 text-[#6B5132] dark:text-[#D9B675] border-[#8C6D46]/35 dark:border-[#D9B675]/35'
   },
   {
-    bar: 'bg-sky-600 text-white border-sky-700 shadow-[0_2px_0_0_#0369a1]',
-    dot: 'bg-sky-600',
-    chip: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40'
+    bar: 'bg-[#23354D] text-[#F2ECE1] border-[#182537] shadow-[0_2px_0_0_#101926]',
+    dot: 'bg-[#23354D] dark:bg-[#7A9BC4]',
+    chip: 'bg-[#23354D]/10 dark:bg-[#7A9BC4]/15 text-[#23354D] dark:text-[#7A9BC4] border-[#23354D]/30 dark:border-[#7A9BC4]/35'
   },
   {
-    bar: 'bg-purple-600 text-white border-purple-700 shadow-[0_2px_0_0_#6d28d9]',
-    dot: 'bg-purple-600',
-    chip: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40'
+    bar: 'bg-[#4D2C44] text-[#F4E9F0] border-[#351D2F] shadow-[0_2px_0_0_#241320]',
+    dot: 'bg-[#4D2C44] dark:bg-[#C08CB2]',
+    chip: 'bg-[#4D2C44]/10 dark:bg-[#C08CB2]/15 text-[#4D2C44] dark:text-[#C08CB2] border-[#4D2C44]/30 dark:border-[#C08CB2]/35'
   }
 ];
 
@@ -317,111 +318,233 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
   };
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-3.5 sm:gap-5">
+      <style>{`
+        @keyframes almanacCardRise {
+          0% {
+            opacity: 0;
+            transform: translateY(10px) scale(0.97);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+        @keyframes almanacPageTurn {
+          0% {
+            opacity: 0;
+            transform: perspective(900px) rotateX(4deg) translateY(6px);
+          }
+          100% {
+            opacity: 1;
+            transform: perspective(900px) rotateX(0deg) translateY(0);
+          }
+        }
+        @keyframes lumosGlow {
+          0%, 100% {
+            box-shadow: 0 0 0 1px rgba(140,109,70,0.35), 0 0 10px rgba(217,182,117,0.18);
+          }
+          50% {
+            box-shadow: 0 0 0 1px rgba(140,109,70,0.6), 0 0 18px rgba(217,182,117,0.38);
+          }
+        }
+        @keyframes ribbonUnfurl {
+          0% {
+            opacity: 0;
+            transform: scaleX(0.84);
+            transform-origin: left center;
+          }
+          100% {
+            opacity: 1;
+            transform: scaleX(1);
+            transform-origin: left center;
+          }
+        }
+        @keyframes scrollUnfold {
+          0% {
+            opacity: 0;
+            transform: translateY(14px) scale(0.96);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+      `}</style>
+
       {/* =================================================================== */}
       {/* 1. HABIT STREAK & MONTHLY ACCOUNTABILITY STRIP                      */}
       {/* =================================================================== */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div
-          className={`p-3 sm:p-4 rounded-xs border-2 transition-all ${
+          style={{ animation: 'almanacCardRise 420ms cubic-bezier(0.22,1,0.36,1) 0ms both' }}
+          className={`relative overflow-hidden p-3 sm:p-4 rounded-lg border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(124,45,54,0.12)] ${
             streak.currentStreak > 0
-              ? 'bg-pink-500/10 border-pink-500/50'
-              : 'bg-white dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545]'
+              ? 'bg-[#7C2D36]/[0.06] dark:bg-[#E88B95]/[0.08] border-[#7C2D36]/35 dark:border-[#E88B95]/35'
+              : 'bg-[#FAF6EC] dark:bg-[#191613] border-[#CBBFA8] dark:border-[#3A322B]'
           }`}
         >
-          <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-stone-400">
-            <span>Current Streak</span>
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+          >
+            <span className="truncate">Current Streak</span>
             <Flame
               size={13}
-              className={streak.currentStreak > 0 ? 'text-pink-500 fill-pink-500' : 'text-slate-400'}
+              className={`shrink-0 ${
+                streak.currentStreak > 0
+                  ? 'text-[#7C2D36] dark:text-[#E88B95] animate-pulse'
+                  : 'text-[#8E8273]'
+              }`}
             />
           </div>
-          <div className="flex items-baseline gap-1.5 mt-1">
-            <span className="text-xl sm:text-3xl font-mono font-bold text-slate-950 dark:text-white leading-none">
+          <div className="flex items-baseline gap-1.5 mt-1 sm:mt-1.5">
+            <span
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="text-xl sm:text-3xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-none"
+            >
               {streak.currentStreak}
             </span>
-            <span className="text-[11px] sm:text-xs font-mono font-bold text-pink-600 dark:text-pink-400 uppercase">
+            <span
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="text-[10px] sm:text-xs font-bold text-[#7C2D36] dark:text-[#E88B95] uppercase"
+            >
               {streak.currentStreak === 1 ? 'Day' : 'Days'}
             </span>
           </div>
-          <div className="text-[9px] sm:text-[10px] font-mono mt-1 truncate">
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="text-[9px] sm:text-[10px] mt-1 sm:mt-1.5 truncate"
+          >
             {streak.readToday ? (
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                ✓ Locked for today
+              <span className="text-[#2B4C3F] dark:text-[#6CA88E] font-bold">
+                ✦ Locked for today
               </span>
             ) : (
-              <span className="text-amber-600 dark:text-amber-400 font-bold">
+              <span className="text-[#8C6D46] dark:text-[#D9B675] font-bold">
                 • Tap today to log
               </span>
             )}
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545]">
-          <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-stone-400">
-            <span>Best Streak</span>
-            <Trophy size={13} className="text-amber-500" />
+        <div
+          style={{ animation: 'almanacCardRise 420ms cubic-bezier(0.22,1,0.36,1) 60ms both' }}
+          className="relative overflow-hidden p-3 sm:p-4 rounded-lg bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8C6D46]/60 hover:shadow-[0_6px_18px_rgba(140,109,70,0.12)]"
+        >
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+          >
+            <span className="truncate">Best Streak</span>
+            <Trophy size={13} className="shrink-0 text-[#8C6D46] dark:text-[#D9B675]" />
           </div>
-          <div className="flex items-baseline gap-1.5 mt-1">
-            <span className="text-xl sm:text-3xl font-mono font-bold text-slate-950 dark:text-white leading-none">
+          <div className="flex items-baseline gap-1.5 mt-1 sm:mt-1.5">
+            <span
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="text-xl sm:text-3xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-none"
+            >
               {streak.longestStreak}
             </span>
-            <span className="text-[11px] sm:text-xs font-mono font-bold text-slate-500 dark:text-stone-400 uppercase">
+            <span
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="text-[10px] sm:text-xs font-bold text-[#7A6F62] dark:text-[#A89C8E] uppercase"
+            >
               Days
             </span>
           </div>
-          <div className="text-[9px] sm:text-[10px] font-mono text-slate-400 mt-1 truncate">
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="text-[9px] sm:text-[10px] text-[#8E8273] dark:text-[#968978] mt-1 sm:mt-1.5 truncate"
+          >
             {streak.totalActiveDays} active days
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545]">
-          <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-stone-400">
-            <span>Days Read ({monthTitle.split(' ')[0].slice(0, 3)})</span>
-            <CalendarIcon size={13} className="text-emerald-500" />
+        <div
+          style={{ animation: 'almanacCardRise 420ms cubic-bezier(0.22,1,0.36,1) 120ms both' }}
+          className="relative overflow-hidden p-3 sm:p-4 rounded-lg bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#2B4C3F]/50 hover:shadow-[0_6px_18px_rgba(43,76,63,0.12)]"
+        >
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+          >
+            <span className="truncate">Days Read ({monthTitle.split(' ')[0].slice(0, 3)})</span>
+            <CalendarIcon size={13} className="shrink-0 text-[#2B4C3F] dark:text-[#6CA88E]" />
           </div>
-          <div className="flex items-baseline gap-1.5 mt-1">
-            <span className="text-xl sm:text-3xl font-mono font-bold text-emerald-600 dark:text-emerald-400 leading-none">
+          <div className="flex items-baseline gap-1.5 mt-1 sm:mt-1.5">
+            <span
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="text-xl sm:text-3xl font-bold text-[#2B4C3F] dark:text-[#6CA88E] leading-none"
+            >
               {monthSummary.activeDays}
             </span>
-            <span className="text-[11px] sm:text-xs font-mono font-bold text-slate-500 dark:text-stone-400">
+            <span
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="text-[10px] sm:text-xs font-bold text-[#7A6F62] dark:text-[#A89C8E]"
+            >
               / {new Date(Number(currentMonth.split('-')[0]), Number(currentMonth.split('-')[1]), 0).getDate()}d
             </span>
           </div>
-          <div className="text-[9px] sm:text-[10px] font-mono text-slate-400 mt-1 truncate">
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="text-[9px] sm:text-[10px] text-[#8E8273] dark:text-[#968978] mt-1 sm:mt-1.5 truncate"
+          >
             {monthSummary.totalSessions} check-in{monthSummary.totalSessions === 1 ? '' : 's'}
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545]">
-          <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-stone-400">
-            <span>Month Output</span>
-            <BookOpen size={13} className="text-pink-500" />
+        <div
+          style={{ animation: 'almanacCardRise 420ms cubic-bezier(0.22,1,0.36,1) 180ms both' }}
+          className="relative overflow-hidden p-3 sm:p-4 rounded-lg bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#7C2D36]/50 hover:shadow-[0_6px_18px_rgba(124,45,54,0.1)]"
+        >
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+          >
+            <span className="truncate">Month Output</span>
+            <BookOpen size={13} className="shrink-0 text-[#7C2D36] dark:text-[#E88B95]" />
           </div>
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mt-1 font-mono font-bold text-sm sm:text-base text-slate-950 dark:text-white">
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2 gap-y-0.5 mt-1.5 sm:mt-2 font-bold text-sm sm:text-base text-[#1E1915] dark:text-[#F4EFE6]"
+          >
             <span>{monthSummary.totalMinutes}m</span>
             {monthSummary.totalPages > 0 && (
-              <span className="text-pink-600 dark:text-pink-400">
+              <span className="text-[#7C2D36] dark:text-[#E88B95]">
                 • {monthSummary.totalPages}p
               </span>
             )}
           </div>
-          <div className="text-[9px] sm:text-[10px] font-mono text-slate-400 mt-1 truncate">
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="text-[9px] sm:text-[10px] text-[#8E8273] dark:text-[#968978] mt-1 sm:mt-1.5 truncate"
+          >
             Minutes • Pages
           </div>
         </div>
       </div>
 
       {/* =================================================================== */}
-      {/* 2. FULL-WIDTH CALENDAR WITH CONTINUOUS RIBBONS & MOBILE OPTIMIZATION */}
+      {/* 2. FULL-WIDTH ARCHIVAL CALENDAR WITH CONTINUOUS BOOK RIBBONS        */}
       {/* =================================================================== */}
-      <div className="w-full p-2.5 sm:p-6 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] shadow-[3px_3px_0px_0px_rgba(15,23,42,0.85)] sm:shadow-[4px_4px_0px_0px_rgba(15,23,42,0.85)]">
+      <div className="relative w-full p-2.5 sm:p-6 rounded-xl bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] shadow-[0_8px_28px_rgba(30,20,10,0.06)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)] overflow-hidden">
+        {/* Subtle Brass Corner Flourishes */}
+        <span className="pointer-events-none hidden sm:block absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-[#8C6D46]/45 dark:border-[#D9B675]/35" />
+        <span className="pointer-events-none hidden sm:block absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-[#8C6D46]/45 dark:border-[#D9B675]/35" />
+        <span className="pointer-events-none hidden sm:block absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-[#8C6D46]/45 dark:border-[#D9B675]/35" />
+        <span className="pointer-events-none hidden sm:block absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-[#8C6D46]/45 dark:border-[#D9B675]/35" />
+
         {/* Month Header */}
-        <div className="flex items-center justify-between gap-2 pb-3 sm:pb-4 border-b border-slate-200 dark:border-[#262E3B]">
+        <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-4 border-b border-[#E5DEC9] dark:border-[#2C2722]">
           <div className="flex items-center gap-2 min-w-0">
             <h2
-              style={{ fontFamily: "'Bungee', sans-serif" }}
-              className="text-sm sm:text-xl font-normal uppercase tracking-wide text-slate-950 dark:text-white truncate"
+              key={`title-${currentMonth}`}
+              style={{
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                animation: 'almanacPageTurn 360ms cubic-bezier(0.22,1,0.36,1) both'
+              }}
+              className="text-xl sm:text-3xl font-bold tracking-[-0.01em] text-[#1E1915] dark:text-[#F4EFE6] truncate leading-none"
             >
               {monthTitle}
             </h2>
@@ -429,7 +552,8 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
               <button
                 type="button"
                 onClick={() => setCurrentMonth(todayKey.slice(0, 7))}
-                className="px-2 py-0.5 rounded-2xs bg-pink-500/15 text-pink-600 dark:text-pink-400 text-[9px] sm:text-[10px] font-mono font-bold uppercase shrink-0 cursor-pointer"
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="px-1.5 sm:px-2 py-0.5 rounded bg-[#7C2D36]/12 dark:bg-[#E88B95]/15 text-[#7C2D36] dark:text-[#E88B95] text-[8px] sm:text-[10px] font-bold uppercase shrink-0 cursor-pointer hover:bg-[#7C2D36]/20 transition-colors"
               >
                 Today
               </button>
@@ -440,9 +564,10 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
             <button
               type="button"
               onClick={() => onOpenQuickLog(null, todayKey)}
-              className="inline-flex items-center gap-1 h-7 sm:h-8 px-2.5 sm:px-3 rounded-xs bg-pink-500 hover:bg-pink-600 text-white text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider cursor-pointer transition-colors shadow-xs"
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="inline-flex items-center gap-1 h-7 sm:h-8 px-2 sm:px-3 rounded-md bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#E88B95] dark:hover:bg-[#F09EA7] text-[#FAF6EC] dark:text-zinc-950 text-[9px] sm:text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 shadow-xs"
             >
-              <Plus size={12} strokeWidth={3} />
+              <Plus size={12} strokeWidth={2.8} />
               <span>Log</span>
               <span className="hidden sm:inline">Session</span>
             </button>
@@ -451,7 +576,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
               <button
                 type="button"
                 onClick={() => shiftMonth(-1)}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-xs bg-slate-100 dark:bg-[#161B22] border border-slate-300 dark:border-[#2C3545] hover:border-pink-500 flex items-center justify-center text-slate-700 dark:text-stone-300 cursor-pointer"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-[#F3EFE6] dark:bg-[#141210] border border-[#CBBFA8] dark:border-[#3A322B] hover:border-[#7C2D36] dark:hover:border-[#E88B95] flex items-center justify-center text-[#2A1F18] dark:text-[#E8E0D4] cursor-pointer transition-all active:scale-95"
                 title="Previous Month"
               >
                 <ChevronLeft size={14} />
@@ -460,7 +585,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                 type="button"
                 onClick={() => shiftMonth(1)}
                 disabled={currentMonth >= todayKey.slice(0, 7)}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-xs bg-slate-100 dark:bg-[#161B22] border border-slate-300 dark:border-[#2C3545] hover:border-pink-500 flex items-center justify-center text-slate-700 dark:text-stone-300 disabled:opacity-30 cursor-pointer"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-[#F3EFE6] dark:bg-[#141210] border border-[#CBBFA8] dark:border-[#3A322B] hover:border-[#7C2D36] dark:hover:border-[#E88B95] flex items-center justify-center text-[#2A1F18] dark:text-[#E8E0D4] disabled:opacity-30 cursor-pointer transition-all active:scale-95"
                 title="Next Month"
               >
                 <ChevronRight size={14} />
@@ -471,7 +596,10 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
 
         {/* Active Month Book Ribbon Key */}
         {monthBooksLegend.length > 0 && (
-          <div className="flex items-center gap-1.5 flex-wrap pt-2.5 pb-1">
+          <div
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="flex items-center gap-1.5 flex-wrap pt-2.5 pb-1"
+          >
             {monthBooksLegend.map((item) => {
               const palette =
                 BOOK_RIBBON_PALETTES[item.paletteIdx] || BOOK_RIBBON_PALETTES[0];
@@ -480,11 +608,11 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                   key={item.bookId}
                   type="button"
                   onClick={() => onOpenQuickLog(item.bookEntryId, todayKey)}
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-2xs border text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-tight cursor-pointer transition-transform active:scale-95 ${palette.chip}`}
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[9px] sm:text-[10px] font-bold uppercase tracking-tight cursor-pointer transition-all hover:brightness-105 active:scale-95 ${palette.chip}`}
                   title={`Log session for ${item.title}`}
                 >
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${palette.dot}`} />
-                  <span className="truncate max-w-[160px] sm:max-w-xs">{item.title}</span>
+                  <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 ${palette.dot}`} />
+                  <span className="truncate max-w-[125px] sm:max-w-xs">{item.title}</span>
                 </button>
               );
             })}
@@ -492,11 +620,14 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
         )}
 
         {/* Weekday Headers */}
-        <div className="grid grid-cols-7 gap-1 sm:gap-2 pt-2.5 sm:pt-3.5 pb-1.5 sm:pb-2">
+        <div
+          style={{ fontFamily: "'Fira Code', monospace" }}
+          className="grid grid-cols-7 gap-1 sm:gap-2 pt-2.5 sm:pt-3 pb-1.5 sm:pb-2"
+        >
           {WEEKDAYS_FULL.map((day, idx) => (
             <div
               key={day}
-              className="text-center text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-stone-400"
+              className="text-center text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-[#7A6F62] dark:text-[#B8AA96]"
             >
               <span className="sm:hidden">{WEEKDAYS_SHORT[idx]}</span>
               <span className="hidden sm:inline">{day}</span>
@@ -506,16 +637,20 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
 
         {/* Week Rows with Continuous Edge-to-Edge Ribbons */}
         {isLoading ? (
-          <div className="h-72 sm:h-80 flex items-center justify-center">
-            <Loader2 size={28} className="animate-spin text-pink-500" />
+          <div className="h-64 sm:h-80 flex items-center justify-center">
+            <Loader2 size={28} className="animate-spin text-[#7C2D36] dark:text-[#E88B95]" />
           </div>
         ) : (
-          <div className="flex flex-col gap-1 sm:gap-2">
+          <div
+            key={`grid-${currentMonth}`}
+            style={{ animation: 'almanacPageTurn 420ms cubic-bezier(0.22,1,0.36,1) both' }}
+            className="flex flex-col gap-1 sm:gap-2"
+          >
             {calendarWeeks.map((week) => {
               const minHeightClass =
                 week.laneCount >= 2
-                  ? 'min-h-[78px] sm:min-h-[126px]'
-                  : 'min-h-[64px] sm:min-h-[108px]';
+                  ? 'min-h-[76px] sm:min-h-[126px]'
+                  : 'min-h-[60px] sm:min-h-[108px]';
 
               return (
                 <div key={week.weekIndex} className="relative">
@@ -526,7 +661,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                         return (
                           <div
                             key={cell.key}
-                            className={`${minHeightClass} rounded-xs bg-slate-50/40 dark:bg-[#0D1117]/25`}
+                            className={`${minHeightClass} rounded-md bg-[#EFE9DC]/45 dark:bg-[#141210]/40`}
                           />
                         );
                       }
@@ -538,24 +673,32 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                         <div
                           key={cell.dateKey}
                           onClick={() => handleCalendarCellClick(cell)}
-                          className={`${minHeightClass} rounded-xs p-1 sm:p-2 flex flex-col justify-between transition-all select-none overflow-hidden ${
+                          style={
+                            cell.isToday && !hasLogs
+                              ? { animation: 'lumosGlow 3.2s ease-in-out infinite' }
+                              : undefined
+                          }
+                          className={`${minHeightClass} rounded-md p-1 sm:p-2 flex flex-col justify-between transition-all duration-200 select-none overflow-hidden ${
                             cell.isFuture
-                              ? 'bg-slate-50/60 dark:bg-[#0D1117]/40 border border-slate-200/70 dark:border-[#262E3B]/60 text-slate-300 dark:text-stone-600 cursor-default'
+                              ? 'bg-[#F3EFE6]/60 dark:bg-[#141210]/45 border border-[#E5DEC9]/70 dark:border-[#2A2520]/60 text-[#B8A994] dark:text-[#5E5449] cursor-default'
                               : hasLogs
-                              ? 'bg-pink-500/[0.05] dark:bg-pink-500/[0.07] border border-pink-500/45 sm:border-2 hover:border-pink-500 text-slate-900 dark:text-white cursor-pointer'
+                              ? 'bg-[#7C2D36]/[0.05] dark:bg-[#E88B95]/[0.07] border border-[#7C2D36]/40 dark:border-[#E88B95]/40 hover:border-[#7C2D36] dark:hover:border-[#E88B95] hover:shadow-[0_4px_14px_rgba(124,45,54,0.12)] text-[#1E1915] dark:text-[#F4EFE6] cursor-pointer'
                               : cell.isToday
-                              ? 'bg-amber-500/10 border border-dashed sm:border-2 border-amber-500 hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 cursor-pointer'
-                              : 'bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-[#262E3B] hover:border-pink-500/60 text-slate-500 dark:text-stone-400 cursor-pointer group'
+                              ? 'bg-[#8C6D46]/10 border border-dashed sm:border-2 border-[#8C6D46] dark:border-[#D9B675] hover:bg-[#8C6D46]/15 text-[#6B5132] dark:text-[#D9B675] cursor-pointer'
+                              : 'bg-[#FBF7EE] dark:bg-[#141210] border border-[#DDD4C2] dark:border-[#2C2722] hover:border-[#8C6D46] dark:hover:border-[#D9B675] hover:bg-[#FAF3E3] dark:hover:bg-[#191613] text-[#6B6054] dark:text-[#B8AA96] cursor-pointer group'
                           }`}
                         >
                           {/* Top of Day Card */}
-                          <div className="flex items-center justify-between gap-0.5">
+                          <div
+                            style={{ fontFamily: "'Fira Code', monospace" }}
+                            className="flex items-center justify-between gap-0.5"
+                          >
                             <span
-                              className={`text-[10px] sm:text-sm font-mono font-bold leading-none ${
+                              className={`text-[10px] sm:text-sm font-bold leading-none ${
                                 cell.isToday
-                                  ? 'px-1 sm:px-1.5 py-0.5 rounded-2xs bg-amber-500 text-slate-950'
+                                  ? 'px-1 sm:px-1.5 py-0.5 rounded bg-[#8C6D46] dark:bg-[#D9B675] text-[#FAF6EC] dark:text-[#1E1915]'
                                   : hasLogs
-                                  ? 'text-pink-600 dark:text-pink-400'
+                                  ? 'text-[#7C2D36] dark:text-[#E88B95]'
                                   : ''
                               }`}
                             >
@@ -563,13 +706,13 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                             </span>
 
                             {hasLogs ? (
-                              <span className="hidden sm:inline-block text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-2xs bg-pink-500/15 text-pink-700 dark:text-pink-300 truncate">
+                              <span className="hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#7C2D36]/12 dark:bg-[#E88B95]/15 text-[#7C2D36] dark:text-[#E88B95] truncate">
                                 {summary.totalMinutes > 0 ? `${summary.totalMinutes}m` : ''}
                                 {summary.totalMinutes > 0 && summary.totalPages > 0 ? ' • ' : ''}
                                 {summary.totalPages > 0 ? `+${summary.totalPages}p` : ''}
                               </span>
                             ) : !cell.isFuture ? (
-                              <span className="text-[9px] font-mono font-bold uppercase opacity-50 sm:opacity-0 sm:group-hover:opacity-100 text-pink-600 dark:text-pink-400 transition-opacity">
+                              <span className="text-[9px] font-bold uppercase opacity-50 sm:opacity-0 sm:group-hover:opacity-100 text-[#7C2D36] dark:text-[#E88B95] transition-opacity">
                                 +
                               </span>
                             ) : null}
@@ -577,8 +720,11 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
 
                           {/* Bottom of Day Card */}
                           {hasLogs && (
-                            <div className="mt-auto pt-0.5">
-                              <div className="sm:hidden text-[8px] font-mono font-bold text-slate-600 dark:text-stone-300 truncate leading-none">
+                            <div
+                              style={{ fontFamily: "'Fira Code', monospace" }}
+                              className="mt-auto pt-0.5"
+                            >
+                              <div className="sm:hidden text-[8px] font-bold text-[#2A1F18] dark:text-[#E8E0D4] truncate leading-none">
                                 {summary.totalMinutes > 0
                                   ? `${summary.totalMinutes}m`
                                   : summary.totalPages > 0
@@ -588,11 +734,14 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
 
                               <div className="hidden sm:block">
                                 {summary.sessions.find((s) => s.note)?.note ? (
-                                  <p className="text-[9px] font-mono text-slate-500 dark:text-stone-400 truncate">
-                                    "{summary.sessions.find((s) => s.note).note}"
+                                  <p
+                                    style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                                    className="text-[12px] italic text-[#5C5146] dark:text-[#B8AA96] truncate"
+                                  >
+                                    “{summary.sessions.find((s) => s.note).note}”
                                   </p>
                                 ) : (
-                                  <p className="text-[9px] font-mono text-slate-400 dark:text-stone-500 truncate">
+                                  <p className="text-[9px] text-[#8E8273] dark:text-[#968978] truncate">
                                     {summary.sessions.length}{' '}
                                     {summary.sessions.length === 1 ? 'session' : 'sessions'}
                                   </p>
@@ -607,8 +756,8 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
 
                   {/* Continuous Horizontal Book Ribbons */}
                   {week.spans.length > 0 && (
-                    <div className="pointer-events-none absolute inset-x-0 top-6 sm:top-9 z-10 [--cal-gap:4px] sm:[--cal-gap:8px]">
-                      {week.spans.slice(0, 2).map((span) => {
+                    <div className="pointer-events-none absolute inset-x-0 top-5 sm:top-9 z-10 [--cal-gap:4px] sm:[--cal-gap:8px]">
+                      {week.spans.slice(0, 2).map((span, spanIdx) => {
                         const palette =
                           BOOK_RIBBON_PALETTES[span.paletteIdx] || BOOK_RIBBON_PALETTES[0];
 
@@ -629,15 +778,19 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                             key={span.key}
                             type="button"
                             style={{
+                              fontFamily: "'Fira Code', monospace",
                               left: leftExpr,
                               width: widthExpr,
-                              top: `calc(${span.lane} * var(--lane-step, 18px))`
+                              top: `calc(${span.lane} * var(--lane-step, 17px))`,
+                              animation: `ribbonUnfurl 380ms cubic-bezier(0.22,1,0.36,1) ${
+                                (week.weekIndex * 40 + spanIdx * 55)
+                              }ms both`
                             }}
                             onClick={(e) => {
                               e.stopPropagation();
                               setActiveDayModalKey(span.startDateKey);
                             }}
-                            className={`pointer-events-auto absolute h-4 sm:h-6 px-1 sm:px-2 rounded-2xs border text-[8px] sm:text-[10px] font-mono font-bold uppercase tracking-tight flex items-center justify-between gap-1.5 overflow-hidden transition-transform hover:brightness-110 cursor-pointer [--lane-step:18px] sm:[--lane-step:26px] ${palette.bar}`}
+                            className={`pointer-events-auto absolute h-4 sm:h-6 px-1 sm:px-2 rounded border text-[8px] sm:text-[10px] font-bold uppercase tracking-tight flex items-center justify-between gap-1.5 overflow-hidden transition-all hover:brightness-110 hover:-translate-y-0.5 cursor-pointer [--lane-step:17px] sm:[--lane-step:26px] ${palette.bar}`}
                             title={`${span.title}${metricText ? ` (${metricText})` : ''} — Click for details`}
                           >
                             <span className="truncate">
@@ -672,10 +825,13 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
         )}
 
         {/* Footer Hint */}
-        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-3 sm:pt-4 mt-3 sm:mt-4 border-t border-slate-200 dark:border-[#262E3B] text-[9px] sm:text-[10px] font-mono text-slate-500 dark:text-stone-400">
+        <div
+          style={{ fontFamily: "'Fira Code', monospace" }}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-1.5 pt-2.5 sm:pt-4 mt-2.5 sm:mt-4 border-t border-[#E5DEC9] dark:border-[#2C2722] text-[9px] sm:text-[10px] text-[#7A6F62] dark:text-[#9E9180]"
+        >
           <span>Tap any ribbon or day card to inspect or log</span>
-          <span className="font-bold text-pink-600 dark:text-pink-400">
-            Connected ribbons = unbroken streak
+          <span className="font-bold text-[#7C2D36] dark:text-[#E88B95]">
+            ✦ Connected ribbons = unbroken streak
           </span>
         </div>
       </div>
@@ -683,32 +839,37 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
       {/* =================================================================== */}
       {/* 3. DAY & BOOK PROGRESS BOTTOM DRAWER (Mobile) / MODAL (Desktop)     */}
       {/* =================================================================== */}
-      {activeDayModalKey && (
-        <div
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/75 dark:bg-black/85 backdrop-blur-sm animate-in fade-in duration-150 select-none"
-          onClick={() => setActiveDayModalKey(null)}
-        >
+      {activeDayModalKey &&
+        createPortal(
           <div
-            className="w-full sm:max-w-lg bg-white dark:bg-[#161B22] border-t-2 sm:border-2 border-slate-300 dark:border-[#2C3545] rounded-t-xl sm:rounded-xs shadow-[0_-10px_40px_rgba(0,0,0,0.3)] sm:shadow-2xl flex flex-col max-h-[85dvh] overflow-hidden text-left relative animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200"
+            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm animate-in fade-in duration-150 select-none"
+            onClick={() => setActiveDayModalKey(null)}
+          >
+          <div
+            style={{ animation: 'scrollUnfold 280ms cubic-bezier(0.22,1,0.36,1) both' }}
+            className="w-full sm:max-w-lg bg-[#FAF6EC] dark:bg-[#191613] border-t sm:border border-[#CBBFA8] dark:border-[#3A322B] rounded-t-xl sm:rounded-xl shadow-[0_-10px_40px_rgba(0,0,0,0.3)] sm:shadow-2xl flex flex-col max-h-[85dvh] overflow-hidden text-left relative"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Top Pink Accent Line */}
-            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-pink-500 to-transparent pointer-events-none z-30" />
+            {/* Top Oxblood & Brass Accent Line */}
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#7C2D36] dark:via-[#E88B95] to-transparent pointer-events-none z-30" />
 
             {/* Mobile Grab Handle + Header */}
-            <div className="shrink-0 bg-slate-50 dark:bg-[#12171F] border-b-2 border-slate-200 dark:border-[#262E3B]">
+            <div className="shrink-0 bg-[#F3EFE6] dark:bg-[#141210] border-b border-[#E5DEC9] dark:border-[#2C2722]">
               <div className="w-full flex sm:hidden items-center justify-center pt-2.5 pb-1">
-                <div className="w-12 h-1.5 bg-slate-300 dark:bg-stone-600 rounded-full" />
+                <div className="w-12 h-1.5 bg-[#CBBFA8] dark:bg-[#4A3F35] rounded-full" />
               </div>
 
               <div className="px-4 sm:px-5 pt-2 pb-3.5 sm:py-3.5 flex items-center justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400 block">
+                  <span
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="text-[10px] font-bold uppercase tracking-wider text-[#7C2D36] dark:text-[#E88B95] block"
+                  >
                     {activeDayModalKey === todayKey ? 'Today’s Reading Log' : 'Daily Reading Log'}
                   </span>
                   <h3
-                    style={{ fontFamily: "'Bungee', sans-serif" }}
-                    className="text-sm sm:text-base font-normal uppercase text-slate-950 dark:text-white mt-0.5"
+                    style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                    className="text-xl sm:text-2xl font-bold text-[#1E1915] dark:text-[#F4EFE6] mt-0.5 leading-none"
                   >
                     {formatDisplayDate(activeDayModalKey)}
                   </h3>
@@ -723,16 +884,17 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                       setActiveDayModalKey(null);
                       onOpenQuickLog(firstBookEntry, targetDate);
                     }}
-                    className="inline-flex items-center gap-1 h-8 px-3 rounded-xs bg-pink-500 hover:bg-pink-600 text-white text-[10px] font-mono font-bold uppercase tracking-wider cursor-pointer active:scale-95 transition-all shadow-xs"
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="inline-flex items-center gap-1 h-8 px-3 rounded-md bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#E88B95] dark:hover:bg-[#F09EA7] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase tracking-wider cursor-pointer active:scale-95 transition-all shadow-xs"
                   >
-                    <Plus size={12} strokeWidth={3} />
+                    <Plus size={12} strokeWidth={2.8} />
                     <span>Add Log</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setActiveDayModalKey(null)}
-                    className="w-8 h-8 rounded-full bg-white dark:bg-[#161B22] border border-slate-300 dark:border-[#2C3545] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-95 transition-all"
+                    className="w-8 h-8 rounded-full bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] flex items-center justify-center text-[#6B6054] hover:text-[#1E1915] dark:text-[#B8AA96] dark:hover:text-white cursor-pointer active:scale-95 transition-all"
                   >
                     <X size={14} strokeWidth={2.4} />
                   </button>
@@ -743,8 +905,11 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
             {/* Scrollable Drawer Body */}
             <div className="flex-1 p-4 sm:p-5 overflow-y-auto no-scrollbar space-y-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pb-5">
               {!activeModalRecord || activeModalRecord.sessions.length === 0 ? (
-                <div className="py-8 text-center space-y-2.5 border border-dashed border-slate-300 dark:border-[#2C3545] rounded-xs">
-                  <p className="text-xs font-mono font-bold text-slate-700 dark:text-stone-300">
+                <div
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="py-8 text-center space-y-2.5 border border-dashed border-[#CBBFA8] dark:border-[#3A322B] rounded-lg"
+                >
+                  <p className="text-xs font-bold text-[#5C5146] dark:text-[#C8BCA9]">
                     No sessions recorded on this date
                   </p>
                   <button
@@ -754,7 +919,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                       setActiveDayModalKey(null);
                       onOpenQuickLog(null, targetDate);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs bg-pink-500 text-white text-xs font-mono font-bold uppercase cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#7C2D36] text-[#FAF6EC] dark:bg-[#E88B95] dark:text-zinc-950 text-xs font-bold uppercase cursor-pointer"
                   >
                     <Plus size={13} />
                     <span>Log Progress Now</span>
@@ -764,28 +929,37 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                 activeModalRecord.sessions.map((session) => (
                   <div
                     key={session._id}
-                    className="p-3.5 rounded-xs bg-slate-50 dark:bg-[#12171F] border-2 border-slate-200 dark:border-[#2C3545] flex items-start justify-between gap-3"
+                    className="p-3.5 rounded-lg bg-[#F3EFE6]/70 dark:bg-[#141210] border border-[#D8D0BE] dark:border-[#2C2722] flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="text-xs sm:text-sm font-bold uppercase text-slate-950 dark:text-white break-words">
+                      <div
+                        style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                        className="text-lg sm:text-xl font-bold text-[#1E1915] dark:text-[#F4EFE6] break-words leading-tight"
+                      >
                         {session.book?.title || 'Book'}
                       </div>
                       {session.book?.author && (
-                        <div className="text-[11px] font-mono text-slate-500 dark:text-stone-400">
+                        <div
+                          style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                          className="text-sm italic text-[#6B6054] dark:text-[#B8AA96]"
+                        >
                           by {session.book.author}
                         </div>
                       )}
 
-                      <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-mono font-bold pt-0.5">
+                      <div
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className="flex items-center gap-1.5 flex-wrap text-[10px] font-bold pt-0.5"
+                      >
                         {session.minutesRead > 0 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-2xs bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#8C6D46]/15 text-[#6B5132] dark:text-[#D9B675] border border-[#8C6D46]/30">
                             <Clock size={11} />
                             {session.minutesRead} mins
                           </span>
                         )}
 
                         {session.pagesRead > 0 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-2xs bg-pink-500/15 text-pink-700 dark:text-pink-400 border border-pink-500/30">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#7C2D36]/12 dark:bg-[#E88B95]/15 text-[#7C2D36] dark:text-[#E88B95] border border-[#7C2D36]/30 dark:border-[#E88B95]/30">
                             <FileText size={11} />
                             +{session.pagesRead} pages
                             {session.endProgress !== null && ` (Reached p.${session.endProgress})`}
@@ -793,7 +967,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                         )}
 
                         {session.chaptersRead > 0 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-2xs bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#2B4C3F]/12 dark:bg-[#6CA88E]/15 text-[#2B4C3F] dark:text-[#6CA88E] border border-[#2B4C3F]/30 dark:border-[#6CA88E]/30">
                             <Hash size={11} />
                             +{session.chaptersRead} ch
                             {session.endProgress !== null && ` (Reached Ch.${session.endProgress})`}
@@ -802,8 +976,11 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                       </div>
 
                       {session.note && (
-                        <p className="text-xs font-mono text-slate-600 dark:text-stone-300 pt-1.5 border-t border-slate-200/70 dark:border-[#262E3B]">
-                          "{session.note}"
+                        <p
+                          style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                          className="text-base italic text-[#5C5146] dark:text-[#C8BCA9] pt-1.5 border-t border-[#E5DEC9] dark:border-[#2C2722]"
+                        >
+                          “{session.note}”
                         </p>
                       )}
                     </div>
@@ -812,7 +989,7 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
                       type="button"
                       onClick={() => handleDeleteLog(session._id)}
                       disabled={deletingLogId === session._id}
-                      className="p-2 rounded-xs bg-rose-50 hover:bg-rose-600 dark:bg-rose-500/10 dark:hover:bg-rose-600 text-rose-600 hover:text-white dark:text-rose-400 dark:hover:text-white border border-rose-200 dark:border-rose-500/30 transition-colors cursor-pointer shrink-0"
+                      className="p-2 rounded-md bg-rose-500/10 hover:bg-rose-600 text-rose-700 hover:text-white dark:text-rose-400 dark:hover:text-white border border-rose-500/30 transition-colors cursor-pointer shrink-0"
                       title="Delete Session"
                     >
                       {deletingLogId === session._id ? (
@@ -826,7 +1003,8 @@ const ReadingCalendar = ({ onOpenQuickLog, refreshTrigger = 0, onLogsChanged }) 
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Flame, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
 import BookNavbar from '../components/BookNavbar';
@@ -20,7 +20,6 @@ const Calendar = () => {
   const todayKey = useMemo(() => getLocalTodayKey(), []);
 
   const [entries, setEntries] = useState([]);
-  const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const [isBookDrawerOpen, setIsBookDrawerOpen] = useState(false);
@@ -32,28 +31,20 @@ const Calendar = () => {
   const fetchCalendarData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [booksRes, statsRes] = await Promise.all([
-        request('/books/my', 'GET'),
-        request(`/books/stats?todayKey=${todayKey}`, 'GET')
-      ]);
-
+      const booksRes = await request('/books/my', 'GET');
       const booksData = Array.isArray(booksRes)
         ? booksRes
         : Array.isArray(booksRes?.data)
         ? booksRes.data
         : [];
       setEntries(booksData);
-
-      if (statsRes?.data) {
-        setStats(statsRes.data);
-      }
     } catch (err) {
       console.error('Failed to load calendar data:', err);
       toast.error('Could not load reading calendar');
     } finally {
       setIsLoading(false);
     }
-  }, [request, todayKey]);
+  }, [request]);
 
   useEffect(() => {
     fetchCalendarData();
@@ -71,112 +62,133 @@ const Calendar = () => {
         prev.map((item) => (item._id === payload.entry._id ? payload.entry : item))
       );
     }
-    if (payload?.streak) {
-      setStats((prev) => (prev ? { ...prev, streak: payload.streak } : prev));
-    }
     setCalendarRefreshTrigger((n) => n + 1);
     fetchCalendarData();
   };
 
-  const streak = stats?.streak || {
-    currentStreak: 0,
-    longestStreak: 0,
-    readToday: false
-  };
-
   return (
     <div
-      style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-      className="min-h-screen bg-[#FAF9F6] dark:bg-[#121316] text-zinc-950 dark:text-zinc-100 selection:bg-[#7C2D36]/15 selection:text-zinc-950 dark:selection:bg-[#D97782]/25 dark:selection:text-white transition-colors duration-300 pb-28 lg:pb-16"
+      style={{
+        '--font-sans': "'Cormorant Garamond', Georgia, serif",
+        '--font-mono': "'Fira Code', monospace",
+        fontFamily: "'Cormorant Garamond', Georgia, serif"
+      }}
+      className="min-h-screen bg-[#F3EFE6] dark:bg-[#11100F] text-[#1E1915] dark:text-[#F4EFE6] selection:bg-[#7C2D36]/15 selection:text-[#1E1915] dark:selection:bg-[#E88B95]/25 dark:selection:text-white transition-colors duration-300 pb-28 lg:pb-16 relative overflow-x-hidden"
     >
+      {/* Enchanted Candlelight Glow, Ink Reveal & Floating Library Dust Motes */}
+      <style>{`
+        @keyframes floatMote {
+          0%, 100% {
+            transform: translateY(0px) translateX(0px) scale(0.85);
+            opacity: 0.2;
+          }
+          50% {
+            transform: translateY(-28px) translateX(10px) scale(1.25);
+            opacity: 0.85;
+          }
+        }
+        @keyframes candlePulse {
+          0%, 100% { opacity: 0.45; }
+          50% { opacity: 0.8; }
+        }
+        @keyframes inkReveal {
+          0% {
+            opacity: 0;
+            transform: translateY(8px) scale(0.985);
+            filter: blur(2px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+          }
+        }
+        @keyframes starTwinkle {
+          0%, 100% { opacity: 0.25; transform: scale(0.8) rotate(0deg); }
+          50% { opacity: 0.9; transform: scale(1.15) rotate(15deg); }
+        }
+      `}</style>
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div
+          style={{ animation: 'candlePulse 6s ease-in-out infinite' }}
+          className="absolute -top-32 left-1/4 w-[320px] sm:w-[520px] h-[260px] sm:h-[360px] rounded-full bg-[radial-gradient(circle,rgba(217,182,117,0.18)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(217,182,117,0.11)_0%,transparent_70%)] blur-2xl"
+        />
+        <div
+          style={{ animation: 'candlePulse 7.5s ease-in-out 1.5s infinite' }}
+          className="absolute top-1/3 right-1/6 w-[280px] sm:w-[440px] h-[240px] sm:h-[320px] rounded-full bg-[radial-gradient(circle,rgba(124,45,54,0.09)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(217,119,130,0.08)_0%,transparent_70%)] blur-2xl"
+        />
+        {[
+          { left: '8%', top: '18%', size: 'w-1.5 h-1.5', dur: '6.5s', delay: '0s' },
+          { left: '19%', top: '52%', size: 'w-1 h-1', dur: '8.5s', delay: '1.2s' },
+          { left: '34%', top: '26%', size: 'w-1 h-1', dur: '7.2s', delay: '2.1s' },
+          { left: '48%', top: '34%', size: 'w-1.5 h-1.5', dur: '8s', delay: '0.8s' },
+          { left: '64%', top: '20%', size: 'w-1 h-1', dur: '9s', delay: '0.4s' },
+          { left: '72%', top: '54%', size: 'w-1.5 h-1.5', dur: '7s', delay: '1.6s' },
+          { left: '88%', top: '28%', size: 'w-1.5 h-1.5', dur: '7.5s', delay: '1.1s' },
+          { left: '92%', top: '68%', size: 'w-1 h-1', dur: '8.2s', delay: '2.4s' }
+        ].map((mote, i) => (
+          <span
+            key={i}
+            style={{
+              left: mote.left,
+              top: mote.top,
+              animation: `floatMote ${mote.dur} ease-in-out ${mote.delay} infinite`
+            }}
+            className={`absolute ${mote.size} rounded-full bg-[#D9B675]/70 dark:bg-[#E6CFA8]/50 shadow-[0_0_8px_rgba(217,182,117,0.75)]`}
+          />
+        ))}
+      </div>
+
       <BookNavbar
         onOpenAddBook={() => setIsBookDrawerOpen(true)}
         onOpenQuickLog={() => handleOpenQuickLog(null, todayKey)}
         primaryActionLabel="Add Book"
       />
 
-      <main className="w-full max-w-[1700px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-4 sm:pt-6 flex flex-col gap-5 sm:gap-6">
-        {/* Editorial Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-2 sm:pt-4 pb-3 border-b border-zinc-300/90 dark:border-zinc-800">
-          <div className="space-y-1.5 max-w-2xl min-w-0">
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.02em] leading-none text-zinc-950 dark:text-zinc-50">
-              Reading{' '}
-              <span className="italic font-semibold text-[#7C2D36] dark:text-[#D97782]">
-                Calendar
-              </span>
-            </h1>
-            <p
+      <main className="relative z-10 w-full max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-6 flex flex-col gap-4 sm:gap-6">
+        {/* Centered Bookplate Title Masthead */}
+        <div
+          style={{ animation: 'inkReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both' }}
+          className="w-full max-w-2xl mx-auto text-center flex flex-col items-center gap-1.5 sm:gap-2 pt-2 sm:pt-4 select-none px-2"
+        >
+          <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-[260px] sm:max-w-xs">
+            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-60" />
+            <span
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl"
+              className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.24em] shrink-0 flex items-center gap-1.5"
             >
-              Daily reading log and habit ledger to keep your streak unbroken.
-            </p>
+              <span style={{ animation: 'starTwinkle 4s ease-in-out infinite' }}>✦</span>
+              <span>Ex Libris</span>
+              <span style={{ animation: 'starTwinkle 4s ease-in-out 2s infinite' }}>✦</span>
+            </span>
+            <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-60" />
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 self-start md:self-end">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    streak.readToday ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-amber-500 animate-pulse'
-                  }`}
-                />
-                <span
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
-                >
-                  Streak
-                </span>
-                <span
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-sm font-bold tabular-nums text-zinc-950 dark:text-zinc-50"
-                >
-                  {streak.currentStreak}d
-                </span>
-              </div>
+          <h1 className="text-[26px] sm:text-[42px] font-bold uppercase tracking-[0.05em] sm:tracking-[0.06em] leading-tight sm:leading-none text-[#2A1F18] dark:text-[#F4EFE6]">
+            The Reading Almanac
+          </h1>
 
-              <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#7C2D36] dark:bg-[#D97782]" />
-                <span
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
-                >
-                  Best
-                </span>
-                <span
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-sm font-bold tabular-nums text-[#7C2D36] dark:text-[#D97782]"
-                >
-                  {streak.longestStreak}d
-                </span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleOpenQuickLog(null, todayKey)}
-              style={{ fontFamily: "'Fira Code', monospace" }}
-              className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border ${
-                streak.readToday
-                  ? 'bg-emerald-500/10 border-emerald-600/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white'
-                  : 'bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#D97782] dark:hover:bg-[#E28A94] border-[#7C2D36] dark:border-[#D97782] text-[#FAF9F6] dark:text-zinc-950 shadow-xs'
-              }`}
+          <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-md pt-0.5">
+            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-50" />
+            <p
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+              className="text-[13px] sm:text-[16px] italic text-[#6B6054] dark:text-[#C8BCA9] leading-snug"
             >
-              <Flame size={13} />
-              <span>{streak.readToday ? 'Logged Today' : 'Log Today'}</span>
-            </button>
+              Daily Pages, Streaks &amp; Enchanted Chronicle
+            </p>
+            <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-50" />
           </div>
         </div>
 
         {/* Habit Calendar Content */}
         {isLoading && entries.length === 0 ? (
           <div className="w-full h-72 flex flex-col items-center justify-center gap-3">
-            <Loader2 size={28} className="text-[#7C2D36] dark:text-[#D97782] animate-spin" />
+            <Loader2 size={28} className="text-[#7C2D36] dark:text-[#E88B95] animate-spin" />
             <p
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-xs font-semibold uppercase tracking-widest text-zinc-600 dark:text-zinc-400"
+              className="text-xs font-semibold uppercase tracking-widest text-[#6B6054] dark:text-[#C8BCA9]"
             >
-              Loading Reading Calendar...
+              Opening Reading Ledger...
             </p>
           </div>
         ) : (

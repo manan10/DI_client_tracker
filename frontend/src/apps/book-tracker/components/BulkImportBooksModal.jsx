@@ -61,40 +61,60 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm select-none font-sans"
+      className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-[#120D09]/70 dark:bg-black/80 backdrop-blur-sm select-none animate-in fade-in duration-200"
       style={{
-        '--font-sans': "'Space Grotesk', sans-serif",
-        '--font-mono': "'Space Mono', monospace",
-        fontFamily: "'Space Grotesk', sans-serif"
+        '--font-sans': "'Cormorant Garamond', Georgia, serif",
+        '--font-mono': "'Fira Code', monospace",
+        fontFamily: "'Cormorant Garamond', Georgia, serif"
       }}
       onClick={handleClose}
     >
+      <style>{`
+        @keyframes drawerSlideRight {
+          0% { opacity: 0; transform: translateX(28px); }
+          100% { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes drawerRiseUp {
+          0% { opacity: 0; transform: translateY(28px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes folioSection {
+          0% { opacity: 0; transform: translateY(8px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
       <div
-        className="w-full sm:w-[480px] md:w-[520px] bg-white dark:bg-[#161B22] border-t-2 sm:border-t-0 sm:border-l-2 border-slate-300 dark:border-[#2C3545] shadow-[0_15px_45px_rgba(0,0,0,0.25)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.85)] flex flex-col max-h-[94dvh] sm:max-h-screen rounded-t-xs sm:rounded-none text-slate-800 dark:text-stone-200 overflow-hidden relative"
+        className="w-full sm:w-[480px] md:w-[520px] bg-[#FAF6EC] dark:bg-[#191613] border-t sm:border-t-0 sm:border-l border-[#CBBFA8] dark:border-[#3A322B] shadow-[0_-12px_40px_rgba(0,0,0,0.3)] sm:shadow-[-16px_0_48px_rgba(18,12,6,0.35)] flex flex-col max-h-[94dvh] sm:max-h-screen rounded-t-xl sm:rounded-none text-[#1E1915] dark:text-[#F4EFE6] overflow-hidden relative animate-[drawerRiseUp_260ms_cubic-bezier(0.22,1,0.36,1)_both] sm:animate-[drawerSlideRight_280ms_cubic-bezier(0.22,1,0.36,1)_both]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-pink-500 to-transparent pointer-events-none z-30" />
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#7C2D36] dark:via-[#E88B95] to-transparent pointer-events-none z-30" />
 
         {/* HEADER */}
-        <div className="shrink-0 border-b-2 border-slate-200/90 dark:border-[#262E3B] bg-slate-50 dark:bg-[#12171F] relative z-20">
+        <div className="shrink-0 border-b border-[#E5DEC9] dark:border-[#2C2722] bg-[#F3EFE6] dark:bg-[#141210] relative z-20">
           <div className="w-full flex sm:hidden items-center justify-center pt-2 pb-1">
-            <div className="w-12 h-1.5 bg-slate-400 dark:bg-stone-600 rounded-full" />
+            <div className="w-12 h-1.5 bg-[#CBBFA8] dark:bg-[#4A3F35] rounded-full" />
           </div>
 
-          <div className="px-5 sm:px-6 pt-3 pb-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xs bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-600 dark:text-pink-400">
-                <FileSpreadsheet size={18} strokeWidth={2.4} />
+          <div className="px-4 sm:px-6 pt-2.5 sm:pt-3 pb-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-[#8C6D46]/15 dark:bg-[#D9B675]/15 border border-[#8C6D46]/35 dark:border-[#D9B675]/35 flex items-center justify-center text-[#8C6D46] dark:text-[#D9B675] shrink-0">
+                <FileSpreadsheet size={17} strokeWidth={2.2} />
               </div>
 
-              <div className="flex flex-col text-left">
-                <h2
-                  className="text-sm sm:text-base font-normal uppercase tracking-[0.02em] text-slate-900 dark:text-white leading-none"
-                  style={{ fontFamily: "'Bungee', sans-serif" }}
+              <div className="flex flex-col text-left min-w-0">
+                <span
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8C6D46] dark:text-[#D9B675] leading-none"
                 >
+                  ✦ Archival Registry
+                </span>
+                <h2 className="text-xl sm:text-2xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-tight truncate mt-0.5">
                   Excel Bulk Import
                 </h2>
-                <p className="text-[11px] font-mono text-slate-500 dark:text-stone-400 mt-1 font-medium">
+                <p
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                >
                   Upload Reading Tracker (.xlsx / .xls)
                 </p>
               </div>
@@ -103,7 +123,7 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
             <button
               type="button"
               onClick={handleClose}
-              className="w-8 h-8 rounded-full bg-white/80 dark:bg-[#161B22] text-slate-500 dark:text-stone-400 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#2C3545] active:scale-95 transition-all flex items-center justify-center cursor-pointer font-mono"
+              className="w-8 h-8 rounded-full bg-[#FAF6EC] dark:bg-[#191613] text-[#6B6054] dark:text-[#B8AA96] hover:text-[#1E1915] dark:hover:text-white border border-[#CBBFA8] dark:border-[#3A322B] active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
             >
               <X size={15} strokeWidth={2.4} />
             </button>
@@ -111,13 +131,19 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
         </div>
 
         {/* BODY */}
-        <div className="flex-1 overflow-y-auto no-scrollbar p-5 sm:p-6 space-y-4 text-left">
-          <div className="p-3.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400 block">
-              Supported Spreadsheet Columns
+        <div className="flex-1 overflow-y-auto no-scrollbar p-4 sm:p-6 space-y-4 text-left">
+          <div
+            style={{
+              fontFamily: "'Fira Code', monospace",
+              animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 40ms both'
+            }}
+            className="p-3.5 rounded-lg bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs space-y-1.5"
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#7C2D36] dark:text-[#E88B95] block">
+              ✦ Supported Spreadsheet Columns
             </span>
-            <p className="text-[11px] text-slate-600 dark:text-stone-300 leading-relaxed">
-              Reads the <strong className="text-slate-900 dark:text-white">Reading Tracker</strong> tab automatically:
+            <p className="text-[11px] text-[#5C5146] dark:text-[#C8BCA9] leading-relaxed">
+              Reads the <strong className="text-[#1E1915] dark:text-[#F4EFE6]">Reading Tracker</strong> tab automatically:
               Book Title, Author, Genre, Series, Difficulty (1-10), Difficulty Tier, Goodreads Rating (out of 5), Popularity Tier, Status, Personal Rating (1-5), Notes.
             </p>
           </div>
@@ -125,7 +151,8 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
           {/* File Drop Box */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="flex flex-col items-center justify-center p-8 rounded-xs border-2 border-dashed border-slate-300 dark:border-[#2C3545] hover:border-pink-500 dark:hover:border-pink-400 bg-white dark:bg-[#12171F] transition-all cursor-pointer text-center"
+            style={{ animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 90ms both' }}
+            className="flex flex-col items-center justify-center p-7 sm:p-8 rounded-lg border-2 border-dashed border-[#CBBFA8] dark:border-[#3A322B] hover:border-[#7C2D36] dark:hover:border-[#E88B95] bg-[#FBF7EE] dark:bg-[#12100E] transition-all cursor-pointer text-center group"
           >
             <input
               ref={fileInputRef}
@@ -134,22 +161,25 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
               onChange={handleFileSelect}
               className="hidden"
             />
-            <UploadCloud size={30} className="text-pink-500 dark:text-pink-400 mb-2" />
+            <UploadCloud
+              size={30}
+              className="text-[#8C6D46] dark:text-[#D9B675] group-hover:text-[#7C2D36] dark:group-hover:text-[#E88B95] group-hover:-translate-y-0.5 transition-all mb-2.5"
+            />
             {selectedFile ? (
-              <div>
-                <p className="text-xs font-mono font-bold text-slate-900 dark:text-white">
+              <div style={{ fontFamily: "'Fira Code', monospace" }}>
+                <p className="text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6] break-all">
                   {selectedFile.name}
                 </p>
-                <p className="text-[11px] font-mono text-slate-500 dark:text-stone-400 mt-1">
+                <p className="text-[11px] text-[#6B6054] dark:text-[#B8AA96] mt-1">
                   {(selectedFile.size / 1024).toFixed(1)} KB • Click to swap file
                 </p>
               </div>
             ) : (
-              <div>
-                <p className="text-xs font-mono font-bold uppercase text-slate-800 dark:text-stone-200">
+              <div style={{ fontFamily: "'Fira Code', monospace" }}>
+                <p className="text-xs font-bold uppercase text-[#1E1915] dark:text-[#F4EFE6]">
                   Select Excel Spreadsheet
                 </p>
-                <p className="text-[11px] font-mono text-slate-500 dark:text-stone-400 mt-1">
+                <p className="text-[11px] text-[#6B6054] dark:text-[#B8AA96] mt-1">
                   .xlsx or .xls up to 10 MB
                 </p>
               </div>
@@ -158,23 +188,29 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
 
           {/* Result Summary Card */}
           {summary && (
-            <div className="p-4 rounded-xs bg-emerald-500/10 border-2 border-emerald-500/40 space-y-2 text-xs font-mono">
-              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold uppercase">
+            <div
+              style={{
+                fontFamily: "'Fira Code', monospace",
+                animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) both'
+              }}
+              className="p-4 rounded-lg bg-[#2B4C3F]/10 dark:bg-[#6CA88E]/10 border border-[#2B4C3F]/40 dark:border-[#6CA88E]/40 space-y-2 text-xs"
+            >
+              <div className="flex items-center gap-2 text-[#2B4C3F] dark:text-[#6CA88E] font-bold uppercase">
                 <CheckCircle2 size={15} />
                 <span>Import Complete</span>
               </div>
-              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-slate-700 dark:text-stone-300">
+              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-[#5C5146] dark:text-[#C8BCA9]">
                 <div>
-                  Rows Read: <strong>{summary.totalRowsProcessed}</strong>
+                  Rows Read: <strong className="text-[#1E1915] dark:text-[#F4EFE6]">{summary.totalRowsProcessed}</strong>
                 </div>
                 <div>
-                  Added to Shelf: <strong className="text-emerald-600 dark:text-emerald-400">{summary.addedToYourShelf}</strong>
+                  Added to Shelf: <strong className="text-[#2B4C3F] dark:text-[#6CA88E]">{summary.addedToYourShelf}</strong>
                 </div>
                 <div>
-                  Updated Shelf: <strong>{summary.updatedOnYourShelf}</strong>
+                  Updated Shelf: <strong className="text-[#1E1915] dark:text-[#F4EFE6]">{summary.updatedOnYourShelf}</strong>
                 </div>
                 <div>
-                  New Catalog Books: <strong>{summary.newCatalogBooksCreated}</strong>
+                  New Catalog Books: <strong className="text-[#1E1915] dark:text-[#F4EFE6]">{summary.newCatalogBooksCreated}</strong>
                 </div>
               </div>
             </div>
@@ -182,11 +218,12 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
         </div>
 
         {/* FOOTER */}
-        <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-t-2 border-slate-200/90 dark:border-[#262E3B] bg-slate-50 dark:bg-[#12171F] flex items-center justify-between gap-3 shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#E5DEC9] dark:border-[#2C2722] bg-[#F3EFE6] dark:bg-[#141210] flex items-center justify-between gap-3 shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
           <button
             type="button"
             onClick={handleClose}
-            className="px-4 py-2 rounded-xs text-xs font-mono font-bold text-slate-600 dark:text-stone-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="px-4 py-2 rounded-md text-xs font-bold text-[#6B6054] dark:text-[#B8AA96] hover:text-[#1E1915] dark:hover:text-white transition-colors cursor-pointer"
           >
             {summary ? 'Done' : 'Cancel'}
           </button>
@@ -196,11 +233,12 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
               type="button"
               onClick={handleUpload}
               disabled={loading || !selectedFile}
-              className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xs bg-pink-500 hover:bg-pink-600 text-white text-xs font-mono font-bold uppercase tracking-wider border border-pink-600 border-b-[3px] border-b-pink-700 active:border-b active:translate-y-[2px] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-[0_4px_12px_rgba(236,72,153,0.3)]"
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-md bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#E88B95] dark:hover:bg-[#F09EA7] text-[#FAF6EC] dark:text-zinc-950 text-xs font-bold uppercase tracking-wider active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-[0_4px_14px_rgba(124,45,54,0.28)]"
             >
               {loading ? (
                 <>
-                  <Loader2 size={14} className="animate-spin text-white" />
+                  <Loader2 size={14} className="animate-spin" />
                   <span>Importing...</span>
                 </>
               ) : (

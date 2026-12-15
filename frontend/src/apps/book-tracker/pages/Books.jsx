@@ -492,6 +492,53 @@ const Books = () => {
       }}
       className="min-h-screen bg-[#F3EFE6] dark:bg-[#11100F] text-[#1E1915] dark:text-[#F4EFE6] selection:bg-[#7C2D36]/15 selection:text-[#1E1915] dark:selection:bg-[#D97782]/25 dark:selection:text-white transition-colors duration-300 pb-28 lg:pb-16 relative overflow-x-hidden"
     >
+      {/* Enchanted Candlelight Glow & Floating Library Dust Motes */}
+      <style>{`
+        @keyframes floatMote {
+          0%, 100% {
+            transform: translateY(0px) translateX(0px) scale(0.9);
+            opacity: 0.2;
+          }
+          50% {
+            transform: translateY(-28px) translateX(10px) scale(1.25);
+            opacity: 0.8;
+          }
+        }
+        @keyframes candlePulse {
+          0%, 100% { opacity: 0.45; }
+          50% { opacity: 0.75; }
+        }
+      `}</style>
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div
+          style={{ animation: 'candlePulse 6s ease-in-out infinite' }}
+          className="absolute -top-32 left-1/4 w-[520px] h-[360px] rounded-full bg-[radial-gradient(circle,rgba(217,182,117,0.16)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(217,182,117,0.1)_0%,transparent_70%)] blur-2xl"
+        />
+        <div
+          style={{ animation: 'candlePulse 7.5s ease-in-out 1.5s infinite' }}
+          className="absolute top-1/3 right-1/6 w-[440px] h-[320px] rounded-full bg-[radial-gradient(circle,rgba(124,45,54,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(217,119,130,0.07)_0%,transparent_70%)] blur-2xl"
+        />
+        {[
+          { left: '8%', top: '20%', size: 'w-1.5 h-1.5', dur: '6.5s', delay: '0s' },
+          { left: '19%', top: '52%', size: 'w-1 h-1', dur: '8.5s', delay: '1.2s' },
+          { left: '31%', top: '74%', size: 'w-1.5 h-1.5', dur: '7.5s', delay: '0.5s' },
+          { left: '44%', top: '30%', size: 'w-1.5 h-1.5', dur: '8s', delay: '0.8s' },
+          { left: '57%', top: '64%', size: 'w-1 h-1', dur: '9.5s', delay: '2.1s' },
+          { left: '69%', top: '42%', size: 'w-1.5 h-1.5', dur: '7s', delay: '1.6s' },
+          { left: '81%', top: '25%', size: 'w-1.5 h-1.5', dur: '7.5s', delay: '1.1s' },
+          { left: '92%', top: '60%', size: 'w-1 h-1', dur: '8.5s', delay: '2.8s' }
+        ].map((mote, i) => (
+          <span
+            key={i}
+            style={{
+              left: mote.left,
+              top: mote.top,
+              animation: `floatMote ${mote.dur} ease-in-out ${mote.delay} infinite`
+            }}
+            className={`absolute ${mote.size} rounded-full bg-[#D9B675]/65 dark:bg-[#E6CFA8]/45 shadow-[0_0_6px_rgba(217,182,117,0.7)]`}
+          />
+        ))}
+      </div>
 
      <BookNavbar
         onOpenAddBook={() => {
@@ -502,160 +549,148 @@ const Books = () => {
         primaryActionLabel="Add Book"
       />
 
-      <main className="relative z-10 w-full max-w-[1700px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-3 sm:pt-6 flex flex-col gap-5 sm:gap-6">
+      <main className="relative z-10 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 flex flex-col gap-5">
         {/* ================================================================= */}
-        {/* 1. READING ROOM HEADER (Spacious Editorial + Subtext)             */}
+        {/* 1. GRAND LIBRARY TITLE-PAGE MASTHEAD                              */}
         {/* ================================================================= */}
-        <div className="relative w-full select-none flex flex-col gap-5 pt-4 sm:pt-7">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1.5 max-w-2xl min-w-0">
-              <h1 className="text-3xl sm:text-[38px] font-bold tracking-[-0.02em] leading-none text-[#1E1915] dark:text-[#F4EFE6]">
-                The Reading{' '}
-                <span className="italic font-semibold text-[#7C2D36] dark:text-[#D97782]">
-                  Room
-                </span>
-              </h1>
-              <p
-                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                className="text-base sm:text-[17px] italic text-[#6B6054] dark:text-[#A3988A] leading-snug"
+        <div className="relative w-full select-none flex flex-col items-center gap-5 pt-3 sm:pt-5">
+          {/* Centered Bookplate Title Page */}
+          <div className="w-full max-w-2xl mx-auto text-center flex flex-col items-center gap-2">
+            <div className="flex items-center justify-center gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-xs">
+              <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-60" />
+              <span
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.24em] shrink-0"
               >
-                Your personal catalog of finished volumes, active reads, and titles waiting on the shelf.
-              </p>
+                ❦ Ex Libris ❦
+              </span>
+              <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-60" />
             </div>
 
-            <div className="flex items-center gap-2 shrink-0 self-start sm:self-end">
-              <span
-                style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[11px] text-[#7A6F62] dark:text-[#968B7D] mr-1 hidden md:inline"
-              >
-                {overview.totalBooks || entries.length} vols
-              </span>
+            <h1 className="text-3xl sm:text-[42px] font-bold uppercase tracking-[0.06em] leading-none text-[#2A1F18] dark:text-[#F4EFE6]">
+              The Reading Room
+            </h1>
 
-              <span
-                style={{ fontFamily: "'Fira Code', monospace" }}
-                className={`inline-flex items-center gap-1 h-8 px-2.5 rounded border text-[10px] font-bold uppercase tracking-wider ${
-                  streak.readToday
-                    ? 'bg-[#2B4C3F]/10 border-[#2B4C3F]/30 text-[#2B4C3F] dark:text-emerald-300'
-                    : 'bg-amber-600/10 border-amber-700/30 text-amber-900 dark:text-amber-300'
-                }`}
-                title="Current reading streak"
+            <div className="flex items-center justify-center gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-md pt-0.5">
+              <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-50" />
+              <p
+                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                className="text-[14px] sm:text-[16px] italic text-[#6B6054] dark:text-[#C8BCA9] leading-snug shrink-0"
               >
-                <Flame size={11} />
-                <span>{streak.currentStreak}d</span>
-              </span>
-
-              <button
-                type="button"
-                onClick={() => setIsImportOpen(true)}
-                style={{ fontFamily: "'Fira Code', monospace" }}
-                className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded bg-[#FAF7F0] dark:bg-[#191715] border border-[#D4CBB8] dark:border-[#2E2924] hover:border-[#7C2D36] dark:hover:border-[#D97782] text-[10px] font-semibold uppercase tracking-wider text-[#2C241E] dark:text-[#E8E0D4] transition-all cursor-pointer"
-              >
-                <UploadCloud size={12} className="text-[#7C2D36] dark:text-[#D97782]" />
-                <span>Import</span>
-              </button>
+                Private Archive &amp; Personal Library
+              </p>
+              <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-50" />
             </div>
           </div>
 
           {/* =============================================================== */}
-          {/* 2. ARCHIVAL INDEX-FOLDER TABS + CARD-CATALOG SEARCH BAR         */}
+          {/* 2. RULED ARCHIVAL LEDGER BAR (Editorial Wing Tabs + Search)     */}
           {/* =============================================================== */}
-          <div className="flex flex-col">
-            {/* ROW 1: Physical Index-Folder Tabs (Fits 100% on 375px Mobile) */}
-            <div className="grid grid-cols-4 gap-1 px-1">
-              {TABS.map((tab) => {
-                const isActive = activeTab === tab.id;
-                const count = tabCounts[tab.id] ?? 0;
+          <div className="w-full flex flex-col gap-2.5">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-1 sm:px-2 py-2 border-y border-[#CBBFA8] dark:border-[#3A322B] bg-[#FAF6EC]/65 dark:bg-[#191613]/85">
+              {/* Editorial Wing Tabs with Vertical Brass Dividers */}
+              <div className="grid grid-cols-4 sm:flex items-center shrink-0">
+                {TABS.map((tab, idx) => {
+                  const isActive = activeTab === tab.id;
+                  const count = tabCounts[tab.id] ?? 0;
 
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(tab.id);
-                      setSelectedEntryId(null);
-                    }}
-                    className={`relative flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 rounded-t-md text-[13px] sm:text-[14px] transition-all cursor-pointer truncate border border-b-0 ${
-                      isActive
-                        ? 'bg-[#FAF7F0] dark:bg-[#191715] border-[#D4CBB8] dark:border-[#2E2924] border-t-2 border-t-[#7C2D36] dark:border-t-[#D97782] text-[#1E1915] dark:text-[#F4EFE6] font-bold z-10 -mb-[1px] pb-[9px]'
-                        : 'bg-[#E9E2D2]/75 dark:bg-[#141210] border-transparent text-[#6B6054] dark:text-[#8E8375] hover:text-[#1E1915] dark:hover:text-[#F4EFE6] font-semibold'
-                    }`}
-                  >
-                    <span className="truncate">{tab.label}</span>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className={`text-[9px] sm:text-[10px] px-1 rounded font-bold shrink-0 ${
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setSelectedEntryId(null);
+                      }}
+                      className={`relative flex items-center justify-center gap-1.5 py-2 px-1.5 sm:px-4 text-[13px] sm:text-[15px] transition-all duration-200 cursor-pointer truncate ${
+                        idx > 0 ? 'sm:border-l sm:border-[#D8D0BE] dark:sm:border-[#3A322B]' : ''
+                      } ${
                         isActive
-                          ? 'text-[#7C2D36] dark:text-[#D97782]'
-                          : 'text-[#8E8273] dark:text-[#6E655A]'
+                          ? 'text-[#7C2D36] dark:text-[#E88B95] font-bold'
+                          : 'text-[#6B6054] dark:text-[#B8AA96] hover:text-[#1E1915] dark:hover:text-[#F5E6CC] font-semibold'
                       }`}
                     >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      <span className="truncate">{tab.label}</span>
+                      <span
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className={`text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full font-bold shrink-0 ${
+                          isActive
+                            ? 'bg-[#7C2D36]/12 dark:bg-[#E88B95]/18 text-[#7C2D36] dark:text-[#E88B95]'
+                            : 'text-[#8E8273] dark:text-[#968978]'
+                        }`}
+                      >
+                        {count}
+                      </span>
 
-            {/* ROW 2: Card-Catalog Search, Sort & Filters */}
-            <div className="flex items-center gap-1.5 p-2 rounded-lg rounded-tl-none rounded-tr-none sm:rounded-tr-lg bg-[#FAF7F0] dark:bg-[#191715] border border-[#D4CBB8] dark:border-[#2E2924]">
-              {/* Search Input */}
-              <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8273] dark:text-[#7A7064] size-3.5 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search catalog by title, author, series..."
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="w-full h-8.5 pl-8 pr-7 rounded bg-[#F3EFE6]/70 dark:bg-[#121110] border border-[#D8D0BE] dark:border-[#2E2924] text-xs font-medium text-[#1E1915] dark:text-[#F4EFE6] placeholder:text-[#8E8273] dark:placeholder:text-[#7A7064] outline-none focus:border-[#7C2D36] dark:focus:border-[#D97782] transition-all"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-[#8E8273] hover:text-[#1E1915] dark:hover:text-white cursor-pointer"
-                    title="Clear Search"
-                  >
-                    <X size={13} />
-                  </button>
-                )}
+                      {/* Active Oxblood & Brass Underline */}
+                      {isActive && (
+                        <span className="absolute bottom-0 inset-x-2 sm:inset-x-3 h-[2px] rounded-full bg-[#7C2D36] dark:bg-[#E88B95]" />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Sort Popover */}
-              <div
-                className={`relative shrink-0 ${isSortOpen ? 'z-50' : 'z-10'}`}
-                ref={sortRef}
-              >
-                <button
-                  type="button"
-                  onClick={() => setIsSortOpen((prev) => !prev)}
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className={`flex items-center justify-center h-8.5 px-2.5 sm:px-3 rounded border text-xs font-semibold transition-all cursor-pointer ${
-                    sortBy !== 'default'
-                      ? 'bg-[#7C2D36]/10 dark:bg-[#D97782]/15 border-[#7C2D36] dark:border-[#D97782] text-[#7C2D36] dark:text-[#D97782]'
-                      : 'bg-[#F3EFE6]/70 dark:bg-[#121110] border-[#D8D0BE] dark:border-[#2E2924] text-[#2C241E] dark:text-[#E8E0D4] hover:border-[#7C2D36] dark:hover:border-[#D97782]'
-                  }`}
-                  title="Sort Order"
-                >
-                  <ArrowUpDown
-                    size={13}
-                    strokeWidth={2.2}
-                    className={
-                      sortBy !== 'default'
-                        ? 'text-[#7C2D36] dark:text-[#D97782]'
-                        : 'text-[#8E8273]'
-                    }
+              {/* Right: Ruled Ledger Search, Sort, Filters, Streak & Import */}
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1 lg:justify-end">
+                {/* Ruled Search Line */}
+                <div className="relative flex-1 min-w-[160px] lg:max-w-xs border-b border-[#B8A68B] dark:border-[#4A3F35] focus-within:border-[#7C2D36] dark:focus-within:border-[#E88B95] transition-colors">
+                  <Search className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[#8C6D46] dark:text-[#D9B675] size-3.5 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Find a volume or author..."
+                    style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                    className="w-full h-8 pl-7 pr-6 bg-transparent text-[15px] italic font-medium text-[#1E1915] dark:text-[#F5E6CC] placeholder:text-[#8E8273] dark:placeholder:text-[#9E9180] outline-none"
                   />
-                  <span className="hidden sm:inline ml-1.5 text-[10px] uppercase tracking-tight">
-                    {SORTS.find((s) => s.value === sortBy)?.label}
-                  </span>
-                </button>
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-[#8E8273] hover:text-[#1E1915] dark:hover:text-white cursor-pointer"
+                      title="Clear Search"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Sort Popover */}
+                <div
+                  className={`relative shrink-0 ${isSortOpen ? 'z-50' : 'z-10'}`}
+                  ref={sortRef}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setIsSortOpen((prev) => !prev)}
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className={`flex items-center justify-center h-8.5 px-2.5 rounded-md border text-xs font-semibold transition-all cursor-pointer ${
+                      sortBy !== 'default'
+                        ? 'bg-[#7C2D36]/12 dark:bg-[#D97782]/15 border-[#7C2D36] dark:border-[#D97782] text-[#7C2D36] dark:text-[#D97782]'
+                        : 'bg-[#FAF7F0] dark:bg-[#191715] border-[#CBBFA8] dark:border-[#3A332C] text-[#2C241E] dark:text-[#E8E0D4] hover:border-[#7C2D36] dark:hover:border-[#D97782]'
+                    }`}
+                    title="Sort Order"
+                  >
+                    <ArrowUpDown
+                      size={12}
+                      strokeWidth={2.2}
+                      className={
+                        sortBy !== 'default'
+                          ? 'text-[#7C2D36] dark:text-[#D97782]'
+                          : 'text-[#8C6D46]'
+                      }
+                    />
+                    <span className="hidden md:inline ml-1.5 text-[10px] uppercase tracking-tight">
+                      {SORTS.find((s) => s.value === sortBy)?.label}
+                    </span>
+                  </button>
 
                   {isSortOpen && (
-                    <div className="absolute left-0 sm:left-auto sm:right-0 top-[calc(100%+6px)] w-44 rounded-lg bg-[#FAF9F6] dark:bg-[#18191D] border border-zinc-300 dark:border-zinc-700 shadow-xl p-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+                    <div className="absolute right-0 top-[calc(100%+6px)] w-44 rounded-lg bg-[#FAF6EC] dark:bg-[#181614] border border-[#CBBFA8] dark:border-[#3A332C] shadow-xl p-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                       <div
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="px-2 py-1 text-[8px] font-bold tracking-wider uppercase text-zinc-400 select-none"
+                        className="px-2 py-1 text-[8px] font-bold tracking-wider uppercase text-[#8E8273] select-none"
                       >
                         Sort Order
                       </div>
@@ -674,7 +709,7 @@ const Books = () => {
                               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer text-left ${
                                 isSelected
                                   ? 'bg-[#7C2D36] text-[#FAF9F6] dark:bg-[#D97782] dark:text-zinc-950 font-bold'
-                                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800'
+                                  : 'text-[#2C241E] dark:text-[#E8E0D4] hover:bg-[#EAE3D3] dark:hover:bg-[#24201C]'
                               }`}
                             >
                               <span className="text-[11px] truncate">{opt.label}</span>
@@ -691,15 +726,15 @@ const Books = () => {
                   type="button"
                   onClick={() => setIsMoreFiltersOpen((prev) => !prev)}
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className={`relative flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-md border text-xs font-semibold transition-all cursor-pointer shrink-0 ${
+                  className={`relative flex items-center justify-center gap-1.5 h-8.5 px-2.5 rounded-md border text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                     isMoreFiltersOpen || activeExtraFiltersCount > 0
-                      ? 'bg-[#7C2D36]/10 dark:bg-[#D97782]/15 border-[#7C2D36] dark:border-[#D97782] text-[#7C2D36] dark:text-[#D97782]'
-                      : 'bg-white dark:bg-[#191A1F] border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:border-[#7C2D36] dark:hover:border-[#D97782]'
+                      ? 'bg-[#7C2D36]/12 dark:bg-[#D97782]/15 border-[#7C2D36] dark:border-[#D97782] text-[#7C2D36] dark:text-[#D97782]'
+                      : 'bg-[#FAF7F0] dark:bg-[#191715] border-[#CBBFA8] dark:border-[#3A332C] text-[#2C241E] dark:text-[#E8E0D4] hover:border-[#7C2D36] dark:hover:border-[#D97782]'
                   }`}
                   title="Filters"
                 >
-                  <SlidersHorizontal size={13} strokeWidth={2.2} />
-                  <span className="hidden sm:inline text-[10px] uppercase tracking-tight">
+                  <SlidersHorizontal size={12} strokeWidth={2.2} />
+                  <span className="hidden md:inline text-[10px] uppercase tracking-tight">
                     Filters
                   </span>
                   {activeExtraFiltersCount > 0 && (
@@ -708,6 +743,33 @@ const Books = () => {
                     </span>
                   )}
                 </button>
+
+                <span className="hidden sm:inline-block h-4 w-[1px] bg-[#CBBFA8] dark:bg-[#2E2924] mx-0.5" />
+
+                <span
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className={`inline-flex items-center gap-1 h-8.5 px-2.5 rounded-md border text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                    streak.readToday
+                      ? 'bg-[#2B4C3F]/10 border-[#2B4C3F]/30 text-[#2B4C3F] dark:text-emerald-300'
+                      : 'bg-amber-700/10 border-amber-800/30 text-amber-900 dark:text-amber-300'
+                  }`}
+                  title="Current reading streak"
+                >
+                  <Flame size={11} />
+                  <span>{streak.currentStreak}d</span>
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setIsImportOpen(true)}
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="inline-flex items-center gap-1.5 h-8.5 px-2.5 rounded-md bg-[#FAF7F0] dark:bg-[#191715] border border-[#CBBFA8] dark:border-[#3A332C] hover:border-[#7C2D36] dark:hover:border-[#D97782] text-[#2C241E] dark:text-[#E8E0D4] text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer shrink-0"
+                  title="Import Books"
+                >
+                  <UploadCloud size={12} className="text-[#7C2D36] dark:text-[#D97782]" />
+                  <span className="hidden sm:inline">Import</span>
+                </button>
+              </div>
             </div>
 
             {/* INLINE EXPANDABLE FILTER DRAWER */}
@@ -886,15 +948,25 @@ const Books = () => {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-8 sm:gap-10">
-            {groupedByGenre.map((genreSection) => (
-              <GenreBookshelf
-                key={genreSection.genre}
-                genreSection={genreSection}
-                selectedEntryId={selectedEntryId}
-                onSelectEntry={setSelectedEntryId}
-              />
-            ))}
+          /* Open-Wall 2-Column Adaptive Wooden Library Shelves (Dense Flow) */
+          <div className="w-full grid grid-cols-1 xl:grid-cols-2 grid-flow-dense items-end gap-x-8 gap-y-10 pt-2 pb-6">
+            {groupedByGenre.map((genreSection, shelfIdx) => {
+              const isWideShelf =
+                genreSection.totalCount > 7 ||
+                genreSection.seriesGroups.length > 1;
+
+              return (
+                <GenreBookshelf
+                  key={genreSection.genre}
+                  genreSection={genreSection}
+                  shelfIndex={shelfIdx}
+                  isWideShelf={isWideShelf}
+                  tabKey={activeTab}
+                  selectedEntryId={selectedEntryId}
+                  onSelectEntry={setSelectedEntryId}
+                />
+              );
+            })}
           </div>
         )}
       </main>

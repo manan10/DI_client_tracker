@@ -198,41 +198,61 @@ const QuickLogModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-slate-900/65 dark:bg-black/80 backdrop-blur-sm select-none font-sans"
+      className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-[#120D09]/70 dark:bg-black/80 backdrop-blur-sm select-none animate-in fade-in duration-200"
       style={{
-        '--font-sans': "'Space Grotesk', sans-serif",
-        '--font-mono': "'Space Mono', monospace",
-        fontFamily: "'Space Grotesk', sans-serif"
+        '--font-sans': "'Cormorant Garamond', Georgia, serif",
+        '--font-mono': "'Fira Code', monospace",
+        fontFamily: "'Cormorant Garamond', Georgia, serif"
       }}
       onClick={onClose}
     >
+      <style>{`
+        @keyframes drawerSlideRight {
+          0% { opacity: 0; transform: translateX(28px); }
+          100% { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes drawerRiseUp {
+          0% { opacity: 0; transform: translateY(28px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes folioSection {
+          0% { opacity: 0; transform: translateY(8px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
       <div
-        className="w-full sm:w-[460px] bg-white dark:bg-[#161B22] border-t-2 sm:border-t-0 sm:border-l-2 border-slate-300 dark:border-[#2C3545] shadow-2xl flex flex-col max-h-[92dvh] sm:max-h-screen rounded-t-xs sm:rounded-none text-slate-800 dark:text-stone-200 overflow-hidden relative"
+        className="w-full sm:w-[460px] bg-[#FAF6EC] dark:bg-[#191613] border-t sm:border-t-0 sm:border-l border-[#CBBFA8] dark:border-[#3A322B] shadow-[0_-12px_40px_rgba(0,0,0,0.3)] sm:shadow-[-16px_0_48px_rgba(18,12,6,0.35)] flex flex-col max-h-[92dvh] sm:max-h-screen rounded-t-xl sm:rounded-none text-[#1E1915] dark:text-[#F4EFE6] overflow-hidden relative animate-[drawerRiseUp_260ms_cubic-bezier(0.22,1,0.36,1)_both] sm:animate-[drawerSlideRight_280ms_cubic-bezier(0.22,1,0.36,1)_both]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-pink-500 to-transparent pointer-events-none z-30" />
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#7C2D36] dark:via-[#E88B95] to-transparent pointer-events-none z-30" />
 
         {/* HEADER */}
-        <div className="shrink-0 border-b-2 border-slate-200/90 dark:border-[#262E3B] bg-slate-50 dark:bg-[#12171F] relative z-20">
+        <div className="shrink-0 border-b border-[#E5DEC9] dark:border-[#2C2722] bg-[#F3EFE6] dark:bg-[#141210] relative z-20">
           <div className="w-full flex sm:hidden items-center justify-center pt-2 pb-1">
-            <div className="w-12 h-1.5 bg-slate-400 dark:bg-stone-600 rounded-full" />
+            <div className="w-12 h-1.5 bg-[#CBBFA8] dark:bg-[#4A3F35] rounded-full" />
           </div>
 
-          <div className="px-5 py-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xs bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-600 dark:text-pink-400">
-                <Flame size={18} strokeWidth={2.4} />
+          <div className="px-4 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-[#7C2D36]/12 dark:bg-[#E88B95]/15 border border-[#7C2D36]/30 dark:border-[#E88B95]/30 flex items-center justify-center text-[#7C2D36] dark:text-[#E88B95] shrink-0 shadow-[0_0_12px_rgba(124,45,54,0.12)]">
+                <Flame size={17} strokeWidth={2.2} className="animate-pulse" />
               </div>
 
-              <div className="flex flex-col text-left">
-                <h2
-                  className="text-sm sm:text-base font-normal uppercase tracking-[0.02em] text-slate-900 dark:text-white leading-none"
-                  style={{ fontFamily: "'Bungee', sans-serif" }}
+              <div className="flex flex-col text-left min-w-0">
+                <span
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8C6D46] dark:text-[#D9B675] leading-none"
                 >
+                  ✦ Enchanted Chronicle
+                </span>
+                <h2 className="text-xl sm:text-2xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-tight truncate mt-0.5">
                   Quick Check-In
                 </h2>
-                <p className="text-[11px] font-mono text-slate-500 dark:text-stone-400 mt-1 font-medium">
-                  Log minutes & page reached to lock today's streak
+                <p
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                >
+                  Log minutes &amp; page reached to lock your streak
                 </p>
               </div>
             </div>
@@ -240,7 +260,7 @@ const QuickLogModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/80 dark:bg-[#161B22] text-slate-500 dark:text-stone-400 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#2C3545] active:scale-95 transition-all flex items-center justify-center cursor-pointer font-mono"
+              className="w-8 h-8 rounded-full bg-[#FAF6EC] dark:bg-[#191613] text-[#6B6054] dark:text-[#B8AA96] hover:text-[#1E1915] dark:hover:text-white border border-[#CBBFA8] dark:border-[#3A322B] active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
             >
               <X size={15} strokeWidth={2.4} />
             </button>
@@ -253,14 +273,24 @@ const QuickLogModal = ({
           className="flex-1 overflow-y-auto no-scrollbar p-4 sm:p-5 space-y-4 text-left"
         >
           {/* 1. Currently Reading Book Selector */}
-          <div className="space-y-1.5" ref={pickerRef}>
-            <div className="flex items-center justify-between">
-              <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 flex items-center gap-1.5">
-                <BookMarked size={12} className="text-pink-500" />
+          <div
+            style={{ animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 40ms both' }}
+            className="space-y-1.5 relative z-30"
+            ref={pickerRef}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <label
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1.5"
+              >
+                <BookMarked size={12} className="text-[#7C2D36] dark:text-[#E88B95]" />
                 <span>Currently Reading ({readingBooks.length})</span>
               </label>
               {selectedEntry && (
-                <span className="text-[10px] font-mono text-pink-600 dark:text-pink-400 font-bold">
+                <span
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[10px] text-[#7C2D36] dark:text-[#E88B95] font-bold shrink-0"
+                >
                   Last at p. {selectedEntry.currentPage || 0}
                   {selectedEntry.book?.totalPages ? ` / ${selectedEntry.book.totalPages}` : ''}
                 </span>
@@ -268,8 +298,11 @@ const QuickLogModal = ({
             </div>
 
             {readingBooks.length === 0 ? (
-              <div className="p-3.5 rounded-xs bg-amber-500/10 border-2 border-amber-500/30 text-xs font-mono text-amber-800 dark:text-amber-300 space-y-1">
-                <div className="font-bold uppercase">No books in "Currently Reading"</div>
+              <div
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="p-3.5 rounded-lg bg-[#8C6D46]/10 border border-[#8C6D46]/35 text-xs text-[#6B5132] dark:text-[#D9B675] space-y-1"
+              >
+                <div className="font-bold uppercase">No books in &ldquo;Currently Reading&rdquo;</div>
                 <p className="text-[11px] opacity-90">
                   Move a book from Backlog to Reading first so you can log daily sessions on it.
                 </p>
@@ -279,30 +312,33 @@ const QuickLogModal = ({
                 <button
                   type="button"
                   onClick={() => setIsBookPickerOpen((prev) => !prev)}
-                  className={`w-full min-h-[42px] px-3 py-2 rounded-xs bg-white dark:bg-[#12171F] border-2 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  className={`w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#FBF7EE] dark:bg-[#12100E] border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     isBookPickerOpen
-                      ? 'border-pink-500'
-                      : 'border-slate-300 dark:border-[#2C3545] hover:border-pink-500/60'
+                      ? 'border-[#7C2D36] dark:border-[#E88B95]'
+                      : 'border-[#CBBFA8] dark:border-[#3A322B] hover:border-[#8C6D46] dark:hover:border-[#D9B675]'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold uppercase text-slate-950 dark:text-white truncate">
+                    <div className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
                       {selectedEntry?.book?.title}
                     </div>
-                    <div className="text-[10px] font-mono text-slate-500 dark:text-stone-400 truncate">
+                    <div
+                      style={{ fontFamily: "'Fira Code', monospace" }}
+                      className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                    >
                       {selectedEntry?.book?.author}
                     </div>
                   </div>
                   <ChevronDown
                     size={14}
-                    className={`text-slate-400 shrink-0 transition-transform ${
-                      isBookPickerOpen ? 'rotate-180 text-pink-500' : ''
+                    className={`text-[#8C6D46] dark:text-[#D9B675] shrink-0 transition-transform ${
+                      isBookPickerOpen ? 'rotate-180 text-[#7C2D36] dark:text-[#E88B95]' : ''
                     }`}
                   />
                 </button>
 
                 {isBookPickerOpen && (
-                  <div className="absolute left-0 right-0 top-[calc(100%+4px)] max-h-52 overflow-y-auto no-scrollbar rounded-xs bg-white dark:bg-[#161B22] border-2 border-slate-300 dark:border-[#2C3545] shadow-2xl p-1 z-50">
+                  <div className="absolute left-0 right-0 top-[calc(100%+4px)] max-h-52 overflow-y-auto no-scrollbar rounded-lg bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] shadow-2xl p-1 z-50 animate-in fade-in zoom-in-95 duration-150">
                     {readingBooks.map((entry) => {
                       const isSelected = entry._id === selectedEntryId;
                       return (
@@ -310,22 +346,25 @@ const QuickLogModal = ({
                           key={entry._id}
                           type="button"
                           onClick={() => handleSelectBook(entry)}
-                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xs text-left transition-colors cursor-pointer ${
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-left transition-colors cursor-pointer ${
                             isSelected
-                              ? 'bg-pink-500/15 text-pink-600 dark:text-pink-400'
-                              : 'hover:bg-slate-100 dark:hover:bg-white/5 text-slate-800 dark:text-stone-200'
+                              ? 'bg-[#7C2D36]/12 dark:bg-[#E88B95]/15 text-[#7C2D36] dark:text-[#E88B95]'
+                              : 'hover:bg-[#F3EFE6] dark:hover:bg-[#141210] text-[#1E1915] dark:text-[#F4EFE6]'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
-                            <div className="text-xs font-bold uppercase truncate">
+                            <div className="text-sm sm:text-base font-bold truncate leading-tight">
                               {entry.book?.title}
                             </div>
-                            <div className="text-[10px] font-mono text-slate-500 dark:text-stone-400 truncate">
+                            <div
+                              style={{ fontFamily: "'Fira Code', monospace" }}
+                              className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                            >
                               {entry.book?.author} • p.{entry.currentPage || 0}
                             </div>
                           </div>
                           {isSelected && (
-                            <Check size={13} strokeWidth={3} className="text-pink-500 shrink-0" />
+                            <Check size={13} strokeWidth={3} className="text-[#7C2D36] dark:text-[#E88B95] shrink-0" />
                           )}
                         </button>
                       );
@@ -337,12 +376,18 @@ const QuickLogModal = ({
           </div>
 
           {/* 2. Side-by-Side Inputs: Minutes Read & Reached Page # */}
-          <div className="p-3.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] space-y-3.5">
-            <div className="grid grid-cols-2 gap-3">
+          <div
+            style={{ animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 90ms both' }}
+            className="p-3.5 rounded-lg bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] space-y-3.5 relative z-10"
+          >
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               {/* Minutes Input */}
               <div className="space-y-1">
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 flex items-center gap-1">
-                  <Clock size={11} className="text-amber-500" />
+                <label
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1"
+                >
+                  <Clock size={11} className="text-[#8C6D46] dark:text-[#D9B675]" />
                   <span>Minutes Read</span>
                 </label>
                 <input
@@ -352,14 +397,18 @@ const QuickLogModal = ({
                   value={minutes}
                   onChange={(e) => setMinutes(e.target.value)}
                   placeholder="20"
-                  className="w-full h-11 px-3 rounded-xs bg-slate-50 dark:bg-[#0D1117] border-2 border-slate-300 dark:border-[#2C3545] focus:border-pink-500 text-lg font-mono font-bold text-slate-950 dark:text-white outline-none"
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="w-full h-11 px-3 rounded-md bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] focus:border-[#7C2D36] dark:focus:border-[#E88B95] text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6] outline-none transition-colors"
                 />
               </div>
 
               {/* Reached Page Input */}
               <div className="space-y-1">
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 flex items-center gap-1">
-                  <FileText size={11} className="text-pink-500" />
+                <label
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1"
+                >
+                  <FileText size={11} className="text-[#7C2D36] dark:text-[#E88B95]" />
                   <span>Reached Page #</span>
                 </label>
                 <input
@@ -369,21 +418,28 @@ const QuickLogModal = ({
                   value={reachedPage}
                   onChange={(e) => setReachedPage(e.target.value)}
                   placeholder={String((selectedEntry?.currentPage || 0) + 15)}
-                  className="w-full h-11 px-3 rounded-xs bg-slate-50 dark:bg-[#0D1117] border-2 border-slate-300 dark:border-[#2C3545] focus:border-pink-500 text-lg font-mono font-bold text-slate-950 dark:text-white outline-none"
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="w-full h-11 px-3 rounded-md bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] focus:border-[#7C2D36] dark:focus:border-[#E88B95] text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6] outline-none transition-colors"
                 />
               </div>
             </div>
 
             {/* Live Page Delta Preview */}
             {pageDeltaPreview && (
-              <div className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                {pageDeltaPreview}
+              <div
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="text-[11px] font-bold text-[#2B4C3F] dark:text-[#6CA88E]"
+              >
+                ✦ {pageDeltaPreview}
               </div>
             )}
 
             {/* 1-Tap Minute Presets */}
-            <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-200/80 dark:border-[#262E3B]">
-              <span className="text-[9px] font-mono uppercase font-bold text-slate-400 mr-0.5">
+            <div
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-[#E5DEC9] dark:border-[#2C2722]"
+            >
+              <span className="text-[9px] uppercase font-bold text-[#8E8273] dark:text-[#968978] mr-0.5">
                 Mins:
               </span>
               {MINUTE_PRESETS.map((preset) => (
@@ -391,10 +447,10 @@ const QuickLogModal = ({
                   key={preset}
                   type="button"
                   onClick={() => setMinutes(String(preset))}
-                  className={`px-2 py-1 rounded-2xs text-[11px] font-mono font-bold border transition-all cursor-pointer ${
+                  className={`px-2 py-1 rounded text-[10px] sm:text-[11px] font-bold border transition-all cursor-pointer active:scale-95 ${
                     Number(minutes) === preset
-                      ? 'bg-pink-500 text-white border-pink-600'
-                      : 'bg-slate-50 dark:bg-[#161B22] text-slate-700 dark:text-stone-300 border-slate-300 dark:border-[#2C3545] hover:border-pink-500'
+                      ? 'bg-[#7C2D36] dark:bg-[#E88B95] text-[#FAF6EC] dark:text-zinc-950 border-[#7C2D36] dark:border-[#E88B95]'
+                      : 'bg-[#FAF6EC] dark:bg-[#191613] text-[#5C5146] dark:text-[#C8BCA9] border-[#CBBFA8] dark:border-[#3A322B] hover:border-[#7C2D36] dark:hover:border-[#E88B95]'
                   }`}
                 >
                   {preset}m
@@ -404,10 +460,16 @@ const QuickLogModal = ({
           </div>
 
           {/* 3. Date & 1-Line Note */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div
+            style={{ animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 140ms both' }}
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+          >
             <div className="space-y-1">
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 flex items-center gap-1">
-                <Calendar size={11} className="text-pink-500" />
+              <label
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1"
+              >
+                <Calendar size={11} className="text-[#7C2D36] dark:text-[#E88B95]" />
                 <span>Date</span>
               </label>
               <input
@@ -415,12 +477,16 @@ const QuickLogModal = ({
                 value={dateKey}
                 max={getLocalTodayKey()}
                 onChange={(e) => setDateKey(e.target.value)}
-                className="w-full h-9 px-2.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-bold text-slate-900 dark:text-white outline-none focus:border-pink-500"
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="w-full h-10 px-2.5 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6] outline-none focus:border-[#7C2D36] dark:focus:border-[#E88B95]"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+              <label
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] block"
+              >
                 Quick Note (Optional)
               </label>
               <input
@@ -428,7 +494,8 @@ const QuickLogModal = ({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="e.g. Finished Ch. 4..."
-                className="w-full h-9 px-2.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-pink-500"
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="w-full h-10 px-2.5 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs text-[#1E1915] dark:text-[#F4EFE6] placeholder:text-[#9A8E7E] outline-none focus:border-[#7C2D36] dark:focus:border-[#E88B95]"
               />
             </div>
           </div>
@@ -438,10 +505,14 @@ const QuickLogModal = ({
             <button
               type="button"
               onClick={() => setMarkFinished((prev) => !prev)}
-              className={`w-full flex items-center justify-between p-2.5 rounded-xs border-2 text-xs font-mono font-bold transition-all cursor-pointer ${
+              style={{
+                fontFamily: "'Fira Code', monospace",
+                animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 180ms both'
+              }}
+              className={`w-full flex items-center justify-between p-3 rounded-lg border text-xs font-bold transition-all cursor-pointer active:scale-[0.99] ${
                 markFinished
-                  ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-400'
-                  : 'bg-white dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545] text-slate-600 dark:text-stone-300'
+                  ? 'bg-[#2B4C3F]/15 dark:bg-[#6CA88E]/15 border-[#2B4C3F]/50 dark:border-[#6CA88E]/50 text-[#2B4C3F] dark:text-[#6CA88E]'
+                  : 'bg-[#FBF7EE] dark:bg-[#12100E] border-[#CBBFA8] dark:border-[#3A322B] text-[#5C5146] dark:text-[#C8BCA9] hover:border-[#8C6D46]'
               }`}
             >
               <span className="flex items-center gap-2">
@@ -454,11 +525,12 @@ const QuickLogModal = ({
         </form>
 
         {/* FOOTER */}
-        <div className="px-5 py-3.5 border-t-2 border-slate-200/90 dark:border-[#262E3B] bg-slate-50 dark:bg-[#12171F] flex items-center justify-between gap-3 shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
+        <div className="px-4 sm:px-5 py-3.5 border-t border-[#E5DEC9] dark:border-[#2C2722] bg-[#F3EFE6] dark:bg-[#141210] flex items-center justify-between gap-3 shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xs text-xs font-mono font-bold text-slate-600 dark:text-stone-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="px-4 py-2 rounded-md text-xs font-bold text-[#6B6054] dark:text-[#B8AA96] hover:text-[#1E1915] dark:hover:text-white cursor-pointer transition-colors"
           >
             Cancel
           </button>
@@ -467,7 +539,8 @@ const QuickLogModal = ({
             type="button"
             onClick={handleSubmit}
             disabled={loading || !selectedEntryId}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xs bg-pink-500 hover:bg-pink-600 text-white text-xs font-mono font-bold uppercase tracking-wider border border-pink-600 border-b-[3px] border-b-pink-700 active:border-b active:translate-y-[2px] transition-all disabled:opacity-40 cursor-pointer shadow-[0_4px_12px_rgba(236,72,153,0.3)]"
+            style={{ fontFamily: "'Fira Code', monospace" }}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#E88B95] dark:hover:bg-[#F09EA7] text-[#FAF6EC] dark:text-zinc-950 text-xs font-bold uppercase tracking-wider active:scale-95 transition-all disabled:opacity-40 cursor-pointer shadow-[0_4px_14px_rgba(124,45,54,0.28)]"
           >
             {loading ? (
               <>

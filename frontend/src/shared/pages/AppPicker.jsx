@@ -155,35 +155,35 @@ const allApps = [
   {
     id: "BOOK_TRACKER",
     title: "Bookmark’d",
-    subtitle: "Reading Ledger & Vault",
+    subtitle: "Reading Room & Almanac",
     category: "Library",
     description:
-      "Lock in your daily reading streak, track progress across books, and organize your personal shelf.",
-    features: ["Calendar", "Vault", "Stats"],
+      "Lock in your daily reading streak, track progress across volumes, and curate your enchanted personal library.",
+    features: ["Almanac", "Vault", "Stats"],
     path: "/book-tracker/calendar",
     icon: BookOpen,
     badge: "Reading App",
     theme: {
-      // Bookprint Ink & Crisp Paper
+      // Aged Parchment, Oxblood & Antique Brass
       cardBg:
-        "bg-[#F8F8F7] dark:bg-[#191A1F] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]",
-      primary: "bg-zinc-900 dark:bg-zinc-100",
-      text: "text-zinc-700 dark:text-zinc-300",
-      descText: "text-zinc-600 dark:text-zinc-300",
+        "bg-[#FAF6EC] dark:bg-[#191613] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]",
+      primary: "bg-[#7C2D36] dark:bg-[#E88B95]",
+      text: "text-[#7C2D36] dark:text-[#E88B95]",
+      descText: "text-[#5C5146] dark:text-[#C8BCA9]",
       indexText:
-        "text-zinc-900/[0.06] dark:text-zinc-100/[0.06] group-hover:text-zinc-900/[0.13] dark:group-hover:text-zinc-100/[0.13]",
+        "text-[#8C6D46]/[0.09] dark:text-[#D9B675]/[0.08] group-hover:text-[#7C2D36]/[0.15] dark:group-hover:text-[#E88B95]/[0.15]",
       accentBg:
-        "bg-zinc-900/10 dark:bg-white/10 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700",
+        "bg-[#7C2D36]/12 dark:bg-[#E88B95]/15 text-[#7C2D36] dark:text-[#E88B95] border border-[#7C2D36]/30 dark:border-[#E88B95]/35",
       border:
-        "border-2 border-zinc-300 dark:border-zinc-800 hover:border-zinc-900 dark:hover:border-zinc-200",
+        "border-2 border-[#CBBFA8] dark:border-[#3A322B] hover:border-[#7C2D36] dark:hover:border-[#E88B95]",
       cardHover:
-        "hover:shadow-[0_18px_40px_rgba(24,24,27,0.14)] dark:hover:shadow-[0_18px_40px_rgba(0,0,0,0.6)]",
+        "hover:shadow-[0_18px_40px_rgba(124,45,54,0.16)] dark:hover:shadow-[0_18px_40px_rgba(232,139,149,0.14)]",
       badgeBg:
-        "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700",
+        "bg-[#F3EFE6] dark:bg-[#141210] text-[#7C2D36] dark:text-[#E88B95] border border-[#CBBFA8] dark:border-[#3A322B]",
       pillBg:
-        "bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-300/90 dark:border-zinc-800",
+        "bg-[#F3EFE6] dark:bg-[#141210] text-[#5C5146] dark:text-[#C8BCA9] border border-[#D8D0BE] dark:border-[#2C2722]",
       arrowHover:
-        "group-hover:bg-zinc-900 group-hover:text-white group-hover:border-zinc-900 dark:group-hover:bg-zinc-100 dark:group-hover:text-zinc-950 dark:group-hover:border-zinc-100",
+        "group-hover:bg-[#7C2D36] group-hover:text-[#FAF6EC] group-hover:border-[#7C2D36] dark:group-hover:bg-[#E88B95] dark:group-hover:text-zinc-950 dark:group-hover:border-[#E88B95]",
     },
   },
 ];
@@ -289,25 +289,37 @@ const renderAppTitle = (app, variant = "desktop") => {
 
     case "BOOK_TRACKER":
       return (
-        <div className="inline-flex items-center gap-1.5 select-none">
-          <span
-            style={{ fontFamily: "'Spectral', Georgia, serif" }}
-            className={`font-bold tracking-[-0.025em] text-zinc-950 dark:text-zinc-50 leading-none ${
-              isMobile ? "text-[18px]" : "text-xl xl:text-[23px]"
-            }`}
-          >
+        <div
+          style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+          className={`inline-flex items-baseline leading-none tracking-[-0.02em] select-none ${
+            isMobile ? "text-[20px]" : "text-2xl xl:text-[26px]"
+          }`}
+        >
+          <span className="font-bold text-[#2A1F18] dark:text-[#FAF4E8]">
             Bookmark
           </span>
-          <span
-            style={{
-              fontFamily: "'Spectral', Georgia, serif",
-              clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)",
-            }}
-            className={`inline-flex items-center justify-center px-1.5 pt-0.5 pb-[6px] rounded-t-[2px] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-bold italic leading-none ${
-              isMobile ? "text-xs" : "text-sm"
-            }`}
-          >
-            ’d
+          <span className="inline-flex items-baseline mx-[0.5px]">
+            <svg
+              viewBox="0 0 16 24"
+              className={`self-start mt-[2px] -rotate-6 origin-top overflow-visible shrink-0 ${
+                isMobile ? "w-[8px] h-[12px]" : "w-[10px] h-[15px]"
+              }`}
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2.5 2H10.5L13.5 5V21.5L8 17.2L2.5 21.5V2Z"
+                className="fill-[#7C2D36] dark:fill-[#E88B95]"
+              />
+              <path
+                d="M4.5 4.2H9.6L11.5 6.1V17.4L8 14.8L4.5 17.4V4.2Z"
+                className="stroke-[#FAF4E8]/45 dark:stroke-[#191613]/40"
+                strokeWidth="1"
+              />
+            </svg>
+            <span className="italic font-semibold text-[#7C2D36] dark:text-[#E88B95] ml-[0.5px]">
+              d
+            </span>
           </span>
         </div>
       );
