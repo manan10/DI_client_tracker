@@ -13,6 +13,7 @@ const normalizeStatus = (rawStatus) => {
   const s = String(rawStatus).trim().toUpperCase();
   if (['READ', 'COMPLETED', 'FINISHED'].includes(s)) return 'READ';
   if (['READING', 'CURRENTLY READING', 'IN PROGRESS'].includes(s)) return 'READING';
+  if (['WISHLIST', 'WISH LIST', 'WANT TO BUY', 'BUY'].includes(s)) return 'WISHLIST';
   if (['ON_HOLD', 'ON HOLD', 'PAUSED'].includes(s)) return 'ON_HOLD';
   if (['DROPPED', 'DNF', 'ABANDONED'].includes(s)) return 'DROPPED';
   return 'TO_READ';
@@ -625,6 +626,7 @@ exports.getReadingStats = async (req, res) => {
     const readCount = valid.filter((e) => e.status === 'READ').length;
     const readingCount = valid.filter((e) => e.status === 'READING').length;
     const toReadCount = valid.filter((e) => e.status === 'TO_READ').length;
+    const wishlistCount = valid.filter((e) => e.status === 'WISHLIST').length;
     const onHoldCount = valid.filter((e) => e.status === 'ON_HOLD').length;
     const droppedCount = valid.filter((e) => e.status === 'DROPPED').length;
     const favoritesCount = valid.filter((e) => e.isFavorite).length;
@@ -682,6 +684,7 @@ exports.getReadingStats = async (req, res) => {
           read: readCount,
           reading: readingCount,
           toRead: toReadCount,
+          wishlist: wishlistCount,
           onHold: onHoldCount,
           dropped: droppedCount,
           favorites: favoritesCount,
@@ -1203,6 +1206,29 @@ exports.searchCatalog = async (req, res) => {
     });
   } catch (error) {
     console.error('Search Catalog Error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * @desc    Temporary utility: Move all user's TO_READ (Backlog) books to WISHLIST
+ * @route   PATCH /api/books/entries/bulk-backlog-to-wishlist
+ * @access  Private
+ */
+exports.moveAllBacklogToWishlist = async (req, res) => {
+  try {
+    const result = await BookEntry.updateMany(
+      { user: req.user._id, status: 'TO_READ' },
+      { $set: { status: 'WISHLIST' } }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: `Moved ${result.modifiedCount} book(s) from Backlog to Wishlist`,
+      modifiedCount: result.modifiedCount
+    });
+  } catch (error) {
+    console.error('Move Backlog to Wishlist Error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 };

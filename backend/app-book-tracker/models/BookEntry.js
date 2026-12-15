@@ -37,7 +37,7 @@ const bookEntrySchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['TO_READ', 'READING', 'READ', 'ON_HOLD', 'DROPPED'],
+      enum: ['WISHLIST', 'TO_READ', 'READING', 'READ', 'ON_HOLD', 'DROPPED'],
       default: 'TO_READ',
       index: true
     },

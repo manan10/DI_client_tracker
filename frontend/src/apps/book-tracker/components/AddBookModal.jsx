@@ -13,7 +13,8 @@ import {
   XCircle,
   BookOpen,
   ChevronDown,
-  Sparkles
+  Sparkles,
+  ShoppingBag
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
@@ -35,10 +36,17 @@ const STATUS_OPTIONS = [
   },
   {
     value: 'TO_READ',
-    label: 'To Read',
+    label: 'Backlog',
     icon: Bookmark,
     active:
       'bg-[#8C6D46]/15 dark:bg-[#D9B675]/15 text-[#6B5132] dark:text-[#D9B675] border-[#8C6D46]/50 dark:border-[#D9B675]/50 shadow-[0_2px_8px_rgba(140,109,70,0.18)]'
+  },
+  {
+    value: 'WISHLIST',
+    label: 'Wishlist',
+    icon: ShoppingBag,
+    active:
+      'bg-[#23354D]/15 dark:bg-[#7A9BC4]/15 text-[#23354D] dark:text-[#7A9BC4] border-[#23354D]/50 dark:border-[#7A9BC4]/50 shadow-[0_2px_8px_rgba(35,53,77,0.18)]'
   },
   {
     value: 'ON_HOLD',

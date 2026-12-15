@@ -18,7 +18,8 @@ import {
   Library,
   BookOpen,
   RotateCcw,
-  Flame
+  Flame,
+  ShoppingBag
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
@@ -31,14 +32,15 @@ import GenreBookshelf from '../components/GenreBookshelf';
 import OpenBookSpread from '../components/OpenBookSpread';
 
 const TABS = [
-  { id: 'READING', label: 'Reading', shortLabel: 'Reading', icon: BookMarked },
-  { id: 'TO_READ', label: 'Backlog', shortLabel: 'Backlog', icon: Bookmark },
+  { id: 'SHELF', label: 'Reading & Backlog', shortLabel: 'Shelf', icon: BookMarked },
+  { id: 'WISHLIST', label: 'Wishlist', shortLabel: 'Wishlist', icon: ShoppingBag },
   { id: 'READ', label: 'Read', shortLabel: 'Read', icon: CheckCircle2 },
   { id: 'FAVORITES', label: 'Favs', shortLabel: 'Favs', icon: Star }
 ];
 
 const STATUS_OPTIONS = [
-  { value: 'TO_READ', label: 'To Read' },
+  { value: 'TO_READ', label: 'Backlog' },
+  { value: 'WISHLIST', label: 'Wishlist' },
   { value: 'READING', label: 'Reading' },
   { value: 'READ', label: 'Finished' },
   { value: 'ON_HOLD', label: 'On Hold' },
@@ -49,6 +51,7 @@ const STATUS_BADGE_STYLES = {
   READ: 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-600/30',
   READING: 'bg-[#7C2D36]/10 dark:bg-[#D97782]/15 text-[#7C2D36] dark:text-[#D97782] border-[#7C2D36]/30 dark:border-[#D97782]/35',
   TO_READ: 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-600/30',
+  WISHLIST: 'bg-[#4D2C44]/10 dark:bg-[#C08CB2]/15 text-[#4D2C44] dark:text-[#C08CB2] border-[#4D2C44]/30 dark:border-[#C08CB2]/35',
   ON_HOLD: 'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300 border-zinc-500/30',
   DROPPED: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30'
 };
@@ -169,8 +172,8 @@ const Books = () => {
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Filters & Sort (Defaults to READING shelf)
-  const [activeTab, setActiveTab] = useState('READING');
+  // Filters & Sort (Defaults to combined Reading & Backlog shelf)
+  const [activeTab, setActiveTab] = useState('SHELF');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('ALL');
   const [selectedDifficulty, setSelectedDifficulty] = useState('ALL');
@@ -194,6 +197,8 @@ const Books = () => {
 
   // Active pulled book on shelf
   const [selectedEntryId, setSelectedEntryId] = useState(null);
+  const [isMovingToWishlist, setIsMovingToWishlist] = useState(false);
+  const [confirmMoveAll, setConfirmMoveAll] = useState(false);
 
   // Close sort popover on outside click
   useEffect(() => {
@@ -236,15 +241,42 @@ const Books = () => {
     }
   }, [request, todayKey]);
 
+  const handleMoveAllBacklogToWishlist = async () => {
+    setIsMovingToWishlist(true);
+    try {
+      const res = await request('/books/entries/bulk-backlog-to-wishlist', 'PATCH');
+      if (res?.success) {
+        setEntries((prev) =>
+          prev.map((e) => (e.status === 'TO_READ' ? { ...e, status: 'WISHLIST' } : e))
+        );
+        setConfirmMoveAll(false);
+        setActiveTab('WISHLIST');
+        toast.success(res.message || 'Moved Backlog to Wishlist');
+        fetchBooksAndStats();
+      } else {
+        toast.error(res?.message || 'Could not move books to Wishlist');
+      }
+    } catch (err) {
+      console.error('Bulk move to wishlist error:', err);
+      toast.error(err.message || 'Failed to move books');
+    } finally {
+      setIsMovingToWishlist(false);
+    }
+  };
+
   useEffect(() => {
     fetchBooksAndStats();
   }, [fetchBooksAndStats]);
 
   // Tab Counts
   const tabCounts = useMemo(() => {
+    const reading = entries.filter((e) => e.status === 'READING').length;
+    const toRead = entries.filter((e) => e.status === 'TO_READ').length;
     return {
-      READING: entries.filter((e) => e.status === 'READING').length,
-      TO_READ: entries.filter((e) => e.status === 'TO_READ').length,
+      SHELF: reading + toRead,
+      READING: reading,
+      TO_READ: toRead,
+      WISHLIST: entries.filter((e) => e.status === 'WISHLIST').length,
       READ: entries.filter((e) => e.status === 'READ').length,
       FAVORITES: entries.filter((e) => Boolean(e.isFavorite)).length
     };
@@ -303,7 +335,12 @@ const Books = () => {
     const filtered = entries.filter((entry) => {
       const b = entry.book || {};
       if (activeTab === 'FAVORITES' && !entry.isFavorite) return false;
-      if (activeTab !== 'FAVORITES' && entry.status !== activeTab) return false;
+      if (activeTab === 'SHELF' && entry.status !== 'READING' && entry.status !== 'TO_READ') {
+        return false;
+      }
+      if (activeTab !== 'FAVORITES' && activeTab !== 'SHELF' && entry.status !== activeTab) {
+        return false;
+      }
       if (selectedGenre !== 'ALL' && b.genre !== selectedGenre) return false;
       if (selectedDifficulty !== 'ALL' && b.difficultyTier !== selectedDifficulty) return false;
 
@@ -316,18 +353,28 @@ const Books = () => {
       );
     });
 
-    const genreMap = new Map();
-    for (const entry of filtered) {
-      const genreName = entry.book?.genre?.trim() || 'Uncategorized';
-      if (!genreMap.has(genreName)) {
-        genreMap.set(genreName, []);
+    const bucketMap = new Map();
+    if (activeTab === 'SHELF') {
+      const readingList = filtered.filter((e) => e.status === 'READING');
+      const backlogList = filtered.filter((e) => e.status === 'TO_READ');
+      if (readingList.length > 0) bucketMap.set('Currently Reading', readingList);
+      if (backlogList.length > 0) bucketMap.set('Backlog', backlogList);
+    } else {
+      for (const entry of filtered) {
+        const genreName = entry.book?.genre?.trim() || 'Uncategorized';
+        if (!bucketMap.has(genreName)) {
+          bucketMap.set(genreName, []);
+        }
+        bucketMap.get(genreName).push(entry);
       }
-      genreMap.get(genreName).push(entry);
     }
 
-    return Array.from(genreMap.entries())
-      .sort((a, b) => a[0].localeCompare(b[0]))
-      .map(([genreName, genreEntries]) => {
+    const orderedBuckets =
+      activeTab === 'SHELF'
+        ? Array.from(bucketMap.entries())
+        : Array.from(bucketMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+
+    return orderedBuckets.map(([genreName, genreEntries]) => {
         const seriesBuckets = new Map();
         const standalones = [];
 
@@ -445,6 +492,7 @@ const Books = () => {
     read: tabCounts.READ,
     reading: tabCounts.READING,
     toRead: tabCounts.TO_READ,
+    wishlist: tabCounts.WISHLIST,
     avgGoodreadsRating: 0
   };
 
@@ -918,6 +966,56 @@ const Books = () => {
             )}
           </div>
         </div>
+
+        {/* Temporary Bulk Migration Utility (Backlog -> Wishlist) */}
+        {!isLoading && activeTab === 'SHELF' && tabCounts.TO_READ > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg bg-[#FAF6EC] dark:bg-[#191613] border border-dashed border-[#8C6D46]/50 dark:border-[#D9B675]/40">
+            <div className="flex items-center gap-2 text-xs text-[#5C5146] dark:text-[#C8BCA9]">
+              <ShoppingBag size={14} className="text-[#8C6D46] dark:text-[#D9B675] shrink-0" />
+              <span style={{ fontFamily: "'Fira Code', monospace" }} className="text-[10px] sm:text-[11px]">
+                Move all <strong className="text-[#1E1915] dark:text-[#F4EFE6]">{tabCounts.TO_READ}</strong> Backlog books to your Wishlist?
+              </span>
+            </div>
+
+            <div style={{ fontFamily: "'Fira Code', monospace" }} className="flex items-center gap-2">
+              {!confirmMoveAll ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmMoveAll(true)}
+                  className="px-3 py-1.5 rounded-md bg-[#4D2C44] hover:bg-[#3A2033] dark:bg-[#C08CB2] dark:hover:bg-[#CE9EC1] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                >
+                  Move All → Wishlist
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmMoveAll(false)}
+                    disabled={isMovingToWishlist}
+                    className="px-2.5 py-1.5 rounded-md border border-[#CBBFA8] dark:border-[#3A322B] text-[10px] font-bold uppercase text-[#6B6054] dark:text-[#B8AA96] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleMoveAllBacklogToWishlist}
+                    disabled={isMovingToWishlist}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#E88B95] dark:hover:bg-[#F09EA7] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  >
+                    {isMovingToWishlist ? (
+                      <>
+                        <Loader2 size={12} className="animate-spin" />
+                        <span>Moving...</span>
+                      </>
+                    ) : (
+                      <span>Confirm Move</span>
+                    )}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* ================================================================= */}
         {/* 3. GENRE-SEGREGATED BOOK SHELF                                    */}

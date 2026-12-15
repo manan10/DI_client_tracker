@@ -39,6 +39,7 @@ router.delete('/logs/:logId', bookController.deleteReadingLog);
 // --- User Reading Shelf CRUD ---
 router.get('/my', bookController.getMyBooks);
 router.post('/', bookController.addBook);
+router.patch('/entries/bulk-backlog-to-wishlist', bookController.moveAllBacklogToWishlist);
 router.put('/entries/:entryId', bookController.updateBookEntry);
 router.patch('/entries/:entryId/favorite', bookController.toggleFavorite);
 router.patch('/entries/:entryId/status', bookController.updateStatus);

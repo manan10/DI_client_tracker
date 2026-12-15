@@ -7,7 +7,8 @@ import {
   Trash2,
   X,
   Library,
-  BookOpen
+  BookOpen,
+  ShoppingBag
 } from 'lucide-react';
 
 const OpenBookSpread = ({
@@ -348,16 +349,28 @@ const OpenBookSpread = ({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  {entry.status !== 'READ' && (
+                  {entry.status === 'WISHLIST' ? (
                     <button
                       type="button"
-                      onClick={() => onOpenQuickLog(entry._id, todayKey)}
+                      onClick={() => onQuickStatusChange(entry._id, 'TO_READ')}
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="h-9 px-3 rounded-lg bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#D97782] dark:hover:bg-[#E28A94] text-[#FAF9F6] dark:text-zinc-950 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                      className="h-9 px-3 rounded-lg bg-[#2B4C3F] hover:bg-[#1E362C] dark:bg-[#6CA88E] dark:hover:bg-[#7DB89E] text-[#FAF6EC] dark:text-zinc-950 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                     >
-                      <Flame size={13} />
-                      <span>Log Read</span>
+                      <ShoppingBag size={13} />
+                      <span>Bought → Backlog</span>
                     </button>
+                  ) : (
+                    entry.status !== 'READ' && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenQuickLog(entry._id, todayKey)}
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className="h-9 px-3 rounded-lg bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#D97782] dark:hover:bg-[#E28A94] text-[#FAF9F6] dark:text-zinc-950 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <Flame size={13} />
+                        <span>Log Read</span>
+                      </button>
+                    )
                   )}
 
                   <button
