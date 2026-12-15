@@ -19,7 +19,8 @@ import {
   BookOpen,
   RotateCcw,
   Flame,
-  ShoppingBag
+  ShoppingBag,
+  Sparkles
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
@@ -197,8 +198,13 @@ const Books = () => {
 
   // Active pulled book on shelf
   const [selectedEntryId, setSelectedEntryId] = useState(null);
-  const [isMovingToWishlist, setIsMovingToWishlist] = useState(false);
-  const [confirmMoveAll, setConfirmMoveAll] = useState(false);
+
+  // Bookshop Series Gaps & Reading Oracle
+  const [onlySeriesGaps, setOnlySeriesGaps] = useState(false);
+  const [isOracleOpen, setIsOracleOpen] = useState(false);
+  const [oracleSource, setOracleSource] = useState('TO_READ');
+  const [oracleLength, setOracleLength] = useState('ANY');
+  const [oraclePick, setOraclePick] = useState(null);
 
   // Close sort popover on outside click
   useEffect(() => {
@@ -240,29 +246,6 @@ const Books = () => {
       setIsLoading(false);
     }
   }, [request, todayKey]);
-
-  const handleMoveAllBacklogToWishlist = async () => {
-    setIsMovingToWishlist(true);
-    try {
-      const res = await request('/books/entries/bulk-backlog-to-wishlist', 'PATCH');
-      if (res?.success) {
-        setEntries((prev) =>
-          prev.map((e) => (e.status === 'TO_READ' ? { ...e, status: 'WISHLIST' } : e))
-        );
-        setConfirmMoveAll(false);
-        setActiveTab('WISHLIST');
-        toast.success(res.message || 'Moved Backlog to Wishlist');
-        fetchBooksAndStats();
-      } else {
-        toast.error(res?.message || 'Could not move books to Wishlist');
-      }
-    } catch (err) {
-      console.error('Bulk move to wishlist error:', err);
-      toast.error(err.message || 'Failed to move books');
-    } finally {
-      setIsMovingToWishlist(false);
-    }
-  };
 
   useEffect(() => {
     fetchBooksAndStats();
@@ -328,6 +311,57 @@ const Books = () => {
     [sortBy]
   );
 
+  // Series Gaps (Wishlist books belonging to a series already owned/started)
+  const startedSeriesSet = useMemo(() => {
+    const set = new Set();
+    entries.forEach((e) => {
+      const s = (e.book?.series || '').trim();
+      if (s && (e.status === 'READ' || e.status === 'READING' || e.status === 'TO_READ')) {
+        set.add(s.toLowerCase());
+      }
+    });
+    return set;
+  }, [entries]);
+
+  const seriesGapsCount = useMemo(() => {
+    return entries.filter((e) => {
+      if (e.status !== 'WISHLIST') return false;
+      const s = (e.book?.series || '').trim().toLowerCase();
+      return Boolean(s && startedSeriesSet.has(s));
+    }).length;
+  }, [entries, startedSeriesSet]);
+
+  const summonOracleBook = useCallback(
+    (src = oracleSource, len = oracleLength) => {
+      const pool = entries.filter((e) => {
+        if (src === 'BOTH') {
+          if (e.status !== 'TO_READ' && e.status !== 'WISHLIST') return false;
+        } else if (e.status !== src) {
+          return false;
+        }
+        const pages = e.book?.totalPages || 0;
+        if (len === 'QUICK' && (pages === 0 || pages > 250)) return false;
+        if (len === 'MEDIUM' && (pages < 250 || pages > 450)) return false;
+        if (len === 'EPIC' && pages < 450) return false;
+        return true;
+      });
+
+      if (pool.length === 0) {
+        setOraclePick(null);
+        toast.info('No matching volumes found for those criteria');
+        return;
+      }
+
+      const candidates =
+        pool.length > 1 && oraclePick
+          ? pool.filter((p) => p._id !== oraclePick._id)
+          : pool;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      setOraclePick(chosen);
+    },
+    [entries, oracleSource, oracleLength, oraclePick]
+  );
+
   // Filter -> Segregate by Genre -> Group by Series vs Standalone
   const groupedByGenre = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -340,6 +374,10 @@ const Books = () => {
       }
       if (activeTab !== 'FAVORITES' && activeTab !== 'SHELF' && entry.status !== activeTab) {
         return false;
+      }
+      if (activeTab === 'WISHLIST' && onlySeriesGaps) {
+        const s = (b.series || '').trim().toLowerCase();
+        if (!s || !startedSeriesSet.has(s)) return false;
       }
       if (selectedGenre !== 'ALL' && b.genre !== selectedGenre) return false;
       if (selectedDifficulty !== 'ALL' && b.difficultyTier !== selectedDifficulty) return false;
@@ -792,6 +830,24 @@ const Books = () => {
                   )}
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    const defaultSrc = tabCounts.TO_READ > 0 ? 'TO_READ' : 'WISHLIST';
+                    setOracleSource(defaultSrc);
+                    setIsOracleOpen(true);
+                    summonOracleBook(defaultSrc, oracleLength);
+                  }}
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="flex items-center justify-center gap-1.5 h-8.5 px-2.5 rounded-md border border-[#8C6D46]/50 dark:border-[#D9B675]/45 bg-[#8C6D46]/10 dark:bg-[#D9B675]/12 text-[#6B5132] dark:text-[#D9B675] hover:bg-[#8C6D46] hover:text-[#FAF6EC] dark:hover:bg-[#D9B675] dark:hover:text-zinc-950 text-xs font-semibold transition-all cursor-pointer shrink-0"
+                  title="The Reading Oracle — Summon your next read"
+                >
+                  <Sparkles size={12} strokeWidth={2.2} />
+                  <span className="hidden md:inline text-[10px] uppercase tracking-tight">
+                    Oracle
+                  </span>
+                </button>
+
                 <span className="hidden sm:inline-block h-4 w-[1px] bg-[#CBBFA8] dark:bg-[#2E2924] mx-0.5" />
 
                 <span
@@ -967,53 +1023,30 @@ const Books = () => {
           </div>
         </div>
 
-        {/* Temporary Bulk Migration Utility (Backlog -> Wishlist) */}
-        {!isLoading && activeTab === 'SHELF' && tabCounts.TO_READ > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg bg-[#FAF6EC] dark:bg-[#191613] border border-dashed border-[#8C6D46]/50 dark:border-[#D9B675]/40">
-            <div className="flex items-center gap-2 text-xs text-[#5C5146] dark:text-[#C8BCA9]">
-              <ShoppingBag size={14} className="text-[#8C6D46] dark:text-[#D9B675] shrink-0" />
-              <span style={{ fontFamily: "'Fira Code', monospace" }} className="text-[10px] sm:text-[11px]">
-                Move all <strong className="text-[#1E1915] dark:text-[#F4EFE6]">{tabCounts.TO_READ}</strong> Backlog books to your Wishlist?
-              </span>
-            </div>
+        {/* ================================================================= */}
+        {/* 2B. BOOKSHOP QUEUE — SERIES GAPS FILTER (WISHLIST TAB)            */}
+        {/* ================================================================= */}
+        {!isLoading && activeTab === 'WISHLIST' && seriesGapsCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <span
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className="text-[10px] text-[#6B6054] dark:text-[#B8AA96]"
+            >
+              Bookshop Queue: <strong className="text-[#7C2D36] dark:text-[#E88B95]">{seriesGapsCount}</strong> wishlist volume(s) continue a series you already own
+            </span>
 
-            <div style={{ fontFamily: "'Fira Code', monospace" }} className="flex items-center gap-2">
-              {!confirmMoveAll ? (
-                <button
-                  type="button"
-                  onClick={() => setConfirmMoveAll(true)}
-                  className="px-3 py-1.5 rounded-md bg-[#4D2C44] hover:bg-[#3A2033] dark:bg-[#C08CB2] dark:hover:bg-[#CE9EC1] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
-                >
-                  Move All → Wishlist
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmMoveAll(false)}
-                    disabled={isMovingToWishlist}
-                    className="px-2.5 py-1.5 rounded-md border border-[#CBBFA8] dark:border-[#3A322B] text-[10px] font-bold uppercase text-[#6B6054] dark:text-[#B8AA96] cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleMoveAllBacklogToWishlist}
-                    disabled={isMovingToWishlist}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#E88B95] dark:hover:bg-[#F09EA7] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
-                  >
-                    {isMovingToWishlist ? (
-                      <>
-                        <Loader2 size={12} className="animate-spin" />
-                        <span>Moving...</span>
-                      </>
-                    ) : (
-                      <span>Confirm Move</span>
-                    )}
-                  </button>
-                </>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => setOnlySeriesGaps((p) => !p)}
+              style={{ fontFamily: "'Fira Code', monospace" }}
+              className={`px-2.5 py-1 rounded-md border text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                onlySeriesGaps
+                  ? 'bg-[#7C2D36] dark:bg-[#E88B95] text-[#FAF6EC] dark:text-zinc-950 border-[#7C2D36] dark:border-[#E88B95]'
+                  : 'bg-[#FAF6EC] dark:bg-[#191613] text-[#6B5132] dark:text-[#D9B675] border-[#CBBFA8] dark:border-[#3A322B] hover:border-[#8C6D46]'
+              }`}
+            >
+              {onlySeriesGaps ? 'Showing Series Gaps ✓' : `Filter Series Gaps (${seriesGapsCount})`}
+            </button>
           </div>
         )}
 
@@ -1157,6 +1190,155 @@ const Books = () => {
                 )}
                 <span>Remove</span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* The Reading Oracle Modal */}
+      {isOracleOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#120D09]/70 dark:bg-black/80 backdrop-blur-sm animate-in fade-in duration-150 select-none"
+          onClick={() => setIsOracleOpen(false)}
+        >
+          <div
+            className="w-full max-w-md bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] rounded-xl shadow-2xl overflow-hidden text-left relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="h-[2px] bg-gradient-to-r from-transparent via-[#8C6D46] dark:via-[#D9B675] to-transparent" />
+
+            <div className="px-5 py-4 border-b border-[#E5DEC9] dark:border-[#2C2722] bg-[#F3EFE6] dark:bg-[#141210] flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Sparkles size={17} className="text-[#8C6D46] dark:text-[#D9B675]" />
+                <div>
+                  <h3 className="text-xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-none">
+                    The Reading Oracle
+                  </h3>
+                  <p
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] mt-1"
+                  >
+                    Summon your next volume
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsOracleOpen(false)}
+                className="w-7 h-7 rounded-full border border-[#CBBFA8] dark:border-[#3A322B] flex items-center justify-center text-[#6B6054] hover:text-[#1E1915] dark:text-[#B8AA96] cursor-pointer"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <span
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="text-[9px] font-bold uppercase text-[#6B6054] dark:text-[#B8AA96] block"
+                  >
+                    Shelf Source
+                  </span>
+                  <select
+                    value={oracleSource}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setOracleSource(val);
+                      summonOracleBook(val, oracleLength);
+                    }}
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="w-full h-9 px-2 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold outline-none"
+                  >
+                    <option value="TO_READ">Backlog ({tabCounts.TO_READ})</option>
+                    <option value="WISHLIST">Wishlist ({tabCounts.WISHLIST})</option>
+                    <option value="BOTH">Backlog + Wishlist</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <span
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="text-[9px] font-bold uppercase text-[#6B6054] dark:text-[#B8AA96] block"
+                  >
+                    Volume Length
+                  </span>
+                  <select
+                    value={oracleLength}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setOracleLength(val);
+                      summonOracleBook(oracleSource, val);
+                    }}
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="w-full h-9 px-2 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold outline-none"
+                  >
+                    <option value="ANY">Any Length</option>
+                    <option value="QUICK">Quick (&lt;250p)</option>
+                    <option value="MEDIUM">Medium (250–450p)</option>
+                    <option value="EPIC">Epic (450p+)</option>
+                  </select>
+                </div>
+              </div>
+
+              {oraclePick ? (
+                <div className="p-4 rounded-lg bg-[#F3EFE6] dark:bg-[#141210] border border-[#CBBFA8] dark:border-[#3A322B] space-y-2 text-center">
+                  <span
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8C6D46] dark:text-[#D9B675]"
+                  >
+                    ✦ The Oracle Suggests ✦
+                  </span>
+                  <div className="text-2xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-tight">
+                    {oraclePick.book?.title}
+                  </div>
+                  <div className="text-sm italic text-[#6B6054] dark:text-[#C8BCA9]">
+                    by {oraclePick.book?.author}
+                  </div>
+                  <div
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="flex items-center justify-center gap-2 flex-wrap pt-1 text-[10px] text-[#7A6F62] dark:text-[#9E9180]"
+                  >
+                    {oraclePick.book?.genre && <span>{oraclePick.book.genre}</span>}
+                    {oraclePick.book?.totalPages && <span>• {oraclePick.book.totalPages}p</span>}
+                    {oraclePick.book?.goodreadsRating && (
+                      <span>• ★ {oraclePick.book.goodreadsRating}</span>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="py-6 text-center text-xs text-[#8E8273] border border-dashed border-[#CBBFA8] dark:border-[#3A322B] rounded-lg"
+                >
+                  No volumes match those filters. Try widening your criteria.
+                </div>
+              )}
+
+              <div
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="flex items-center justify-between gap-2 pt-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => summonOracleBook()}
+                  className="flex-1 h-9 px-3 rounded-md border border-[#CBBFA8] dark:border-[#3A322B] bg-[#FBF7EE] dark:bg-[#141210] hover:border-[#8C6D46] text-xs font-bold uppercase tracking-wider text-[#1E1915] dark:text-[#F4EFE6] cursor-pointer"
+                >
+                  Summon Another
+                </button>
+                {oraclePick && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOracleOpen(false);
+                      setSelectedEntryId(oraclePick._id);
+                    }}
+                    className="flex-1 h-9 px-3 rounded-md bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#E88B95] dark:hover:bg-[#F09EA7] text-[#FAF6EC] dark:text-zinc-950 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Open Volume
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

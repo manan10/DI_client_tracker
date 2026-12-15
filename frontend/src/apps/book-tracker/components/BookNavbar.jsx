@@ -15,7 +15,8 @@ import {
   Check,
   UtensilsCrossed,
   Home,
-  Flame
+  Flame,
+  Feather
 } from 'lucide-react';
 import { useAuth } from '../../../shared/hooks/useAuth';
 
@@ -145,6 +146,7 @@ const BookNavbar = ({
   const navItems = [
     { name: 'Calendar', path: '/book-tracker/calendar', icon: CalendarIcon },
     { name: 'Vault', path: '/book-tracker/books', icon: BookOpen },
+    { name: 'Journal', path: '/book-tracker/journal', icon: Feather },
     { name: 'Stats', path: '/book-tracker/stats', icon: BarChart3 },
   ];
 

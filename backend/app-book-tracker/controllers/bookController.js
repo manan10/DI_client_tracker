@@ -615,9 +615,12 @@ exports.getReadingStats = async (req, res) => {
       ? req.query.todayKey
       : getFallbackDateKey();
 
-    const [entries, streakStats] = await Promise.all([
+    const [entries, streakStats, allLogs] = await Promise.all([
       BookEntry.find({ user: userId }).populate('book').lean(),
-      computeUserStreakStats(userId, todayKey)
+      computeUserStreakStats(userId, todayKey),
+      ReadingLog.find({ user: userId })
+        .select('dateKey pagesRead minutesRead chaptersRead')
+        .lean()
     ]);
 
     const valid = entries.filter((e) => Boolean(e.book));
@@ -676,6 +679,51 @@ exports.getReadingStats = async (req, res) => {
       }))
       .sort((a, b) => b.total - a.total);
 
+    // Aggregate ReadingLog activity (all-time totals, daily map, monthly trend)
+    let allTimePages = 0;
+    let allTimeMinutes = 0;
+    let allTimeChapters = 0;
+    const dailyMap = {};
+    const monthlyMap = {};
+
+    for (const log of allLogs) {
+      const pages = log.pagesRead || 0;
+      const mins = log.minutesRead || 0;
+      const chs = log.chaptersRead || 0;
+      allTimePages += pages;
+      allTimeMinutes += mins;
+      allTimeChapters += chs;
+
+      if (log.dateKey) {
+        if (!dailyMap[log.dateKey]) {
+          dailyMap[log.dateKey] = { dateKey: log.dateKey, pages: 0, minutes: 0, sessions: 0 };
+        }
+        dailyMap[log.dateKey].pages += pages;
+        dailyMap[log.dateKey].minutes += mins;
+        dailyMap[log.dateKey].sessions += 1;
+
+        const mKey = log.dateKey.slice(0, 7);
+        if (!monthlyMap[mKey]) {
+          monthlyMap[mKey] = { month: mKey, pages: 0, minutes: 0, sessions: 0, days: new Set() };
+        }
+        monthlyMap[mKey].pages += pages;
+        monthlyMap[mKey].minutes += mins;
+        monthlyMap[mKey].sessions += 1;
+        monthlyMap[mKey].days.add(log.dateKey);
+      }
+    }
+
+    const monthlyTrend = Object.values(monthlyMap)
+      .sort((a, b) => a.month.localeCompare(b.month))
+      .slice(-6)
+      .map((m) => ({
+        month: m.month,
+        pages: m.pages,
+        minutes: m.minutes,
+        sessions: m.sessions,
+        activeDays: m.days.size
+      }));
+
     return res.status(200).json({
       success: true,
       data: {
@@ -694,7 +742,15 @@ exports.getReadingStats = async (req, res) => {
         },
         streak: streakStats,
         byDifficultyTier: difficultyMap,
-        byGenre
+        byGenre,
+        activity: {
+          totalPages: allTimePages,
+          totalMinutes: allTimeMinutes,
+          totalChapters: allTimeChapters,
+          totalSessions: allLogs.length,
+          dailyMap,
+          monthlyTrend
+        }
       }
     });
   } catch (error) {
@@ -1229,6 +1285,114 @@ exports.moveAllBacklogToWishlist = async (req, res) => {
     });
   } catch (error) {
     console.error('Move Backlog to Wishlist Error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * @desc    Get Commonplace Book data (book quotes, book notes & daily session reflections)
+ * @route   GET /api/books/journal
+ * @access  Private
+ */
+exports.getJournalEntries = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const [entries, sessionLogs] = await Promise.all([
+      BookEntry.find({ user: userId })
+        .populate('book', 'title author genre series')
+        .sort({ updatedAt: -1 })
+        .lean(),
+      ReadingLog.find({ user: userId, note: { $exists: true, $ne: '' } })
+        .populate('book', 'title author genre series')
+        .sort({ dateKey: -1, createdAt: -1 })
+        .lean()
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        entries: entries.filter((e) => Boolean(e.book)),
+        sessionNotes: sessionLogs.filter((l) => Boolean(l.book) && l.note?.trim())
+      }
+    });
+  } catch (error) {
+    console.error('Get Journal Entries Error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * @desc    Add a quote to a BookEntry
+ * @route   POST /api/books/entries/:entryId/quotes
+ * @access  Private
+ */
+exports.addQuote = async (req, res) => {
+  try {
+    const { entryId } = req.params;
+    const { text, page, note } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(entryId)) {
+      return res.status(400).json({ success: false, message: 'Invalid book entry ID' });
+    }
+    if (!text || !String(text).trim()) {
+      return res.status(400).json({ success: false, message: 'Quote text is required' });
+    }
+
+    const entry = await BookEntry.findOne({ _id: entryId, user: req.user._id });
+    if (!entry) {
+      return res.status(404).json({ success: false, message: 'Book entry not found' });
+    }
+
+    entry.quotes.unshift({
+      text: String(text).trim(),
+      page: page !== undefined && page !== null && page !== '' ? Number(page) : null,
+      note: note ? String(note).trim() : '',
+      createdAt: new Date()
+    });
+
+    await entry.save();
+    await entry.populate('book', 'title author genre series');
+
+    return res.status(201).json({
+      success: true,
+      message: 'Quote inscribed in Commonplace Book',
+      data: entry
+    });
+  } catch (error) {
+    console.error('Add Quote Error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * @desc    Remove a quote from a BookEntry
+ * @route   DELETE /api/books/entries/:entryId/quotes/:quoteId
+ * @access  Private
+ */
+exports.deleteQuote = async (req, res) => {
+  try {
+    const { entryId, quoteId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(entryId) || !mongoose.Types.ObjectId.isValid(quoteId)) {
+      return res.status(400).json({ success: false, message: 'Invalid ID' });
+    }
+
+    const entry = await BookEntry.findOneAndUpdate(
+      { _id: entryId, user: req.user._id },
+      { $pull: { quotes: { _id: quoteId } } },
+      { new: true }
+    ).populate('book', 'title author genre series');
+
+    if (!entry) {
+      return res.status(404).json({ success: false, message: 'Book entry not found' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Quote removed',
+      data: entry
+    });
+  } catch (error) {
+    console.error('Delete Quote Error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 };

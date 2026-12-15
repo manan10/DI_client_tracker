@@ -3,6 +3,7 @@ import { Route, Navigate } from "react-router-dom";
 
 const Calendar = lazy(() => import("./pages/Calendar"));
 const Books = lazy(() => import("./pages/Books"));
+const Journal = lazy(() => import("./pages/Journal"));
 const Stats = lazy(() => import("./pages/Stats"));
 
 export const renderBookTrackerRoutes = (ProtectedRoute) => (
@@ -24,6 +25,14 @@ export const renderBookTrackerRoutes = (ProtectedRoute) => (
       element={
         <ProtectedRoute>
           <Books />
+        </ProtectedRoute>
+      }
+    />
+    <Route
+      path="/book-tracker/journal"
+      element={
+        <ProtectedRoute>
+          <Journal />
         </ProtectedRoute>
       }
     />

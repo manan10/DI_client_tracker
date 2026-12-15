@@ -79,6 +79,14 @@ const bookEntrySchema = new mongoose.Schema(
       trim: true,
       default: ''
     },
+    quotes: [
+      {
+        text: { type: String, required: true, trim: true },
+        page: { type: Number, min: 0, default: null },
+        note: { type: String, trim: true, default: '' },
+        createdAt: { type: Date, default: Date.now }
+      }
+    ],
     startedDate: {
       type: Date,
       default: null

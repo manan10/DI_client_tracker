@@ -36,6 +36,11 @@ router.get('/logs', bookController.getReadingLogs);
 router.post('/logs', bookController.logReadingSession);
 router.delete('/logs/:logId', bookController.deleteReadingLog);
 
+// --- Commonplace Book (Quotes, Notes & Reflections) ---
+router.get('/journal', bookController.getJournalEntries);
+router.post('/entries/:entryId/quotes', bookController.addQuote);
+router.delete('/entries/:entryId/quotes/:quoteId', bookController.deleteQuote);
+
 // --- User Reading Shelf CRUD ---
 router.get('/my', bookController.getMyBooks);
 router.post('/', bookController.addBook);
