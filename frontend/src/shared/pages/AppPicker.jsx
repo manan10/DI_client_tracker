@@ -307,9 +307,9 @@ const AppPicker = () => {
   }, [now]);
 
   return (
-    <div className="h-dvh w-full bg-[#F7F4ED] dark:bg-[#171B24] text-slate-900 dark:text-slate-100 grid grid-cols-1 lg:grid-cols-12 font-serif overflow-hidden relative selection:bg-emerald-800 selection:text-white transition-colors duration-300">
+    <div className="h-dvh w-full bg-[#F7F4ED] dark:bg-[#171B24] text-slate-900 dark:text-slate-100 grid grid-cols-1 grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-12 font-serif overflow-hidden relative selection:bg-emerald-800 selection:text-white transition-colors duration-300">
       {/* --- LEFT FOLIO PANEL (Full-bleed Obsidian Brand & Live Session) --- */}
-      <aside className="relative lg:col-span-4 bg-gradient-to-br from-[#141923] via-[#181E2B] to-[#11151E] text-[#FAF6EC] px-5 pt-13 pb-5 sm:px-8 sm:py-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-amber-500/20 shrink-0 overflow-hidden">
+      <aside className="relative lg:col-span-4 bg-gradient-to-br from-[#141923] via-[#181E2B] to-[#11151E] text-[#FAF6EC] px-4 pt-11 pb-3.5 sm:px-8 sm:py-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-amber-500/20 shrink-0 overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-20 -left-20 w-72 h-72 rounded-full bg-amber-500/[0.11] blur-3xl"
@@ -355,18 +355,18 @@ const AppPicker = () => {
         </div>
 
         {/* Centered Prominent Branding (Logo on top, Name & Subtitle below) */}
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center py-2 sm:py-4">
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center py-1 sm:py-4">
           <img
             src={Logo}
             alt="Dalal Investments"
-            className="h-14 sm:h-18 lg:h-24 w-auto object-contain mb-3 sm:mb-4 select-none drop-shadow-[0_8px_24px_rgba(245,158,11,0.25)]"
+            className="h-10 sm:h-16 lg:h-24 w-auto object-contain mb-2 sm:mb-4 select-none drop-shadow-[0_8px_24px_rgba(245,158,11,0.25)]"
           />
-          <h1 className="font-serif font-semibold text-xl sm:text-2xl xl:text-[30px] tracking-[0.18em] uppercase text-[#FAF6EC] leading-tight pl-[0.18em]">
+          <h1 className="font-serif font-semibold text-lg sm:text-2xl xl:text-[30px] tracking-[0.18em] uppercase text-[#FAF6EC] leading-tight pl-[0.18em]">
             Dalal Investments
           </h1>
-          <div className="flex items-center gap-3 mt-2 sm:mt-2.5">
+          <div className="flex items-center gap-3 mt-1.5 sm:mt-2.5">
             <span className="h-px w-8 sm:w-10 bg-gradient-to-r from-transparent to-amber-400/80" />
-            <span className="font-mono text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.28em] text-amber-300/90 pl-[0.28em]">
+            <span className="font-mono text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.28em] text-amber-300/90 pl-[0.28em]">
               Internal Suite
             </span>
             <span className="h-px w-8 sm:w-10 bg-gradient-to-l from-transparent to-amber-400/80" />
@@ -374,7 +374,7 @@ const AppPicker = () => {
         </div>
 
         {/* Bottom: Greeting & Live Clock */}
-        <div className="relative z-10 pt-3.5 lg:pt-5 border-t border-white/10 flex items-end justify-between gap-3">
+        <div className="relative z-10 pt-2.5 lg:pt-5 border-t border-white/10 flex items-end justify-between gap-3">
           <div className="min-w-0 text-left">
             <h2 className="text-base sm:text-xl lg:text-2xl font-serif font-medium tracking-tight text-white leading-snug truncate">
               {greeting}, {firstName}
@@ -398,7 +398,7 @@ const AppPicker = () => {
       </aside>
 
       {/* --- RIGHT STAGE (Controls + Sculpted Icons) --- */}
-      <section className="relative lg:col-span-8 flex flex-col justify-between min-h-0 p-4 sm:p-6 lg:p-10 overflow-hidden">
+      <section className="relative lg:col-span-8 flex flex-col justify-between min-h-0 p-3 sm:p-6 lg:p-10 overflow-hidden">
         {/* Desktop Top-Right Controls */}
         <div className="hidden lg:flex items-center justify-between gap-4 shrink-0">
           <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-stone-400 dark:text-slate-500">
@@ -459,7 +459,7 @@ const AppPicker = () => {
               </p>
             </div>
           ) : (
-            <div className="w-full max-w-4xl mx-auto flex flex-wrap items-start justify-center gap-x-5 gap-y-5 sm:gap-x-8 lg:gap-x-9 xl:gap-x-10 sm:gap-y-8">
+            <div className="w-full max-w-4xl mx-auto flex flex-wrap items-start justify-center gap-x-3 gap-y-3.5 sm:gap-x-8 lg:gap-x-9 xl:gap-x-10 sm:gap-y-8">
               {destinations.map((app) => (
                 <button
                   key={`icon-${app.id}`}
@@ -470,9 +470,9 @@ const AppPicker = () => {
                   className="group flex flex-col items-center text-center w-[88px] sm:w-26 cursor-pointer outline-none"
                 >
                   <div
-                    className={`relative w-15 h-15 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center group-hover:scale-105 group-hover:-translate-y-1.5 group-active:scale-95 transition-all duration-200 ${app.theme.iconTile}`}
+                    className={`relative w-13 h-13 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center group-hover:scale-105 group-hover:-translate-y-1.5 group-active:scale-95 transition-all duration-200 ${app.theme.iconTile}`}
                   >
-                    <app.icon size={26} strokeWidth={1.9} />
+                    <app.icon size={24} strokeWidth={1.9} />
                     {app.isExternal && (
                       <span
                         aria-hidden="true"
@@ -482,7 +482,7 @@ const AppPicker = () => {
                       </span>
                     )}
                   </div>
-                  <span className="mt-2.5 font-sans text-xs sm:text-[13px] font-semibold text-slate-800 dark:text-slate-100 leading-tight whitespace-nowrap">
+                  <span className="mt-1.5 sm:mt-2.5 font-sans text-[11.5px] sm:text-[13px] font-semibold text-slate-800 dark:text-slate-100 leading-tight whitespace-nowrap">
                     {app.shortTitle || app.title}
                   </span>
                   <span className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-stone-500 dark:text-slate-400">
