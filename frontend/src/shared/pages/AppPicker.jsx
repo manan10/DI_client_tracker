@@ -307,7 +307,7 @@ const AppPicker = () => {
   }, [now]);
 
   return (
-    <div className="h-dvh w-full bg-[#F7F4ED] dark:bg-[#171B24] text-slate-900 dark:text-slate-100 grid grid-cols-1 grid-rows-[44fr_56fr] lg:grid-rows-1 lg:grid-cols-12 font-serif overflow-hidden relative selection:bg-emerald-800 selection:text-white transition-colors duration-300">
+    <div className="fixed inset-0 h-dvh w-full bg-[#F7F4ED] dark:bg-[#171B24] text-slate-900 dark:text-slate-100 grid grid-cols-1 grid-rows-[44fr_56fr] lg:grid-rows-1 lg:grid-cols-12 font-serif overflow-hidden overscroll-none selection:bg-emerald-800 selection:text-white transition-colors duration-300">
       {/* --- LEFT FOLIO PANEL (Full-bleed Obsidian Brand & Live Session) --- */}
       <aside className="relative lg:col-span-4 bg-gradient-to-br from-[#141923] via-[#181E2B] to-[#11151E] text-[#FAF6EC] px-5 pt-13 pb-4 sm:px-8 sm:py-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-amber-500/20 shrink-0 overflow-hidden">
         <div
