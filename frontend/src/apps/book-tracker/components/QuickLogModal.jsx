@@ -13,16 +13,9 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
+import { getLocalTodayKey } from '../utils/dateUtils';
 
 const MINUTE_PRESETS = [10, 15, 20, 30, 45, 60];
-
-const getLocalTodayKey = () => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
 
 const QuickLogModal = ({
   isOpen,

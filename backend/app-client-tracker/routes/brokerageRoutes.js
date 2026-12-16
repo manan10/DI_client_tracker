@@ -4,8 +4,15 @@ const multer = require('multer');
 const xlsx = require('xlsx');
 
 const Client = require('../models/Client'); // Adjust path as needed
+const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
 
-const upload = multer({ storage: multer.memoryStorage() });
+router.use(protect);
+router.use(requireAppAccess('CLIENT_TRACKER'));
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 15 * 1024 * 1024 }
+});
 
 // --- Helper Functions ---
 const normalizeHeader = (str) => {

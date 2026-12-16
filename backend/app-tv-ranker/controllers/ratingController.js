@@ -1,6 +1,26 @@
 const mongoose = require('mongoose');
 const Show = require('../models/Show');
 const ShowRating = require('../models/ShowRating');
+const { parseFiniteNumber, handleControllerError } = require('../utils/tvHelpers');
+
+const ALLOWED_SORTS = new Set([
+  'updatedAt',
+  '-updatedAt',
+  'createdAt',
+  '-createdAt',
+  'rating',
+  '-rating',
+  'lastWatchedDate',
+  '-lastWatchedDate'
+]);
+
+const ALLOWED_STATUSES = new Set([
+  'WATCHING',
+  'COMPLETED',
+  'ON_HOLD',
+  'DROPPED',
+  'PLAN_TO_WATCH'
+]);
 
 /**
  * @desc    Get all ratings for the authenticated user (supports filters & sort)
@@ -14,17 +34,19 @@ exports.getMyRatings = async (req, res) => {
 
     const filter = { user: userId };
 
-    if (status) {
-      filter.status = status;
+    if (status && ALLOWED_STATUSES.has(String(status))) {
+      filter.status = String(status);
     }
 
     if (typeof isFavorite !== 'undefined') {
       filter.isFavorite = isFavorite === 'true';
     }
 
+    const safeSort = ALLOWED_SORTS.has(String(sort)) ? String(sort) : '-updatedAt';
+
     const ratings = await ShowRating.find(filter)
       .populate('show')
-      .sort(sort)
+      .sort(safeSort)
       .lean();
 
     return res.status(200).json({
@@ -33,8 +55,7 @@ exports.getMyRatings = async (req, res) => {
       data: ratings
     });
   } catch (error) {
-    console.error('Error fetching user ratings:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Error fetching user ratings', error);
   }
 };
 
@@ -61,8 +82,7 @@ exports.getRatingForShow = async (req, res) => {
       data: userRating || null
     });
   } catch (error) {
-    console.error('Error fetching rating for show:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Error fetching rating for show', error);
   }
 };
 
@@ -93,11 +113,26 @@ exports.saveShowRating = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid show ID format' });
     }
 
-    if (typeof rating === 'undefined' || rating === null || rating < 0 || rating > 10) {
+    const ratingCheck = parseFiniteNumber(rating, { min: 0, max: 10 });
+    if (!ratingCheck.ok || ratingCheck.value === null) {
       return res.status(400).json({
         success: false,
-        message: 'Rating must be a number between 0 and 10'
+        message: 'Rating must be a finite number between 0 and 10'
       });
+    }
+
+    const seasonsCheck = parseFiniteNumber(seasonsWatched, { min: 0, max: 1000 });
+    const episodesCheck = parseFiniteNumber(episodesWatched, { min: 0, max: 50000 });
+    const rewatchCheck = parseFiniteNumber(rewatchCount, { min: 0, max: 1000 });
+    if (!seasonsCheck.ok || !episodesCheck.ok || !rewatchCheck.ok) {
+      return res.status(400).json({
+        success: false,
+        message: 'Watch counts must be valid non-negative numbers'
+      });
+    }
+
+    if (status && !ALLOWED_STATUSES.has(String(status))) {
+      return res.status(400).json({ success: false, message: 'Invalid watch status' });
     }
 
     const showExists = await Show.exists({ _id: showId });
@@ -105,20 +140,24 @@ exports.saveShowRating = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Catalog show does not exist' });
     }
 
+    const cleanCharacters = Array.isArray(favoriteCharacters)
+      ? favoriteCharacters.map((c) => String(c).trim()).filter(Boolean).slice(0, 30)
+      : undefined;
+
     let userRating = await ShowRating.findOne({ user: userId, show: showId });
 
     if (userRating) {
       if (reason) {
-        userRating._ratingChangeReason = reason.trim();
+        userRating._ratingChangeReason = String(reason).trim().slice(0, 200);
       }
 
-      userRating.rating = rating;
-      if (status) userRating.status = status;
-      if (typeof seasonsWatched !== 'undefined') userRating.seasonsWatched = seasonsWatched;
-      if (typeof episodesWatched !== 'undefined') userRating.episodesWatched = episodesWatched;
-      if (typeof rewatchCount !== 'undefined') userRating.rewatchCount = rewatchCount;
-      if (typeof review !== 'undefined') userRating.review = review.trim();
-      if (Array.isArray(favoriteCharacters)) userRating.favoriteCharacters = favoriteCharacters;
+      userRating.rating = ratingCheck.value;
+      if (status) userRating.status = String(status);
+      if (seasonsWatched !== undefined) userRating.seasonsWatched = seasonsCheck.value ?? 0;
+      if (episodesWatched !== undefined) userRating.episodesWatched = episodesCheck.value ?? 0;
+      if (rewatchCount !== undefined) userRating.rewatchCount = rewatchCheck.value ?? 0;
+      if (review !== undefined) userRating.review = String(review).trim();
+      if (cleanCharacters !== undefined) userRating.favoriteCharacters = cleanCharacters;
       if (typeof isFavorite !== 'undefined') userRating.isFavorite = Boolean(isFavorite);
       if (firstWatchedDate) userRating.firstWatchedDate = firstWatchedDate;
       if (lastWatchedDate) userRating.lastWatchedDate = lastWatchedDate;
@@ -128,21 +167,21 @@ exports.saveShowRating = async (req, res) => {
       userRating = new ShowRating({
         user: userId,
         show: showId,
-        rating,
-        status: status || 'COMPLETED',
-        seasonsWatched: seasonsWatched || 0,
-        episodesWatched: episodesWatched || 0,
-        rewatchCount: rewatchCount || 0,
-        review: review ? review.trim() : '',
-        favoriteCharacters: Array.isArray(favoriteCharacters) ? favoriteCharacters : [],
+        rating: ratingCheck.value,
+        status: status ? String(status) : 'COMPLETED',
+        seasonsWatched: seasonsCheck.value ?? 0,
+        episodesWatched: episodesCheck.value ?? 0,
+        rewatchCount: rewatchCheck.value ?? 0,
+        review: review ? String(review).trim() : '',
+        favoriteCharacters: cleanCharacters || [],
         isFavorite: Boolean(isFavorite),
         firstWatchedDate: firstWatchedDate || null,
         lastWatchedDate: lastWatchedDate || new Date(),
         ratingHistory: [
           {
-            score: rating,
+            score: ratingCheck.value,
             changedAt: new Date(),
-            reason: reason ? reason.trim() : 'Initial rating'
+            reason: reason ? String(reason).trim().slice(0, 200) : 'Initial rating'
           }
         ]
       });
@@ -150,11 +189,10 @@ exports.saveShowRating = async (req, res) => {
       await userRating.save();
     }
 
-    const populatedRating = await ShowRating.findById(userRating._id).populate('show');
+    const populatedRating = await ShowRating.findById(userRating._id).populate('show').lean();
     return res.status(200).json({ success: true, data: populatedRating });
   } catch (error) {
-    console.error('Error saving show rating:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Error saving show rating', error);
   }
 };
 
@@ -186,8 +224,7 @@ exports.toggleFavorite = async (req, res) => {
       message: ratingDoc.isFavorite ? 'Marked as favorite' : 'Removed from favorites'
     });
   } catch (error) {
-    console.error('Error toggling favorite:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Error toggling favorite', error);
   }
 };
 
@@ -212,7 +249,6 @@ exports.deleteRating = async (req, res) => {
 
     return res.status(200).json({ success: true, message: 'Rating removed successfully' });
   } catch (error) {
-    console.error('Error deleting rating:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Error deleting rating', error);
   }
 };

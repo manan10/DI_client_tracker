@@ -66,6 +66,7 @@ const showRatingSchema = new mongoose.Schema(
     review: {
       type: String,
       trim: true,
+      maxlength: [20000, 'Review cannot exceed 20000 characters'],
       default: ''
     },
     favoriteCharacters: {
@@ -74,7 +75,8 @@ const showRatingSchema = new mongoose.Schema(
     },
     isFavorite: {
       type: Boolean,
-      default: false
+      default: false,
+      index: true
     },
     firstWatchedDate: {
       type: Date,
@@ -92,6 +94,9 @@ const showRatingSchema = new mongoose.Schema(
 
 // Prevent duplicate rating document per user per show
 showRatingSchema.index({ user: 1, show: 1 }, { unique: true });
+showRatingSchema.index({ user: 1, updatedAt: -1 });
+showRatingSchema.index({ user: 1, status: 1, updatedAt: -1 });
+showRatingSchema.index({ user: 1, isFavorite: 1, rating: -1 });
 
 // Capture baseline score before mutation
 showRatingSchema.post('init', function () {

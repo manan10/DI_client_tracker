@@ -6,14 +6,7 @@ import BookNavbar from '../components/BookNavbar';
 import ReadingCalendar from '../components/ReadingCalendar';
 import QuickLogModal from '../components/QuickLogModal';
 import AddBookModal from '../components/AddBookModal';
-
-const getLocalTodayKey = () => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
+import { getLocalTodayKey } from '../utils/dateUtils';
 
 const Calendar = () => {
   const { request } = useApi();
@@ -61,9 +54,10 @@ const Calendar = () => {
       setEntries((prev) =>
         prev.map((item) => (item._id === payload.entry._id ? payload.entry : item))
       );
+    } else {
+      fetchCalendarData();
     }
     setCalendarRefreshTrigger((n) => n + 1);
-    fetchCalendarData();
   };
 
   return (

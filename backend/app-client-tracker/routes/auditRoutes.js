@@ -2,8 +2,15 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const auditController = require('../controllers/auditController');
+const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
 
-const upload = multer({ storage: multer.memoryStorage() });
+router.use(protect);
+router.use(requireAppAccess('CLIENT_TRACKER'));
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 15 * 1024 * 1024 }
+});
 
 // --- Session & State ---
 router.get('/active', auditController.getActiveAudit);

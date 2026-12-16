@@ -5,6 +5,9 @@ const Wallet = require('../models/Wallet');
 const Category = require('../models/Category');
 const { adjustWalletBalances } = require('../services/financeCalculationService');
 
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const ALLOWED_SPENDING_TYPES = new Set(['DEBIT', 'TOP_UP', 'MONTHLY_RESET']);
+
 /**
  * ============================================================================
  * @desc    Add a new spending entry
@@ -27,6 +30,16 @@ exports.addSpending = async (req, res) => {
         // Removed the default = false here to handle it strictly below
         const { amount, category, description, sourceWallet, date, type = 'DEBIT', isExternal } = req.body;
         const spendAmount = Number(amount);
+
+        if (!Number.isFinite(spendAmount) || spendAmount <= 0 || spendAmount > 1e9) {
+            throw new Error("Amount must be a finite number greater than 0");
+        }
+        if (!ALLOWED_SPENDING_TYPES.has(type)) {
+            throw new Error("Invalid transaction type");
+        }
+        if (!mongoose.Types.ObjectId.isValid(sourceWallet) || !mongoose.Types.ObjectId.isValid(category)) {
+            throw new Error("Invalid sourceWallet or category ID");
+        }
 
         const wallet = await Wallet.findById(sourceWallet).session(session);
         if (!wallet) throw new Error("Wallet not found");
@@ -178,6 +191,9 @@ exports.editSpending = async (req, res) => {
     session.startTransaction();
     try {
         const { amount, description, category, date, isExternal } = req.body;
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            throw new Error("Invalid transaction ID");
+        }
         const spending = await Spending.findById(req.params.id).session(session);
         if (!spending) throw new Error("Transaction not found");
 
@@ -195,6 +211,9 @@ exports.editSpending = async (req, res) => {
         const nowExternal = isExternal !== undefined ? isExternal : wasExternal;
         const oldAmount = spending.amount;
         const newAmount = Number(amount);
+        if (!Number.isFinite(newAmount) || newAmount <= 0 || newAmount > 1e9) {
+            throw new Error("Amount must be a finite number greater than 0");
+        }
 
         // Phase 1 (Undo): Strip away the old transaction's impact
         const reverseAmount = spending.type === 'DEBIT' ? oldAmount : -oldAmount;
@@ -255,6 +274,9 @@ exports.deleteSpending = async (req, res) => {
     const session = await mongoose.startSession();
     session.startTransaction();
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            throw new Error("Invalid transaction ID");
+        }
         const spending = await Spending.findById(req.params.id).session(session);
         if (!spending) throw new Error("Transaction record not found");
 
@@ -321,8 +343,10 @@ exports.getDetailedAnalytics = async (req, res) => {
         const startOfYear = new Date(targetYear, 0, 1);
 
         // Step 1
-        const wallets = await Wallet.find({}).populate('user', 'name');
-        const systemCategory = await Category.findOne({ label: 'System' });
+        const [wallets, systemCategory] = await Promise.all([
+            Wallet.find({}).populate('user', 'name').lean(),
+            Category.findOne({ label: 'System' }).lean()
+        ]);
 
         // Step 2
         const yearMatchStage = { date: { $gte: startOfYear, $lte: endDate }, type: 'DEBIT' };
@@ -392,13 +416,14 @@ exports.getDetailedAnalytics = async (req, res) => {
 // @route   GET /api/spending/summary
 exports.getFinanceSummary = async (req, res) => {
     try {
-        const wallets = await Wallet.find().populate('user', 'name');
-        
+        const [wallets, systemCategory] = await Promise.all([
+            Wallet.find().populate('user', 'name').lean(),
+            Category.findOne({ label: 'System' }).lean()
+        ]);
+
         const startOfMonth = new Date();
         startOfMonth.setDate(1);
         startOfMonth.setHours(0,0,0,0);
-
-        const systemCategory = await Category.findOne({ label: 'System' });
 
         const matchStage = { type: 'DEBIT', date: { $gte: startOfMonth } };
         if (systemCategory) matchStage.category = { $ne: systemCategory._id };
@@ -433,29 +458,33 @@ exports.getSpendingHistory = async (req, res) => {
 
         let query = { date: { $gte: startDate, $lte: endDate } };
 
-        if (walletId && walletId !== 'All') query.sourceWallet = walletId;
-        if (search && search.trim() !== "") query.description = { $regex: search, $options: 'i' };
+        if (walletId && walletId !== 'All') {
+            if (!mongoose.Types.ObjectId.isValid(walletId)) {
+                return res.status(400).json({ success: false, message: 'Invalid wallet ID' });
+            }
+            query.sourceWallet = walletId;
+        }
+        if (search && search.trim() !== "") {
+            query.description = { $regex: escapeRegex(search.trim().slice(0, 100)), $options: 'i' };
+        }
 
         const history = await Spending.find(query)
-            // Nested populate to grab the Parent Category if it exists
             .populate({
                 path: 'category',
                 populate: { path: 'parent' }
             })
-            .populate('sourceWallet', 'walletName isVirtual') 
-            .sort({ date: -1 });
+            .populate('sourceWallet', 'walletName isVirtual')
+            .sort({ date: -1 })
+            .lean();
 
         // Map data to match the new Frontend UI expectations
-        const formattedHistory = history.map(item => {
-            const doc = item.toObject();
-            
-            // Sub-category logic separation
+        const formattedHistory = history.map(doc => {
             if (doc.category) {
                 if (doc.category.parent) {
-                    doc.subCategory = doc.category.label;     // Child becomes subCategory
-                    doc.category = doc.category.parent;       // Parent becomes main category
+                    doc.subCategory = doc.category.label;
+                    doc.category = doc.category.parent;
                 } else {
-                    doc.subCategory = "";                     // No parent, so it is the main category
+                    doc.subCategory = "";
                 }
             }
             return doc;
@@ -473,20 +502,24 @@ exports.getWalletHistory = async (req, res) => {
     try {
         const { walletId } = req.params;
         let query = {};
-        if (walletId && walletId !== 'all') query.sourceWallet = walletId;
+        if (walletId && walletId !== 'all') {
+            if (!mongoose.Types.ObjectId.isValid(walletId)) {
+                return res.status(400).json({ success: false, message: 'Invalid wallet ID' });
+            }
+            query.sourceWallet = walletId;
+        }
 
         const history = await Spending.find(query)
             .populate({
                 path: 'category',
                 populate: { path: 'parent' }
             })
-            .populate('sourceWallet', 'walletName isVirtual isGeneralPool') 
+            .populate('sourceWallet', 'walletName isVirtual isGeneralPool')
             .sort({ date: -1 })
-            .limit(50); 
+            .limit(50)
+            .lean();
 
-        const formattedHistory = history.map(item => {
-            const doc = item.toObject();
-            
+        const formattedHistory = history.map(doc => {
             if (doc.category) {
                 if (doc.category.parent) {
                     doc.subCategory = doc.category.label;

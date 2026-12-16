@@ -1,6 +1,9 @@
 const { v4: uuidv4 } = require("uuid");
+const mongoose = require("mongoose");
 const Client = require("../models/Client");
 const Interaction = require("../models/Interaction");
+
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const { VaultItem } = require("../models/VaultItem");
 
 /**
@@ -98,16 +101,16 @@ exports.getAllClients = async (req, res) => {
       query.familyId = familyId.trim();
     }
 
-    // Case-insensitive search on Name or PAN
+    // Case-insensitive search on Name or PAN (ReDoS-safe)
     if (search && search.trim() !== "") {
-      const searchRegex = new RegExp(search.trim(), "i");
+      const searchRegex = new RegExp(escapeRegex(search.trim().slice(0, 100)), "i");
       query.$or = [
         { name: searchRegex },
         { pan: searchRegex }
       ];
     }
 
-    const clients = await Client.find(query).sort({ aum: -1, name: 1 });
+    const clients = await Client.find(query).sort({ aum: -1, name: 1 }).lean();
     
     res.status(200).json({
       success: true,
@@ -130,19 +133,25 @@ exports.getAllClients = async (req, res) => {
  */
 exports.getClientById = async (req, res) => {
   try {
-    const client = await Client.findById(req.params.id);
-    
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid client ID" });
+    }
+
+    const [client, interactions] = await Promise.all([
+      Client.findById(req.params.id).lean(),
+      Interaction.find({ client: req.params.id })
+        .sort({ date: -1, createdAt: -1 })
+        .lean()
+    ]);
+
     if (!client) {
       return res.status(404).json({ success: false, message: "Client not found" });
     }
 
-    const interactions = await Interaction.find({ client: req.params.id })
-      .sort({ date: -1, createdAt: -1 });
-
     res.status(200).json({
       success: true,
       data: {
-        ...client._doc,
+        ...client,
         interactions
       }
     });

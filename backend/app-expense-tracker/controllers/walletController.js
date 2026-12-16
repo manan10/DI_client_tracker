@@ -46,8 +46,27 @@ exports.createWallet = async (req, res) => {
 
 exports.updateWallet = async (req, res) => {
     try {
-        const { balance, ...updateData } = req.body;
-        const wallet = await Wallet.findByIdAndUpdate(req.params.id, updateData, { new: true });
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ message: 'Invalid wallet ID' });
+        }
+        const { walletName, targetAllowance } = req.body;
+        const updateData = {};
+        if (walletName !== undefined && String(walletName).trim()) {
+            updateData.walletName = String(walletName).trim();
+        }
+        if (targetAllowance !== undefined) {
+            const parsed = Number(targetAllowance);
+            if (!Number.isFinite(parsed) || parsed < 0) {
+                return res.status(400).json({ message: 'Target allowance must be a non-negative number' });
+            }
+            updateData.targetAllowance = parsed;
+        }
+        const wallet = await Wallet.findByIdAndUpdate(
+            req.params.id,
+            { $set: updateData },
+            { returnDocument: 'after', runValidators: true }
+        );
+        if (!wallet) return res.status(404).json({ message: 'Wallet not found' });
         res.status(200).json(wallet);
     } catch (error) {
         res.status(400).json({ message: error.message });
@@ -160,9 +179,12 @@ exports.topUpWallet = async (req, res) => {
         const { amount, description, isExternal } = req.body; 
         const topUpAmount = Number(amount);
 
-        // Security/Validation check to prevent negative or zero injections
-        if (isNaN(topUpAmount) || topUpAmount <= 0) {
+        // Security/Validation check to prevent negative, zero, or Infinity injections
+        if (!Number.isFinite(topUpAmount) || topUpAmount <= 0 || topUpAmount > 1e9) {
             throw new Error("Invalid top-up amount provided.");
+        }
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            throw new Error("Invalid wallet ID.");
         }
 
         const systemCategory = await getSystemCategory();
@@ -239,8 +261,11 @@ exports.transferFunds = async (req, res) => {
         const { sourceWallet, targetWallet, amount, description } = req.body;
         const transferAmount = Number(amount);
 
-        if (isNaN(transferAmount) || transferAmount <= 0) {
+        if (!Number.isFinite(transferAmount) || transferAmount <= 0 || transferAmount > 1e9) {
             throw new Error("Invalid transfer amount.");
+        }
+        if (!mongoose.Types.ObjectId.isValid(sourceWallet) || !mongoose.Types.ObjectId.isValid(targetWallet)) {
+            throw new Error("Invalid wallet ID.");
         }
 
         if (sourceWallet === targetWallet) {
@@ -309,8 +334,11 @@ exports.reconcileWallet = async (req, res) => {
         const { actualCash, description } = req.body;
         const targetAmount = Number(actualCash);
         
-        if (isNaN(targetAmount) || targetAmount < 0) {
+        if (!Number.isFinite(targetAmount) || targetAmount < 0 || targetAmount > 1e9) {
             throw new Error("Invalid cash amount.");
+        }
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            throw new Error("Invalid wallet ID.");
         }
 
         const wallet = await Wallet.findById(req.params.id).session(session);
@@ -319,6 +347,7 @@ exports.reconcileWallet = async (req, res) => {
         const difference = targetAmount - wallet.balance;
         
         if (difference === 0) {
+            await session.abortTransaction();
             return res.status(200).json({ success: true, message: "Balance is already synced." });
         }
 

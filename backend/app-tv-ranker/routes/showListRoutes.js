@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 // Adjust the path to your existing auth middleware
-const { protect } = require('../../authentication/authmiddleware');
+const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
 
 const {
   getMyLists,
@@ -15,8 +15,9 @@ const {
   reorderListItems
 } = require('../controllers/showListController');
 
-// All list endpoints require authenticated user session
+// All list endpoints require authenticated user session & SHOW_RATER access
 router.use(protect);
+router.use(requireAppAccess('SHOW_RATER'));
 
 // Base list routes: collection operations
 router.route('/')

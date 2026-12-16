@@ -1,9 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const spendingController = require("../controllers/spendingController");
-const { protect } = require("../../authentication/authmiddleware");
+const { protect, requireAppAccess } = require("../../authentication/authmiddleware");
 
 router.use(protect);
+router.use(requireAppAccess("EXPENSE_TRACKER"));
 
 router.post("/", spendingController.addSpending);
 router.get("/summary", spendingController.getFinanceSummary);

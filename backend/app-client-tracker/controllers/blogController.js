@@ -50,7 +50,8 @@ exports.getPublicBlogs = async (req, res) => {
     }
 
     if (search && search.trim()) {
-      const rx = new RegExp(search.trim(), "i");
+      const escaped = String(search).trim().slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const rx = new RegExp(escaped, "i");
       query.$or = [
         { "content.en.title": rx },
         { "content.hi.title": rx },

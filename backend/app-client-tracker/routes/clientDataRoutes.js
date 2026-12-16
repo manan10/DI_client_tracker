@@ -3,9 +3,16 @@ const router = express.Router();
 const multer = require('multer');
 const xlsx = require('xlsx');
 const Client = require('../models/Client');
+const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
+
+router.use(protect);
+router.use(requireAppAccess('CLIENT_TRACKER'));
 
 // Configure multer for memory storage
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 }
+});
 
 // Helper to escape regex characters safely
 const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');

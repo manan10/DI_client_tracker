@@ -8,6 +8,49 @@ const ReadingLog = require('../models/ReadingLog');
 // HELPERS
 // =========================================================================
 
+const MAX_IMPORT_ROWS = 2000;
+const MAX_SEARCH_LENGTH = 100;
+const MAX_PROGRESS_VALUE = 50000;
+
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const sanitizePromptInput = (str, maxLen = 200) =>
+  String(str || '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/["`\\]/g, '')
+    .trim()
+    .slice(0, maxLen);
+
+const isValidHttpUrl = (value) => {
+  if (!value) return true;
+  try {
+    const parsed = new URL(String(value).trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const parseFiniteNumber = (val, { min = -Infinity, max = Infinity } = {}) => {
+  if (val === undefined || val === null || val === '') return { ok: true, value: null };
+  const num = Number(val);
+  if (!Number.isFinite(num) || num < min || num > max) {
+    return { ok: false, value: null };
+  }
+  return { ok: true, value: num };
+};
+
+const handleControllerError = (res, context, error) => {
+  console.error(`${context}:`, error);
+  if (error?.name === 'ValidationError' || error?.name === 'CastError') {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+  if (error?.code === 11000) {
+    return res.status(409).json({ success: false, message: 'Duplicate record already exists' });
+  }
+  return res.status(500).json({ success: false, message: 'Internal server error' });
+};
+
 const normalizeStatus = (rawStatus) => {
   if (!rawStatus) return 'TO_READ';
   const s = String(rawStatus).trim().toUpperCase();
@@ -24,7 +67,7 @@ const deriveDifficultyTier = (score, rawTier) => {
     return String(rawTier).trim();
   }
   const num = Number(score);
-  if (isNaN(num)) return '';
+  if (!Number.isFinite(num) || score === null || score === '') return '';
   if (num <= 3) return 'Beginner';
   if (num <= 6) return 'Medium';
   return 'Advanced';
@@ -33,6 +76,26 @@ const deriveDifficultyTier = (score, rawTier) => {
 const extractSeriesOrder = (title) => {
   const match = String(title || '').match(/\(Book\s*(\d+(?:\.\d+)?)\)/i);
   return match ? parseFloat(match[1]) : null;
+};
+
+const findBookByTitleAndAuthor = (title, author) =>
+  Book.findOne({
+    title: { $regex: new RegExp(`^${escapeRegex(title)}$`, 'i') },
+    author: { $regex: new RegExp(`^${escapeRegex(author)}$`, 'i') }
+  });
+
+const findOrCreateCanonicalBook = async (payload, userId) => {
+  const existing = await findBookByTitleAndAuthor(payload.title, payload.author);
+  if (existing) return existing;
+  try {
+    return await Book.create({ ...payload, createdBy: userId });
+  } catch (err) {
+    if (err?.code === 11000) {
+      const raced = await findBookByTitleAndAuthor(payload.title, payload.author);
+      if (raced) return raced;
+    }
+    throw err;
+  }
 };
 
 // Returns "YYYY-MM-DD" in server local time if client doesn't pass one
@@ -53,18 +116,16 @@ const shiftDateKey = (dateKey, deltaDays) => {
   return `${ny}-${nm}-${nd}`;
 };
 
-// Computes current streak, longest streak, and total active days from all user logs
-const computeUserStreakStats = async (userId, todayKey) => {
-  const distinctDates = await ReadingLog.distinct('dateKey', { user: userId });
-  const validDates = distinctDates
-    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+// Pure computation of current streak, longest streak, and active days from distinct dateKey strings
+const computeStreakFromDates = (rawDates, todayKey) => {
+  const validDates = rawDates
+    .filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d))
     .sort();
 
   const dateSet = new Set(validDates);
   const readToday = dateSet.has(todayKey);
   const yesterdayKey = shiftDateKey(todayKey, -1);
 
-  // Current streak stays alive if user read today OR read yesterday (giving them until midnight tonight)
   let currentStreak = 0;
   let cursor = readToday ? todayKey : dateSet.has(yesterdayKey) ? yesterdayKey : null;
 
@@ -73,7 +134,6 @@ const computeUserStreakStats = async (userId, todayKey) => {
     cursor = shiftDateKey(cursor, -1);
   }
 
-  // Longest all-time streak
   let longestStreak = 0;
   let running = 0;
   let prevDate = null;
@@ -97,6 +157,12 @@ const computeUserStreakStats = async (userId, todayKey) => {
   };
 };
 
+// Computes streak stats by querying distinct dateKeys (used by endpoints that don't already aggregate all logs)
+const computeUserStreakStats = async (userId, todayKey) => {
+  const distinctDates = await ReadingLog.distinct('dateKey', { user: userId });
+  return computeStreakFromDates(distinctDates, todayKey);
+};
+
 // =========================================================================
 // 0. GEMINI AI AUTO-FILL BOOK METADATA
 // =========================================================================
@@ -110,19 +176,20 @@ exports.autofillBookDetails = async (req, res) => {
   try {
     const { title, author } = req.body;
 
-    if (!title || !title.trim()) {
+    if (!title || !String(title).trim()) {
       return res.status(400).json({
         success: false,
         message: 'Please enter a book title first'
       });
     }
 
-    const cleanQuery = title.trim();
-    const authorHint = author && author.trim() ? ` by ${author.trim()}` : '';
+    const cleanQuery = sanitizePromptInput(title, 200);
+    const cleanAuthorHint = sanitizePromptInput(author, 150);
+    const authorHint = cleanAuthorHint ? ` by ${cleanAuthorHint}` : '';
 
     // 1. Check if this book already exists in your local canonical Book catalog first
     const existingBook = await Book.findOne({
-      title: { $regex: new RegExp(`^${cleanQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+      title: { $regex: new RegExp(`^${escapeRegex(cleanQuery)}$`, 'i') }
     }).lean();
 
     if (existingBook && existingBook.author && existingBook.goodreadsRating) {
@@ -187,11 +254,15 @@ Rules:
       required: ['title', 'author', 'genre', 'series', 'goodreadsRating', 'popularityTier', 'difficulty', 'overview']
     };
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
     const aiResponse = await fetch(geminiUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      signal: AbortSignal.timeout(15000),
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
@@ -221,7 +292,16 @@ Rules:
       });
     }
 
-    const parsed = JSON.parse(rawText);
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch {
+      return res.status(502).json({
+        success: false,
+        message: 'Malformed JSON response received from Gemini'
+      });
+    }
+
     const clampedDifficulty = Math.min(10, Math.max(1, Number(parsed.difficulty) || 3));
     const clampedGr = parsed.goodreadsRating
       ? Number(Math.min(5, Math.max(0, Number(parsed.goodreadsRating))).toFixed(2))
@@ -245,11 +325,10 @@ Rules:
       }
     });
   } catch (error) {
-    console.error('Autofill Book Error:', error);
-    return res.status(500).json({
-      success: false,
-      message: error.message || 'Failed to auto-fill book details'
-    });
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+      return res.status(504).json({ success: false, message: 'Gemini request timed out' });
+    }
+    return handleControllerError(res, 'Autofill Book Error', error);
   }
 };
 
@@ -273,10 +352,11 @@ exports.getReadingLogs = async (req, res) => {
       ? req.query.month
       : todayKey.slice(0, 7);
 
-    const monthRegex = new RegExp(`^${targetMonth}-\\d{2}$`);
-
     const [logs, streakStats] = await Promise.all([
-      ReadingLog.find({ user: userId, dateKey: { $regex: monthRegex } })
+      ReadingLog.find({
+        user: userId,
+        dateKey: { $gte: `${targetMonth}-01`, $lte: `${targetMonth}-31` }
+      })
         .populate('book', 'title author genre series seriesOrder totalPages')
         .sort({ dateKey: -1, createdAt: -1 })
         .lean(),
@@ -326,8 +406,7 @@ exports.getReadingLogs = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Get Reading Logs Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Get Reading Logs Error', error);
   }
 };
 
@@ -358,10 +437,18 @@ exports.logReadingSession = async (req, res) => {
     }
 
     const numericValue = Number(value);
-    if (isNaN(numericValue) || numericValue <= 0) {
+    if (!Number.isFinite(numericValue) || numericValue <= 0 || numericValue > MAX_PROGRESS_VALUE) {
       return res.status(400).json({
         success: false,
-        message: 'Please enter a progress amount greater than 0'
+        message: `Please enter a valid progress amount between 1 and ${MAX_PROGRESS_VALUE}`
+      });
+    }
+
+    const cleanNote = note ? String(note).trim() : '';
+    if (cleanNote.length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: 'Session note cannot exceed 500 characters'
       });
     }
 
@@ -454,16 +541,23 @@ exports.logReadingSession = async (req, res) => {
       chaptersRead,
       startProgress,
       endProgress,
-      note: note ? String(note).trim() : ''
+      note: cleanNote
     });
 
-    const [populatedLog, updatedEntry, streakStats] = await Promise.all([
-      ReadingLog.findById(createdLog._id)
-        .populate('book', 'title author genre series seriesOrder totalPages')
-        .lean(),
-      BookEntry.findById(entry._id).populate('book').lean(),
-      computeUserStreakStats(userId, resolvedTodayKey)
-    ]);
+    const streakStats = await computeUserStreakStats(userId, resolvedTodayKey);
+
+    const populatedLog = {
+      ...createdLog.toObject(),
+      book: {
+        _id: entry.book._id,
+        title: entry.book.title,
+        author: entry.book.author,
+        genre: entry.book.genre,
+        series: entry.book.series,
+        seriesOrder: entry.book.seriesOrder,
+        totalPages: entry.book.totalPages
+      }
+    };
 
     const reachedTotalPages = Boolean(
       entry.book.totalPages &&
@@ -476,14 +570,13 @@ exports.logReadingSession = async (req, res) => {
       message: `Reading logged for "${entry.book.title}"`,
       data: {
         log: populatedLog,
-        entry: updatedEntry,
+        entry: entry.toObject(),
         streak: streakStats,
         reachedTotalPages
       }
     });
   } catch (error) {
-    console.error('Log Reading Session Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Log Reading Session Error', error);
   }
 };
 
@@ -522,8 +615,7 @@ exports.deleteReadingLog = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Delete Reading Log Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Delete Reading Log Error', error);
   }
 };
 
@@ -550,13 +642,15 @@ exports.getMyBooks = async (req, res) => {
     }
 
     let entries = await BookEntry.find(entryFilter)
+      .select('-ratingHistory')
       .populate('book')
       .lean();
 
     entries = entries.filter((e) => Boolean(e.book));
 
     if (genre && genre !== 'ALL') {
-      entries = entries.filter((e) => e.book.genre?.toLowerCase() === genre.trim().toLowerCase());
+      const targetGenre = genre.trim().toLowerCase();
+      entries = entries.filter((e) => e.book.genre?.toLowerCase() === targetGenre);
     }
     if (difficultyTier && difficultyTier !== 'ALL') {
       entries = entries.filter((e) => e.book.difficultyTier === difficultyTier);
@@ -565,7 +659,7 @@ exports.getMyBooks = async (req, res) => {
       entries = entries.filter((e) => e.book.popularityTier === popularityTier);
     }
     if (search && search.trim()) {
-      const q = search.trim().toLowerCase();
+      const q = search.trim().slice(0, MAX_SEARCH_LENGTH).toLowerCase();
       entries = entries.filter(
         (e) =>
           (e.book.title || '').toLowerCase().includes(q) ||
@@ -598,8 +692,7 @@ exports.getMyBooks = async (req, res) => {
       data: entries
     });
   } catch (error) {
-    console.error('Get My Books Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Get My Books Error', error);
   }
 };
 
@@ -610,119 +703,164 @@ exports.getMyBooks = async (req, res) => {
  */
 exports.getReadingStats = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = new mongoose.Types.ObjectId(req.user._id);
     const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(req.query.todayKey || '')
       ? req.query.todayKey
       : getFallbackDateKey();
 
-    const [entries, streakStats, allLogs] = await Promise.all([
-      BookEntry.find({ user: userId }).populate('book').lean(),
-      computeUserStreakStats(userId, todayKey),
-      ReadingLog.find({ user: userId })
-        .select('dateKey pagesRead minutesRead chaptersRead')
-        .lean()
+    const [entryAgg, logAgg] = await Promise.all([
+      BookEntry.aggregate([
+        { $match: { user: userId } },
+        {
+          $lookup: {
+            from: 'books',
+            localField: 'book',
+            foreignField: '_id',
+            as: 'bookDoc'
+          }
+        },
+        { $unwind: '$bookDoc' },
+        {
+          $facet: {
+            overview: [
+              {
+                $group: {
+                  _id: null,
+                  total: { $sum: 1 },
+                  read: { $sum: { $cond: [{ $eq: ['$status', 'READ'] }, 1, 0] } },
+                  reading: { $sum: { $cond: [{ $eq: ['$status', 'READING'] }, 1, 0] } },
+                  toRead: { $sum: { $cond: [{ $eq: ['$status', 'TO_READ'] }, 1, 0] } },
+                  wishlist: { $sum: { $cond: [{ $eq: ['$status', 'WISHLIST'] }, 1, 0] } },
+                  onHold: { $sum: { $cond: [{ $eq: ['$status', 'ON_HOLD'] }, 1, 0] } },
+                  dropped: { $sum: { $cond: [{ $eq: ['$status', 'DROPPED'] }, 1, 0] } },
+                  favorites: { $sum: { $cond: ['$isFavorite', 1, 0] } },
+                  avgGoodreadsRating: { $avg: '$bookDoc.goodreadsRating' },
+                  avgDifficulty: { $avg: '$bookDoc.difficulty' }
+                }
+              }
+            ],
+            byGenre: [
+              {
+                $group: {
+                  _id: { $ifNull: ['$bookDoc.genre', 'Uncategorized'] },
+                  total: { $sum: 1 },
+                  read: { $sum: { $cond: [{ $eq: ['$status', 'READ'] }, 1, 0] } },
+                  avgGoodreadsRating: { $avg: '$bookDoc.goodreadsRating' }
+                }
+              },
+              { $sort: { total: -1 } }
+            ],
+            byDifficultyTier: [
+              {
+                $match: {
+                  'bookDoc.difficultyTier': { $in: ['Beginner', 'Medium', 'Advanced'] }
+                }
+              },
+              {
+                $group: {
+                  _id: '$bookDoc.difficultyTier',
+                  total: { $sum: 1 },
+                  read: { $sum: { $cond: [{ $eq: ['$status', 'READ'] }, 1, 0] } }
+                }
+              }
+            ]
+          }
+        }
+      ]),
+      ReadingLog.aggregate([
+        { $match: { user: userId } },
+        {
+          $facet: {
+            totals: [
+              {
+                $group: {
+                  _id: null,
+                  totalPages: { $sum: { $ifNull: ['$pagesRead', 0] } },
+                  totalMinutes: { $sum: { $ifNull: ['$minutesRead', 0] } },
+                  totalChapters: { $sum: { $ifNull: ['$chaptersRead', 0] } },
+                  totalSessions: { $sum: 1 }
+                }
+              }
+            ],
+            daily: [
+              { $match: { dateKey: { $exists: true, $ne: '' } } },
+              {
+                $group: {
+                  _id: '$dateKey',
+                  pages: { $sum: { $ifNull: ['$pagesRead', 0] } },
+                  minutes: { $sum: { $ifNull: ['$minutesRead', 0] } },
+                  sessions: { $sum: 1 }
+                }
+              }
+            ],
+            monthly: [
+              { $match: { dateKey: { $exists: true, $ne: '' } } },
+              {
+                $group: {
+                  _id: { $substrBytes: ['$dateKey', 0, 7] },
+                  pages: { $sum: { $ifNull: ['$pagesRead', 0] } },
+                  minutes: { $sum: { $ifNull: ['$minutesRead', 0] } },
+                  sessions: { $sum: 1 },
+                  days: { $addToSet: '$dateKey' }
+                }
+              },
+              { $sort: { _id: 1 } },
+              { $limit: 100 }
+            ]
+          }
+        }
+      ])
     ]);
 
-    const valid = entries.filter((e) => Boolean(e.book));
+    const ov = entryAgg[0]?.overview?.[0] || {};
+    const total = ov.total || 0;
+    const readCount = ov.read || 0;
 
-    const total = valid.length;
-    const readCount = valid.filter((e) => e.status === 'READ').length;
-    const readingCount = valid.filter((e) => e.status === 'READING').length;
-    const toReadCount = valid.filter((e) => e.status === 'TO_READ').length;
-    const wishlistCount = valid.filter((e) => e.status === 'WISHLIST').length;
-    const onHoldCount = valid.filter((e) => e.status === 'ON_HOLD').length;
-    const droppedCount = valid.filter((e) => e.status === 'DROPPED').length;
-    const favoritesCount = valid.filter((e) => e.isFavorite).length;
-
-    const grRatings = valid.map((e) => e.book.goodreadsRating).filter((r) => typeof r === 'number');
-    const avgGoodreadsRating = grRatings.length
-      ? Number((grRatings.reduce((sum, r) => sum + r, 0) / grRatings.length).toFixed(2))
-      : 0;
-
-    const difficulties = valid.map((e) => e.book.difficulty).filter((d) => typeof d === 'number');
-    const avgDifficulty = difficulties.length
-      ? Number((difficulties.reduce((sum, d) => sum + d, 0) / difficulties.length).toFixed(2))
-      : 0;
-
-    const genreMap = {};
     const difficultyMap = {
       Beginner: { total: 0, read: 0 },
       Medium: { total: 0, read: 0 },
       Advanced: { total: 0, read: 0 }
     };
-
-    for (const entry of valid) {
-      const g = entry.book.genre || 'Uncategorized';
-      if (!genreMap[g]) {
-        genreMap[g] = { genre: g, total: 0, read: 0, ratingSum: 0, ratingCount: 0 };
-      }
-      genreMap[g].total += 1;
-      if (entry.status === 'READ') genreMap[g].read += 1;
-      if (typeof entry.book.goodreadsRating === 'number') {
-        genreMap[g].ratingSum += entry.book.goodreadsRating;
-        genreMap[g].ratingCount += 1;
-      }
-
-      const tier = entry.book.difficultyTier;
-      if (tier && difficultyMap[tier]) {
-        difficultyMap[tier].total += 1;
-        if (entry.status === 'READ') difficultyMap[tier].read += 1;
+    for (const row of entryAgg[0]?.byDifficultyTier || []) {
+      if (difficultyMap[row._id]) {
+        difficultyMap[row._id] = { total: row.total, read: row.read };
       }
     }
 
-    const byGenre = Object.values(genreMap)
-      .map((g) => ({
-        genre: g.genre,
-        total: g.total,
-        read: g.read,
-        avgGoodreadsRating: g.ratingCount ? Number((g.ratingSum / g.ratingCount).toFixed(2)) : 0
-      }))
-      .sort((a, b) => b.total - a.total);
+    const byGenre = (entryAgg[0]?.byGenre || []).map((g) => ({
+      genre: g._id || 'Uncategorized',
+      total: g.total,
+      read: g.read,
+      avgGoodreadsRating: typeof g.avgGoodreadsRating === 'number'
+        ? Number(g.avgGoodreadsRating.toFixed(2))
+        : 0
+    }));
 
-    // Aggregate ReadingLog activity (all-time totals, daily map, monthly trend)
-    let allTimePages = 0;
-    let allTimeMinutes = 0;
-    let allTimeChapters = 0;
+    const logTotals = logAgg[0]?.totals?.[0] || {};
+    const dailyRows = logAgg[0]?.daily || [];
     const dailyMap = {};
-    const monthlyMap = {};
-
-    for (const log of allLogs) {
-      const pages = log.pagesRead || 0;
-      const mins = log.minutesRead || 0;
-      const chs = log.chaptersRead || 0;
-      allTimePages += pages;
-      allTimeMinutes += mins;
-      allTimeChapters += chs;
-
-      if (log.dateKey) {
-        if (!dailyMap[log.dateKey]) {
-          dailyMap[log.dateKey] = { dateKey: log.dateKey, pages: 0, minutes: 0, sessions: 0 };
-        }
-        dailyMap[log.dateKey].pages += pages;
-        dailyMap[log.dateKey].minutes += mins;
-        dailyMap[log.dateKey].sessions += 1;
-
-        const mKey = log.dateKey.slice(0, 7);
-        if (!monthlyMap[mKey]) {
-          monthlyMap[mKey] = { month: mKey, pages: 0, minutes: 0, sessions: 0, days: new Set() };
-        }
-        monthlyMap[mKey].pages += pages;
-        monthlyMap[mKey].minutes += mins;
-        monthlyMap[mKey].sessions += 1;
-        monthlyMap[mKey].days.add(log.dateKey);
-      }
+    const distinctDates = [];
+    for (const d of dailyRows) {
+      dailyMap[d._id] = {
+        dateKey: d._id,
+        pages: d.pages,
+        minutes: d.minutes,
+        sessions: d.sessions
+      };
+      distinctDates.push(d._id);
     }
 
-    const monthlyTrend = Object.values(monthlyMap)
-      .sort((a, b) => a.month.localeCompare(b.month))
+    const monthlyTrend = (logAgg[0]?.monthly || [])
       .slice(-6)
       .map((m) => ({
-        month: m.month,
+        month: m._id,
         pages: m.pages,
         minutes: m.minutes,
         sessions: m.sessions,
-        activeDays: m.days.size
+        activeDays: Array.isArray(m.days) ? m.days.length : 0
       }));
+
+    const streakStats = computeStreakFromDates(distinctDates, todayKey);
 
     return res.status(200).json({
       success: true,
@@ -730,32 +868,35 @@ exports.getReadingStats = async (req, res) => {
         overview: {
           totalBooks: total,
           read: readCount,
-          reading: readingCount,
-          toRead: toReadCount,
-          wishlist: wishlistCount,
-          onHold: onHoldCount,
-          dropped: droppedCount,
-          favorites: favoritesCount,
+          reading: ov.reading || 0,
+          toRead: ov.toRead || 0,
+          wishlist: ov.wishlist || 0,
+          onHold: ov.onHold || 0,
+          dropped: ov.dropped || 0,
+          favorites: ov.favorites || 0,
           completionPercentage: total ? Number(((readCount / total) * 100).toFixed(1)) : 0,
-          avgGoodreadsRating,
-          avgDifficulty
+          avgGoodreadsRating: typeof ov.avgGoodreadsRating === 'number'
+            ? Number(ov.avgGoodreadsRating.toFixed(2))
+            : 0,
+          avgDifficulty: typeof ov.avgDifficulty === 'number'
+            ? Number(ov.avgDifficulty.toFixed(2))
+            : 0
         },
         streak: streakStats,
         byDifficultyTier: difficultyMap,
         byGenre,
         activity: {
-          totalPages: allTimePages,
-          totalMinutes: allTimeMinutes,
-          totalChapters: allTimeChapters,
-          totalSessions: allLogs.length,
+          totalPages: logTotals.totalPages || 0,
+          totalMinutes: logTotals.totalMinutes || 0,
+          totalChapters: logTotals.totalChapters || 0,
+          totalSessions: logTotals.totalSessions || 0,
           dailyMap,
           monthlyTrend
         }
       }
     });
   } catch (error) {
-    console.error('Get Reading Stats Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Get Reading Stats Error', error);
   }
 };
 
@@ -791,41 +932,61 @@ exports.addBook = async (req, res) => {
       finishedDate
     } = req.body;
 
-    if (!title || !title.trim() || !author || !author.trim()) {
+    if (!title || !String(title).trim() || !author || !String(author).trim()) {
       return res.status(400).json({
         success: false,
         message: 'Book title and author are required'
       });
     }
 
-    const cleanTitle = title.trim();
-    const cleanAuthor = author.trim();
-
-    let book = await Book.findOne({
-      title: { $regex: new RegExp(`^${cleanTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
-      author: { $regex: new RegExp(`^${cleanAuthor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
-    });
-
-    if (!book) {
-      const parsedDifficulty = difficulty !== undefined && difficulty !== '' ? Number(difficulty) : null;
-      book = await Book.create({
-        title: cleanTitle,
-        author: cleanAuthor,
-        genre: genre ? genre.trim() : 'Uncategorized',
-        series: series ? series.trim() : '',
-        seriesOrder: seriesOrder ?? extractSeriesOrder(cleanTitle),
-        difficulty: parsedDifficulty,
-        difficultyTier: deriveDifficultyTier(parsedDifficulty, difficultyTier),
-        goodreadsRating: goodreadsRating !== undefined && goodreadsRating !== '' ? Number(goodreadsRating) : null,
-        popularityTier: popularityTier ? popularityTier.trim() : '',
-        totalPages: totalPages ? Number(totalPages) : null,
-        overview: overview ? overview.trim() : '',
-        coverUrl: coverUrl ? coverUrl.trim() : '',
-        createdBy: userId
+    const cleanCoverUrl = coverUrl ? String(coverUrl).trim() : '';
+    if (!isValidHttpUrl(cleanCoverUrl)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Cover URL must be a valid http or https URL'
       });
     }
 
-    const existingEntry = await BookEntry.findOne({ user: userId, book: book._id });
+    const diffCheck = parseFiniteNumber(difficulty, { min: 1, max: 10 });
+    const grCheck = parseFiniteNumber(goodreadsRating, { min: 0, max: 5 });
+    const pagesCheck = parseFiniteNumber(totalPages, { min: 0, max: MAX_PROGRESS_VALUE });
+    const seriesOrderCheck = parseFiniteNumber(seriesOrder, { min: 0, max: 1000 });
+    const ratingCheck = parseFiniteNumber(rating, { min: 0, max: 10 });
+    const curPageCheck = parseFiniteNumber(currentPage, { min: 0, max: MAX_PROGRESS_VALUE });
+    const curChapCheck = parseFiniteNumber(currentChapter, { min: 0, max: MAX_PROGRESS_VALUE });
+
+    if (
+      !diffCheck.ok || !grCheck.ok || !pagesCheck.ok || !seriesOrderCheck.ok ||
+      !ratingCheck.ok || !curPageCheck.ok || !curChapCheck.ok
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'One or more numeric fields are out of valid bounds'
+      });
+    }
+
+    const cleanTitle = String(title).trim();
+    const cleanAuthor = String(author).trim();
+
+    const book = await findOrCreateCanonicalBook(
+      {
+        title: cleanTitle,
+        author: cleanAuthor,
+        genre: genre ? String(genre).trim() : 'Uncategorized',
+        series: series ? String(series).trim() : '',
+        seriesOrder: seriesOrderCheck.value ?? extractSeriesOrder(cleanTitle),
+        difficulty: diffCheck.value,
+        difficultyTier: deriveDifficultyTier(diffCheck.value, difficultyTier),
+        goodreadsRating: grCheck.value,
+        popularityTier: popularityTier ? String(popularityTier).trim() : '',
+        totalPages: pagesCheck.value,
+        overview: overview ? String(overview).trim() : '',
+        coverUrl: cleanCoverUrl
+      },
+      userId
+    );
+
+    const existingEntry = await BookEntry.findOne({ user: userId, book: book._id }).lean();
     if (existingEntry) {
       return res.status(409).json({
         success: false,
@@ -834,7 +995,7 @@ exports.addBook = async (req, res) => {
     }
 
     const normalizedStatus = normalizeStatus(status);
-    const numericRating = rating !== undefined && rating !== null && rating !== '' ? Number(rating) : null;
+    const numericRating = ratingCheck.value;
 
     const entry = await BookEntry.create({
       user: userId,
@@ -845,16 +1006,16 @@ exports.addBook = async (req, res) => {
         numericRating !== null
           ? [{ score: numericRating, reason: 'Initial rating', changedAt: new Date() }]
           : [],
-      currentPage: currentPage ? Number(currentPage) : 0,
-      currentChapter: currentChapter ? Number(currentChapter) : 0,
+      currentPage: curPageCheck.value ?? 0,
+      currentChapter: curChapCheck.value ?? 0,
       isFavorite: Boolean(isFavorite),
-      notes: notes ? notes.trim() : '',
-      review: review ? review.trim() : '',
+      notes: notes ? String(notes).trim() : '',
+      review: review ? String(review).trim() : '',
       startedDate: startedDate || (normalizedStatus === 'READING' ? new Date() : null),
       finishedDate: finishedDate || (normalizedStatus === 'READ' ? new Date() : null)
     });
 
-    const populated = await BookEntry.findById(entry._id).populate('book');
+    const populated = { ...entry.toObject(), book: book.toObject() };
 
     return res.status(201).json({
       success: true,
@@ -862,8 +1023,7 @@ exports.addBook = async (req, res) => {
       data: populated
     });
   } catch (error) {
-    console.error('Add Book Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Add Book Error', error);
   }
 };
 
@@ -912,28 +1072,78 @@ exports.updateBookEntry = async (req, res) => {
       finishedDate
     } = req.body;
 
-    const book = await Book.findById(entry.book);
-    if (book) {
-      if (title !== undefined && title.trim()) book.title = title.trim();
-      if (author !== undefined && author.trim()) book.author = author.trim();
-      if (genre !== undefined) book.genre = genre.trim();
-      if (series !== undefined) book.series = series.trim();
-      if (seriesOrder !== undefined) book.seriesOrder = seriesOrder === '' ? null : Number(seriesOrder);
-      if (difficulty !== undefined) {
-        book.difficulty = difficulty === '' || difficulty === null ? null : Number(difficulty);
-        book.difficultyTier = deriveDifficultyTier(book.difficulty, difficultyTier);
-      } else if (difficultyTier !== undefined) {
-        book.difficultyTier = difficultyTier;
-      }
-      if (goodreadsRating !== undefined) {
-        book.goodreadsRating = goodreadsRating === '' || goodreadsRating === null ? null : Number(goodreadsRating);
-      }
-      if (popularityTier !== undefined) book.popularityTier = popularityTier.trim();
-      if (totalPages !== undefined) book.totalPages = totalPages === '' || totalPages === null ? null : Number(totalPages);
-      if (overview !== undefined) book.overview = overview.trim();
-      if (coverUrl !== undefined) book.coverUrl = coverUrl.trim();
+    if (coverUrl !== undefined && !isValidHttpUrl(coverUrl)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Cover URL must be a valid http or https URL'
+      });
+    }
 
-      await book.save();
+    const diffCheck = parseFiniteNumber(difficulty, { min: 1, max: 10 });
+    const grCheck = parseFiniteNumber(goodreadsRating, { min: 0, max: 5 });
+    const pagesCheck = parseFiniteNumber(totalPages, { min: 0, max: MAX_PROGRESS_VALUE });
+    const seriesOrderCheck = parseFiniteNumber(seriesOrder, { min: 0, max: 1000 });
+    const ratingCheck = parseFiniteNumber(rating, { min: 0, max: 10 });
+    const curPageCheck = parseFiniteNumber(currentPage, { min: 0, max: MAX_PROGRESS_VALUE });
+    const curChapCheck = parseFiniteNumber(currentChapter, { min: 0, max: MAX_PROGRESS_VALUE });
+    const rereadCheck = parseFiniteNumber(rereadCount, { min: 0, max: 1000 });
+
+    if (
+      !diffCheck.ok || !grCheck.ok || !pagesCheck.ok || !seriesOrderCheck.ok ||
+      !ratingCheck.ok || !curPageCheck.ok || !curChapCheck.ok || !rereadCheck.ok
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'One or more numeric fields are out of valid bounds'
+      });
+    }
+
+    const hasBookMetaUpdate = [
+      title, author, genre, series, seriesOrder, difficulty, difficultyTier,
+      goodreadsRating, popularityTier, totalPages, overview, coverUrl
+    ].some((v) => v !== undefined);
+
+    let book = await Book.findById(entry.book);
+    if (book && hasBookMetaUpdate) {
+      const nextBookData = {
+        title: title !== undefined && String(title).trim() ? String(title).trim() : book.title,
+        author: author !== undefined && String(author).trim() ? String(author).trim() : book.author,
+        genre: genre !== undefined ? String(genre).trim() : book.genre,
+        series: series !== undefined ? String(series).trim() : book.series,
+        seriesOrder: seriesOrder !== undefined ? seriesOrderCheck.value : book.seriesOrder,
+        difficulty: difficulty !== undefined ? diffCheck.value : book.difficulty,
+        difficultyTier:
+          difficulty !== undefined
+            ? deriveDifficultyTier(diffCheck.value, difficultyTier)
+            : difficultyTier !== undefined
+              ? difficultyTier
+              : book.difficultyTier,
+        goodreadsRating: goodreadsRating !== undefined ? grCheck.value : book.goodreadsRating,
+        popularityTier: popularityTier !== undefined ? String(popularityTier).trim() : book.popularityTier,
+        totalPages: totalPages !== undefined ? pagesCheck.value : book.totalPages,
+        overview: overview !== undefined ? String(overview).trim() : book.overview,
+        coverUrl: coverUrl !== undefined ? String(coverUrl).trim() : book.coverUrl
+      };
+
+      // Prevent cross-tenant mutation: only mutate the canonical Book in place if no other user references it
+      const sharedWithOthers = await BookEntry.exists({ book: book._id, user: { $ne: userId } });
+
+      if (sharedWithOthers) {
+        book = await findOrCreateCanonicalBook(nextBookData, userId);
+        entry.book = book._id;
+      } else {
+        Object.assign(book, nextBookData);
+        try {
+          await book.save();
+        } catch (err) {
+          if (err?.code === 11000) {
+            book = await findOrCreateCanonicalBook(nextBookData, userId);
+            entry.book = book._id;
+          } else {
+            throw err;
+          }
+        }
+      }
     }
 
     if (status !== undefined) {
@@ -948,22 +1158,25 @@ exports.updateBookEntry = async (req, res) => {
     }
 
     if (rating !== undefined) {
-      entry._ratingChangeReason = ratingReason || 'Rating updated';
-      entry.rating = rating === '' || rating === null ? null : Number(rating);
+      entry._ratingChangeReason = ratingReason ? String(ratingReason).trim().slice(0, 200) : 'Rating updated';
+      entry.rating = ratingCheck.value;
     }
 
-    if (currentPage !== undefined) entry.currentPage = Number(currentPage) || 0;
-    if (currentChapter !== undefined) entry.currentChapter = Number(currentChapter) || 0;
-    if (rereadCount !== undefined) entry.rereadCount = Number(rereadCount) || 0;
+    if (currentPage !== undefined) entry.currentPage = curPageCheck.value ?? 0;
+    if (currentChapter !== undefined) entry.currentChapter = curChapCheck.value ?? 0;
+    if (rereadCount !== undefined) entry.rereadCount = rereadCheck.value ?? 0;
     if (isFavorite !== undefined) entry.isFavorite = Boolean(isFavorite);
-    if (notes !== undefined) entry.notes = notes.trim();
-    if (review !== undefined) entry.review = review.trim();
+    if (notes !== undefined) entry.notes = String(notes).trim();
+    if (review !== undefined) entry.review = String(review).trim();
     if (startedDate !== undefined) entry.startedDate = startedDate || null;
     if (finishedDate !== undefined) entry.finishedDate = finishedDate || null;
 
     await entry.save();
 
-    const populated = await BookEntry.findById(entry._id).populate('book');
+    const populated = {
+      ...entry.toObject(),
+      book: book ? book.toObject() : null
+    };
 
     return res.status(200).json({
       success: true,
@@ -971,8 +1184,7 @@ exports.updateBookEntry = async (req, res) => {
       data: populated
     });
   } catch (error) {
-    console.error('Update Book Entry Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Update Book Entry Error', error);
   }
 };
 
@@ -984,8 +1196,11 @@ exports.updateBookEntry = async (req, res) => {
 exports.toggleFavorite = async (req, res) => {
   try {
     const { entryId } = req.params;
-    const entry = await BookEntry.findOne({ _id: entryId, user: req.user._id });
+    if (!mongoose.Types.ObjectId.isValid(entryId)) {
+      return res.status(400).json({ success: false, message: 'Invalid entry ID' });
+    }
 
+    const entry = await BookEntry.findOne({ _id: entryId, user: req.user._id });
     if (!entry) {
       return res.status(404).json({ success: false, message: 'Book entry not found' });
     }
@@ -993,15 +1208,14 @@ exports.toggleFavorite = async (req, res) => {
     entry.isFavorite = !entry.isFavorite;
     await entry.save();
 
-    const populated = await BookEntry.findById(entry._id).populate('book');
+    const populated = await BookEntry.findById(entry._id).select('-ratingHistory').populate('book').lean();
 
     return res.status(200).json({
       success: true,
       data: populated
     });
   } catch (error) {
-    console.error('Toggle Favorite Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Toggle Favorite Error', error);
   }
 };
 
@@ -1015,6 +1229,13 @@ exports.updateStatus = async (req, res) => {
     const { entryId } = req.params;
     const { status } = req.body;
 
+    if (!mongoose.Types.ObjectId.isValid(entryId)) {
+      return res.status(400).json({ success: false, message: 'Invalid entry ID' });
+    }
+    if (!status) {
+      return res.status(400).json({ success: false, message: 'Status is required' });
+    }
+
     const entry = await BookEntry.findOne({ _id: entryId, user: req.user._id });
     if (!entry) {
       return res.status(404).json({ success: false, message: 'Book entry not found' });
@@ -1026,15 +1247,14 @@ exports.updateStatus = async (req, res) => {
     if (nextStatus === 'READ' && !entry.finishedDate) entry.finishedDate = new Date();
 
     await entry.save();
-    const populated = await BookEntry.findById(entry._id).populate('book');
+    const populated = await BookEntry.findById(entry._id).select('-ratingHistory').populate('book').lean();
 
     return res.status(200).json({
       success: true,
       data: populated
     });
   } catch (error) {
-    console.error('Update Status Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Update Status Error', error);
   }
 };
 
@@ -1068,8 +1288,7 @@ exports.removeBookEntry = async (req, res) => {
       data: { _id: deleted._id }
     });
   } catch (error) {
-    console.error('Remove Book Entry Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Remove Book Entry Error', error);
   }
 };
 
@@ -1109,15 +1328,20 @@ exports.importFromExcel = async (req, res) => {
       });
     }
 
-    let createdCatalogCount = 0;
-    let addedToShelfCount = 0;
-    let updatedShelfCount = 0;
+    if (rows.length > MAX_IMPORT_ROWS) {
+      return res.status(400).json({
+        success: false,
+        message: `Excel import is limited to ${MAX_IMPORT_ROWS} rows per upload`
+      });
+    }
+
+    // 1. Parse and validate rows in memory first
+    const parsedRows = [];
     let skippedCount = 0;
     const errors = [];
 
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
-
       const rawTitle = String(row['Book Title'] || row['Title'] || '').trim();
       const rawAuthor = String(row['Author'] || '').trim();
 
@@ -1126,80 +1350,200 @@ exports.importFromExcel = async (req, res) => {
         continue;
       }
 
-      try {
-        const genre = String(row['Genre'] || 'Uncategorized').trim();
-        const series = String(row['Series'] || '').trim();
-        const difficulty = row['Difficulty (1-10)'] !== '' ? Number(row['Difficulty (1-10)']) : null;
-        const difficultyTier = deriveDifficultyTier(difficulty, row['Difficulty Tier']);
-        const goodreadsRating =
-          row['Goodreads Rating (out of 5)'] !== '' ? Number(row['Goodreads Rating (out of 5)']) : null;
-        const popularityTier = String(row['Popularity Tier'] || '').trim();
-        const status = normalizeStatus(row['Status']);
-        const notes = String(row['Notes'] || '').trim();
+      const diffParsed = parseFiniteNumber(row['Difficulty (1-10)'], { min: 1, max: 10 });
+      const grParsed = parseFiniteNumber(row['Goodreads Rating (out of 5)'], { min: 0, max: 5 });
 
-        let normalizedRating = null;
-        const rawPersonalRating = row['Personal Rating (1-5)'] ?? row['Rating'];
-        if (rawPersonalRating !== '' && rawPersonalRating !== null && rawPersonalRating !== undefined) {
-          const parsed = Number(rawPersonalRating);
-          if (!isNaN(parsed)) {
-            normalizedRating = parsed <= 5 ? Number((parsed * 2).toFixed(1)) : Math.min(10, parsed);
-          }
+      let normalizedRating = null;
+      const rawPersonalRating = row['Personal Rating (1-5)'] ?? row['Rating'];
+      if (rawPersonalRating !== '' && rawPersonalRating !== null && rawPersonalRating !== undefined) {
+        const parsed = Number(rawPersonalRating);
+        if (Number.isFinite(parsed) && parsed >= 0) {
+          normalizedRating = parsed <= 5 ? Number((parsed * 2).toFixed(1)) : Math.min(10, parsed);
         }
-
-        let book = await Book.findOne({
-          title: { $regex: new RegExp(`^${rawTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
-          author: { $regex: new RegExp(`^${rawAuthor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
-        });
-
-        if (!book) {
-          book = await Book.create({
-            title: rawTitle,
-            author: rawAuthor,
-            genre,
-            series,
-            seriesOrder: extractSeriesOrder(rawTitle),
-            difficulty: !isNaN(difficulty) ? difficulty : null,
-            difficultyTier,
-            goodreadsRating: !isNaN(goodreadsRating) ? goodreadsRating : null,
-            popularityTier,
-            createdBy: userId
-          });
-          createdCatalogCount++;
-        } else {
-          let dirty = false;
-          if (!book.series && series) { book.series = series; dirty = true; }
-          if (!book.difficulty && difficulty) { book.difficulty = difficulty; dirty = true; }
-          if (!book.difficultyTier && difficultyTier) { book.difficultyTier = difficultyTier; dirty = true; }
-          if (!book.goodreadsRating && goodreadsRating) { book.goodreadsRating = goodreadsRating; dirty = true; }
-          if (!book.popularityTier && popularityTier) { book.popularityTier = popularityTier; dirty = true; }
-          if (dirty) await book.save();
-        }
-
-        let entry = await BookEntry.findOne({ user: userId, book: book._id });
-        if (!entry) {
-          await BookEntry.create({
-            user: userId,
-            book: book._id,
-            status,
-            rating: normalizedRating,
-            ratingHistory:
-              normalizedRating !== null
-                ? [{ score: normalizedRating, reason: 'Imported from Excel', changedAt: new Date() }]
-                : [],
-            notes,
-            finishedDate: status === 'READ' ? new Date() : null
-          });
-          addedToShelfCount++;
-        } else {
-          entry.status = status;
-          if (normalizedRating !== null) entry.rating = normalizedRating;
-          if (notes) entry.notes = notes;
-          await entry.save();
-          updatedShelfCount++;
-        }
-      } catch (rowErr) {
-        errors.push({ row: i + 2, title: rawTitle, error: rowErr.message });
       }
+
+      const difficulty = diffParsed.ok ? diffParsed.value : null;
+      const goodreadsRating = grParsed.ok ? grParsed.value : null;
+
+      parsedRows.push({
+        rowNum: i + 2,
+        key: `${rawTitle.toLowerCase()}:::${rawAuthor.toLowerCase()}`,
+        title: rawTitle.slice(0, 300),
+        author: rawAuthor.slice(0, 200),
+        genre: String(row['Genre'] || 'Uncategorized').trim().slice(0, 100),
+        series: String(row['Series'] || '').trim().slice(0, 200),
+        seriesOrder: extractSeriesOrder(rawTitle),
+        difficulty,
+        difficultyTier: deriveDifficultyTier(difficulty, row['Difficulty Tier']),
+        goodreadsRating,
+        popularityTier: String(row['Popularity Tier'] || '').trim().slice(0, 100),
+        status: normalizeStatus(row['Status']),
+        notes: String(row['Notes'] || '').trim().slice(0, 10000),
+        rating: normalizedRating
+      });
+    }
+
+    if (parsedRows.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: `Import complete from "${targetSheetName}"`,
+        summary: {
+          totalRowsProcessed: rows.length,
+          newCatalogBooksCreated: 0,
+          addedToYourShelf: 0,
+          updatedOnYourShelf: 0,
+          skippedRows: skippedCount,
+          errorCount: 0
+        },
+        errors: []
+      });
+    }
+
+    // 2. Batch-fetch all matching canonical Books in 1 query
+    const uniqueKeyMap = new Map();
+    for (const r of parsedRows) {
+      if (!uniqueKeyMap.has(r.key)) uniqueKeyMap.set(r.key, r);
+    }
+
+    const orClauses = Array.from(uniqueKeyMap.values()).map((r) => ({
+      title: { $regex: new RegExp(`^${escapeRegex(r.title)}$`, 'i') },
+      author: { $regex: new RegExp(`^${escapeRegex(r.author)}$`, 'i') }
+    }));
+
+    const existingBooks = await Book.find({ $or: orClauses }).lean();
+    const bookByKey = new Map();
+    for (const b of existingBooks) {
+      bookByKey.set(`${b.title.toLowerCase()}:::${b.author.toLowerCase()}`, b);
+    }
+
+    // 3. Batch-insert missing canonical Books and batch-enrich existing ones
+    const booksToInsert = [];
+    const bookUpdateOps = [];
+
+    for (const [key, r] of uniqueKeyMap.entries()) {
+      const existing = bookByKey.get(key);
+      if (!existing) {
+        booksToInsert.push({
+          title: r.title,
+          author: r.author,
+          genre: r.genre,
+          series: r.series,
+          seriesOrder: r.seriesOrder,
+          difficulty: r.difficulty,
+          difficultyTier: r.difficultyTier,
+          goodreadsRating: r.goodreadsRating,
+          popularityTier: r.popularityTier,
+          createdBy: userId
+        });
+      } else {
+        const setFields = {};
+        if (!existing.series && r.series) setFields.series = r.series;
+        if (!existing.difficulty && r.difficulty) setFields.difficulty = r.difficulty;
+        if (!existing.difficultyTier && r.difficultyTier) setFields.difficultyTier = r.difficultyTier;
+        if (!existing.goodreadsRating && r.goodreadsRating) setFields.goodreadsRating = r.goodreadsRating;
+        if (!existing.popularityTier && r.popularityTier) setFields.popularityTier = r.popularityTier;
+        if (Object.keys(setFields).length > 0) {
+          bookUpdateOps.push({
+            updateOne: {
+              filter: { _id: existing._id },
+              update: { $set: setFields }
+            }
+          });
+        }
+      }
+    }
+
+    let createdCatalogCount = 0;
+    if (booksToInsert.length > 0) {
+      try {
+        const inserted = await Book.insertMany(booksToInsert, { ordered: false });
+        createdCatalogCount = inserted.length;
+        for (const b of inserted) {
+          bookByKey.set(`${b.title.toLowerCase()}:::${b.author.toLowerCase()}`, b.toObject());
+        }
+      } catch (bulkErr) {
+        const insertedDocs = bulkErr?.insertedDocs || [];
+        createdCatalogCount = insertedDocs.length;
+        for (const b of insertedDocs) {
+          bookByKey.set(`${b.title.toLowerCase()}:::${b.author.toLowerCase()}`, b.toObject ? b.toObject() : b);
+        }
+      }
+    }
+
+    if (bookUpdateOps.length > 0) {
+      await Book.bulkWrite(bookUpdateOps, { ordered: false });
+    }
+
+    // 4. Batch-fetch existing BookEntries for this user in 1 query
+    const bookIds = Array.from(bookByKey.values()).map((b) => b._id);
+    const existingEntries = await BookEntry.find({
+      user: userId,
+      book: { $in: bookIds }
+    })
+      .select('_id book')
+      .lean();
+
+    const entryByBookId = new Map();
+    for (const e of existingEntries) {
+      entryByBookId.set(String(e.book), e);
+    }
+
+    // 5. Batch-insert new BookEntries & batch-update existing BookEntries
+    const entriesToInsert = [];
+    const entryUpdateOps = [];
+    const seenBookIdsInUpload = new Set();
+
+    for (const r of parsedRows) {
+      const book = bookByKey.get(r.key);
+      if (!book) {
+        errors.push({ row: r.rowNum, title: r.title, error: 'Could not resolve canonical book' });
+        continue;
+      }
+
+      const bookIdStr = String(book._id);
+      if (seenBookIdsInUpload.has(bookIdStr)) {
+        skippedCount++;
+        continue;
+      }
+      seenBookIdsInUpload.add(bookIdStr);
+
+      const existingEntry = entryByBookId.get(bookIdStr);
+      if (!existingEntry) {
+        entriesToInsert.push({
+          user: userId,
+          book: book._id,
+          status: r.status,
+          rating: r.rating,
+          ratingHistory:
+            r.rating !== null
+              ? [{ score: r.rating, reason: 'Imported from Excel', changedAt: new Date() }]
+              : [],
+          notes: r.notes,
+          finishedDate: r.status === 'READ' ? new Date() : null
+        });
+      } else {
+        const setFields = { status: r.status };
+        if (r.rating !== null) setFields.rating = r.rating;
+        if (r.notes) setFields.notes = r.notes;
+        entryUpdateOps.push({
+          updateOne: {
+            filter: { _id: existingEntry._id, user: userId },
+            update: { $set: setFields }
+          }
+        });
+      }
+    }
+
+    let addedToShelfCount = 0;
+    if (entriesToInsert.length > 0) {
+      const insertedEntries = await BookEntry.insertMany(entriesToInsert, { ordered: false });
+      addedToShelfCount = insertedEntries.length;
+    }
+
+    let updatedShelfCount = 0;
+    if (entryUpdateOps.length > 0) {
+      const bulkResult = await BookEntry.bulkWrite(entryUpdateOps, { ordered: false });
+      updatedShelfCount = bulkResult.matchedCount || entryUpdateOps.length;
     }
 
     return res.status(200).json({
@@ -1216,8 +1560,7 @@ exports.importFromExcel = async (req, res) => {
       errors
     });
   } catch (error) {
-    console.error('Excel Import Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Excel Import Error', error);
   }
 };
 
@@ -1235,16 +1578,18 @@ exports.searchCatalog = async (req, res) => {
     const { search, genre, page = 1, limit = 25 } = req.query;
     const filter = {};
 
-    if (search && search.trim()) {
-      const regex = new RegExp(search.trim(), 'i');
+    if (search && String(search).trim()) {
+      const cleanSearch = String(search).trim().slice(0, MAX_SEARCH_LENGTH);
+      const regex = new RegExp(escapeRegex(cleanSearch), 'i');
       filter.$or = [{ title: regex }, { author: regex }, { series: regex }];
     }
     if (genre && genre !== 'ALL') {
-      filter.genre = genre;
+      filter.genre = String(genre).trim();
     }
 
-    const skip = (Math.max(1, parseInt(page, 10)) - 1) * Math.max(1, parseInt(limit, 10));
-    const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10)));
+    const parsedPage = Math.max(1, parseInt(page, 10) || 1);
+    const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
+    const skip = (parsedPage - 1) * pageSize;
 
     const [books, total] = await Promise.all([
       Book.find(filter).sort({ title: 1 }).skip(skip).limit(pageSize).lean(),
@@ -1256,13 +1601,12 @@ exports.searchCatalog = async (req, res) => {
       data: books,
       pagination: {
         total,
-        page: parseInt(page, 10),
+        page: parsedPage,
         pages: Math.ceil(total / pageSize)
       }
     });
   } catch (error) {
-    console.error('Search Catalog Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Search Catalog Error', error);
   }
 };
 
@@ -1284,8 +1628,7 @@ exports.moveAllBacklogToWishlist = async (req, res) => {
       modifiedCount: result.modifiedCount
     });
   } catch (error) {
-    console.error('Move Backlog to Wishlist Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Move Backlog to Wishlist Error', error);
   }
 };
 
@@ -1298,7 +1641,15 @@ exports.getJournalEntries = async (req, res) => {
   try {
     const userId = req.user._id;
     const [entries, sessionLogs] = await Promise.all([
-      BookEntry.find({ user: userId })
+      BookEntry.find({
+        user: userId,
+        $or: [
+          { 'quotes.0': { $exists: true } },
+          { notes: { $ne: '' } },
+          { review: { $ne: '' } }
+        ]
+      })
+        .select('book quotes notes review status rating updatedAt')
         .populate('book', 'title author genre series')
         .sort({ updatedAt: -1 })
         .lean(),
@@ -1316,8 +1667,7 @@ exports.getJournalEntries = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Get Journal Entries Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Get Journal Entries Error', error);
   }
 };
 
@@ -1334,8 +1684,22 @@ exports.addQuote = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(entryId)) {
       return res.status(400).json({ success: false, message: 'Invalid book entry ID' });
     }
-    if (!text || !String(text).trim()) {
+    const cleanText = text ? String(text).trim() : '';
+    if (!cleanText) {
       return res.status(400).json({ success: false, message: 'Quote text is required' });
+    }
+    if (cleanText.length > 2000) {
+      return res.status(400).json({ success: false, message: 'Quote cannot exceed 2000 characters' });
+    }
+
+    const pageCheck = parseFiniteNumber(page, { min: 0, max: MAX_PROGRESS_VALUE });
+    if (!pageCheck.ok) {
+      return res.status(400).json({ success: false, message: 'Page number must be a valid non-negative number' });
+    }
+
+    const cleanNote = note ? String(note).trim() : '';
+    if (cleanNote.length > 1000) {
+      return res.status(400).json({ success: false, message: 'Quote note cannot exceed 1000 characters' });
     }
 
     const entry = await BookEntry.findOne({ _id: entryId, user: req.user._id });
@@ -1344,9 +1708,9 @@ exports.addQuote = async (req, res) => {
     }
 
     entry.quotes.unshift({
-      text: String(text).trim(),
-      page: page !== undefined && page !== null && page !== '' ? Number(page) : null,
-      note: note ? String(note).trim() : '',
+      text: cleanText,
+      page: pageCheck.value,
+      note: cleanNote,
       createdAt: new Date()
     });
 
@@ -1359,8 +1723,7 @@ exports.addQuote = async (req, res) => {
       data: entry
     });
   } catch (error) {
-    console.error('Add Quote Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Add Quote Error', error);
   }
 };
 
@@ -1379,7 +1742,7 @@ exports.deleteQuote = async (req, res) => {
     const entry = await BookEntry.findOneAndUpdate(
       { _id: entryId, user: req.user._id },
       { $pull: { quotes: { _id: quoteId } } },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate('book', 'title author genre series');
 
     if (!entry) {
@@ -1392,7 +1755,6 @@ exports.deleteQuote = async (req, res) => {
       data: entry
     });
   } catch (error) {
-    console.error('Delete Quote Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Delete Quote Error', error);
   }
 };

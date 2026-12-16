@@ -3,17 +3,22 @@ const router = express.Router();
 const multer = require('multer');
 
 const bookController = require('../controllers/bookController');
-const { protect } = require('../../authentication/authmiddleware');
+const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
+const { createRateLimiter } = require('../../config/rateLimit');
+
+const ALLOWED_EXCEL_MIMES = new Set([
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-excel',
+  'application/octet-stream'
+]);
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (
-      file.originalname.match(/\.(xlsx|xls)$/i) ||
-      file.mimetype.includes('spreadsheet') ||
-      file.mimetype.includes('excel')
-    ) {
+    const hasValidExt = /\.(xlsx|xls)$/i.test(file.originalname || '');
+    const hasValidMime = !file.mimetype || ALLOWED_EXCEL_MIMES.has(file.mimetype);
+    if (hasValidExt && hasValidMime) {
       cb(null, true);
     } else {
       cb(new Error('Only .xlsx and .xls Excel files are supported'), false);
@@ -21,11 +26,37 @@ const upload = multer({
   }
 });
 
+const handleExcelUpload = (req, res, next) => {
+  upload.single('file')(req, res, (err) => {
+    if (err) {
+      const message =
+        err.code === 'LIMIT_FILE_SIZE'
+          ? 'Excel file size cannot exceed 10MB'
+          : err.message || 'Invalid file upload';
+      return res.status(400).json({ success: false, message });
+    }
+    return next();
+  });
+};
+
+const autofillLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 20,
+  message: 'Too many AI autofill requests. Please wait a minute and try again.'
+});
+
+const importLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 5,
+  message: 'Too many Excel imports. Please wait a minute and try again.'
+});
+
 router.use(protect);
+router.use(requireAppAccess('BOOK_TRACKER'));
 
 // --- AI Auto-Fill & Bulk Import ---
-router.post('/autofill', bookController.autofillBookDetails);
-router.post('/import-excel', upload.single('file'), bookController.importFromExcel);
+router.post('/autofill', autofillLimiter, bookController.autofillBookDetails);
+router.post('/import-excel', importLimiter, handleExcelUpload, bookController.importFromExcel);
 
 // --- Analytics & Catalog Search ---
 router.get('/stats', bookController.getReadingStats);
@@ -44,7 +75,6 @@ router.delete('/entries/:entryId/quotes/:quoteId', bookController.deleteQuote);
 // --- User Reading Shelf CRUD ---
 router.get('/my', bookController.getMyBooks);
 router.post('/', bookController.addBook);
-router.patch('/entries/bulk-backlog-to-wishlist', bookController.moveAllBacklogToWishlist);
 router.put('/entries/:entryId', bookController.updateBookEntry);
 router.patch('/entries/:entryId/favorite', bookController.toggleFavorite);
 router.patch('/entries/:entryId/status', bookController.updateStatus);

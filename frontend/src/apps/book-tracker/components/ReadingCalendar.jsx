@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { getLocalTodayKey } from '../utils/dateUtils';
 import {
   ChevronLeft,
   ChevronRight,
@@ -48,14 +49,6 @@ const BOOK_RIBBON_PALETTES = [
     chip: 'bg-[#4D2C44]/10 dark:bg-[#C08CB2]/15 text-[#4D2C44] dark:text-[#C08CB2] border-[#4D2C44]/30 dark:border-[#C08CB2]/35'
   }
 ];
-
-const getLocalTodayKey = () => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
 
 const formatDisplayDate = (dateKey) => {
   if (!dateKey) return '';

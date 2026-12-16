@@ -69,13 +69,15 @@ const ExpenseDashboard = () => {
 
   const loadDashboardData = async () => {
     try {
-      const data = await request("/spending/summary");
+      const [data, historyData] = await Promise.all([
+        request("/spending/summary"),
+        request("/spending/history/all"),
+      ]);
       if (data) {
         setSummary({
           monthlyTotal: data.analytics?.total ?? 0,
           analytics: data.analytics || { total: 0 },
         });
-        const historyData = await request(`/spending/history/all`);
         setHistory(historyData?.data || historyData || []);
         if (fetchWallets) {
           fetchWallets();

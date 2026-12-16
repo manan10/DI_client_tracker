@@ -1,7 +1,26 @@
 // backend/app-sous-chef/controllers/recipeController.js
+const mongoose = require('mongoose');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const cheerio = require('cheerio');
 const Recipe = require('../models/Recipe');
+
+const isValidHttpUrl = (value) => {
+  if (!value) return true;
+  try {
+    const parsed = new URL(String(value).trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const handleControllerError = (res, context, error) => {
+  console.error(`${context}:`, error);
+  if (error?.name === 'ValidationError' || error?.name === 'CastError') {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+  return res.status(500).json({ success: false, message: 'Internal server error' });
+};
 
 // Initialize Gemini SDK
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -43,6 +62,10 @@ const parseVideoUrl = (rawUrl) => {
       platform: 'INSTAGRAM',
       postId: instaMatch[1],
     };
+  }
+
+  if (!isValidHttpUrl(trimmed)) {
+    return { rawUrl: '', embedUrl: '', platform: 'NONE' };
   }
 
   return {
@@ -425,7 +448,7 @@ exports.parseRecipeUrl = async (req, res) => {
     const videoData = parseVideoUrl(targetUrl);
     console.log('[parseRecipeUrl] Parsed video details:', videoData);
 
-    if (videoData.platform === 'NONE') {
+    if (videoData.platform !== 'YOUTUBE' && videoData.platform !== 'INSTAGRAM') {
       return res.status(400).json({
         success: false,
         message: 'Unsupported link. Please paste a valid YouTube or Instagram URL.',
@@ -563,7 +586,8 @@ exports.getRecipes = async (req, res) => {
 
     const recipes = await Recipe.find(filter)
       .populate('createdBy', 'name email')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     return res.status(200).json({
       success: true,
@@ -571,7 +595,7 @@ exports.getRecipes = async (req, res) => {
       data: recipes,
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Get Recipes Error', error);
   }
 };
 
@@ -584,18 +608,23 @@ exports.getRecipeById = async (req, res) => {
     const { id } = req.params;
     const { targetServings } = req.query;
 
-    const recipe = await Recipe.findById(id).populate('createdBy', 'name email');
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid recipe ID' });
+    }
+
+    const recipe = await Recipe.findById(id).populate('createdBy', 'name email').lean();
     if (!recipe) {
       return res.status(404).json({ success: false, message: 'Recipe not found' });
     }
 
-    const recipeObj = recipe.toObject();
+    const recipeObj = { ...recipe };
 
-    if (targetServings && Number(targetServings) > 0) {
-      const scaleFactor = Number(targetServings) / recipe.baseServings;
-      recipeObj.scaledServings = Number(targetServings);
+    const parsedServings = Number(targetServings);
+    if (targetServings && Number.isFinite(parsedServings) && parsedServings > 0 && parsedServings <= 1000) {
+      const scaleFactor = parsedServings / recipe.baseServings;
+      recipeObj.scaledServings = parsedServings;
       recipeObj.scaleFactor = scaleFactor;
-      recipeObj.ingredients = recipeObj.ingredients.map((item) => ({
+      recipeObj.ingredients = (recipeObj.ingredients || []).map((item) => ({
         ...item,
         scaledQuantity: Number((item.quantity * scaleFactor).toFixed(2)),
       }));
@@ -606,7 +635,7 @@ exports.getRecipeById = async (req, res) => {
       data: recipeObj,
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Get Recipe By ID Error', error);
   }
 };
 
@@ -694,28 +723,69 @@ exports.createRecipe = async (req, res) => {
 exports.updateRecipe = async (req, res) => {
   try {
     const { id } = req.params;
-    const updateData = { ...req.body };
-
-    if (updateData.videoUrl !== undefined) {
-      updateData.video = parseVideoUrl(updateData.videoUrl);
-      delete updateData.videoUrl;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid recipe ID' });
     }
 
-    const updatedRecipe = await Recipe.findByIdAndUpdate(id, updateData, {
-      new: true,
-      runValidators: true,
-    });
-
-    if (!updatedRecipe) {
+    const existing = await Recipe.findById(id);
+    if (!existing) {
       return res.status(404).json({ success: false, message: 'Recipe not found' });
     }
+
+    if (!req.user.isAdmin && String(existing.createdBy) !== String(req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Not authorized to update this recipe' });
+    }
+
+    const {
+      title,
+      description,
+      cuisine,
+      courseType,
+      difficulty,
+      baseServings,
+      prepTimeMinutes,
+      cookTimeMinutes,
+      dietaryFlags,
+      ingredients,
+      instructions,
+      steps,
+      videoUrl,
+      coverImage,
+      tags,
+    } = req.body;
+
+    if (coverImage !== undefined && !isValidHttpUrl(coverImage)) {
+      return res.status(400).json({ success: false, message: 'Cover image must be a valid http or https URL' });
+    }
+
+    const updateData = {};
+    if (title !== undefined) updateData.title = title;
+    if (description !== undefined) updateData.description = description;
+    if (cuisine !== undefined) updateData.cuisine = cuisine;
+    if (courseType !== undefined) updateData.courseType = courseType;
+    if (difficulty !== undefined) updateData.difficulty = difficulty;
+    if (baseServings !== undefined) updateData.baseServings = baseServings;
+    if (prepTimeMinutes !== undefined) updateData.prepTimeMinutes = prepTimeMinutes;
+    if (cookTimeMinutes !== undefined) updateData.cookTimeMinutes = cookTimeMinutes;
+    if (dietaryFlags !== undefined && typeof dietaryFlags === 'object') updateData.dietaryFlags = dietaryFlags;
+    if (Array.isArray(ingredients)) updateData.ingredients = ingredients;
+    if (Array.isArray(instructions)) updateData.instructions = instructions;
+    else if (Array.isArray(steps)) updateData.instructions = steps;
+    if (videoUrl !== undefined) updateData.video = parseVideoUrl(videoUrl);
+    if (coverImage !== undefined) updateData.coverImage = coverImage;
+    if (Array.isArray(tags)) updateData.tags = tags;
+
+    const updatedRecipe = await Recipe.findByIdAndUpdate(id, { $set: updateData }, {
+      returnDocument: 'after',
+      runValidators: true,
+    });
 
     return res.status(200).json({
       success: true,
       data: updatedRecipe,
     });
   } catch (error) {
-    return res.status(400).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Update Recipe Error', error);
   }
 };
 
@@ -726,18 +796,27 @@ exports.updateRecipe = async (req, res) => {
 exports.deleteRecipe = async (req, res) => {
   try {
     const { id } = req.params;
-    const recipe = await Recipe.findByIdAndDelete(id);
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid recipe ID' });
+    }
 
-    if (!recipe) {
+    const existing = await Recipe.findById(id);
+    if (!existing) {
       return res.status(404).json({ success: false, message: 'Recipe not found' });
     }
+
+    if (!req.user.isAdmin && String(existing.createdBy) !== String(req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Not authorized to delete this recipe' });
+    }
+
+    await Recipe.findByIdAndDelete(id);
 
     return res.status(200).json({
       success: true,
       message: 'Recipe deleted successfully',
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return handleControllerError(res, 'Delete Recipe Error', error);
   }
 };
 
@@ -767,7 +846,9 @@ exports.suggestRecipes = async (req, res) => {
     if (dietaryFilters.isVegan) filter['dietaryFlags.isVegan'] = true;
     if (dietaryFilters.isGlutenFree) filter['dietaryFlags.isGlutenFree'] = true;
 
-    const recipes = await Recipe.find(filter);
+    const recipes = await Recipe.find(filter)
+      .select('title cuisine courseType coverImage difficulty baseServings prepTimeMinutes cookTimeMinutes dietaryFlags video ingredients')
+      .lean();
 
     const results = recipes.map((recipe) => {
       const nonStaples = recipe.ingredients.filter((ing) => !ing.isPantryStaple);

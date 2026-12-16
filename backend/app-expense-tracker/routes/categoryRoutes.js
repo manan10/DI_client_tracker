@@ -10,21 +10,24 @@ const {
   createSubCategory,
   mergeCategories,
 } = require("../controllers/categoryController");
-const { protect } = require("../../authentication/authmiddleware");
+const { protect, requireAppAccess } = require("../../authentication/authmiddleware");
 
-router.get("/tree", protect, getCategoryTree);
+router.use(protect);
+router.use(requireAppAccess("EXPENSE_TRACKER"));
+
+router.get("/tree", getCategoryTree);
 
 // Parent Category Routes
-router.post("/", protect, createCategory);
-router.patch("/reorder", protect, reorderCategories); // Reorder parents
-router.put("/:id", protect, updateCategory);
-router.delete("/:id", protect, deleteCategory);
+router.post("/", createCategory);
+router.patch("/reorder", reorderCategories); // Reorder parents
+router.put("/:id", updateCategory);
+router.delete("/:id", deleteCategory);
 
 // Sub-Category Routes
-router.post("/:parentId/sub", protect, createSubCategory);
-router.patch("/:parentId/sub/reorder", protect, reorderSubCategories); // Reorder within parent
-router.put("/sub/:id", protect, updateCategory); // Reuse update for sub labels
-router.delete("/sub/:id", protect, deleteCategory); // Reuse delete for subs
-router.post("/merge", protect, mergeCategories);
+router.post("/:parentId/sub", createSubCategory);
+router.patch("/:parentId/sub/reorder", reorderSubCategories); // Reorder within parent
+router.put("/sub/:id", updateCategory); // Reuse update for sub labels
+router.delete("/sub/:id", deleteCategory); // Reuse delete for subs
+router.post("/merge", mergeCategories);
 
 module.exports = router;

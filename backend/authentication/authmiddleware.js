@@ -12,17 +12,35 @@ const protect = async (req, res, next) => {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
       req.user = await User.findById(decoded.id).select("-password");
+      if (!req.user) {
+        return res.status(401).json({ error: "Not authorized, user not found" });
+      }
 
-      next();
+      return next();
     } catch (error) {
       console.error("Auth Error:", error);
-      res.status(401).json({ error: "Not authorized, token failed" });
+      return res.status(401).json({ error: "Not authorized, token failed" });
     }
   }
 
-  if (!token) {
-    res.status(401).json({ error: "Not authorized, no token" });
-  }
+  return res.status(401).json({ error: "Not authorized, no token" });
 };
 
-module.exports = { protect };
+/**
+ * Ensures the authenticated user has access to the given app ID (or is an admin).
+ */
+const requireAppAccess = (appId) => (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({ success: false, message: "Not authorized" });
+  }
+  const allowed = Array.isArray(req.user.allowedApps) ? req.user.allowedApps : [];
+  if (!req.user.isAdmin && !allowed.includes(appId)) {
+    return res.status(403).json({
+      success: false,
+      message: `Access denied: ${appId} is not enabled for your account`
+    });
+  }
+  return next();
+};
+
+module.exports = { protect, requireAppAccess };

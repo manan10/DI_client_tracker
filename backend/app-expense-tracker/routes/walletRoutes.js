@@ -2,10 +2,11 @@ const express = require("express");
 const router = express.Router();
 const walletController = require("../controllers/walletController");
 const spendingController = require("../controllers/spendingController");
-const { protect } = require("../../authentication/authmiddleware");
+const { protect, requireAppAccess } = require("../../authentication/authmiddleware");
 
-// All wallet routes require authentication
+// All wallet routes require authentication & EXPENSE_TRACKER access
 router.use(protect);
+router.use(requireAppAccess("EXPENSE_TRACKER"));
 
 // --- DASHBOARD DATA ---
 // Gets summary of all wallets and monthly totals

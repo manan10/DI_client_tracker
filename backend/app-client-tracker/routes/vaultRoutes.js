@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const vaultController = require('../controllers/vaultController');
+const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
+
+router.use(protect);
+router.use(requireAppAccess('CLIENT_TRACKER'));
 
 // Standard CRUD
 router.get('/items', vaultController.getItems);

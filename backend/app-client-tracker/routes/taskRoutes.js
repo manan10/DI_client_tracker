@@ -10,10 +10,11 @@ const {
   toggleChecklistItem,
 } = require("../controllers/taskController");
 
-const { protect } = require("../../authentication/authmiddleware");
+const { protect, requireAppAccess } = require("../../authentication/authmiddleware");
 
 // Protect all task routes
 router.use(protect);
+router.use(requireAppAccess("CLIENT_TRACKER"));
 
 router.route("/").get(getTasks).post(createTask);
 

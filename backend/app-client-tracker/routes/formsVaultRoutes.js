@@ -1,10 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const formsVaultController = require("../controllers/formsVaultController");
+const { protect, requireAppAccess } = require("../../authentication/authmiddleware");
 
-// Optional: import auth middleware if routes need protection
-// const { protect } = require("../middleware/authMiddleware");
-// router.use(protect);
+router.use(protect);
+router.use(requireAppAccess("CLIENT_TRACKER"));
 
 // Folder routes
 router

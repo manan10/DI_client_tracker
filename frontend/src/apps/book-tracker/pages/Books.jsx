@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import {
   Plus,
   Search,
@@ -24,13 +24,15 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
+import { getLocalTodayKey } from '../utils/dateUtils';
 
 import AddBookModal from '../components/AddBookModal';
-import BulkImportBooksModal from '../components/BulkImportBooksModal';
 import QuickLogModal from '../components/QuickLogModal';
 import BookNavbar from '../components/BookNavbar';
 import GenreBookshelf from '../components/GenreBookshelf';
 import OpenBookSpread from '../components/OpenBookSpread';
+
+const BulkImportBooksModal = lazy(() => import('../components/BulkImportBooksModal'));
 
 const TABS = [
   { id: 'SHELF', label: 'Reading & Backlog', shortLabel: 'Shelf', icon: BookMarked },
@@ -77,14 +79,6 @@ const SORTS = [
   { value: 'author', label: 'Author (A - Z)' },
   { value: 'difficulty', label: 'Difficulty' }
 ];
-
-const getLocalTodayKey = () => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
 
 // =========================================================================
 // CUSTOM INLINE STATUS POPOVER (Zero Native <select>)
@@ -251,17 +245,27 @@ const Books = () => {
     fetchBooksAndStats();
   }, [fetchBooksAndStats]);
 
-  // Tab Counts
+  // Tab Counts (single-pass O(n))
   const tabCounts = useMemo(() => {
-    const reading = entries.filter((e) => e.status === 'READING').length;
-    const toRead = entries.filter((e) => e.status === 'TO_READ').length;
+    let reading = 0;
+    let toRead = 0;
+    let wishlist = 0;
+    let read = 0;
+    let favorites = 0;
+    for (const e of entries) {
+      if (e.status === 'READING') reading += 1;
+      else if (e.status === 'TO_READ') toRead += 1;
+      else if (e.status === 'WISHLIST') wishlist += 1;
+      else if (e.status === 'READ') read += 1;
+      if (e.isFavorite) favorites += 1;
+    }
     return {
       SHELF: reading + toRead,
       READING: reading,
       TO_READ: toRead,
-      WISHLIST: entries.filter((e) => e.status === 'WISHLIST').length,
-      READ: entries.filter((e) => e.status === 'READ').length,
-      FAVORITES: entries.filter((e) => Boolean(e.isFavorite)).length
+      WISHLIST: wishlist,
+      READ: read,
+      FAVORITES: favorites
     };
   }, [entries]);
 
@@ -1370,11 +1374,15 @@ const Books = () => {
       />
 
       {/* Slide-Over Bulk Excel Import Drawer */}
-      <BulkImportBooksModal
-        isOpen={isImportOpen}
-        onClose={() => setIsImportOpen(false)}
-        onImportComplete={fetchBooksAndStats}
-      />
+      {isImportOpen && (
+        <Suspense fallback={null}>
+          <BulkImportBooksModal
+            isOpen={isImportOpen}
+            onClose={() => setIsImportOpen(false)}
+            onImportComplete={fetchBooksAndStats}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

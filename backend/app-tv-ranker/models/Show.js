@@ -1,16 +1,20 @@
 const mongoose = require('mongoose');
 
+const { isValidHttpUrl } = require('../utils/tvHelpers');
+
 const showSchema = new mongoose.Schema(
   {
     title: {
       type: String,
       required: [true, 'Show title is required'],
       trim: true,
+      maxlength: [300, 'Show title cannot exceed 300 characters'],
       index: true
     },
     originalTitle: {
       type: String,
       trim: true,
+      maxlength: [300, 'Original title cannot exceed 300 characters'],
       default: ''
     },
     type: {
@@ -42,16 +46,27 @@ const showSchema = new mongoose.Schema(
     overview: {
       type: String,
       trim: true,
+      maxlength: [4000, 'Overview cannot exceed 4000 characters'],
       default: ''
     },
     posterUrl: {
       type: String,
       trim: true,
+      maxlength: [1000, 'Poster URL cannot exceed 1000 characters'],
+      validate: {
+        validator: isValidHttpUrl,
+        message: 'Poster URL must be a valid http or https URL'
+      },
       default: ''
     },
     backdropUrl: {
       type: String,
       trim: true,
+      maxlength: [1000, 'Backdrop URL cannot exceed 1000 characters'],
+      validate: {
+        validator: isValidHttpUrl,
+        message: 'Backdrop URL must be a valid http or https URL'
+      },
       default: ''
     },
     // Optional external reference keys for metadata enrichment

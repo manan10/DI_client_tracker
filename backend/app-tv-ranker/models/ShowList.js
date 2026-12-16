@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { isValidHttpUrl } = require('../utils/tvHelpers');
 
 const listItemSchema = new mongoose.Schema(
   {
@@ -15,6 +16,7 @@ const listItemSchema = new mongoose.Schema(
     note: {
       type: String,
       trim: true,
+      maxlength: [1000, 'Item note cannot exceed 1000 characters'],
       default: ''
     },
     addedAt: {
@@ -49,6 +51,11 @@ const showListSchema = new mongoose.Schema(
     coverImage: {
       type: String,
       trim: true,
+      maxlength: [1000, 'Cover image URL cannot exceed 1000 characters'],
+      validate: {
+        validator: isValidHttpUrl,
+        message: 'Cover image must be a valid http or https URL'
+      },
       default: ''
     },
     // Supports ordered custom ranking (e.g., "Top 10 Sitcoms") vs casual grouping

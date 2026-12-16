@@ -1,19 +1,21 @@
 const express = require("express");
 const router = express.Router();
 const interactionController = require("../controllers/interactionController");
-const { protect } = require("../../authentication/authmiddleware");
+const { protect, requireAppAccess } = require("../../authentication/authmiddleware");
 
-router.post("/", protect, interactionController.createInteraction);
-router.put("/:id", protect, interactionController.updateInteraction);
-router.delete("/:id", protect, interactionController.deleteInteraction);
+router.use(protect);
+router.use(requireAppAccess("CLIENT_TRACKER"));
+
+router.post("/", interactionController.createInteraction);
+router.put("/:id", interactionController.updateInteraction);
+router.delete("/:id", interactionController.deleteInteraction);
 
 // --- ANALYTICS & DASHBOARD ---
 
-router.get("/recent", protect, interactionController.getRecentInteractions);
-router.get("/pending", protect, interactionController.getPendingFollowUps);
+router.get("/recent", interactionController.getRecentInteractions);
+router.get("/pending", interactionController.getPendingFollowUps);
 router.patch(
   "/:id/status",
-  protect,
   interactionController.updateFollowUpStatus,
 );
 

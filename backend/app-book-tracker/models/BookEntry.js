@@ -72,18 +72,20 @@ const bookEntrySchema = new mongoose.Schema(
     notes: {
       type: String,
       trim: true,
+      maxlength: [10000, 'Notes cannot exceed 10000 characters'],
       default: ''
     },
     review: {
       type: String,
       trim: true,
+      maxlength: [20000, 'Review cannot exceed 20000 characters'],
       default: ''
     },
     quotes: [
       {
-        text: { type: String, required: true, trim: true },
-        page: { type: Number, min: 0, default: null },
-        note: { type: String, trim: true, default: '' },
+        text: { type: String, required: true, trim: true, maxlength: [2000, 'Quote cannot exceed 2000 characters'] },
+        page: { type: Number, min: 0, max: 50000, default: null },
+        note: { type: String, trim: true, maxlength: [1000, 'Quote note cannot exceed 1000 characters'], default: '' },
         createdAt: { type: Date, default: Date.now }
       }
     ],
@@ -103,6 +105,11 @@ const bookEntrySchema = new mongoose.Schema(
 
 // Guarantee a single shelf entry per user per book
 bookEntrySchema.index({ user: 1, book: 1 }, { unique: true });
+
+// Compound indexes for fast user shelf, status, and favorite queries
+bookEntrySchema.index({ user: 1, updatedAt: -1 });
+bookEntrySchema.index({ user: 1, status: 1, updatedAt: -1 });
+bookEntrySchema.index({ user: 1, isFavorite: 1, updatedAt: -1 });
 
 // Automatically log rating changes into history
 bookEntrySchema.pre('save', function () {

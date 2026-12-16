@@ -65,17 +65,29 @@ const instructionStepSchema = new mongoose.Schema(
   { _id: true }
 );
 
+const isValidHttpUrl = (v) => {
+  if (!v) return true;
+  try {
+    const parsed = new URL(String(v).trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 const recipeSchema = new mongoose.Schema(
   {
     title: {
       type: String,
       required: [true, 'Recipe title is required'],
       trim: true,
+      maxlength: [300, 'Recipe title cannot exceed 300 characters'],
       index: true
     },
     description: {
       type: String,
       trim: true,
+      maxlength: [4000, 'Description cannot exceed 4000 characters'],
       default: ''
     },
     cuisine: {
@@ -132,6 +144,11 @@ const recipeSchema = new mongoose.Schema(
     coverImage: {
       type: String,
       trim: true,
+      maxlength: [1000, 'Cover image URL cannot exceed 1000 characters'],
+      validate: {
+        validator: isValidHttpUrl,
+        message: 'Cover image must be a valid http or https URL'
+      },
       default: ''
     },
     tags: {

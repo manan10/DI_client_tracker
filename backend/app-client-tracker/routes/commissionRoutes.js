@@ -13,7 +13,10 @@ const {
 } = require('../controllers/commissionController');
 
 const multer = require('multer');
+const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
 
+router.use(protect);
+router.use(requireAppAccess('CLIENT_TRACKER'));
 
 const upload = multer({
     storage: multer.memoryStorage(),

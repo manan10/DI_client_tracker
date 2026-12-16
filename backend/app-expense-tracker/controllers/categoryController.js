@@ -7,17 +7,15 @@ const mongoose = require('mongoose');
 // @desc    Get nested tree of categories
 exports.getCategoryTree = async (req, res) => {
     try {
-        const allCategories = await Category.find().sort({ displayOrder: 1 });
+        const allCategories = await Category.find().sort({ displayOrder: 1 }).lean();
         
         const parents = allCategories.filter(c => c.parent === null);
-        const tree = parents.map(parent => {
-            return {
-                ...parent._doc,
-                subCategories: allCategories.filter(c => 
-                    c.parent && c.parent.toString() === parent._id.toString()
-                )
-            };
-        });
+        const tree = parents.map(parent => ({
+            ...parent,
+            subCategories: allCategories.filter(c => 
+                c.parent && c.parent.toString() === parent._id.toString()
+            )
+        }));
 
         res.json({ success: true, data: tree });
     } catch (error) {
@@ -85,7 +83,15 @@ exports.reorderSubCategories = async (req, res) => {
 // @desc    Create category or sub-category
 exports.createCategory = async (req, res) => {
     try {
-        const category = new Category(req.body);
+        const { label, icon, color, parent, isActive, displayOrder } = req.body;
+        const category = new Category({
+            label,
+            icon,
+            color,
+            parent: parent || null,
+            isActive: isActive !== undefined ? Boolean(isActive) : true,
+            displayOrder: Number.isFinite(Number(displayOrder)) ? Number(displayOrder) : 0
+        });
         await category.save();
         
         res.status(201).json({ success: true, data: category });

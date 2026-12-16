@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const ShowList = require('../models/ShowList');
 const Show = require('../models/Show');
 const ShowRating = require('../models/ShowRating');
+const { isValidHttpUrl, handleControllerError } = require('../utils/tvHelpers');
 
 // Definitions of default system lists
 const SYSTEM_LIST_DEFINITIONS = [
@@ -9,7 +10,9 @@ const SYSTEM_LIST_DEFINITIONS = [
     id: 'system-favourites',
     title: 'Favourites',
     description: 'Shows and series flagged as your all-time favourites.',
+    predicate: (r) => Boolean(r.isFavorite),
     filter: (userId) => ({ user: userId, isFavorite: true }),
+    sortBy: (a, b) => (b.rating - a.rating) || (new Date(b.updatedAt) - new Date(a.updatedAt)),
     sort: { rating: -1, updatedAt: -1 },
     isRanked: true,
     tags: ['system', 'favourites']
@@ -18,7 +21,9 @@ const SYSTEM_LIST_DEFINITIONS = [
     id: 'system-watchlist',
     title: 'Watchlist',
     description: 'Shows queued and planned to watch in the future.',
+    predicate: (r) => r.status === 'PLAN_TO_WATCH',
     filter: (userId) => ({ user: userId, status: 'PLAN_TO_WATCH' }),
+    sortBy: (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt),
     sort: { updatedAt: -1 },
     isRanked: false,
     tags: ['system', 'watchlist']
@@ -27,7 +32,9 @@ const SYSTEM_LIST_DEFINITIONS = [
     id: 'system-watching',
     title: 'Currently Watching',
     description: 'Shows and series actively in progress.',
+    predicate: (r) => r.status === 'WATCHING',
     filter: (userId) => ({ user: userId, status: 'WATCHING' }),
+    sortBy: (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt),
     sort: { updatedAt: -1 },
     isRanked: false,
     tags: ['system', 'watching']
@@ -36,7 +43,9 @@ const SYSTEM_LIST_DEFINITIONS = [
     id: 'system-completed',
     title: 'Finished Shows',
     description: 'All series and productions watched and completed.',
+    predicate: (r) => r.status === 'COMPLETED',
     filter: (userId) => ({ user: userId, status: 'COMPLETED' }),
+    sortBy: (a, b) => (b.rating - a.rating) || (new Date(b.updatedAt) - new Date(a.updatedAt)),
     sort: { rating: -1, updatedAt: -1 },
     isRanked: true,
     tags: ['system', 'completed']
@@ -45,7 +54,9 @@ const SYSTEM_LIST_DEFINITIONS = [
     id: 'system-on-hold',
     title: 'On Hold',
     description: 'Series paused mid-watch to be resumed later.',
+    predicate: (r) => r.status === 'ON_HOLD',
     filter: (userId) => ({ user: userId, status: 'ON_HOLD' }),
+    sortBy: (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt),
     sort: { updatedAt: -1 },
     isRanked: false,
     tags: ['system', 'on-hold']
@@ -54,25 +65,17 @@ const SYSTEM_LIST_DEFINITIONS = [
     id: 'system-dropped',
     title: 'Dropped',
     description: 'Shows discontinued or discontinued mid-season.',
+    predicate: (r) => r.status === 'DROPPED',
     filter: (userId) => ({ user: userId, status: 'DROPPED' }),
+    sortBy: (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt),
     sort: { updatedAt: -1 },
     isRanked: false,
     tags: ['system', 'dropped']
   }
 ];
 
-/**
- * Helper to build a virtual ShowList document from ShowRating query
- */
-const buildSystemListDoc = async (def, userId) => {
-  const ratings = await ShowRating.find(def.filter(userId))
-    .populate({
-      path: 'show',
-      select: 'title posterUrl releaseYear type genres totalSeasons backdropUrl overview'
-    })
-    .sort(def.sort);
-
-  const items = ratings
+const formatSystemListFromRatings = (def, userId, matchedRatings) => {
+  const items = matchedRatings
     .filter((r) => Boolean(r.show))
     .map((r, idx) => ({
       _id: r._id,
@@ -82,14 +85,12 @@ const buildSystemListDoc = async (def, userId) => {
       addedAt: r.updatedAt || r.createdAt
     }));
 
-  const firstPoster = items[0]?.show?.posterUrl || '';
-
   return {
     _id: def.id,
     user: userId,
     title: def.title,
     description: def.description,
-    coverImage: firstPoster,
+    coverImage: items[0]?.show?.posterUrl || '',
     isRanked: def.isRanked,
     isPublic: false,
     isSystem: true,
@@ -97,8 +98,23 @@ const buildSystemListDoc = async (def, userId) => {
     items,
     itemCount: items.length,
     createdAt: new Date(),
-    updatedAt: ratings[0]?.updatedAt || new Date()
+    updatedAt: matchedRatings[0]?.updatedAt || new Date()
   };
+};
+
+/**
+ * Helper to build a single virtual ShowList document from ShowRating query
+ */
+const buildSystemListDoc = async (def, userId) => {
+  const ratings = await ShowRating.find(def.filter(userId))
+    .populate({
+      path: 'show',
+      select: 'title posterUrl releaseYear type genres totalSeasons backdropUrl overview'
+    })
+    .sort(def.sort)
+    .lean();
+
+  return formatSystemListFromRatings(def, userId, ratings);
 };
 
 /**
@@ -111,39 +127,50 @@ const getMyLists = async (req, res) => {
     const userId = req.user?._id || req.user?.id;
     const { search, tag, type } = req.query;
 
-    // 1. Generate system default lists
-    let systemLists = [];
-    if (type !== 'CUSTOM_ONLY') {
-      systemLists = await Promise.all(
-        SYSTEM_LIST_DEFINITIONS.map((def) => buildSystemListDoc(def, userId))
-      );
-    }
-
-    // 2. Fetch custom user lists
     const filter = { user: userId };
     if (tag && tag.trim()) {
       filter.tags = tag.trim();
     }
 
-    let customLists = [];
-    if (type !== 'SYSTEM_ONLY') {
-      customLists = await ShowList.find(filter)
-        .populate({
-          path: 'items.show',
-          select: 'title posterUrl releaseYear type genres totalSeasons backdropUrl'
-        })
-        .sort({ updatedAt: -1 });
-    }
+    // Fetch all user ratings once (instead of 6 separate queries) and custom lists in parallel
+    const [allUserRatings, customLists] = await Promise.all([
+      type !== 'CUSTOM_ONLY'
+        ? ShowRating.find({ user: userId })
+            .select('show rating review status isFavorite updatedAt createdAt')
+            .populate({
+              path: 'show',
+              select: 'title posterUrl releaseYear type genres totalSeasons backdropUrl overview'
+            })
+            .lean()
+        : Promise.resolve([]),
+      type !== 'SYSTEM_ONLY'
+        ? ShowList.find(filter)
+            .populate({
+              path: 'items.show',
+              select: 'title posterUrl releaseYear type genres totalSeasons backdropUrl'
+            })
+            .sort({ updatedAt: -1 })
+            .lean()
+        : Promise.resolve([])
+    ]);
+
+    const systemLists =
+      type !== 'CUSTOM_ONLY'
+        ? SYSTEM_LIST_DEFINITIONS.map((def) => {
+            const matched = allUserRatings.filter(def.predicate).sort(def.sortBy);
+            return formatSystemListFromRatings(def, userId, matched);
+          })
+        : [];
 
     let combined = [...systemLists, ...customLists];
 
     // In-memory search filter if requested
     if (search && search.trim()) {
       const q = search.trim().toLowerCase();
-      combined = combined.filter((l) => 
+      combined = combined.filter((l) =>
         (l.title || '').toLowerCase().includes(q) ||
         (l.description || '').toLowerCase().includes(q) ||
-        (Array.isArray(l.tags) && l.tags.some(t => t.toLowerCase().includes(q)))
+        (Array.isArray(l.tags) && l.tags.some((t) => t.toLowerCase().includes(q)))
       );
     }
 
@@ -153,12 +180,7 @@ const getMyLists = async (req, res) => {
       data: combined
     });
   } catch (error) {
-    console.error('Error fetching lists:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to retrieve show lists',
-      error: error.message
-    });
+    return handleControllerError(res, 'Error fetching lists', error);
   }
 };
 
@@ -252,6 +274,11 @@ const createList = async (req, res) => {
       });
     }
 
+    const cleanCover = coverImage ? String(coverImage).trim() : '';
+    if (!isValidHttpUrl(cleanCover)) {
+      return res.status(400).json({ success: false, message: 'Cover image must be a valid http or https URL' });
+    }
+
     let formattedItems = [];
     if (Array.isArray(items) && items.length > 0) {
       formattedItems = items
@@ -259,7 +286,7 @@ const createList = async (req, res) => {
         .map((item, idx) => ({
           show: item.show || item,
           order: typeof item.order === 'number' ? item.order : idx + 1,
-          note: item.note ? String(item.note).trim() : ''
+          note: item.note ? String(item.note).trim().slice(0, 1000) : ''
         }));
     }
 
@@ -267,7 +294,7 @@ const createList = async (req, res) => {
       user: userId,
       title: title.trim(),
       description: description ? description.trim() : '',
-      coverImage: coverImage ? coverImage.trim() : '',
+      coverImage: cleanCover,
       isRanked: Boolean(isRanked),
       isPublic: Boolean(isPublic),
       tags: Array.isArray(tags) ? tags.map((t) => String(t).trim()).filter(Boolean) : [],
@@ -334,11 +361,25 @@ const updateList = async (req, res) => {
     }
 
     if (typeof description === 'string') list.description = description.trim();
-    if (typeof coverImage === 'string') list.coverImage = coverImage.trim();
+    if (typeof coverImage === 'string') {
+      const cleanCover = coverImage.trim();
+      if (!isValidHttpUrl(cleanCover)) {
+        return res.status(400).json({ success: false, message: 'Cover image must be a valid http or https URL' });
+      }
+      list.coverImage = cleanCover;
+    }
     if (typeof isRanked === 'boolean') list.isRanked = isRanked;
     if (typeof isPublic === 'boolean') list.isPublic = isPublic;
-    if (Array.isArray(tags)) list.tags = tags.map((t) => String(t).trim()).filter(Boolean);
-    if (Array.isArray(items)) list.items = items;
+    if (Array.isArray(tags)) list.tags = tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 30);
+    if (Array.isArray(items)) {
+      list.items = items
+        .filter((item) => mongoose.Types.ObjectId.isValid(item?.show || item))
+        .map((item, idx) => ({
+          show: item.show || item,
+          order: typeof item.order === 'number' ? item.order : idx + 1,
+          note: item.note ? String(item.note).trim().slice(0, 1000) : ''
+        }));
+    }
 
     await list.save();
 

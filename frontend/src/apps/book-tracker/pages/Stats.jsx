@@ -20,16 +20,9 @@ import { useApi } from '../../../shared/hooks/useApi';
 import BookNavbar from '../components/BookNavbar';
 import AddBookModal from '../components/AddBookModal';
 import QuickLogModal from '../components/QuickLogModal';
+import { getLocalTodayKey } from '../utils/dateUtils';
 
 const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-const getLocalTodayKey = () => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
 
 const formatShortMonth = (ym) => {
   if (!ym || !ym.includes('-')) return ym || '';

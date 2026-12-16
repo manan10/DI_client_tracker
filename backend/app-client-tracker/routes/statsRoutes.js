@@ -1,8 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const statsController = require("../controllers/statsController");
-const { protect } = require("../../authentication/authmiddleware");
+const { protect, requireAppAccess } = require("../../authentication/authmiddleware");
 
-router.get("/dashboard", protect, statsController.getDashboardStats);
+router.get("/dashboard", protect, requireAppAccess("CLIENT_TRACKER"), statsController.getDashboardStats);
 
 module.exports = router;

@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
 const { 
     getAllArns, 
     createArn, 
@@ -7,6 +8,9 @@ const {
     updateArnAmcMapping,
     linkTallyFirm // Import the new controller method
 } = require('../controllers/arnController');
+
+router.use(protect);
+router.use(requireAppAccess('CLIENT_TRACKER'));
 
 // Base routes
 router.route('/')

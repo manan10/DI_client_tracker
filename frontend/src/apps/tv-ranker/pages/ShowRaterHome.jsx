@@ -1,14 +1,41 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
 
 import ShowNavbar from '../components/ShowNavbar';
-import BulkImportModal from '../components/BulkImportModal';
-import ScoreHistoryModal from '../components/ScoreHistoryModal';
-import AddRatingModal from '../components/AddRatingModal';
-
 import HomeHeroBanner from '../components/Home/HomeHeroBanner';
 import HomeShowCatalog from '../components/Home/HomeShowCatalog';
+
+const BulkImportModal = lazy(() => import('../components/BulkImportModal'));
+const ScoreHistoryModal = lazy(() => import('../components/ScoreHistoryModal'));
+const AddRatingModal = lazy(() => import('../components/AddRatingModal'));
+
+const categorizeShow = (item) => {
+  const genres = (item.show?.genres || []).map((g) => g.toLowerCase());
+  const type = String(item.show?.type || '').toUpperCase();
+  const title = String(item.show?.title || '').toLowerCase();
+
+  if (
+    type === 'ANIME' ||
+    genres.includes('anime') ||
+    genres.includes('animation') ||
+    title.includes('one piece') ||
+    title.includes('attack on titan')
+  ) {
+    return 'ANIME';
+  }
+
+  if (
+    genres.includes('indian') ||
+    genres.includes('hindi') ||
+    genres.includes('regional') ||
+    item.region === 'INDIAN'
+  ) {
+    return 'INDIAN';
+  }
+
+  return 'HOLLYWOOD';
+};
 
 const ShowRaterHome = () => {
   const { request } = useApi();
@@ -75,33 +102,6 @@ const ShowRaterHome = () => {
     }
   };
 
-  const categorizeShow = (item) => {
-    const genres = (item.show?.genres || []).map((g) => g.toLowerCase());
-    const type = String(item.show?.type || '').toUpperCase();
-    const title = String(item.show?.title || '').toLowerCase();
-
-    if (
-      type === 'ANIME' ||
-      genres.includes('anime') ||
-      genres.includes('animation') ||
-      title.includes('one piece') ||
-      title.includes('attack on titan')
-    ) {
-      return 'ANIME';
-    }
-
-    if (
-      genres.includes('indian') ||
-      genres.includes('hindi') ||
-      genres.includes('regional') ||
-      item.region === 'INDIAN'
-    ) {
-      return 'INDIAN';
-    }
-
-    return 'HOLLYWOOD';
-  };
-
   const filteredShows = useMemo(() => {
     return ratings
       .filter((item) => {
@@ -135,30 +135,41 @@ const ShowRaterHome = () => {
         if (sortBy === 'RATING_ASC') return (a.rating || 0) - (b.rating || 0);
         if (sortBy === 'TITLE') return (a.show?.title || '').localeCompare(b.show?.title || '');
         if (sortBy === 'RECENT') return new Date(b.updatedAt) - new Date(a.updatedAt);
-        if (sortBy === 'YEAR_DESC') return (b.show?.year || 0) - (a.show?.year || 0);
+        if (sortBy === 'YEAR_DESC') {
+          return (b.show?.releaseYear ?? b.show?.year ?? 0) - (a.show?.releaseYear ?? a.show?.year ?? 0);
+        }
         return 0;
       });
   }, [ratings, searchQuery, activeCategory, tierFilter, statusFilter, sortBy]);
 
+  // Single-pass O(n) stats computation
   const stats = useMemo(() => {
-    const total = ratings.length;
-    const completed = ratings.filter((r) => r.status === 'COMPLETED').length;
-    const godTierCount = ratings.filter((r) => r.rating >= 9.0).length;
-    const ratedList = ratings.filter((r) => r.rating > 0);
-    const avgScore =
-      ratedList.length > 0
-        ? (ratedList.reduce((acc, curr) => acc + curr.rating, 0) / ratedList.length).toFixed(1)
-        : '0.0';
+    let completed = 0;
+    let godTierCount = 0;
+    let ratedSum = 0;
+    let ratedCount = 0;
+    let indianCount = 0;
+    let hollywoodCount = 0;
+    let animeCount = 0;
 
-    const indianCount = ratings.filter((r) => categorizeShow(r) === 'INDIAN').length;
-    const hollywoodCount = ratings.filter((r) => categorizeShow(r) === 'HOLLYWOOD').length;
-    const animeCount = ratings.filter((r) => categorizeShow(r) === 'ANIME').length;
+    for (const r of ratings) {
+      if (r.status === 'COMPLETED') completed += 1;
+      if (r.rating >= 9.0) godTierCount += 1;
+      if (r.rating > 0) {
+        ratedSum += r.rating;
+        ratedCount += 1;
+      }
+      const cat = categorizeShow(r);
+      if (cat === 'INDIAN') indianCount += 1;
+      else if (cat === 'ANIME') animeCount += 1;
+      else hollywoodCount += 1;
+    }
 
     return {
-      total,
+      total: ratings.length,
       completed,
       godTierCount,
-      avgScore,
+      avgScore: ratedCount > 0 ? (ratedSum / ratedCount).toFixed(1) : '0.0',
       indianCount,
       hollywoodCount,
       animeCount,
@@ -216,24 +227,32 @@ const ShowRaterHome = () => {
       </main>
 
       {/* Modals */}
-      <BulkImportModal
-        isOpen={isImportOpen}
-        onClose={() => setIsImportOpen(false)}
-        onImportComplete={fetchRatings}
-      />
+      <Suspense fallback={null}>
+        {isImportOpen && (
+          <BulkImportModal
+            isOpen={isImportOpen}
+            onClose={() => setIsImportOpen(false)}
+            onImportComplete={fetchRatings}
+          />
+        )}
 
-      <AddRatingModal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onCreated={fetchRatings}
-      />
+        {isCreateOpen && (
+          <AddRatingModal
+            isOpen={isCreateOpen}
+            onClose={() => setIsCreateOpen(false)}
+            onCreated={fetchRatings}
+          />
+        )}
 
-      <ScoreHistoryModal
-        item={activeItemForEdit}
-        isOpen={Boolean(activeItemForEdit)}
-        onClose={() => setActiveItemForEdit(null)}
-        onUpdated={fetchRatings}
-      />
+        {activeItemForEdit && (
+          <ScoreHistoryModal
+            item={activeItemForEdit}
+            isOpen={Boolean(activeItemForEdit)}
+            onClose={() => setActiveItemForEdit(null)}
+            onUpdated={fetchRatings}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

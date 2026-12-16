@@ -49,4 +49,8 @@ const spendingSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
+spendingSchema.index({ date: -1, type: 1 });
+spendingSchema.index({ sourceWallet: 1, date: -1 });
+spendingSchema.index({ category: 1 });
+
 module.exports = mongoose.model('Spending', spendingSchema);
