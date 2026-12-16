@@ -11,10 +11,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "../../../shared/hooks/useApi";
-import PublicNavbar from "../components/Shared/PublicNavbar";
-import PublicFooter from "../components/Shared/PublicFooter";
-import { RISK_QUESTIONS } from "../components/Tools/riskProfiler/riskQuestions";
-import { calculateRiskAssessment } from "../components/Tools/riskProfiler/riskScoringEngine";
+import PublicNavbar from "../components/PublicNavbar";
+import PublicFooter from "../components/PublicFooter";
+import { RISK_QUESTIONS } from "../../../shared/utils/riskProfiler/riskQuestions";
+import { calculateRiskAssessment } from "../../../shared/utils/riskProfiler/riskScoringEngine";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const PUBLIC_LABELS = {

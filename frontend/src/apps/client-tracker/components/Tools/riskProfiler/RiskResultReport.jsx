@@ -20,7 +20,7 @@ import {
   Cell,
   Tooltip
 } from "recharts";
-import { UI_LABELS } from "./riskQuestions";
+import { UI_LABELS } from "../../../../../shared/utils/riskProfiler/riskQuestions";
 
 const RiskResultReport = ({
   assessment,

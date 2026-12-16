@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Sun, Moon, Menu, X, ArrowUpRight, LayoutGrid, Lock } from "lucide-react";
-import { useAuth } from "../../../../shared/hooks/useAuth";
-import Logo from "../../../../assets/logo_nobrand.png";
+import { useAuth } from "../../../shared/hooks/useAuth";
+import Logo from "../../../assets/logo_nobrand.png";
 
 const LANGUAGES = [
   { code: "en", label: "English", short: "EN" },

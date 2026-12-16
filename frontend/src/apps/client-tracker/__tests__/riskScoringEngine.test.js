@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calculateRiskAssessment } from '../components/Tools/riskProfiler/riskScoringEngine';
-import { RISK_QUESTIONS } from '../components/Tools/riskProfiler/riskQuestions';
+import { calculateRiskAssessment } from '../../../shared/utils/riskProfiler/riskScoringEngine';
+import { RISK_QUESTIONS } from '../../../shared/utils/riskProfiler/riskQuestions';
 
 describe('calculateRiskAssessment (SEBI Risk Profiler)', () => {
   it('scores minimum-risk answers as Conservative', () => {

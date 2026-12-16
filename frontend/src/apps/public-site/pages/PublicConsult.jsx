@@ -10,8 +10,8 @@ import {
   Send
 } from "lucide-react";
 import { toast } from "sonner";
-import PublicNavbar from "../components/Shared/PublicNavbar";
-import PublicFooter from "../components/Shared/PublicFooter";
+import PublicNavbar from "../components/PublicNavbar";
+import PublicFooter from "../components/PublicFooter";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const COPY = {

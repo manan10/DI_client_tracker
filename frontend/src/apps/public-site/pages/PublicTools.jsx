@@ -18,12 +18,12 @@ import {
   FileText
 } from "lucide-react";
 import { toast } from "sonner";
-import PublicNavbar from "../components/Shared/PublicNavbar";
-import PublicFooter from "../components/Shared/PublicFooter";
-import PublicCalculators from "../components/Public/PublicCalculators";
+import PublicNavbar from "../components/PublicNavbar";
+import PublicFooter from "../components/PublicFooter";
+import PublicCalculators from "../components/PublicCalculators";
 import SeoHead from "../../../shared/components/SeoHead";
-import { RISK_QUESTIONS } from "../components/Tools/riskProfiler/riskQuestions";
-import { calculateRiskAssessment } from "../components/Tools/riskProfiler/riskScoringEngine";
+import { RISK_QUESTIONS } from "../../../shared/utils/riskProfiler/riskQuestions";
+import { calculateRiskAssessment } from "../../../shared/utils/riskProfiler/riskScoringEngine";
 
 const STORAGE_KEY = "di_public_risk_profiler_v1";
 

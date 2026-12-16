@@ -15,8 +15,8 @@ import {
   Check,
   MessageCircle
 } from "lucide-react";
-import PublicNavbar from "../components/Shared/PublicNavbar";
-import PublicFooter from "../components/Shared/PublicFooter";
+import PublicNavbar from "../components/PublicNavbar";
+import PublicFooter from "../components/PublicFooter";
 import Logo from "../../../assets/logo_nobrand.png";
 import SeoHead from "../../../shared/components/SeoHead";
 

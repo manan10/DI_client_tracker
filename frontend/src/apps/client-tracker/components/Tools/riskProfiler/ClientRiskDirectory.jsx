@@ -11,7 +11,7 @@ import {
   User,
   ArrowUpRight
 } from "lucide-react";
-import { RISK_QUESTIONS } from "./riskQuestions";
+import { RISK_QUESTIONS } from "../../../../../shared/utils/riskProfiler/riskQuestions";
 
 const TIER_STYLES = {
   Conservative:

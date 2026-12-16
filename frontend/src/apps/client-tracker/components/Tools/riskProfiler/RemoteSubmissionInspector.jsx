@@ -19,7 +19,7 @@ import {
   Cell,
   Tooltip
 } from "recharts";
-import { RISK_QUESTIONS, UI_LABELS } from "./riskQuestions";
+import { RISK_QUESTIONS, UI_LABELS } from "../../../../../shared/utils/riskProfiler/riskQuestions";
 
 const RemoteSubmissionInspector = ({
   invite,

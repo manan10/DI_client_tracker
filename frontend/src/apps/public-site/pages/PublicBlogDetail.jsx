@@ -21,8 +21,8 @@ import {
 import { toast } from "sonner";
 import { useApi } from "../../../shared/hooks/useApi";
 import Logo from "../../../assets/logo_nobrand.png";
-import PublicNavbar from "../components/Shared/PublicNavbar";
-import PublicFooter from "../components/Shared/PublicFooter";
+import PublicNavbar from "../components/PublicNavbar";
+import PublicFooter from "../components/PublicFooter";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const DETAIL_TEXT = {
