@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Kanban, Send, FileText, Calculator, Layers } from "lucide-react";
 import { toast } from "sonner";
 
-import Navbar from "../components/Shared/Navbar";
 import WorkspaceShell from "../../../shared/components/WorkspaceShell";
 import OperationsDashboard from "../components/Operations/TaskBoard";
 import Submissions from "../components/Operations/Submissions";
@@ -50,7 +49,7 @@ const Operations = () => {
 
   return (
     <WorkspaceShell
-      navbar={<Navbar />}
+      navbar={null}
       badge="Operations Desk"
       badgeIcon={Layers}
       title="Operations"

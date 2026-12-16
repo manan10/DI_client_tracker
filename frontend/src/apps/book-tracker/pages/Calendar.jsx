@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
-import BookNavbar from '../components/BookNavbar';
+import { useNavbarActions } from '../../../shared/components/navbar/NavbarActionContext';
 import ReadingCalendar from '../components/ReadingCalendar';
 import QuickLogModal from '../components/QuickLogModal';
 import AddBookModal from '../components/AddBookModal';
@@ -59,6 +59,12 @@ const Calendar = () => {
     }
     setCalendarRefreshTrigger((n) => n + 1);
   };
+
+  useNavbarActions({
+    onPrimary: () => setIsBookDrawerOpen(true),
+    onSecondary: () => handleOpenQuickLog(null, todayKey),
+    primaryLabel: 'Add Book',
+  });
 
   return (
     <div
@@ -132,12 +138,6 @@ const Calendar = () => {
           />
         ))}
       </div>
-
-      <BookNavbar
-        onOpenAddBook={() => setIsBookDrawerOpen(true)}
-        onOpenQuickLog={() => handleOpenQuickLog(null, todayKey)}
-        primaryActionLabel="Add Book"
-      />
 
       <main className="relative z-10 w-full max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-6 flex flex-col gap-4 sm:gap-6">
         {/* Centered Bookplate Title Masthead */}

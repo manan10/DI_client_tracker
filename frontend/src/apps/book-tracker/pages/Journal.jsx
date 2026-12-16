@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
-import BookNavbar from '../components/BookNavbar';
+import { useNavbarActions } from '../../../shared/components/navbar/NavbarActionContext';
 import AddBookModal from '../components/AddBookModal';
 import QuickLogModal from '../components/QuickLogModal';
 import { getLocalTodayKey } from '../utils/dateUtils';
@@ -226,6 +226,12 @@ const Journal = () => {
     [entries]
   );
 
+  useNavbarActions({
+    onPrimary: () => setIsBookModalOpen(true),
+    onSecondary: () => setIsQuickLogOpen(true),
+    primaryLabel: 'Add Book',
+  });
+
   return (
     <div
       style={{
@@ -281,12 +287,6 @@ const Journal = () => {
           />
         ))}
       </div>
-
-      <BookNavbar
-        onOpenAddBook={() => setIsBookModalOpen(true)}
-        onOpenQuickLog={() => setIsQuickLogOpen(true)}
-        primaryActionLabel="Add Book"
-      />
 
       <main className="relative z-10 w-full max-w-[1100px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-6 flex flex-col gap-6">
         {/* Centered Bookplate Masthead */}

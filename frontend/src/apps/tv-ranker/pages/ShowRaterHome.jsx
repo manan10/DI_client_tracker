@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
 
-import ShowNavbar from '../components/ShowNavbar';
+import { useNavbarActions } from '../../../shared/components/navbar/NavbarActionContext';
 import HomeHeroBanner from '../components/Home/HomeHeroBanner';
 import HomeShowCatalog from '../components/Home/HomeShowCatalog';
 
@@ -176,6 +176,11 @@ const ShowRaterHome = () => {
     };
   }, [ratings]);
 
+  useNavbarActions({
+    onPrimary: () => setIsCreateOpen(true),
+    primaryLabel: 'Add Rating',
+  });
+
   return (
     <div
       style={{
@@ -187,12 +192,6 @@ const ShowRaterHome = () => {
     >      
       {/* Background Atmosphere */}
       <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-pink-500/10 dark:from-pink-500/5 via-transparent to-transparent pointer-events-none" />
-
-      {/* Top Navbar */}
-      <ShowNavbar
-        onOpenImport={() => setIsImportOpen(true)}
-        onOpenAddShow={() => setIsCreateOpen(true)}
-      />
 
       <main className="relative z-10 w-full max-w-[1700px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-3 sm:pt-6 flex flex-col gap-4 sm:gap-6">
         

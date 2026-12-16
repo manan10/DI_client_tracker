@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
 
-import ShowNavbar from '../components/ShowNavbar';
+import { useNavbarActions } from '../../../shared/components/navbar/NavbarActionContext';
 import BulkImportModal from '../components/BulkImportModal';
 import ScoreHistoryModal from '../components/ScoreHistoryModal';
 import AddRatingModal from '../components/AddRatingModal';
@@ -285,6 +285,11 @@ const Stats = () => {
     };
   }, [ratings, activeRegionFilter, categorizeShow]);
 
+  useNavbarActions({
+    onPrimary: () => setIsCreateOpen(true),
+    primaryLabel: 'Add Rating',
+  });
+
   return (
     <div
       className="min-h-screen bg-[#F8FAFC] dark:bg-[#1B2230] text-slate-950 dark:text-stone-100 font-sans selection:bg-pink-500/20 selection:text-slate-950 dark:selection:bg-pink-500/30 dark:selection:text-white transition-colors duration-300 pb-28 lg:pb-16 relative overflow-x-hidden"
@@ -297,11 +302,6 @@ const Stats = () => {
       
       {/* Precision Ambient Atmosphere */}
       <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-pink-500/10 dark:from-pink-500/5 via-transparent to-transparent pointer-events-none" />
-
-      <ShowNavbar
-        onOpenImport={() => setIsImportOpen(true)}
-        onOpenAddShow={() => setIsCreateOpen(true)}
-      />
 
       <main className="relative z-10 w-full max-w-[1700px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-3 sm:pt-6 flex flex-col gap-6">
         

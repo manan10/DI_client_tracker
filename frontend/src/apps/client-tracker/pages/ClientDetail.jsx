@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 
 import { useApi } from "../../../shared/hooks/useApi";
-import Navbar from "../components/Shared/Navbar";
 import WorkspaceShell from "../../../shared/components/WorkspaceShell";
 import InteractionModal from "../components/Shared/InteractionModal";
 import ConfirmationModal from "../components/ClientDetail/ConfirmationModal";
@@ -272,7 +271,6 @@ const ClientDetail = () => {
   if (!client) {
     return (
       <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300">
-        <Navbar />
         <div className="h-[calc(100vh-80px)] flex flex-col items-center justify-center gap-4">
           <div className="relative flex items-center justify-center">
             <div className="size-16 rounded-full border-4 border-sky-500/20 border-t-sky-500 animate-spin" />
@@ -289,7 +287,7 @@ const ClientDetail = () => {
   return (
     <>
       <WorkspaceShell
-        navbar={<Navbar />}
+        navbar={null}
         customHeader={<ClientProfileHeader client={client} />}
         mainClassName="w-full max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 -mt-4 relative z-20 pb-28"
       >

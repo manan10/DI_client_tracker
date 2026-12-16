@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 
 // Components
-import Navbar from "../components/Shared/Navbar";
 import WorkspaceShell from "../../../shared/components/WorkspaceShell";
 import DirectoryFilters from "../components/Directory/DirectoryFilters";
 import TierSummary from "../components/Directory/TierSummary";
@@ -302,7 +301,7 @@ const ClientDirectory = () => {
       `}</style>
 
       <WorkspaceShell
-        navbar={<Navbar />}
+        navbar={null}
         badge="Portfolio Registry"
         badgeIcon={Users}
         title="Client"

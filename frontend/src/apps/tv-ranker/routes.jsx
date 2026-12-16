@@ -1,5 +1,6 @@
 import React, { lazy } from "react";
 import { Route } from "react-router-dom";
+import TvRankerLayout from "./layouts/TvRankerLayout";
 
 const ShowRaterHome = lazy(() => import("./pages/ShowRaterHome"));
 const Lists = lazy(() => import("./pages/Lists"));
@@ -8,46 +9,17 @@ const Catalog = lazy(() => import("./pages/Catalog"));
 const ListDetail = lazy(() => import("./pages/ListDetail"));
 
 export const renderTvRankerRoutes = (ProtectedRoute) => (
-  <>
-    <Route
-      path="/tv-rater"
-      element={
-        <ProtectedRoute>
-          <ShowRaterHome />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/tv-rater/lists"
-      element={
-        <ProtectedRoute>
-          <Lists />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/tv-rater/lists/:id"
-      element={
-        <ProtectedRoute>
-          <ListDetail />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/tv-rater/stats"
-      element={
-        <ProtectedRoute>
-          <Stats />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/tv-rater/catalog"
-      element={
-        <ProtectedRoute>
-          <Catalog />
-        </ProtectedRoute>
-      }
-    />
-  </>
+  <Route
+    element={
+      <ProtectedRoute>
+        <TvRankerLayout />
+      </ProtectedRoute>
+    }
+  >
+    <Route path="/tv-rater" element={<ShowRaterHome />} />
+    <Route path="/tv-rater/lists" element={<Lists />} />
+    <Route path="/tv-rater/lists/:id" element={<ListDetail />} />
+    <Route path="/tv-rater/stats" element={<Stats />} />
+    <Route path="/tv-rater/catalog" element={<Catalog />} />
+  </Route>
 );

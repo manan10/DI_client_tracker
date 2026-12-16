@@ -3,7 +3,6 @@ import { useLocation } from "react-router-dom";
 import { Wallet, PieChart, FileText, ShieldCheck, Landmark } from "lucide-react";
 import { toast } from "sonner";
 
-import Navbar from "../components/Shared/Navbar";
 import WorkspaceShell from "../../../shared/components/WorkspaceShell";
 import AccountBalances from "../components/Accounts/AccountBalances";
 import Commissions from "../components/Accounts/Commissions";
@@ -68,7 +67,6 @@ const Accounts = () => {
   if (user && !user.isAdmin) {
     return (
       <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300">
-        <Navbar />
         <AccessDenied />
       </div>
     );
@@ -76,7 +74,7 @@ const Accounts = () => {
 
   return (
     <WorkspaceShell
-      navbar={<Navbar />}
+      navbar={null}
       badge="Finance & Treasury"
       badgeIcon={Landmark}
       title="Accounting"

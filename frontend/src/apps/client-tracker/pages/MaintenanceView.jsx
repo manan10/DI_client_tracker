@@ -7,15 +7,12 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../components/Shared/Navbar"; // Adjust the path to your Navbar location
 
 const MaintenanceView = () => {
   const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      {/* Navbar included directly in the view */}
-      <Navbar />
 
       <div className="flex items-center justify-center p-6 min-h-[calc(100vh-80px)]">
         <div className="max-w-xl w-full text-center space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">

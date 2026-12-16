@@ -1,5 +1,6 @@
 import React, { lazy } from "react";
 import { Route } from "react-router-dom";
+import ClientTrackerLayout from "./layouts/ClientTrackerLayout";
 
 const Home = lazy(() => import("./pages/Home"));
 const ClientDirectory = lazy(() => import("./pages/ClientDirectory"));
@@ -14,78 +15,25 @@ const TallyTest = lazy(() => import("./pages/TallyTest"));
 
 export const renderClientTrackerRoutes = (ProtectedRoute) => (
   <>
-    <Route path="/tally-test" element={<TallyTest />} />
+    <Route element={<ClientTrackerLayout />}>
+      <Route path="/tally-test" element={<TallyTest />} />
+    </Route>
     <Route
-      path="/dashboard"
       element={
         <ProtectedRoute>
-          <Home />
+          <ClientTrackerLayout />
         </ProtectedRoute>
       }
-    />
-    <Route
-      path="/directory"
-      element={
-        <ProtectedRoute>
-          <ClientDirectory />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/client/:id"
-      element={
-        <ProtectedRoute>
-          <ClientDetail />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/tasks"
-      element={
-        <ProtectedRoute>
-          <Operations />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/tools"
-      element={
-        <ProtectedRoute>
-          <Tools />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/accounts"
-      element={
-        <ProtectedRoute>
-          <Accounts />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/client/settings"
-      element={
-        <ProtectedRoute>
-          <ClientSettings />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/documents"
-      element={
-        <ProtectedRoute>
-          <MaintenanceView />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/tally-debtor-test"
-      element={
-        <ProtectedRoute>
-          <TallyDebtorTest />
-        </ProtectedRoute>
-      }
-    />
+    >
+      <Route path="/dashboard" element={<Home />} />
+      <Route path="/directory" element={<ClientDirectory />} />
+      <Route path="/client/:id" element={<ClientDetail />} />
+      <Route path="/tasks" element={<Operations />} />
+      <Route path="/tools" element={<Tools />} />
+      <Route path="/accounts" element={<Accounts />} />
+      <Route path="/client/settings" element={<ClientSettings />} />
+      <Route path="/documents" element={<MaintenanceView />} />
+      <Route path="/tally-debtor-test" element={<TallyDebtorTest />} />
+    </Route>
   </>
 );

@@ -28,7 +28,7 @@ import { getLocalTodayKey } from '../utils/dateUtils';
 
 import AddBookModal from '../components/AddBookModal';
 import QuickLogModal from '../components/QuickLogModal';
-import BookNavbar from '../components/BookNavbar';
+import { useNavbarActions } from '../../../shared/components/navbar/NavbarActionContext';
 import GenreBookshelf from '../components/GenreBookshelf';
 import OpenBookSpread from '../components/OpenBookSpread';
 
@@ -573,6 +573,15 @@ const Books = () => {
     }
   ];
 
+  useNavbarActions({
+    onPrimary: () => {
+      setEditingEntry(null);
+      setIsBookDrawerOpen(true);
+    },
+    onSecondary: () => handleOpenQuickLog(null, todayKey),
+    primaryLabel: 'Add Book',
+  });
+
   return (
     <div
       style={{
@@ -629,15 +638,6 @@ const Books = () => {
           />
         ))}
       </div>
-
-     <BookNavbar
-        onOpenAddBook={() => {
-          setEditingEntry(null);
-          setIsBookDrawerOpen(true);
-        }}
-        onOpenQuickLog={() => handleOpenQuickLog(null, todayKey)}
-        primaryActionLabel="Add Book"
-      />
 
       <main className="relative z-10 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 flex flex-col gap-5">
         {/* ================================================================= */}

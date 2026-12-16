@@ -21,7 +21,6 @@ import {
   Pencil,
   Video,
 } from "lucide-react";
-import ChefNavbar from "../components/ChefNavbar";
 import RecipeCommandBar from "../components/RecipeDetails/RecipeCommandBar";
 import RecipeTitleHero from "../components/RecipeDetails/RecipeTitleHero";
 import RecipeEditDrawer from "../components/RecipeDetails/RecipeEditDrawer";
@@ -330,7 +329,6 @@ const RecipeDetail = () => {
   if (loading) {
     return (
       <div className="min-h-screen w-full bg-[#FAF9F6] dark:bg-[#181512] text-stone-900 dark:text-stone-100 font-mono flex flex-col">
-        <ChefNavbar />
         <div className="flex-1 flex flex-col items-center justify-center gap-3">
           <Loader2 size={30} className="animate-spin text-amber-500" />
           <p className="text-xs uppercase tracking-widest text-stone-500 dark:text-stone-300">
@@ -344,7 +342,6 @@ const RecipeDetail = () => {
   if (!recipe) {
     return (
       <div className="min-h-screen w-full bg-[#FAF9F6] dark:bg-[#181512] text-stone-900 dark:text-stone-100 font-mono flex flex-col">
-        <ChefNavbar />
         <div className="max-w-md mx-auto px-4 py-28 text-center space-y-4">
           <ChefHat size={40} className="mx-auto text-stone-400" />
           <h2 className="text-lg font-sans font-[1000] uppercase tracking-tighter">
@@ -417,8 +414,6 @@ const RecipeDetail = () => {
         <div className="absolute -top-36 left-1/3 w-[550px] h-[350px] bg-amber-500/[0.05] dark:bg-amber-500/[0.06] blur-[130px] rounded-full" />
         <div className="absolute top-1/2 -right-36 w-[450px] h-[450px] bg-emerald-500/[0.03] dark:bg-emerald-500/[0.04] blur-[140px] rounded-full" />
       </div>
-
-      <ChefNavbar />
 
       <main className="relative z-10 w-full px-3.5 sm:px-8 xl:px-12 py-3 sm:py-5 space-y-4 sm:space-y-6">
         {/* 1. COMPACT SINGLE-ROW TOP COMMAND BAR */}

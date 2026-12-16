@@ -19,7 +19,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import ChefNavbar from "../components/ChefNavbar";
+import { useNavbarActions } from "../../../shared/components/navbar/NavbarActionContext";
 import AddRecipeModal from "../components/AddRecipeModal";
 import BistroMenuView from "../components/Recipies/BistroMenuView";
 import CarteMenuView from "../components/Recipies/CarteMenuView";
@@ -415,9 +415,13 @@ const Recipies = () => {
     navigate(`/sous-chef/recipes/cook-mode?recipeId=${id}`);
   };
 
+  useNavbarActions({
+    onPrimary: () => setIsAddRecipeOpen(true),
+    primaryLabel: "Add Recipe",
+  });
+
   return (
     <div className="min-h-screen w-full bg-[#FAF9F6] dark:bg-[#0E0C0A] text-stone-900 dark:text-stone-100 font-sans transition-colors duration-300 pb-24">
-      <ChefNavbar onOpenAddRecipe={() => setIsAddRecipeOpen(true)} />
 
       {/* ========================================================================= */}
       {/* FULL WIDESCREEN MENU CANVAS                                               */}

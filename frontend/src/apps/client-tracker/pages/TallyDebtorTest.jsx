@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from "react";
 import { useApi } from "../../../shared/hooks/useApi";
-import Navbar from "../components/Shared/Navbar";
 import {
   Activity,
   RefreshCw,
@@ -440,7 +439,6 @@ const TallyDebtorTest = () => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] text-slate-800 dark:text-slate-100 font-sans">
-      <Navbar />
 
       <main className="w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         {/* 1. TOP TITLE BAR & DIAGNOSTIC HUD */}

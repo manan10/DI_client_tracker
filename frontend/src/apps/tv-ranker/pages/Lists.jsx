@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
 
-import ShowNavbar from '../components/ShowNavbar';
+import { useNavbarActions } from '../../../shared/components/navbar/NavbarActionContext';
 import AddRatingModal from '../components/AddRatingModal';
 import BulkImportModal from '../components/BulkImportModal';
 import ListFormDrawer from '../components/Lists/ListFormDrawer';
@@ -274,6 +274,11 @@ const Lists = () => {
   const showDefaultTable = activeTab === 'ALL' || activeTab === 'DEFAULT';
   const showCustomTable = activeTab === 'ALL' || activeTab === 'CUSTOM';
 
+  useNavbarActions({
+    onPrimary: () => setIsRatingModalOpen(true),
+    primaryLabel: 'Add Rating',
+  });
+
   return (
     <div
       className="min-h-screen bg-[#F8FAFC] dark:bg-[#1B2230] text-slate-950 dark:text-stone-100 font-sans selection:bg-pink-500/20 selection:text-slate-950 dark:selection:bg-pink-500/30 dark:selection:text-white transition-colors duration-300 pb-20 relative overflow-x-hidden"
@@ -286,12 +291,6 @@ const Lists = () => {
       
       {/* Precision Ambient Glow */}
       <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-pink-500/10 dark:from-pink-500/5 via-transparent to-transparent pointer-events-none" />
-
-      {/* Top Navbar */}
-      <ShowNavbar
-        onOpenImport={() => setIsImportOpen(true)}
-        onOpenAddShow={() => setIsRatingModalOpen(true)}
-      />
 
       <main className="relative z-10 w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex flex-col gap-6">
         

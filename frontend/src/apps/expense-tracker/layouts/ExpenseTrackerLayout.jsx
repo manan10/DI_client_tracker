@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Outlet } from "react-router-dom";
 import { useApi } from "../../../shared/hooks/useApi";
 import { useAuth } from "../../../shared/hooks/useAuth";
-import ExpenseNavbar from "../components/ExpenseNavbar";
+import AppNavbar from "../../../shared/components/navbar/AppNavbar";
 import ExpenseModal from "../components/Dashboard/ExpenseModal";
 import TopUpModal from "../components/Dashboard/TopUpModal";
 import TransferModal from "../components/Dashboard/TransferModal";
@@ -133,7 +133,7 @@ const ExpenseTrackerLayout = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-500 flex flex-col">
-      <ExpenseNavbar />
+      <AppNavbar appId="EXPENSE_TRACKER" />
 
       <div className="flex-1 pb-24 md:pb-0">
         <Outlet

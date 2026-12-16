@@ -14,7 +14,6 @@ import {
   Folder,
   Trash2,
 } from "lucide-react";
-import Navbar from "../components/Shared/Navbar";
 import VaultRegistry from "../components/Documents/VaultRegistry";
 import FileCard from "../components/Documents/FileCard";
 import MoveModal from "../components/Documents/MoveModal";
@@ -121,7 +120,6 @@ const Documents = () => {
 
   return (
     <div className="min-h-screen bg-[#FDFDFD] dark:bg-slate-950 transition-colors duration-300 relative font-sans">
-      <Navbar />
       <VaultRegistry
         activities={activities}
         isOpen={isRegistryOpen}

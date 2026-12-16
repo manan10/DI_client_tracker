@@ -7,7 +7,6 @@ import {
   Compass,
 } from "lucide-react";
 
-import Navbar from "../components/Shared/Navbar";
 import WorkspaceShell from "../../../shared/components/WorkspaceShell";
 import Calculators from "../components/Tools/Calculators";
 import MarketingHub from "../components/Tools/MarketingHub";
@@ -50,7 +49,7 @@ const Tools = () => {
 
   return (
     <WorkspaceShell
-      navbar={<Navbar />}
+      navbar={null}
       badge="Advisory Workspace"
       badgeIcon={Compass}
       title="Advisory"

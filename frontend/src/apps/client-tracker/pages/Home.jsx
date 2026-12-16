@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import Navbar from "../components/Shared/Navbar";
 import HomeHeader from "../components/Home/HomeHeader";
 import MarketWatchStrip from "../components/Home/MarketWatchStrip";
 import OperationsWorkspace from "../components/Home/OperationsWorkspace";
@@ -377,7 +376,6 @@ const Home = () => {
         }
       `}</style>
 
-      <Navbar />
 
       <HomeHeader
         firstName={firstName}
