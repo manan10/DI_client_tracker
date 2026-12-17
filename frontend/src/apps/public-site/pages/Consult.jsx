@@ -10,8 +10,8 @@ import {
   Send
 } from "lucide-react";
 import { toast } from "sonner";
-import PublicNavbar from "../components/PublicNavbar";
-import PublicFooter from "../components/PublicFooter";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const COPY = {
@@ -311,7 +311,7 @@ const COPY = {
   }
 };
 
-const PublicConsult = () => {
+const Consult = () => {
   const [lang, setLang] = useState("en");
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -431,14 +431,14 @@ const PublicConsult = () => {
         }
       `}</style>
 
-      <PublicNavbar lang={lang} setLang={handleLanguageChange} />
+      <Navbar lang={lang} setLang={handleLanguageChange} />
 
       <main className="flex-1 w-full">
         {/* ================================================================= */}
         {/* 1. CLEAN EDITORIAL MASTHEAD (MATCHING ABOUT US)                   */}
         {/* ================================================================= */}
         <section className="border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-16">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-16">
             <div className="flex items-center gap-2.5 mb-4">
               <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
               <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
@@ -469,7 +469,7 @@ const PublicConsult = () => {
         {/* ================================================================= */}
         {/* 2. TWO-COLUMN CONSULTATION STAGE                                  */}
         {/* ================================================================= */}
-        <section className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             {/* LEFT 5 COLUMNS: UNBOXED PROCESS, OFFICE & DIRECT WHATSAPP */}
             <aside className="lg:col-span-5 space-y-9 order-2 lg:order-1">
@@ -763,7 +763,7 @@ const PublicConsult = () => {
       {/* ================================================================= */}
       {/* SEBI / AMFI COMPLIANCE FOOTER                                     */}
       {/* ================================================================= */}
-      <PublicFooter disclaimer={t.disclaimer} />
+      <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
 
       <SeoHead
         title="Book a 15-Minute Portfolio Review | Dalal Investments (ARN-6217)"
@@ -798,4 +798,4 @@ const PublicConsult = () => {
   );
 };
 
-export default PublicConsult;
+export default Consult;

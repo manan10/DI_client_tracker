@@ -542,7 +542,7 @@ const CalculatorControl = ({
   );
 };
 
-const PublicCalculators = ({ lang = "en" }) => {
+const Calculators = ({ lang = "en" }) => {
   const t = COPY[lang] || COPY.en;
   const topRef = useRef(null);
 
@@ -1584,4 +1584,4 @@ const PublicCalculators = ({ lang = "en" }) => {
   );
 };
 
-export default PublicCalculators;
+export default Calculators;

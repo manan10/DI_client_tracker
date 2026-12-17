@@ -12,8 +12,8 @@ import {
   CheckCircle2
 } from "lucide-react";
 import Logo from "../../../assets/logo_nobrand.png";
-import PublicNavbar from "../components/PublicNavbar";
-import PublicFooter from "../components/PublicFooter";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const COPY = {
@@ -415,7 +415,7 @@ const COPY = {
   }
 };
 
-const PublicHome = () => {
+const Home = () => {
   const [lang, setLang] = useState("en");
   const exploreRef = useRef(null);
   const t = COPY[lang] || COPY.en;
@@ -455,7 +455,7 @@ const PublicHome = () => {
         }
       `}</style>
 
-      <PublicNavbar lang={lang} setLang={setLang} />
+      <Navbar lang={lang} setLang={setLang} />
 
       {/* =================================================================== */}
       {/* 1. CLASSY 2-COLUMN HERO STAGE (MATCHING ABOUT US & CONSULT)         */}
@@ -780,7 +780,7 @@ const PublicHome = () => {
       {/* =================================================================== */}
       {/* SEBI / AMFI COMPLIANCE FOOTER                                       */}
       {/* =================================================================== */}
-      <PublicFooter disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+      <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
 
       <SeoHead
         title="Dalal Investments | AMFI-Registered Mutual Fund Distributor (ARN-6217)"
@@ -824,4 +824,4 @@ const PublicHome = () => {
   );
 };
 
-export default PublicHome;
+export default Home;

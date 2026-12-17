@@ -21,8 +21,8 @@ import {
 import { toast } from "sonner";
 import { useApi } from "../../../shared/hooks/useApi";
 import Logo from "../../../assets/logo_nobrand.png";
-import PublicNavbar from "../components/PublicNavbar";
-import PublicFooter from "../components/PublicFooter";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const DETAIL_TEXT = {
@@ -276,7 +276,7 @@ const BulletItemText = ({ text }) => {
   return <span>{text}</span>;
 };
 
-const PublicBlogDetail = () => {
+const BlogDetail = () => {
   const { slug } = useParams();
   const { request } = useApi();
 
@@ -404,7 +404,7 @@ const PublicBlogDetail = () => {
           font-variant-numeric: lining-nums tabular-nums;
         }
       `}</style>
-      <PublicNavbar lang={lang} setLang={setLang} />
+      <Navbar lang={lang} setLang={setLang} />
 
       {/* Live Reading Progress Bar */}
       <div className="sticky top-[72px] z-30 w-full h-[3px] bg-slate-200/60 dark:bg-white/[0.06]">
@@ -896,7 +896,7 @@ const PublicBlogDetail = () => {
       {/* =================================================================== */}
       {/* SEBI COMPLIANCE & DISTRIBUTOR FOOTER                                */}
       {/* =================================================================== */}
-      <PublicFooter disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+      <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
 
       {blog && (
         <SeoHead
@@ -933,4 +933,4 @@ const PublicBlogDetail = () => {
   );
 };
 
-export default PublicBlogDetail;
+export default BlogDetail;

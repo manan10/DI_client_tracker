@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useApi } from "../../../shared/hooks/useApi";
-import PublicNavbar from "../components/PublicNavbar";
-import PublicFooter from "../components/PublicFooter";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import { RISK_QUESTIONS } from "../../../shared/utils/riskProfiler/riskQuestions";
 import { calculateRiskAssessment } from "../../../shared/utils/riskProfiler/riskScoringEngine";
 import SeoHead from "../../../shared/components/SeoHead";
@@ -107,7 +107,7 @@ const PUBLIC_LABELS = {
   }
 };
 
-const PublicRiskAssessment = () => {
+const RiskAssessment = () => {
   const { token } = useParams();
   const { request } = useApi();
 
@@ -247,7 +247,7 @@ const PublicRiskAssessment = () => {
     return (
       <div className="mayfair-assessment min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col">
         {mayfairStyles}
-        <PublicNavbar lang={lang} setLang={setLang} />
+        <Navbar lang={lang} setLang={setLang} />
         <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
           <div className="max-w-md w-full bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-8 text-center space-y-3">
             <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
@@ -268,7 +268,7 @@ const PublicRiskAssessment = () => {
             </div>
           </div>
         </main>
-        <PublicFooter disclaimer={labels.disclaimer} />
+        <Footer disclaimer={labels.disclaimer} maxWidthClass="max-w-[1440px]" />
       </div>
     );
   }
@@ -277,13 +277,13 @@ const PublicRiskAssessment = () => {
     <div className="mayfair-assessment min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-hidden transition-colors duration-300">
       {mayfairStyles}
 
-      <PublicNavbar lang={lang} setLang={setLang} />
+      <Navbar lang={lang} setLang={setLang} />
 
       {/* ================================================================= */}
       {/* 1. CLEAN EDITORIAL MASTHEAD                                       */}
       {/* ================================================================= */}
       <section className="border-b border-slate-200/90 dark:border-white/10">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-8 sm:pt-14 sm:pb-12">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-8 sm:pt-14 sm:pb-12">
           <div className="flex items-center gap-2.5 mb-4">
             <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
             <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
@@ -342,7 +342,7 @@ const PublicRiskAssessment = () => {
       {/* ================================================================= */}
       {/* 2. ASSESSMENT QUESTIONNAIRE OR COMPLETED RESULT LEDGER              */}
       {/* ================================================================= */}
-      <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14">
         {submittedResult ? (
           <div className="max-w-4xl mx-auto space-y-8">
             <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-10 space-y-7">
@@ -520,7 +520,7 @@ const PublicRiskAssessment = () => {
       {/* ================================================================= */}
       {/* SEBI / AMFI COMPLIANCE FOOTER                                     */}
       {/* ================================================================= */}
-      <PublicFooter disclaimer={labels.disclaimer} />
+      <Footer disclaimer={labels.disclaimer} maxWidthClass="max-w-[1440px]" />
 
       <SeoHead
         title="Investor Risk Suitability Profile | Dalal Investments (ARN-6217)"
@@ -532,4 +532,4 @@ const PublicRiskAssessment = () => {
   );
 };
 
-export default PublicRiskAssessment;
+export default RiskAssessment;

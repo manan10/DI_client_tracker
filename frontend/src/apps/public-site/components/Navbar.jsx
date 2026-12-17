@@ -16,6 +16,7 @@ const NAV_LABELS = {
     subtitleMobile: "Uday Dalal • ARN-6217",
     homeLabel: "Home",
     links: [
+      { label: "Services", to: "/services" },
       { label: "Blog", to: "/blogs" },
       { label: "Tools", to: "/investor-tools" },
       { label: "About Us", to: "/about-us" },
@@ -27,6 +28,7 @@ const NAV_LABELS = {
     subtitleMobile: "उदय दलाल • ARN-6217",
     homeLabel: "होम",
     links: [
+      { label: "सेवाएं", to: "/services" },
       { label: "ब्लॉग्स", to: "/blogs" },
       { label: "टूल्स", to: "/investor-tools" },
       { label: "हमारे बारे में", to: "/about-us" },
@@ -38,6 +40,7 @@ const NAV_LABELS = {
     subtitleMobile: "ઉદય દલાલ • ARN-6217",
     homeLabel: "હોમ",
     links: [
+      { label: "સેવાઓ", to: "/services" },
       { label: "બ્લોગ્સ", to: "/blogs" },
       { label: "ટૂલ્સ", to: "/investor-tools" },
       { label: "અમારા વિશે", to: "/about-us" },
@@ -46,7 +49,7 @@ const NAV_LABELS = {
   }
 };
 
-const PublicNavbar = ({
+const Navbar = ({
   lang = "en",
   setLang,
   showNavLinks = true
@@ -206,7 +209,7 @@ const PublicNavbar = ({
 
               <div className="h-4 w-px bg-slate-200 dark:bg-white/10" />
 
-              {/* Auth-Aware Portal Shortcut (Hidden on mobile top bar to keep brand title untruncated) */}
+              {/* Auth-Aware Portal Shortcut */}
               <Link
                 to={isAuthenticated ? "/app-picker" : "/login"}
                 className={`${
@@ -324,4 +327,4 @@ const PublicNavbar = ({
   );
 };
 
-export default PublicNavbar;
+export default Navbar;

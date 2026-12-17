@@ -18,9 +18,9 @@ import {
   FileText
 } from "lucide-react";
 import { toast } from "sonner";
-import PublicNavbar from "../components/PublicNavbar";
-import PublicFooter from "../components/PublicFooter";
-import PublicCalculators from "../components/PublicCalculators";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import Calculators from "../components/Calculators";
 import SeoHead from "../../../shared/components/SeoHead";
 import { RISK_QUESTIONS } from "../../../shared/utils/riskProfiler/riskQuestions";
 import { calculateRiskAssessment } from "../../../shared/utils/riskProfiler/riskScoringEngine";
@@ -342,7 +342,7 @@ const COPY = {
   }
 };
 
-const PublicTools = () => {
+const Tools = () => {
   const [lang, setLang] = useState("en");
   const [activeTab, setActiveTab] = useState("risk-profiler");
 
@@ -587,7 +587,7 @@ const PublicTools = () => {
       `}</style>
 
       <div className="no-print">
-        <PublicNavbar lang={lang} setLang={setLang} />
+        <Navbar lang={lang} setLang={setLang} />
       </div>
 
       <main className="flex-1 w-full">
@@ -595,7 +595,7 @@ const PublicTools = () => {
         {/* 1. CLEAN EDITORIAL MASTHEAD & TAB STRIP                           */}
         {/* ================================================================= */}
         <section className="no-print border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-0 sm:pt-16">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-0 sm:pt-16">
             <div className="flex items-center gap-2.5 mb-4">
               <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
               <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
@@ -652,7 +652,7 @@ const PublicTools = () => {
         {/* ================================================================= */}
         <section
           ref={stageRef}
-          className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 scroll-mt-16"
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 scroll-mt-16"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             {/* LEFT 7 COLUMNS: 3-STAGE RISK PROFILER OR CALCULATOR ROADMAP */}
@@ -1151,7 +1151,7 @@ const PublicTools = () => {
                   )}
                 </div>
               ) : (
-                <PublicCalculators lang={lang} />
+                <Calculators lang={lang} />
               )}
             </div>
 
@@ -1220,7 +1220,7 @@ const PublicTools = () => {
       {/* SEBI / AMFI COMPLIANCE FOOTER                                     */}
       {/* ================================================================= */}
       <div className="no-print">
-        <PublicFooter disclaimer={t.disclaimer} />
+        <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
       </div>
 
       <SeoHead
@@ -1245,4 +1245,4 @@ const PublicTools = () => {
   );
 };
 
-export default PublicTools;
+export default Tools;

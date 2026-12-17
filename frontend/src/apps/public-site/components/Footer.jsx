@@ -7,15 +7,37 @@ const DEFAULT_DISCLAIMER =
 
 const FOOTER_LINKS = [
   { label: "Home", to: "/" },
+  { label: "Services", to: "/services" },
   { label: "Blogs", to: "/blogs" },
   { label: "Tools", to: "/investor-tools" },
-  { label: "About & Services", to: "/about-us" },
+  { label: "About Us", to: "/about-us" },
   { label: "Contact Us", to: "/contact" }
 ];
 
-const PublicFooter = ({
+const COMPLIANCE_LINKS = [
+  {
+    label: "SID / SAI / KIM",
+    href: "https://www.amfiindia.com/research-information/other-data/scheme-information-document"
+  },
+  {
+    label: "AMFI Code of Conduct",
+    href: "https://www.amfiindia.com/distributor-corner/code-of-conduct"
+  },
+  {
+    label: "SEBI SCORES",
+    href: "https://scores.sebi.gov.in/"
+  },
+  {
+    label: "SMART ODR",
+    href: "https://smartodr.in/"
+  }
+];
+
+const Footer = ({
   disclaimer = DEFAULT_DISCLAIMER,
-  maxWidthClass = "w-full"
+  maxWidthClass = "w-full",
+  arnInitialRegistration = null,
+  arnValidUntil = "01-01-2028"
 }) => {
   const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();
@@ -32,14 +54,32 @@ const PublicFooter = ({
       <div
         className={`${maxWidthClass} mx-auto px-4 sm:px-8 lg:px-14 xl:px-20 py-7 sm:py-9`}
       >
+        {/* Top Row: Firm Identity & Primary Navigation */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-white/5">
           <div>
             <p className="font-serif text-base sm:text-lg text-slate-950 dark:text-white">
               Dalal Investments
             </p>
-            <p className="font-sans text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            <p className="font-sans text-xs sm:text-[13px] text-slate-600 dark:text-zinc-300 mt-0.5">
               Uday Ashokbhai Dalal • AMFI-Registered Mutual Fund Distributor •{" "}
-              <span className="font-semibold">ARN-6217</span>
+              <span className="font-semibold text-slate-800 dark:text-zinc-100">
+                ARN-6217
+              </span>
+            </p>
+            <p className="font-sans text-xs text-slate-500 dark:text-zinc-400 mt-1">
+              {arnInitialRegistration && (
+                <>
+                  Date of Initial Registration:{" "}
+                  <span className="font-medium text-slate-700 dark:text-zinc-300">
+                    {arnInitialRegistration}
+                  </span>{" "}
+                  •{" "}
+                </>
+              )}
+              Current Validity:{" "}
+              <span className="font-medium text-slate-700 dark:text-zinc-300">
+                {arnValidUntil}
+              </span>
             </p>
           </div>
 
@@ -62,12 +102,41 @@ const PublicFooter = ({
           </div>
         </div>
 
-        <p className="mt-4 sm:mt-5 font-sans text-[11px] text-slate-500 dark:text-zinc-500 leading-relaxed">
+        {/* Middle Row: Privacy, Regulatory & Investor Grievance Links */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3.5 border-b border-slate-100 dark:border-white/5 font-sans text-xs font-medium text-slate-500 dark:text-zinc-400">
+          <span className="uppercase tracking-wider text-[11px] font-semibold text-slate-400 dark:text-zinc-500">
+            Disclosures &amp; Redressal:
+          </span>
+          <Link
+            to="/privacy-policy"
+            className="hover:text-slate-950 dark:hover:text-white underline decoration-slate-300 dark:decoration-white/20 underline-offset-2 transition-colors"
+          >
+            Privacy Policy
+          </Link>
+          {COMPLIANCE_LINKS.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-950 dark:hover:text-white underline decoration-slate-300 dark:decoration-white/20 underline-offset-2 transition-colors"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+
+        {/* Bottom Row: Statutory Disclaimer & Copyright */}
+        <p className="mt-4 sm:mt-5 font-sans text-xs sm:text-[13px] text-slate-600 dark:text-zinc-400 leading-relaxed">
           {disclaimer}
+        </p>
+
+        <p className="mt-3 font-sans text-xs text-slate-400 dark:text-zinc-500">
+          © {new Date().getFullYear()} Dalal Investments. All rights reserved.
         </p>
       </div>
     </footer>
   );
 };
 
-export default PublicFooter;
+export default Footer;

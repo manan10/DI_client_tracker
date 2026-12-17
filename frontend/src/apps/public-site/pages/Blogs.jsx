@@ -13,8 +13,8 @@ import {
   X
 } from "lucide-react";
 import { useApi } from "../../../shared/hooks/useApi";
-import PublicNavbar from "../components/PublicNavbar";
-import PublicFooter from "../components/PublicFooter";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const UI_TEXT = {
@@ -124,7 +124,7 @@ const ACCENT_STYLES = {
   }
 };
 
-const PublicBlogs = () => {
+const Blogs = () => {
   const { request } = useApi();
 
   const [lang, setLang] = useState("en");
@@ -236,7 +236,7 @@ const PublicBlogs = () => {
           font-variant-numeric: lining-nums tabular-nums;
         }
       `}</style>
-      <PublicNavbar lang={lang} setLang={setLang} />
+      <Navbar lang={lang} setLang={setLang} />
 
       {/* =================================================================== */}
       {/* EDITORIAL PUBLICATION MASTHEAD                                      */}
@@ -687,7 +687,7 @@ const PublicBlogs = () => {
       {/* =================================================================== */}
       {/* SEBI COMPLIANCE & DISTRIBUTOR FOOTER                                */}
       {/* =================================================================== */}
-      <PublicFooter disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+      <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
 
       <SeoHead
         title="The Investor Journal | Mutual Fund & SIP Guides • Dalal Investments"
@@ -714,4 +714,4 @@ const PublicBlogs = () => {
   );
 };
 
-export default PublicBlogs;
+export default Blogs;
