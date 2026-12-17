@@ -344,7 +344,7 @@ const COPY = {
 
 const Tools = () => {
   const [lang, setLang] = useState("en");
-  const [activeTab, setActiveTab] = useState("risk-profiler");
+  const [activeTab, setActiveTab] = useState("calculators");
 
   // Restore saved answers from localStorage so users who left midway can resume
   const [answers, setAnswers] = useState(() => {
