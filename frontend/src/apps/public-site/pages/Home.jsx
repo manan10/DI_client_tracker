@@ -9,7 +9,8 @@ import {
   CalendarCheck,
   ShieldCheck,
   PhoneCall,
-  CheckCircle2
+  CheckCircle2,
+  ChevronDown
 } from "lucide-react";
 import Logo from "../../../assets/logo_nobrand.png";
 import Navbar from "../components/Navbar";
@@ -25,7 +26,7 @@ const COPY = {
       "Clear, jargon-free mutual fund distribution and goal-based portfolio assistance for families, professionals, retirees, and NRIs—led by Uday Ashokbhai Dalal.",
     exploreCta: "Explore More",
     consultCta: "Book a Portfolio Review",
-    whatsappCta: "WhatsApp Udaybhai",
+    whatsappCta: "Contact Us",
     brandTitle: "Dalal Investments",
     distributorName: "Uday Ashokbhai Dalal",
     brandTagline: "AMFI-Registered Mutual Fund Distributor",
@@ -417,12 +418,18 @@ const COPY = {
 
 const Home = () => {
   const [lang, setLang] = useState("en");
+  const [openMobilePillar, setOpenMobilePillar] = useState(0);
   const exploreRef = useRef(null);
+  const mobileExploreRef = useRef(null);
   const t = COPY[lang] || COPY.en;
 
   const handleExploreClick = () => {
-    if (exploreRef.current) {
-      exploreRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target =
+      typeof window !== "undefined" && window.innerWidth < 1024
+        ? mobileExploreRef.current
+        : exploreRef.current;
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
@@ -453,10 +460,272 @@ const Home = () => {
           font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
       `}</style>
 
       <Navbar lang={lang} setLang={setLang} />
 
+      {/* =================================================================== */}
+      {/* MOBILE / TABLET NATIVE VIEW (< lg)                                  */}
+      {/* =================================================================== */}
+      <div className="lg:hidden flex-1 flex flex-col">
+        {/* 1. COMPACT MOBILE HERO */}
+        <section className="px-4 sm:px-8 pt-7 pb-7 border-b border-slate-200/90 dark:border-white/10">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="h-[1.5px] w-5 bg-amber-600 dark:bg-amber-400 shrink-0" />
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 leading-snug">
+              {t.kicker}
+            </span>
+          </div>
+
+          <h1 className="font-serif text-[1.9rem] sm:text-4xl text-slate-950 dark:text-slate-100 leading-[1.12]">
+            {t.headlineLine1}
+            <span className="block mt-0.5">
+              {t.headlineLine2}
+            </span>
+          </h1>
+
+          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+            {t.subheadline}
+          </p>
+
+          {/* Primary Native Action Row */}
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/contact"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <CalendarCheck size={14} className="shrink-0" />
+              <span>{t.consultCta}</span>
+            </Link>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700/10 dark:bg-emerald-500/15 border border-emerald-700/20 dark:border-emerald-400/25 text-emerald-800 dark:text-emerald-300 font-sans text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <PhoneCall size={14} className="shrink-0" />
+              <span>{t.whatsappCta}</span>
+            </a>
+          </div>
+
+          {/* Compact Trust Chips */}
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {t.trustPoints.map((pt, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 font-sans text-[11px] text-slate-600 dark:text-zinc-300"
+              >
+                <CheckCircle2
+                  size={12}
+                  className="text-emerald-700 dark:text-emerald-400 shrink-0"
+                />
+                <span>{pt}</span>
+              </span>
+            ))}
+          </div>
+
+          {/* 2x2 App-Style Quick Destinations */}
+          <div className="mt-5 grid grid-cols-2 gap-2.5">
+            {t.destinations.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={`mob-dest-${item.to}`}
+                  to={item.to}
+                  className="group p-3.5 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 active:scale-[0.98] transition-all flex flex-col justify-between gap-2.5 shadow-2xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-emerald-800 dark:text-emerald-400">
+                      <Icon size={15} />
+                    </span>
+                    <ArrowUpRight
+                      size={14}
+                      className="text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="font-serif text-[15px] text-slate-950 dark:text-white block leading-snug">
+                      {item.title}
+                    </span>
+                    <span className="font-sans text-[11px] text-slate-500 dark:text-zinc-400 block truncate mt-0.5">
+                      {item.sub}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 2. MOBILE PRACTICE AREAS (TAP-TO-EXPAND ACCORDION) */}
+        <section
+          ref={mobileExploreRef}
+          className="px-4 sm:px-8 py-8 border-b border-slate-200/90 dark:border-white/10 scroll-mt-16"
+        >
+          <div className="mb-4">
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-400 block mb-1">
+              {t.pillarsTitle}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.pillarsHeading}
+            </h2>
+          </div>
+
+          <div className="rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 divide-y divide-slate-200/80 dark:divide-white/10 overflow-hidden shadow-2xs">
+            {t.pillars.map((item, idx) => {
+              const isOpen = openMobilePillar === idx;
+              return (
+                <div key={`mob-pillar-${item.num}`} className="px-4 py-3.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenMobilePillar(isOpen ? -1 : idx)
+                    }
+                    className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
+                  >
+                    <div className="min-w-0 flex items-baseline gap-2.5">
+                      <span className="font-serif italic text-sm text-amber-700 dark:text-amber-400 shrink-0">
+                        {item.num}.
+                      </span>
+                      <div className="min-w-0">
+                        <span className="font-serif text-base text-slate-950 dark:text-white block leading-snug">
+                          {item.title}
+                        </span>
+                        <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                          {item.tag}
+                        </span>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      size={16}
+                      className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                        isOpen
+                          ? "rotate-180 text-emerald-700 dark:text-emerald-400"
+                          : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <p className="mt-2.5 pl-6 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 3. MOBILE SELF-SERVE DESK (SWIPEABLE HORIZONTAL CARDS) */}
+        <section className="py-8 border-b border-slate-200/90 dark:border-white/10">
+          <div className="px-4 sm:px-8 mb-4">
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-1">
+              {t.toolsEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.toolsHeading}
+            </h2>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-1 no-scrollbar">
+            {t.toolCards.map((card, i) => (
+              <Link
+                key={`mob-tool-${i}`}
+                to={card.to}
+                className="w-[82%] sm:w-[60%] shrink-0 snap-start bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-2xs"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+                      {card.badge}
+                    </span>
+                    <span className="font-serif italic text-sm text-amber-700 dark:text-amber-400">
+                      {card.roman}
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-lg text-slate-950 dark:text-white leading-snug">
+                    {card.title}
+                  </h3>
+                  <p className="mt-1.5 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed line-clamp-3">
+                    {card.desc}
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-between font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400">
+                  <span>{card.cta}</span>
+                  <ArrowRight size={14} />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. MOBILE COMPACT TIMELINE & CLOSING CALLOUT */}
+        <section className="px-4 sm:px-8 py-8 space-y-6">
+          <div>
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-1">
+              {t.processEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.processHeading}
+            </h2>
+          </div>
+
+          <div className="relative pl-6 space-y-5 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-px before:bg-slate-200 dark:before:bg-white/10">
+            {t.steps.map((s) => (
+              <div key={`mob-step-${s.step}`} className="relative">
+                <span className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[#FAF9F6] dark:bg-[#0B0C10] border border-amber-600/50 dark:border-amber-400/50 flex items-center justify-center font-sans text-[9px] font-bold text-amber-800 dark:text-amber-300">
+                  {s.step}
+                </span>
+                <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
+                  {s.title}
+                </h3>
+                <p className="mt-1 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  {s.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 p-5 text-white space-y-4">
+            <div>
+              <h3 className="font-serif text-xl text-white leading-snug">
+                {t.ctaBannerTitle}
+              </h3>
+              <p className="mt-1.5 font-sans text-xs text-slate-300 leading-relaxed">
+                {t.ctaBannerDesc}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs font-semibold transition-colors"
+              >
+                <CalendarCheck size={14} />
+                <span>{t.consultCta}</span>
+              </Link>
+              <Link
+                to="/about-us"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs font-semibold transition-colors"
+              >
+                <span>{t.ctaAboutBtn}</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* =================================================================== */}
+      {/* DESKTOP VIEW (>= lg) — UNCHANGED                                    */}
+      {/* =================================================================== */}
+      <div className="hidden lg:flex flex-1 flex-col">
       {/* =================================================================== */}
       {/* 1. CLASSY 2-COLUMN HERO STAGE (MATCHING ABOUT US & CONSULT)         */}
       {/* =================================================================== */}
@@ -474,7 +743,7 @@ const Home = () => {
 
               <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.75rem] text-slate-950 dark:text-slate-100 leading-[1.1]">
                 {t.headlineLine1}
-                <span className="block italic font-normal text-emerald-800 dark:text-emerald-400 mt-1">
+                <span className="block mt-1">
                   {t.headlineLine2}
                 </span>
               </h1>
@@ -776,6 +1045,7 @@ const Home = () => {
           </div>
         </section>
       </main>
+      </div>
 
       {/* =================================================================== */}
       {/* SEBI / AMFI COMPLIANCE FOOTER                                       */}

@@ -11,7 +11,8 @@ import {
   Copy,
   Check,
   MessageCircle,
-  Briefcase
+  Briefcase,
+  ChevronDown
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -327,6 +328,8 @@ const COPY = {
 const AboutUs = () => {
   const [lang, setLang] = useState("en");
   const [arnCopied, setArnCopied] = useState(false);
+  const [openMobileMember, setOpenMobileMember] = useState(0);
+  const [storyExpanded, setStoryExpanded] = useState(false);
   const t = COPY[lang] || COPY.en;
 
   const whatsappUrl = `https://wa.me/919898065499?text=${encodeURIComponent(
@@ -372,7 +375,309 @@ const AboutUs = () => {
 
       <Navbar lang={lang} setLang={setLang} />
 
-      <main className="flex-1 w-full">
+      {/* ================================================================= */}
+      {/* MOBILE / TABLET NATIVE VIEW (< lg)                                */}
+      {/* ================================================================= */}
+      <main className="lg:hidden flex-1 w-full">
+        {/* 1. COMPACT EDITORIAL HEADER & 2x2 STATS */}
+        <section className="px-4 sm:px-8 pt-7 pb-7 border-b border-slate-200/90 dark:border-white/10">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="h-[1.5px] w-5 bg-amber-600 dark:bg-amber-400 shrink-0" />
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 leading-snug">
+              {t.eyebrow}
+            </span>
+          </div>
+
+          <h1 className="font-serif text-[1.9rem] sm:text-4xl text-slate-950 dark:text-slate-100 leading-[1.12]">
+            {t.headlineStart}
+            <span>{t.headlineItalic}</span>
+          </h1>
+
+          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+            {t.subheadline}
+          </p>
+
+          {/* One-Tap ARN Credential Strip */}
+          <div className="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center gap-x-2 gap-y-1.5 font-sans text-[11.5px] font-medium text-slate-500 dark:text-zinc-400">
+            <span>{t.credentialPrefix}</span>
+            <button
+              type="button"
+              onClick={handleCopyArn}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-600/25 dark:border-amber-400/25 text-amber-900 dark:text-amber-300 font-semibold text-[11px] cursor-pointer"
+            >
+              <span>ARN-6217</span>
+              {arnCopied ? (
+                <Check size={11} className="text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy size={10} className="opacity-70" />
+              )}
+            </button>
+            <span>• {t.credentialSuffix}</span>
+          </div>
+
+          {/* 2x2 Stats Grid */}
+          <div className="mt-5 grid grid-cols-2 border border-slate-200 dark:border-white/10 rounded-2xl bg-white dark:bg-[#111318] divide-y divide-x divide-slate-200 dark:divide-white/10 overflow-hidden shadow-2xs">
+            {t.stats.map((stat, idx) => (
+              <div key={`mob-stat-${idx}`} className="p-3.5">
+                <p className="font-serif text-xl text-slate-950 dark:text-white leading-tight">
+                  {stat.value}
+                </p>
+                <p className="font-sans text-[11px] font-medium text-slate-500 dark:text-zinc-400 mt-0.5">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 2. TEAM ROSTER (TAP-TO-EXPAND BIOS) & OFFICE QUICK CARD */}
+        <section className="px-4 sm:px-8 py-8 border-b border-slate-200/90 dark:border-white/10 space-y-6">
+          <div>
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-1">
+              {t.teamEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.teamHeadingStart}
+              {t.teamHeadingItalic}
+            </h2>
+          </div>
+
+          <div className="rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 divide-y divide-slate-200/80 dark:divide-white/10 overflow-hidden shadow-2xs">
+            {t.teamMembers.map((member, idx) => {
+              const isOpen = openMobileMember === idx;
+              return (
+                <div key={`mob-member-${idx}`} className="p-4">
+                  <button
+                    type="button"
+                    onClick={() => setOpenMobileMember(isOpen ? -1 : idx)}
+                    className="w-full flex items-center gap-3 text-left cursor-pointer"
+                  >
+                    {member.photo ? (
+                      <img
+                        src={member.photo}
+                        alt={member.name}
+                        className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-white/15 shrink-0"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className={`w-10 h-10 rounded-full flex items-center justify-center font-serif text-sm shrink-0 border ${
+                          idx === 0
+                            ? "bg-amber-500/10 border-amber-600/30 text-amber-900 dark:text-amber-300"
+                            : "bg-[#FAF9F6] dark:bg-white/[0.04] border-slate-200 dark:border-white/15 text-slate-700 dark:text-zinc-300"
+                        }`}
+                      >
+                        {member.initials}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug truncate">
+                        {member.name}
+                      </h3>
+                      <p className="font-sans text-[11px] font-semibold text-[#0F5288] dark:text-sky-400 truncate">
+                        {member.role}
+                      </p>
+                    </div>
+                    <ChevronDown
+                      size={16}
+                      className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                        isOpen
+                          ? "rotate-180 text-emerald-700 dark:text-emerald-400"
+                          : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="mt-3 pl-13 space-y-1.5">
+                      <p className="font-sans text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                        {member.credentials}
+                      </p>
+                      <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                        {member.bio}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Compact Office Ledger Card */}
+          <div className="p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-3 shadow-2xs">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block">
+                  {t.officeDetails.heading}
+                </span>
+                <p className="font-serif text-base text-slate-950 dark:text-white">
+                  Dalal Investments • {t.officeDetails.proprietor}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2 font-sans text-xs text-slate-600 dark:text-zinc-300">
+              <MapPin
+                size={14}
+                className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+              />
+              <span className="leading-relaxed">{t.officeDetails.address}</span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-white/10">
+              <a
+                href="tel:+919898065499"
+                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.06] font-sans text-[11px] font-semibold text-slate-800 dark:text-zinc-200"
+              >
+                <PhoneCall size={13} className="text-emerald-700 dark:text-emerald-400" />
+                <span>Call</span>
+              </a>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-700/10 dark:bg-emerald-500/15 font-sans text-[11px] font-semibold text-emerald-800 dark:text-emerald-300"
+              >
+                <MessageCircle size={13} />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.06] font-sans text-[11px] font-semibold text-[#0F5288] dark:text-sky-400"
+              >
+                <MapPin size={13} />
+                <span>Map</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. FOUNDER'S LETTER (COLLAPSIBLE ON MOBILE) */}
+        <section className="px-4 sm:px-8 py-8 border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015] space-y-5">
+          <div className="flex items-center gap-3.5">
+            <img
+              src={Logo}
+              alt="Dalal Investments"
+              className="h-12 w-auto object-contain shrink-0"
+            />
+            <div>
+              <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400 block">
+                {t.founderSectionEyebrow}
+              </span>
+              <h2 className="font-serif text-lg text-slate-950 dark:text-white leading-snug">
+                {t.founderName}
+              </h2>
+              <p className="font-sans text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                {t.founderCredentials}
+              </p>
+            </div>
+          </div>
+
+          <blockquote className="font-serif italic font-normal text-lg text-slate-900 dark:text-slate-100 leading-relaxed pb-4 border-b border-slate-300/80 dark:border-white/10">
+            {t.founderQuote}
+          </blockquote>
+
+          <div className="space-y-3">
+            {(storyExpanded
+              ? t.storyParagraphs
+              : t.storyParagraphs.slice(0, 1)
+            ).map((para, i) => (
+              <p
+                key={`mob-story-${i}`}
+                className="font-sans text-xs sm:text-sm text-slate-700 dark:text-zinc-300 leading-relaxed"
+              >
+                {para}
+              </p>
+            ))}
+
+            {t.storyParagraphs.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setStoryExpanded((prev) => !prev)}
+                className="inline-flex items-center gap-1 font-sans text-xs font-semibold text-emerald-800 dark:text-emerald-400 cursor-pointer"
+              >
+                <span>
+                  {storyExpanded ? "Show less" : "Read founder's full note"}
+                </span>
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform duration-200 ${
+                    storyExpanded ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* 4. GUIDING PRINCIPLES & CLOSING CTA */}
+        <section className="px-4 sm:px-8 py-8 space-y-6">
+          <div>
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-1">
+              {t.principlesEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.principlesHeadingStart}
+              {t.principlesHeadingItalic}
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {t.principles.map((item) => (
+              <div
+                key={`mob-prin-${item.num}`}
+                className="p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xs"
+              >
+                <div className="flex items-baseline gap-2 mb-1">
+                  <span className="font-serif italic text-sm text-amber-700 dark:text-amber-400">
+                    {item.num}.
+                  </span>
+                  <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
+                    {item.title}
+                  </h3>
+                </div>
+                <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 p-5 text-white space-y-4">
+            <div>
+              <h3 className="font-serif text-xl text-white leading-snug">
+                {t.ctaTitleStart}
+                {t.ctaTitleItalic}
+              </h3>
+              <p className="mt-1.5 font-sans text-xs text-slate-300 leading-relaxed">
+                {t.ctaSub}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                to="/services"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs font-semibold transition-colors"
+              >
+                <Briefcase size={14} />
+                <span>{t.ctaPrimary}</span>
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-sans text-xs font-semibold transition-colors"
+              >
+                <CalendarCheck size={14} />
+                <span>{t.ctaSecondary}</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* ================================================================= */}
+      {/* DESKTOP VIEW (>= lg) — UNCHANGED                                  */}
+      {/* ================================================================= */}
+      <main className="hidden lg:block flex-1 w-full">
         {/* ================================================================= */}
         {/* 1. CLEAN EDITORIAL HEADER & PRACTICE STATS                        */}
         {/* ================================================================= */}
@@ -387,9 +692,7 @@ const AboutUs = () => {
 
             <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
               {t.headlineStart}
-              <span className="italic font-normal text-emerald-800 dark:text-emerald-400">
-                {t.headlineItalic}
-              </span>
+              <span>{t.headlineItalic}</span>
             </h1>
 
             <p className="mt-5 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">

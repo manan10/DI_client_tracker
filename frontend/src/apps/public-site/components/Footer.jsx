@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import { useAuth } from "../../../shared/hooks/useAuth";
 
 const DEFAULT_DISCLAIMER =
@@ -41,6 +42,7 @@ const Footer = ({
 }) => {
   const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();
+  const [disclosureExpanded, setDisclosureExpanded] = useState(false);
 
   const visibleLinks = FOOTER_LINKS.filter((link) => {
     if (link.to === "/" && (pathname === "/" || pathname === "/home")) {
@@ -52,21 +54,21 @@ const Footer = ({
   return (
     <footer className="w-full border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0C10] mt-auto">
       <div
-        className={`${maxWidthClass} mx-auto px-4 sm:px-8 lg:px-14 xl:px-20 py-7 sm:py-9`}
+        className={`${maxWidthClass} mx-auto px-4 sm:px-8 lg:px-14 xl:px-20 py-5 sm:py-9`}
       >
         {/* Top Row: Firm Identity & Primary Navigation */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-white/5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b border-slate-100 dark:border-white/5">
           <div>
             <p className="font-serif text-base sm:text-lg text-slate-950 dark:text-white">
               Dalal Investments
             </p>
-            <p className="font-sans text-xs sm:text-[13px] text-slate-600 dark:text-zinc-300 mt-0.5">
+            <p className="font-sans text-[11.5px] sm:text-[13px] text-slate-600 dark:text-zinc-300 mt-0.5 leading-snug">
               Uday Ashokbhai Dalal • AMFI-Registered Mutual Fund Distributor •{" "}
               <span className="font-semibold text-slate-800 dark:text-zinc-100">
                 ARN-6217
               </span>
             </p>
-            <p className="font-sans text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="font-sans text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 mt-0.5 sm:mt-1">
               {arnInitialRegistration && (
                 <>
                   Date of Initial Registration:{" "}
@@ -83,7 +85,7 @@ const Footer = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-sans text-xs font-semibold text-slate-600 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-6 sm:gap-y-2 font-sans text-xs font-semibold text-slate-600 dark:text-zinc-400">
             {visibleLinks.map((link) => (
               <Link
                 key={link.to}
@@ -103,8 +105,8 @@ const Footer = ({
         </div>
 
         {/* Middle Row: Privacy, Regulatory & Investor Grievance Links */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3.5 border-b border-slate-100 dark:border-white/5 font-sans text-xs font-medium text-slate-500 dark:text-zinc-400">
-          <span className="uppercase tracking-wider text-[11px] font-semibold text-slate-400 dark:text-zinc-500">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 sm:gap-x-5 sm:gap-y-2 py-2.5 sm:py-3.5 border-b border-slate-100 dark:border-white/5 font-sans text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400">
+          <span className="uppercase tracking-wider text-[10px] sm:text-[11px] font-semibold text-slate-400 dark:text-zinc-500">
             Disclosures &amp; Redressal:
           </span>
           <Link
@@ -127,11 +129,34 @@ const Footer = ({
         </div>
 
         {/* Bottom Row: Statutory Disclaimer & Copyright */}
-        <p className="mt-4 sm:mt-5 font-sans text-xs sm:text-[13px] text-slate-600 dark:text-zinc-400 leading-relaxed">
-          {disclaimer}
-        </p>
+        <div className="mt-3 sm:mt-5">
+          <p
+            className={`font-sans text-[11.5px] sm:text-[13px] text-slate-600 dark:text-zinc-400 leading-relaxed ${
+              disclosureExpanded ? "" : "line-clamp-2 sm:line-clamp-none"
+            }`}
+          >
+            {disclaimer}
+          </p>
+          <button
+            type="button"
+            onClick={() => setDisclosureExpanded((prev) => !prev)}
+            className="sm:hidden mt-1.5 inline-flex items-center gap-1 font-sans text-[11px] font-semibold text-emerald-800 dark:text-emerald-400 cursor-pointer"
+          >
+            <span>
+              {disclosureExpanded
+                ? "Hide full disclosure"
+                : "Read full statutory disclosure"}
+            </span>
+            <ChevronDown
+              size={13}
+              className={`transition-transform duration-200 ${
+                disclosureExpanded ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        </div>
 
-        <p className="mt-3 font-sans text-xs text-slate-400 dark:text-zinc-500">
+        <p className="mt-2.5 sm:mt-3 font-sans text-[11px] sm:text-xs text-slate-400 dark:text-zinc-500">
           © {new Date().getFullYear()} Dalal Investments. All rights reserved.
         </p>
       </div>

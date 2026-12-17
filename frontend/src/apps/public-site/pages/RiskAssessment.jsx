@@ -283,21 +283,19 @@ const RiskAssessment = () => {
       {/* 1. CLEAN EDITORIAL MASTHEAD                                       */}
       {/* ================================================================= */}
       <section className="border-b border-slate-200/90 dark:border-white/10">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-8 sm:pt-14 sm:pb-12">
-          <div className="flex items-center gap-2.5 mb-4">
-            <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-            <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-5 sm:pt-12 sm:pb-10 lg:pt-14 lg:pb-12">
+          <div className="flex items-center gap-2 sm:gap-2.5 mb-2.5 sm:mb-4">
+            <span className="h-[1.5px] w-5 sm:w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
+            <span className="font-sans text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-wider sm:tracking-widest text-amber-800 dark:text-amber-300">
               {labels.eyebrow}
             </span>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
             <div>
-              <h1 className="font-serif text-3xl sm:text-5xl text-slate-950 dark:text-slate-100 leading-[1.12]">
+              <h1 className="font-serif text-[1.9rem] sm:text-5xl text-slate-950 dark:text-slate-100 leading-[1.12]">
                 {labels.headlineStart}
-                <span className="italic font-normal text-emerald-800 dark:text-emerald-400">
-                  {labels.headlineItalic}
-                </span>
+                <span>{labels.headlineItalic}</span>
               </h1>
 
               {inviteData?.investorName && (
@@ -342,7 +340,7 @@ const RiskAssessment = () => {
       {/* ================================================================= */}
       {/* 2. ASSESSMENT QUESTIONNAIRE OR COMPLETED RESULT LEDGER              */}
       {/* ================================================================= */}
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-14">
         {submittedResult ? (
           <div className="max-w-4xl mx-auto space-y-8">
             <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-10 space-y-7">
@@ -443,21 +441,21 @@ const RiskAssessment = () => {
         ) : (
           <div className="max-w-4xl mx-auto bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden">
             {/* 10 Questions */}
-            <div className="divide-y divide-slate-200 dark:divide-white/10 px-5 sm:px-9">
+            <div className="divide-y divide-slate-200 dark:divide-white/10 px-4 sm:px-9">
               {RISK_QUESTIONS.map((q, qIdx) => {
                 const selectedVal = answers[q.id];
                 return (
-                  <div key={q.id} className="py-6 sm:py-8">
-                    <div className="flex items-start gap-3 mb-4">
-                      <span className="font-serif italic font-normal text-base text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">
+                  <div key={q.id} className="py-4 sm:py-8">
+                    <div className="flex items-start gap-2.5 sm:gap-3 mb-3 sm:mb-4">
+                      <span className="font-serif italic font-normal text-sm sm:text-base text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">
                         {String(qIdx + 1).padStart(2, "0")}.
                       </span>
-                      <h3 className="font-serif text-base sm:text-xl text-slate-950 dark:text-white leading-snug">
+                      <h3 className="font-serif text-[15px] sm:text-xl text-slate-950 dark:text-white leading-snug">
                         {q.text[lang] || q.text.en}
                       </h3>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:pl-7">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3 sm:pl-7">
                       {q.options.map((opt) => {
                         const isSelected = selectedVal === opt.value;
                         return (
@@ -465,7 +463,7 @@ const RiskAssessment = () => {
                             key={opt.value}
                             type="button"
                             onClick={() => handleSelectOption(q.id, opt.value)}
-                            className={`w-full text-left px-4 py-3.5 rounded-xl border font-sans text-xs sm:text-[13px] flex items-start justify-between gap-3 transition-all cursor-pointer ${
+                            className={`w-full text-left px-3.5 py-2.5 sm:px-4 sm:py-3.5 rounded-xl border font-sans text-xs sm:text-[13px] flex items-start justify-between gap-3 transition-all cursor-pointer ${
                               isSelected
                                 ? "bg-[#0B1120] border-[#0B1120] text-white dark:bg-amber-500/15 dark:border-amber-400/50 dark:text-amber-200 font-semibold"
                                 : "bg-[#FAF9F6] dark:bg-[#0B0D12] hover:bg-slate-100/80 dark:hover:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300 font-medium"
@@ -495,7 +493,7 @@ const RiskAssessment = () => {
             </div>
 
             {/* Submit Bar */}
-            <div className="p-5 sm:px-9 sm:py-6 bg-[#FAF9F6] dark:bg-[#0B0D12] border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-4 sm:px-9 sm:py-6 bg-[#FAF9F6] dark:bg-[#0B0D12] border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
               <span className="font-sans text-xs font-medium text-slate-600 dark:text-zinc-400">
                 {assessment.answeredCount} / {assessment.totalQuestions}{" "}
                 {labels.completedCount}
@@ -505,7 +503,7 @@ const RiskAssessment = () => {
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitting || !assessment.isComplete}
-                className="w-full sm:w-auto px-7 py-3.5 rounded-xl font-sans text-xs sm:text-sm font-semibold bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
+                className="px-5 py-2.5 sm:px-7 sm:py-3.5 rounded-xl font-sans text-xs sm:text-sm font-semibold bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
               >
                 <span>
                   {submitting ? labels.submittingBtn : labels.submitBtn}

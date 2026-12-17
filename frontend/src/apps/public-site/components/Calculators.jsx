@@ -475,7 +475,7 @@ const CalculatorControl = ({
   };
 
   return (
-    <div className="p-3.5 sm:p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200/95 dark:border-white/10 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-none">
+    <div className="p-3 sm:p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200/95 dark:border-white/10 space-y-2 sm:space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-none">
       <div className="flex items-center justify-between gap-2">
         <label className="font-sans text-xs font-semibold text-slate-700 dark:text-zinc-300">
           {label}
@@ -952,7 +952,7 @@ const Calculators = ({ lang = "en" }) => {
                     {grp.label}
                   </span>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                     {items.map((calc) => {
                       const Icon = calc.icon;
                       return (
@@ -960,23 +960,23 @@ const Calculators = ({ lang = "en" }) => {
                           key={calc.id}
                           type="button"
                           onClick={() => handleOpenCalculator(calc.id)}
-                          className="group text-left p-5 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 hover:border-slate-400 dark:hover:border-amber-400/50 transition-all cursor-pointer flex flex-col justify-between gap-4"
+                          className="group text-left p-3.5 sm:p-5 rounded-2xl sm:rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 hover:border-slate-400 dark:hover:border-amber-400/50 transition-all cursor-pointer flex flex-col justify-between gap-3 sm:gap-4"
                         >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="w-10 h-10 rounded-lg bg-[#FAF9F6] dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-emerald-800 dark:text-amber-300 group-hover:bg-[#0B1120] group-hover:text-white dark:group-hover:bg-amber-400 dark:group-hover:text-slate-950 transition-colors shrink-0">
-                              <Icon size={18} />
+                          <div className="flex items-start justify-between gap-2 sm:gap-3">
+                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[#FAF9F6] dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-emerald-800 dark:text-amber-300 group-hover:bg-[#0B1120] group-hover:text-white dark:group-hover:bg-amber-400 dark:group-hover:text-slate-950 transition-colors shrink-0">
+                              <Icon size={16} />
                             </div>
                             <ArrowRight
-                              size={15}
+                              size={14}
                               className="text-slate-400 group-hover:text-slate-950 dark:group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all mt-1"
                             />
                           </div>
 
                           <div>
-                            <h3 className="font-serif text-lg sm:text-xl text-slate-950 dark:text-white leading-snug">
+                            <h3 className="font-serif text-[15px] sm:text-xl text-slate-950 dark:text-white leading-snug">
                               {calc.name}
                             </h3>
-                            <p className="mt-1 font-sans text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+                            <p className="mt-1 font-sans text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 leading-relaxed line-clamp-2 sm:line-clamp-none">
                               {calc.shortDesc}
                             </p>
                           </div>
@@ -1057,7 +1057,7 @@ const Calculators = ({ lang = "en" }) => {
 
             {/* RECESSED LCD DIGITAL DISPLAY SCREEN */}
             {computed && (
-              <div className="rounded-xl bg-[#0D171A] dark:bg-[#080D10] border-2 border-slate-700/80 dark:border-white/10 p-5 sm:p-6 text-white shadow-[inset_0_2px_10px_rgba(0,0,0,0.65)] space-y-4">
+              <div className="rounded-xl bg-[#0D171A] dark:bg-[#080D10] border-2 border-slate-700/80 dark:border-white/10 p-4 sm:p-6 text-white shadow-[inset_0_2px_10px_rgba(0,0,0,0.65)] space-y-3.5 sm:space-y-4">
                 {/* Primary Digital Number + Indian Words Readout */}
                 <div className="pb-4 border-b border-white/10">
                   <span className="font-mono text-[10.5px] font-bold uppercase tracking-widest text-amber-400 block">
@@ -1103,7 +1103,7 @@ const Calculators = ({ lang = "en" }) => {
                 )}
 
                 {/* Secondary Breakdown Tiles With Text Meaning */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-2 border-t border-white/10">
                   {computed.metrics.map((m, idx) => (
                     <div
                       key={idx}
@@ -1133,8 +1133,8 @@ const Calculators = ({ lang = "en" }) => {
             )}
 
             {/* KEYPAD / SLIDER INPUT MATRIX */}
-            <div className="rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 p-4 sm:p-6 space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 p-3.5 sm:p-6 space-y-4 sm:space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                 {activeCalcId === "sip" && (
                   <>
                     <CalculatorControl
@@ -1548,7 +1548,7 @@ const Calculators = ({ lang = "en" }) => {
 
               {/* Equal-Height Single-Line Action Buttons */}
               {computed && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex flex-wrap items-center gap-2.5 sm:grid sm:grid-cols-2 sm:gap-3">
                   <Link
                     to="/contact"
                     state={{
@@ -1558,9 +1558,9 @@ const Calculators = ({ lang = "en" }) => {
                           : "new-sip",
                       notes: computed.summaryText
                     }}
-                    className="h-12 px-5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+                    className="h-11 sm:h-12 px-4 sm:px-5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
                   >
-                    <CalendarCheck size={15} className="shrink-0" />
+                    <CalendarCheck size={14} className="shrink-0" />
                     <span>{t.discussBtn}</span>
                     <ArrowRight size={14} className="shrink-0" />
                   </Link>
@@ -1569,7 +1569,7 @@ const Calculators = ({ lang = "en" }) => {
                     href={whatsappShareUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-12 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+                    className="h-11 sm:h-12 px-4 sm:px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
                   >
                     <PhoneCall size={14} className="shrink-0" />
                     <span>{t.whatsappBtn}</span>

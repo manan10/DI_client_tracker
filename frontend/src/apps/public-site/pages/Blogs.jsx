@@ -217,7 +217,7 @@ const Blogs = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-blogs min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col pb-20 lg:pb-0 selection:bg-emerald-500/20">
+    <div className="mayfair-blogs min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col selection:bg-emerald-500/20">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
 
@@ -242,9 +242,9 @@ const Blogs = () => {
       {/* EDITORIAL PUBLICATION MASTHEAD                                      */}
       {/* =================================================================== */}
       <header className="border-b border-slate-200/90 dark:border-white/10">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 pb-0">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-10 lg:pt-12 pb-0">
           {/* Top Dateline Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200/80 dark:border-white/10 text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 lg:pb-4 lg:mb-6 border-b border-slate-200/80 dark:border-white/10 text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
             <div className="flex items-center gap-2.5">
               <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
               <span className="text-amber-800 dark:text-amber-300 font-semibold">
@@ -264,15 +264,13 @@ const Blogs = () => {
           </div>
 
           {/* Editorial Headline & Search Row */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-7">
-            <div className="lg:col-span-8 space-y-3">
-              <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-end pb-5 lg:pb-7">
+            <div className="lg:col-span-8 space-y-2 lg:space-y-3">
+              <h1 className="font-serif text-[1.9rem] sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12]">
                 {t.headlineStart}
-                <span className="italic font-normal">
-                  {t.headlineItalic}
-                </span>
+                <span>{t.headlineItalic}</span>
               </h1>
-              <p className="font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
+              <p className="font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
                 {t.heroSub}
               </p>
             </div>
@@ -331,7 +329,7 @@ const Blogs = () => {
       {/* =================================================================== */}
       {/* MAIN BROADSHEET CONTENT WORKSPACE                                   */}
       {/* =================================================================== */}
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-12 space-y-12">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 lg:py-12 space-y-8 lg:space-y-12">
         {loading ? (
           <div className="py-24 flex flex-col items-center justify-center">
             <Loader2 className="w-7 h-7 text-slate-800 dark:text-sky-400 animate-spin mb-3" />
@@ -381,10 +379,10 @@ const Blogs = () => {
                   : [];
 
                 return (
-                  <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-slate-200 dark:border-white/[0.08]">
+                  <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 pb-8 lg:pb-10 border-b border-slate-200 dark:border-white/[0.08]">
                     {/* Left 8 Columns: Lead Story Editorial */}
-                    <article className="lg:col-span-8 flex flex-col justify-between bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-xl p-6 sm:p-8 lg:p-10">
-                      <div className="space-y-5">
+                    <article className="lg:col-span-8 flex flex-col justify-between bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-2xl lg:rounded-xl p-5 sm:p-8 lg:p-10">
+                      <div className="space-y-3.5 lg:space-y-5">
                         {/* Metadata Kicker */}
                         <div className="flex flex-wrap items-center gap-2.5">
                           <span className="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-widest bg-slate-950 dark:bg-sky-500 text-white">
@@ -418,9 +416,9 @@ const Blogs = () => {
                           </p>
                         )}
 
-                        {/* Key Takeaways Preview (If present in blog schema) */}
+                        {/* Key Takeaways Preview (Desktop / Tablet only to keep mobile compact) */}
                         {keyPoints.length > 0 && (
-                          <ul className="space-y-2 pt-1 border-l-2 border-slate-300 dark:border-white/15 pl-4">
+                          <ul className="hidden sm:block space-y-2 pt-1 border-l-2 border-slate-300 dark:border-white/15 pl-4">
                             {keyPoints.map((point, idx) => (
                               <li
                                 key={idx}
@@ -446,7 +444,7 @@ const Blogs = () => {
                               )}
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                               <div className="p-3.5 rounded-md bg-white dark:bg-[#14171F] border border-slate-200 dark:border-white/[0.08]">
                                 <span className="text-[11px] text-slate-500 dark:text-zinc-400 block">
                                   {callout.leftLabel}
@@ -500,8 +498,8 @@ const Blogs = () => {
                       </div>
                     </article>
 
-                    {/* Right 4 Columns: Editorial Quick-Index Rail */}
-                    <aside className="lg:col-span-4 flex flex-col justify-between bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-xl p-6 sm:p-7">
+                    {/* Right 4 Columns: Editorial Quick-Index Rail (Desktop only; mobile uses top category tabs + directory) */}
+                    <aside className="hidden lg:flex lg:col-span-4 flex-col justify-between bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-xl p-6 sm:p-7">
                       <div>
                         <div className="flex items-center justify-between pb-3.5 mb-4 border-b-2 border-slate-900 dark:border-white/20">
                           <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">
@@ -648,12 +646,12 @@ const Blogs = () => {
         {/* =================================================================== */}
         {/* INVESTOR PORTFOLIO REVIEW BANNER                                    */}
         {/* =================================================================== */}
-        <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-400 block">
+        <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-2xl lg:rounded-xl p-5 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-6">
+          <div className="space-y-1.5 lg:space-y-2 max-w-2xl">
+            <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-widest text-amber-400 block">
               {t.ctaKicker}
             </span>
-            <h3 className="font-serif text-2xl sm:text-3xl text-white leading-snug">
+            <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl text-white leading-snug">
               {t.ctaTitle}
             </h3>
             <p className="font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -661,10 +659,10 @@ const Blogs = () => {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 lg:gap-3 shrink-0">
             <Link
               to="/contact"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
             >
               <span>{t.ctaReviewBtn}</span>
               <ArrowRight className="w-4 h-4" />
@@ -675,7 +673,7 @@ const Blogs = () => {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
             >
               <PhoneCall className="w-4 h-4" />
               <span>{t.ctaBtn}</span>

@@ -33,27 +33,25 @@ const PrivacyPolicy = () => {
       <main className="privacy-page flex-1 w-full">
         {/* Masthead */}
         <section className="border-b border-slate-200 dark:border-white/10 bg-gradient-to-b from-white via-[#FAF9F6] to-[#FAF9F6] dark:from-[#0D0F14] dark:via-[#09090B] dark:to-[#09090B]">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-14">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors mb-5"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors mb-3.5 sm:mb-5"
             >
               <ArrowLeft size={14} />
               <span>Back to Home</span>
             </Link>
 
-            <div className="flex items-center gap-2.5 mb-3">
-              <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+            <div className="flex items-center gap-2 sm:gap-2.5 mb-2.5 sm:mb-3">
+              <span className="h-[1.5px] w-5 sm:w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
+              <span className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 DPDP Act 2023 • Privacy Notice
               </span>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-5xl text-slate-950 dark:text-white leading-tight">
+            <h1 className="font-serif text-[1.9rem] sm:text-5xl text-slate-950 dark:text-white leading-tight">
               Privacy Policy &amp;{" "}
-              <span className="italic font-normal text-emerald-800 dark:text-emerald-400">
-                Data Protection
-              </span>
+              <span>Data Protection</span>
             </h1>
 
             <p className="mt-4 text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
@@ -70,9 +68,9 @@ const PrivacyPolicy = () => {
         </section>
 
         {/* Policy Body */}
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14 space-y-10">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-14 space-y-6 sm:space-y-10">
           {/* Important Safety Callout */}
-          <div className="p-5 rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 flex items-start gap-3.5">
+          <div className="p-4 sm:p-5 rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 flex items-start gap-3">
             <AlertCircle
               size={18}
               className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
@@ -92,7 +90,7 @@ const PrivacyPolicy = () => {
             </div>
           </div>
 
-          <div className="space-y-8 text-sm sm:text-[15px] text-slate-700 dark:text-zinc-300 leading-relaxed">
+          <div className="space-y-6 sm:space-y-8 text-[13px] sm:text-[15px] text-slate-700 dark:text-zinc-300 leading-relaxed">
             <article className="space-y-2.5">
               <h2 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white">
                 1. Information We Collect
@@ -215,7 +213,7 @@ const PrivacyPolicy = () => {
               </p>
             </article>
 
-            <article className="p-6 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-3">
+            <article className="p-4 sm:p-6 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-2.5 sm:space-y-3">
               <h2 className="font-serif text-xl text-slate-950 dark:text-white">
                 6. Contact &amp; Grievance Officer
               </h2>

@@ -1278,11 +1278,396 @@ const Services = () => {
           font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
       `}</style>
 
       <Navbar lang={lang} setLang={setLang} />
 
-      <main className="flex-1 w-full">
+      {/* ================================================================= */}
+      {/* MOBILE / TABLET NATIVE VIEW (< lg)                                */}
+      {/* ================================================================= */}
+      <main className="lg:hidden flex-1 w-full">
+        {/* 1. COMPACT EDITORIAL HEADER */}
+        <section className="px-4 sm:px-8 pt-7 pb-7 border-b border-slate-200/90 dark:border-white/10">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="h-[1.5px] w-5 bg-amber-600 dark:bg-amber-400 shrink-0" />
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 leading-snug">
+              {t.eyebrow}
+            </span>
+          </div>
+
+          <h1 className="font-serif text-[1.9rem] sm:text-4xl text-slate-950 dark:text-slate-100 leading-[1.12]">
+            {t.headlineStart}
+            <span>{t.headlineItalic}</span>
+          </h1>
+
+          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+            {t.subheadline}
+          </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/contact"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <CalendarCheck size={14} />
+              <span>{t.primaryCta}</span>
+            </Link>
+            <Link
+              to="/investor-tools"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-[#111318] dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-zinc-200 font-sans text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <Calculator size={14} />
+              <span>{t.toolsCta}</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* 2. CORE SERVICES: HORIZONTAL PILL TABS + ACTIVE STAGE */}
+        <section className="py-8 border-b border-slate-200/90 dark:border-white/10">
+          <div className="px-4 sm:px-8 mb-4">
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-1">
+              {t.pillarsEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.pillarsHeadingStart}
+              {t.pillarsHeadingItalic}
+            </h2>
+          </div>
+
+          {/* Scrollable Service Selector Pills */}
+          <div className="flex gap-2 overflow-x-auto px-4 sm:px-8 pb-3 no-scrollbar">
+            {t.services.map((svc) => {
+              const isSelected = svc.id === activeService.id;
+              return (
+                <button
+                  key={`mob-tab-${svc.id}`}
+                  type="button"
+                  onClick={() => handleSelectDesktopService(svc.id)}
+                  className={`shrink-0 px-3.5 py-2 rounded-full border font-sans text-xs font-semibold transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-[#0B1120] text-white border-[#0B1120] dark:bg-white dark:text-slate-950 dark:border-white"
+                      : "bg-white dark:bg-[#111318] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/10"
+                  }`}
+                >
+                  <span className="mr-1.5 opacity-65">{svc.num}</span>
+                  <span>{svc.title}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Service Card */}
+          <div className="px-4 sm:px-8 mt-2">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xs space-y-5">
+              <div className="space-y-2.5">
+                <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block">
+                  {activeService.eyebrow}
+                </span>
+                <h3 className="font-serif text-xl text-slate-950 dark:text-slate-100 leading-snug">
+                  {activeService.headingStart}
+                  <span>{activeService.headingItalic}</span>
+                </h3>
+                <div className="space-y-2">
+                  {activeService.paras.map((p, i) => (
+                    <p
+                      key={i}
+                      className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed"
+                    >
+                      {p}
+                    </p>
+                  ))}
+                </div>
+                <div className="pt-1">
+                  <Link
+                    to={activeService.to}
+                    className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline"
+                  >
+                    <span>{activeService.ctaLabel}</span>
+                    <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-200 dark:border-white/10 divide-y divide-slate-200 dark:divide-white/10">
+                {activeService.items.map((adv, idx) => {
+                  const isOpen = openDesktopIdx === idx;
+                  return (
+                    <div key={idx} className="py-3">
+                      <button
+                        type="button"
+                        onClick={() => setOpenDesktopIdx(isOpen ? -1 : idx)}
+                        className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
+                      >
+                        <span className="font-serif text-[15px] text-slate-950 dark:text-white">
+                          {adv.title}
+                        </span>
+                        <ChevronDown
+                          size={16}
+                          className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                            isOpen
+                              ? "rotate-180 text-emerald-700 dark:text-emerald-400"
+                              : ""
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <p className="mt-2 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                          {adv.desc}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. PRODUCT CATEGORIES (HORIZONTAL SNAP CAROUSEL) */}
+        <section className="py-8 border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]">
+          <div className="px-4 sm:px-8 mb-4">
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-1">
+              {t.productsEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.productsHeadingStart}
+              {t.productsHeadingItalic}
+            </h2>
+            <p className="mt-1.5 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+              {t.productsSub}
+            </p>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-1 no-scrollbar">
+            {t.products.map((prod, idx) => {
+              const Icon = PRODUCT_ICONS[idx % PRODUCT_ICONS.length];
+              return (
+                <div
+                  key={`mob-prod-${idx}`}
+                  className="w-[80%] sm:w-[55%] shrink-0 snap-start p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 flex flex-col gap-2.5 shadow-2xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-emerald-800 dark:text-emerald-400">
+                      <Icon size={16} strokeWidth={1.8} />
+                    </span>
+                    <span className="font-sans text-[10.5px] font-semibold text-slate-500 dark:text-zinc-400">
+                      {prod.horizon}
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
+                    {prod.title}
+                  </h3>
+                  <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    {prod.desc}
+                  </p>
+                  <p className="mt-auto pt-2 border-t border-slate-100 dark:border-white/10 font-sans text-[10.5px] font-medium text-amber-800 dark:text-amber-300">
+                    Typical Volatility: {prod.risk}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 4. 3-STEP ONBOARDING TIMELINE */}
+        <section className="px-4 sm:px-8 py-8 border-b border-slate-200/90 dark:border-white/10">
+          <div className="mb-5">
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-1">
+              {t.processEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.processHeadingStart}
+              {t.processHeadingItalic}
+            </h2>
+          </div>
+
+          <div className="relative pl-6 space-y-5 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-px before:bg-slate-200 dark:before:bg-white/10">
+            {t.steps.map((item) => (
+              <div key={`mob-svc-step-${item.step}`} className="relative">
+                <span className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[#FAF9F6] dark:bg-[#09090B] border border-amber-600/50 dark:border-amber-400/50 flex items-center justify-center font-sans text-[9px] font-bold text-amber-800 dark:text-amber-300">
+                  {item.step}
+                </span>
+                <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
+                  {item.title}
+                </h3>
+                <p className="mt-1 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. WHO WE SERVE (COMPACT 2-COL / STACKED CARDS) */}
+        <section className="px-4 sm:px-8 py-8 border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]">
+          <div className="mb-4">
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-1">
+              {t.whoWeServeEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.whoWeServeHeadingStart}
+              {t.whoWeServeHeadingItalic}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {t.clientTracks.map((track) => (
+              <div
+                key={`mob-track-${track.num}`}
+                className="p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 shadow-2xs"
+              >
+                <span className="font-sans text-[10.5px] font-semibold tracking-wider text-amber-700 dark:text-amber-400 block mb-1">
+                  {track.num}
+                </span>
+                <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
+                  {track.title}
+                </h3>
+                <p className="mt-1.5 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  {track.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 6. MFD VS DIY APPS COMPARISON (SWIPEABLE CARDS) */}
+        <section className="py-8 border-b border-slate-200/90 dark:border-white/10">
+          <div className="px-4 sm:px-8 mb-4">
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-1">
+              {t.comparisonEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.comparisonHeadingStart}
+              {t.comparisonHeadingItalic}
+            </h2>
+            <p className="mt-1.5 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+              {t.comparisonSub}
+            </p>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-1 no-scrollbar">
+            {t.comparisonRows.map((row, idx) => (
+              <div
+                key={`mob-cmp-${idx}`}
+                className="w-[84%] sm:w-[60%] shrink-0 snap-start p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-3 shadow-2xs"
+              >
+                <span className="font-serif text-base text-slate-950 dark:text-white block border-b border-slate-100 dark:border-white/10 pb-2">
+                  {row.aspect}
+                </span>
+                <div className="flex items-start gap-2">
+                  <CheckCircle2
+                    size={14}
+                    className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5"
+                  />
+                  <div>
+                    <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block">
+                      Dalal Investments (Regular Plan)
+                    </span>
+                    <p className="font-sans text-xs text-slate-700 dark:text-zinc-300 leading-relaxed mt-0.5">
+                      {row.mfd}
+                    </p>
+                  </div>
+                </div>
+                <div className="pt-2 border-t border-slate-100 dark:border-white/10">
+                  <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">
+                    Self-Service / DIY Apps
+                  </span>
+                  <p className="font-sans text-xs text-slate-500 dark:text-zinc-400 leading-relaxed mt-0.5">
+                    {row.diy}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. FAQ ACCORDION & CLOSING CTA */}
+        <section className="px-4 sm:px-8 py-8 space-y-6">
+          <div>
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-1">
+              {t.faqEyebrow}
+            </span>
+            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+              {t.faqHeadingStart}
+              {t.faqHeadingItalic}
+            </h2>
+          </div>
+
+          <div className="rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 divide-y divide-slate-200/80 dark:divide-white/10 px-4 shadow-2xs">
+            {t.faqs.map((faq, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div key={`mob-faq-${idx}`} className="py-3.5">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                    className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
+                  >
+                    <span className="font-serif text-[15px] text-slate-950 dark:text-white leading-snug">
+                      {faq.q}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                        isOpen
+                          ? "rotate-180 text-[#0F5288] dark:text-amber-400"
+                          : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <p className="mt-2 font-sans text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                      {faq.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="rounded-2xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 p-5 text-white space-y-4">
+            <div>
+              <h3 className="font-serif text-xl text-white leading-snug">
+                {t.ctaTitleStart}
+                {t.ctaTitleItalic}
+              </h3>
+              <p className="mt-1.5 font-sans text-xs text-slate-300 leading-relaxed">
+                {t.ctaSub}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs font-semibold transition-colors"
+              >
+                <CalendarCheck size={14} />
+                <span>{t.ctaPrimary}</span>
+              </Link>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-sans text-xs font-semibold transition-colors"
+              >
+                <PhoneCall size={14} />
+                <span>{t.ctaSecondary}</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* ================================================================= */}
+      {/* DESKTOP VIEW (>= lg) — UNCHANGED                                  */}
+      {/* ================================================================= */}
+      <main className="hidden lg:block flex-1 w-full">
         {/* ================================================================= */}
         {/* 1. EDITORIAL HEADER                                               */}
         {/* ================================================================= */}
@@ -1297,9 +1682,7 @@ const Services = () => {
 
             <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
               {t.headlineStart}
-              <span className="italic font-normal text-emerald-800 dark:text-emerald-400">
-                {t.headlineItalic}
-              </span>
+              <span>{t.headlineItalic}</span>
             </h1>
 
             <p className="mt-5 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
@@ -1399,9 +1782,7 @@ const Services = () => {
                   </span>
                   <h3 className="font-serif text-4xl text-slate-950 dark:text-slate-100 leading-tight">
                     {activeService.headingStart}
-                    <span className="italic font-normal text-emerald-800 dark:text-emerald-400">
-                      {activeService.headingItalic}
-                    </span>
+                    <span>{activeService.headingItalic}</span>
                   </h3>
                   <div className="space-y-3 pt-1">
                     {activeService.paras.map((p, i) => (
@@ -1485,9 +1866,7 @@ const Services = () => {
                     </span>
                     <h2 className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-slate-100 leading-tight">
                       {svc.headingStart}
-                      <span className="italic font-normal text-emerald-800 dark:text-emerald-400">
-                        {svc.headingItalic}
-                      </span>
+                      <span>{svc.headingItalic}</span>
                     </h2>
                     <div className="space-y-2.5 pt-1">
                       {svc.paras.map((p, i) => (

@@ -448,9 +448,9 @@ const BlogDetail = () => {
           {/* OPEN FULL-BLEED EDITORIAL HEADER BAND                             */}
           {/* ================================================================= */}
           <header className="border-b border-slate-200/90 dark:border-white/10">
-            <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-8 pb-8 sm:pb-12">
+            <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-4 sm:pt-7 lg:pt-8 pb-6 sm:pb-10 lg:pb-12">
               {/* Top Breadcrumb & Quick Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-slate-100 dark:border-white/[0.06]">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 mb-4 lg:pb-6 lg:mb-6 border-b border-slate-100 dark:border-white/[0.06]">
                 <div className="flex items-center gap-2.5 text-xs">
                   <Link
                     to="/blogs"
@@ -515,12 +515,12 @@ const BlogDetail = () => {
                   )}
                 </div>
 
-                <h1 className="font-serif text-3xl sm:text-4xl lg:text-[46px] font-bold text-slate-950 dark:text-white tracking-tight leading-[1.14]">
+                <h1 className="font-serif text-2xl sm:text-4xl lg:text-[46px] font-bold text-slate-950 dark:text-white tracking-tight leading-[1.14]">
                   {loc.title || blog.content?.en?.title}
                 </h1>
 
                 {loc.subtitle && (
-                  <p className="text-base sm:text-xl text-slate-600 dark:text-zinc-300 leading-relaxed font-normal">
+                  <p className="text-sm sm:text-xl text-slate-600 dark:text-zinc-300 leading-relaxed font-normal">
                     {loc.subtitle}
                   </p>
                 )}
@@ -562,10 +562,10 @@ const BlogDetail = () => {
           {/* ================================================================= */}
           {/* MAIN OPEN EDITORIAL COLUMN + STICKY COMPANION RAIL                */}
           {/* ================================================================= */}
-          <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-12 space-y-14">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 lg:py-12 space-y-8 lg:space-y-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
               {/* LEFT 8 COLUMNS: OPEN EDITORIAL PROSE FLOW (NO OUTER BOX) */}
-              <article className="lg:col-span-8 lg:pr-8 lg:border-r lg:border-slate-200/90 dark:lg:border-white/[0.08] space-y-8">
+              <article className="lg:col-span-8 lg:pr-8 lg:border-r lg:border-slate-200/90 dark:lg:border-white/[0.08] space-y-6 lg:space-y-8">
                 {/* Key Takeaways Highlight Strip */}
                 {takeaways.length > 0 && (
                   <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.08] border-l-4 border-l-slate-950 dark:border-l-sky-400 rounded-r-lg p-5 sm:p-6 space-y-3 shadow-2xs">
@@ -593,7 +593,7 @@ const BlogDetail = () => {
                       {callout.heading}
                     </span>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                       <div className="p-4 rounded-lg bg-white/[0.05] border border-white/10">
                         <span className="text-xs text-slate-300 block">
                           {callout.leftLabel}
@@ -745,8 +745,8 @@ const BlogDetail = () => {
                   </div>
                 )}
 
-                {/* 2. Share & Forward Box */}
-                <div className="bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] rounded-xl p-6 space-y-3.5">
+                {/* 2. Share & Forward Box (Desktop sidebar only; mobile uses top bar) */}
+                <div className="hidden lg:block bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] rounded-xl p-6 space-y-3.5">
                   <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-white/[0.07]">
                     <Share2 className="w-4 h-4 text-slate-800 dark:text-sky-400" />
                     <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">
@@ -784,8 +784,8 @@ const BlogDetail = () => {
                   </div>
                 </div>
 
-                {/* 3. Direct Portfolio Review Sidebar Card */}
-                <div className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 space-y-3">
+                {/* 3. Direct Portfolio Review Sidebar Card (Desktop sidebar only; mobile uses bottom banner) */}
+                <div className="hidden lg:block bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 space-y-3">
                   <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-amber-400 block">
                     ARN-6217 • SURAT
                   </span>
@@ -853,12 +853,12 @@ const BlogDetail = () => {
             {/* =============================================================== */}
             {/* BOTTOM PORTFOLIO REVIEW BANNER                                  */}
             {/* =============================================================== */}
-            <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-2xl">
-                <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-400 block">
+            <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-2xl lg:rounded-xl p-5 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-6">
+              <div className="space-y-1.5 lg:space-y-2 max-w-2xl">
+                <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-widest text-amber-400 block">
                   {t.ctaKicker}
                 </span>
-                <h3 className="font-serif text-2xl sm:text-3xl text-white leading-snug">
+                <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl text-white leading-snug">
                   {t.ctaTitle}
                 </h3>
                 <p className="font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -866,10 +866,10 @@ const BlogDetail = () => {
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 lg:gap-3 shrink-0">
                 <Link
                   to="/contact"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <span>{t.ctaReviewBtn}</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -882,7 +882,7 @@ const BlogDetail = () => {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <PhoneCall className="w-4 h-4" />
                   <span>{t.ctaBtn}</span>

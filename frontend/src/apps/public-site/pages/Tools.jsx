@@ -595,27 +595,25 @@ const Tools = () => {
         {/* 1. CLEAN EDITORIAL MASTHEAD & TAB STRIP                           */}
         {/* ================================================================= */}
         <section className="no-print border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-0 sm:pt-16">
-            <div className="flex items-center gap-2.5 mb-4">
-              <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-0 sm:pt-12 lg:pt-16">
+            <div className="flex items-center gap-2 lg:gap-2.5 mb-2.5 lg:mb-4">
+              <span className="h-[1.5px] w-5 lg:w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
+              <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-wider lg:tracking-widest text-amber-800 dark:text-amber-300 leading-snug">
                 {t.eyebrow}
               </span>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
+            <h1 className="font-serif text-[1.9rem] sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
               {t.headlineStart}
-              <span className="italic font-normal text-emerald-800 dark:text-emerald-400">
-                {t.headlineItalic}
-              </span>
+              <span>{t.headlineItalic}</span>
             </h1>
 
-            <p className="mt-4 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
+            <p className="mt-3 lg:mt-4 font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
               {t.subheadline}
             </p>
 
             {/* Flush Editorial Tab Bar */}
-            <div className="mt-8 sm:mt-10 flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
+            <div className="mt-5 sm:mt-8 lg:mt-10 flex items-center gap-5 sm:gap-8 overflow-x-auto no-scrollbar">
               {t.tabs.map((tab) => {
                 const isSelected = activeTab === tab.id;
                 const Icon =
@@ -652,9 +650,9 @@ const Tools = () => {
         {/* ================================================================= */}
         <section
           ref={stageRef}
-          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 scroll-mt-16"
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-20 scroll-mt-16"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-16 items-start">
             {/* LEFT 7 COLUMNS: 3-STAGE RISK PROFILER OR CALCULATOR ROADMAP */}
             <div className="lg:col-span-7 print-full-width">
               {activeTab === "risk-profiler" ? (
@@ -705,7 +703,7 @@ const Tools = () => {
                       )}
 
                       {/* Primary Action Buttons on Info Screen */}
-                      <div className="mt-7 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+                      <div className="mt-5 lg:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
                         {assessment.isComplete ? (
                           <>
                             <button
@@ -1076,14 +1074,14 @@ const Tools = () => {
                         </div>
 
                         {/* Primary Share With Us Buttons */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                           <Link
                             to="/contact"
                             state={{
                               topic: "new-sip",
                               notes: profileSummaryNotes
                             }}
-                            className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
                           >
                             <CalendarCheck size={15} />
                             <span>{t.profiler.discussBtn}</span>
@@ -1094,7 +1092,7 @@ const Tools = () => {
                             href={profilerWhatsappUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
                           >
                             <PhoneCall size={14} />
                             <span>{t.profiler.whatsappBtn}</span>
@@ -1157,7 +1155,7 @@ const Tools = () => {
 
             {/* RIGHT 5 COLUMNS: IMMEDIATE PERSONAL ASSISTANCE CARD */}
             <aside className="no-print lg:col-span-5 lg:sticky lg:top-24">
-              <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-5">
+              <div className="p-5 sm:p-7 lg:p-8 rounded-2xl lg:rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-4 lg:space-y-5">
                 <div>
                   <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-2">
                     {t.sidebarEyebrow}
@@ -1182,12 +1180,12 @@ const Tools = () => {
                   ))}
                 </div>
 
-                <div className="pt-2 flex flex-col gap-2.5">
+                <div className="pt-2 flex flex-wrap lg:flex-col items-center lg:items-stretch gap-2.5">
                   <Link
                     to="/contact"
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                    className="lg:w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
                   >
-                    <CalendarCheck size={16} />
+                    <CalendarCheck size={15} />
                     <span>{t.primaryCta}</span>
                     <ArrowRight size={14} />
                   </Link>
@@ -1196,7 +1194,7 @@ const Tools = () => {
                     href={defaultWhatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 dark:border-white/15 text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-white/5 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                    className="lg:w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3 rounded-xl border border-slate-300 dark:border-white/15 text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-white/5 font-sans text-xs sm:text-sm font-semibold transition-colors"
                   >
                     <PhoneCall size={14} className="text-emerald-600" />
                     <span>{t.whatsappCta}</span>
@@ -1204,7 +1202,7 @@ const Tools = () => {
 
                   <Link
                     to="/blogs"
-                    className="mt-1 inline-flex items-center justify-center gap-1.5 py-1.5 font-sans text-xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors"
+                    className="w-full mt-0.5 lg:mt-1 inline-flex items-center justify-center gap-1.5 py-1.5 font-sans text-xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors"
                   >
                     <BookOpen size={13} />
                     <span>{t.guidesCta}</span>

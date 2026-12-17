@@ -438,28 +438,26 @@ const Consult = () => {
         {/* 1. CLEAN EDITORIAL MASTHEAD (MATCHING ABOUT US)                   */}
         {/* ================================================================= */}
         <section className="border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-16">
-            <div className="flex items-center gap-2.5 mb-4">
-              <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-6 sm:pt-12 sm:pb-12 lg:pt-20 lg:pb-16">
+            <div className="flex items-center gap-2 lg:gap-2.5 mb-2.5 lg:mb-4">
+              <span className="h-[1.5px] w-5 lg:w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
+              <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-wider lg:tracking-widest text-amber-800 dark:text-amber-300 leading-snug">
                 {t.eyebrow}
               </span>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
+            <h1 className="font-serif text-[1.9rem] sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
               {t.headlineStart}
-              <span className="italic font-normal text-emerald-800 dark:text-emerald-400">
-                {t.headlineItalic}
-              </span>
+              <span>{t.headlineItalic}</span>
             </h1>
 
-            <p className="mt-5 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
+            <p className="mt-3 lg:mt-5 font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
               {t.subheadline}
             </p>
 
             {/* Quiet Unboxed Credential Byline */}
-            <div className="mt-8 pt-5 border-t border-slate-200/80 dark:border-white/10">
-              <p className="font-sans text-xs sm:text-[13px] font-medium text-slate-500 dark:text-zinc-400 tracking-wide">
+            <div className="mt-4 pt-3 lg:mt-8 lg:pt-5 border-t border-slate-200/80 dark:border-white/10">
+              <p className="font-sans text-[11px] sm:text-[13px] font-medium text-slate-500 dark:text-zinc-400 tracking-wide">
                 {t.credentialLine}
               </p>
             </div>
@@ -469,27 +467,27 @@ const Consult = () => {
         {/* ================================================================= */}
         {/* 2. TWO-COLUMN CONSULTATION STAGE                                  */}
         {/* ================================================================= */}
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-16 items-start">
             {/* LEFT 5 COLUMNS: UNBOXED PROCESS, OFFICE & DIRECT WHATSAPP */}
-            <aside className="lg:col-span-5 space-y-9 order-2 lg:order-1">
+            <aside className="lg:col-span-5 space-y-6 lg:space-y-9 order-2 lg:order-1">
               {/* 3-Step Expectations */}
               <div>
-                <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block mb-4">
+                <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block mb-3 lg:mb-4">
                   {t.stepsTitle}
                 </span>
 
                 <div className="border-t border-slate-200 dark:border-white/10 divide-y divide-slate-200 dark:divide-white/10">
                   {t.steps.map((s) => (
-                    <div key={s.num} className="py-5 flex items-start gap-4">
-                      <span className="font-serif italic font-normal text-base text-amber-700 dark:text-amber-400 mt-0.5 shrink-0 w-5">
+                    <div key={s.num} className="py-3.5 lg:py-5 flex items-start gap-3 lg:gap-4">
+                      <span className="font-serif italic font-normal text-sm lg:text-base text-amber-700 dark:text-amber-400 mt-0.5 shrink-0 w-5">
                         {s.num}.
                       </span>
                       <div>
-                        <h2 className="font-serif text-lg sm:text-xl text-slate-950 dark:text-white leading-snug">
+                        <h2 className="font-serif text-base lg:text-xl text-slate-950 dark:text-white leading-snug">
                           {s.title}
                         </h2>
-                        <p className="mt-1.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                        <p className="mt-1 lg:mt-1.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
                           {s.desc}
                         </p>
                       </div>
@@ -557,24 +555,24 @@ const Consult = () => {
               {!submittedReceipt ? (
                 <form
                   onSubmit={handleSubmit}
-                  className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-9 lg:p-10 space-y-6"
+                  className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-2xl lg:rounded-xl p-4 sm:p-8 lg:p-10 space-y-4 lg:space-y-6"
                 >
-                  <div className="border-b border-slate-100 dark:border-white/10 pb-5">
-                    <h2 className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-white">
+                  <div className="border-b border-slate-100 dark:border-white/10 pb-3.5 lg:pb-5">
+                    <h2 className="font-serif text-xl sm:text-2xl lg:text-3xl text-slate-950 dark:text-white">
                       {t.formTitleStart}
                       {t.formTitleItalic}
                     </h2>
-                    <p className="font-sans text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                    <p className="font-sans text-[11.5px] lg:text-xs text-slate-500 dark:text-zinc-400 mt-1">
                       {t.formSubtitle}
                     </p>
                   </div>
 
-                  {/* Primary Topic Selection (Including "Others") */}
+                  {/* Primary Topic Selection (Compact Pills on Mobile, 2-Col Grid on Desktop) */}
                   <div>
-                    <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-zinc-300 mb-2.5">
+                    <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-zinc-300 mb-2 lg:mb-2.5">
                       {t.labels.topic}
                     </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="flex flex-wrap gap-2 lg:grid lg:grid-cols-2 lg:gap-2.5">
                       {t.topics.map((item, idx) => {
                         const selected = formData.topic === item.id;
                         const isLastOdd =
@@ -585,8 +583,8 @@ const Consult = () => {
                             key={item.id}
                             type="button"
                             onClick={() => handleChange("topic", item.id)}
-                            className={`px-3.5 py-3 rounded-xl border text-left font-sans text-xs sm:text-[13px] font-semibold transition-all cursor-pointer ${
-                              isLastOdd ? "sm:col-span-2" : ""
+                            className={`px-3 py-2 lg:px-3.5 lg:py-3 rounded-full lg:rounded-xl border text-left font-sans text-xs lg:text-[13px] font-semibold transition-all cursor-pointer ${
+                              isLastOdd ? "lg:col-span-2" : ""
                             } ${
                               selected
                                 ? "bg-[#0B1120] text-white border-[#0B1120] dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/50"
@@ -725,7 +723,7 @@ const Consult = () => {
                   </div>
 
                   {/* Action Strip */}
-                  <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+                  <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
                     <a
                       href={receiptWhatsappUrl}
                       target="_blank"
