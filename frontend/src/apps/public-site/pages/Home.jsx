@@ -1,5 +1,5 @@
-import React, { useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useRef, useEffect } from "react";
+import { Link, useNavigationType } from "react-router-dom";
 import {
   ArrowDown,
   ArrowRight,
@@ -10,11 +10,16 @@ import {
   ShieldCheck,
   PhoneCall,
   CheckCircle2,
-  ChevronDown
+  ChevronDown,
+  Copy,
+  Check
 } from "lucide-react";
 import Logo from "../../../assets/logo_nobrand.png";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import ScrambleText from "../components/ScrambleText";
+import HeroIntro from "../components/HeroIntro";
+import { usePublicLang } from "../hooks/usePublicLang";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const COPY = {
@@ -416,12 +421,166 @@ const COPY = {
   }
 };
 
+const HOME_SCROLL_KEY = "dalal_home_scroll_y";
+
+const useInView = (threshold = 0.15) => {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return [ref, inView];
+};
+
+const NumberOdometer = ({ value, active = true, className = "" }) => {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const digits = String(value).split("");
+  return (
+    <span className={`inline-flex items-baseline overflow-hidden ${className}`} aria-label={String(value)}>
+      {digits.map((char, idx) => {
+        const num = Number(char);
+        if (Number.isNaN(num)) {
+          return <span key={idx}>{char}</span>;
+        }
+        return (
+          <span
+            key={idx}
+            className="relative inline-block h-[1.15em] overflow-hidden leading-[1.15em]"
+          >
+            <span
+              className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: active && mounted ? `translateY(-${num * 10}%)` : "translateY(0%)",
+                transitionDelay: `${idx * 60}ms`
+              }}
+            >
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                <span key={n} className="block h-[1.15em] leading-[1.15em]">
+                  {n}
+                </span>
+              ))}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
 const Home = () => {
-  const [lang, setLang] = useState("en");
+  const navType = useNavigationType();
+  const [lang, setLang] = usePublicLang();
   const [openMobilePillar, setOpenMobilePillar] = useState(0);
+  const [copiedArn, setCopiedArn] = useState(false);
+  const [activeToolIdx, setActiveToolIdx] = useState(0);
+  const [carouselPullX, setCarouselPullX] = useState(0);
+  const [isPullingCarousel, setIsPullingCarousel] = useState(false);
+
   const exploreRef = useRef(null);
   const mobileExploreRef = useRef(null);
+  const carouselRef = useRef(null);
+  const touchStartXRef = useRef(0);
+
+  const [pillarsRef, pillarsInView] = useInView(0.12);
+  const [toolsRef, toolsInView] = useInView(0.12);
+  const [stepsRef, stepsInView] = useInView(0.12);
+
   const t = COPY[lang] || COPY.en;
+
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#0B0C10]";
+
+  // Preserve scroll position only on browser Back/Forward (POP); fresh tab clicks start at top
+  useEffect(() => {
+    if (navType === "POP") {
+      const savedY = sessionStorage.getItem(HOME_SCROLL_KEY);
+      if (savedY) {
+        const y = parseInt(savedY, 10);
+        if (!Number.isNaN(y) && y > 0) {
+          requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "instant" }));
+        }
+      }
+    }
+    const handleScroll = () => {
+      sessionStorage.setItem(HOME_SCROLL_KEY, String(window.scrollY));
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      sessionStorage.setItem(HOME_SCROLL_KEY, String(window.scrollY));
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [navType]);
+
+  const handleCopyArn = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText("ARN-6217").catch(() => {});
+    }
+    setCopiedArn(true);
+    setTimeout(() => setCopiedArn(false), 1800);
+  };
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const center = el.scrollLeft + el.clientWidth / 2;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    Array.from(el.children).forEach((child, idx) => {
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(center - childCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setActiveToolIdx(closestIdx);
+  };
+
+  const handleCarouselTouchStart = (e) => {
+    touchStartXRef.current = e.touches[0].clientX;
+    setIsPullingCarousel(true);
+  };
+
+  const handleCarouselTouchMove = (e) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const deltaX = e.touches[0].clientX - touchStartXRef.current;
+    const atStart = el.scrollLeft <= 1 && deltaX > 0;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && deltaX < 0;
+    if (atStart || atEnd) {
+      // Damped rubber-band resistance past the edge
+      setCarouselPullX(Math.max(-36, Math.min(36, deltaX * 0.28)));
+    } else if (carouselPullX !== 0) {
+      setCarouselPullX(0);
+    }
+  };
+
+  const handleCarouselTouchEnd = () => {
+    setIsPullingCarousel(false);
+    setCarouselPullX(0);
+  };
 
   const handleExploreClick = () => {
     const target =
@@ -443,7 +602,7 @@ const Home = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-home min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col overflow-x-hidden transition-colors duration-300 selection:bg-emerald-500/20">
+    <div className="mayfair-home min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col overflow-x-clip transition-colors duration-300 selection:bg-emerald-500/20">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
         .mayfair-home {
@@ -469,6 +628,8 @@ const Home = () => {
         }
       `}</style>
 
+      <HeroIntro brandTitle={t.brandTitle} />
+
       <Navbar lang={lang} setLang={setLang} />
 
       {/* =================================================================== */}
@@ -480,26 +641,26 @@ const Home = () => {
           <div className="flex items-center gap-2 mb-3">
             <span className="h-[1.5px] w-5 bg-amber-600 dark:bg-amber-400 shrink-0" />
             <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 leading-snug">
-              {t.kicker}
+              <ScrambleText text={t.kicker} lang={lang} />
             </span>
           </div>
 
           <h1 className="font-serif text-[1.9rem] sm:text-4xl text-slate-950 dark:text-slate-100 leading-[1.12]">
-            {t.headlineLine1}
+            <ScrambleText text={t.headlineLine1} lang={lang} />
             <span className="block mt-0.5">
-              {t.headlineLine2}
+              <ScrambleText text={t.headlineLine2} lang={lang} />
             </span>
           </h1>
 
-          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
-            {t.subheadline}
+          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+            <ScrambleText text={t.subheadline} lang={lang} />
           </p>
 
           {/* Primary Native Action Row */}
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <Link
               to="/contact"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
             >
               <CalendarCheck size={14} className="shrink-0" />
               <span>{t.consultCta}</span>
@@ -509,14 +670,14 @@ const Home = () => {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700/10 dark:bg-emerald-500/15 border border-emerald-700/20 dark:border-emerald-400/25 text-emerald-800 dark:text-emerald-300 font-sans text-xs sm:text-sm font-semibold transition-colors"
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700/10 dark:bg-emerald-500/15 border border-emerald-700/20 dark:border-emerald-400/25 text-emerald-800 dark:text-emerald-300 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
             >
               <PhoneCall size={14} className="shrink-0" />
               <span>{t.whatsappCta}</span>
             </a>
           </div>
 
-          {/* Compact Trust Chips */}
+          {/* Compact Trust Chips (Checkmark Draw) */}
           <div className="mt-4 flex flex-wrap gap-1.5">
             {t.trustPoints.map((pt, i) => (
               <span
@@ -525,22 +686,23 @@ const Home = () => {
               >
                 <CheckCircle2
                   size={12}
-                  className="text-emerald-700 dark:text-emerald-400 shrink-0"
+                  className="text-emerald-700 dark:text-emerald-400 shrink-0 animate-checkmark-draw"
                 />
                 <span>{pt}</span>
               </span>
             ))}
           </div>
 
-          {/* 2x2 App-Style Quick Destinations */}
+          {/* 2x2 App-Style Quick Destinations (Staggered) */}
           <div className="mt-5 grid grid-cols-2 gap-2.5">
-            {t.destinations.map((item) => {
+            {t.destinations.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={`mob-dest-${item.to}`}
                   to={item.to}
-                  className="group p-3.5 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 active:scale-[0.98] transition-all flex flex-col justify-between gap-2.5 shadow-2xs"
+                  style={{ transitionDelay: `${idx * 35}ms` }}
+                  className={`group p-3.5 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 active:scale-[0.97] transition-all flex flex-col justify-between gap-2.5 shadow-2xs ${focusRingClass}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-emerald-800 dark:text-emerald-400">
@@ -589,7 +751,8 @@ const Home = () => {
                     onClick={() =>
                       setOpenMobilePillar(isOpen ? -1 : idx)
                     }
-                    className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
+                    aria-expanded={isOpen}
+                    className={`w-full flex items-center justify-between gap-3 text-left cursor-pointer rounded-lg ${focusRingClass}`}
                   >
                     <div className="min-w-0 flex items-baseline gap-2.5">
                       <span className="font-serif italic text-sm text-amber-700 dark:text-amber-400 shrink-0">
@@ -613,11 +776,19 @@ const Home = () => {
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <p className="mt-2.5 pl-6 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                      {item.desc}
-                    </p>
-                  )}
+                  <div
+                    className={`grid transition-all ease-out ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100 duration-220"
+                        : "grid-rows-[0fr] opacity-0 duration-140"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="mt-2.5 pl-6 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}
@@ -635,35 +806,55 @@ const Home = () => {
             </h2>
           </div>
 
-          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-1 no-scrollbar">
-            {t.toolCards.map((card, i) => (
-              <Link
-                key={`mob-tool-${i}`}
-                to={card.to}
-                className="w-[82%] sm:w-[60%] shrink-0 snap-start bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-2xs"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
-                      {card.badge}
-                    </span>
-                    <span className="font-serif italic text-sm text-amber-700 dark:text-amber-400">
-                      {card.roman}
-                    </span>
+          <div
+            ref={carouselRef}
+            onScroll={handleCarouselScroll}
+            onTouchStart={handleCarouselTouchStart}
+            onTouchMove={handleCarouselTouchMove}
+            onTouchEnd={handleCarouselTouchEnd}
+            style={{
+              transform: `translateX(${carouselPullX}px)`,
+              transition: isPullingCarousel
+                ? "none"
+                : "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)"
+            }}
+            className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-2 no-scrollbar"
+          >
+            {t.toolCards.map((card, i) => {
+              const isFocused = activeToolIdx === i;
+              return (
+                <Link
+                  key={`mob-tool-${i}`}
+                  to={card.to}
+                  className={`w-[82%] sm:w-[60%] shrink-0 snap-center bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-2xs transition-all duration-300 ease-out ${
+                    isFocused
+                      ? "scale-100 opacity-100"
+                      : "scale-[0.95] opacity-75"
+                  } ${focusRingClass}`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2.5">
+                      <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+                        {card.badge}
+                      </span>
+                      <span className="font-serif italic text-sm text-amber-700 dark:text-amber-400">
+                        {card.roman}
+                      </span>
+                    </div>
+                    <h3 className="font-serif text-lg text-slate-950 dark:text-white leading-snug">
+                      {card.title}
+                    </h3>
+                    <p className="mt-1.5 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed line-clamp-3 max-w-prose">
+                      {card.desc}
+                    </p>
                   </div>
-                  <h3 className="font-serif text-lg text-slate-950 dark:text-white leading-snug">
-                    {card.title}
-                  </h3>
-                  <p className="mt-1.5 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed line-clamp-3">
-                    {card.desc}
-                  </p>
-                </div>
-                <div className="pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-between font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400">
-                  <span>{card.cta}</span>
-                  <ArrowRight size={14} />
-                </div>
-              </Link>
-            ))}
+                  <div className="pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-between font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400">
+                    <span>{card.cta}</span>
+                    <ArrowRight size={14} />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
@@ -737,19 +928,19 @@ const Home = () => {
               <div className="flex items-center gap-2.5 mb-4">
                 <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
                 <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
-                  {t.kicker}
+                  <ScrambleText text={t.kicker} lang={lang} />
                 </span>
               </div>
 
               <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.75rem] text-slate-950 dark:text-slate-100 leading-[1.1]">
-                {t.headlineLine1}
+                <ScrambleText text={t.headlineLine1} lang={lang} />
                 <span className="block mt-1">
-                  {t.headlineLine2}
+                  <ScrambleText text={t.headlineLine2} lang={lang} />
                 </span>
               </h1>
 
-              <p className="mt-4 sm:mt-6 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
-                {t.subheadline}
+              <p className="mt-4 sm:mt-6 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-prose leading-relaxed">
+                <ScrambleText text={t.subheadline} lang={lang} />
               </p>
 
               {/* Action Strip */}
@@ -757,7 +948,7 @@ const Home = () => {
                 <button
                   type="button"
                   onClick={handleExploreClick}
-                  className="group inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-xl bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className={`group inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-xl bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all cursor-pointer ${focusRingClass}`}
                 >
                   <span>{t.exploreCta}</span>
                   <ArrowDown
@@ -769,7 +960,7 @@ const Home = () => {
 
                 <Link
                   to="/contact"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-[#111318] hover:bg-slate-50 dark:hover:bg-white/5 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-white/15 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                  className={`inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-[#111318] hover:bg-slate-50 dark:hover:bg-white/5 text-slate-900 dark:text-zinc-100 border border-slate-300 dark:border-white/15 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
                 >
                   <CalendarCheck
                     size={15}
@@ -782,20 +973,20 @@ const Home = () => {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-emerald-800 dark:text-emerald-400 hover:bg-emerald-500/10 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-emerald-800 dark:text-emerald-400 hover:bg-emerald-500/10 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
                 >
                   <PhoneCall size={15} />
                   <span>{t.whatsappCta}</span>
                 </a>
               </div>
 
-              {/* Quiet Institutional Trust Strip */}
+              {/* Quiet Institutional Trust Strip (Checkmark Draw) */}
               <div className="mt-7 sm:mt-9 pt-5 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:flex-wrap gap-y-2 gap-x-6 font-sans text-xs text-slate-600 dark:text-zinc-400 font-medium">
                 {t.trustPoints.map((pt, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <CheckCircle2
                       size={14}
-                      className="text-emerald-700 dark:text-emerald-400 shrink-0"
+                      className="text-emerald-700 dark:text-emerald-400 shrink-0 animate-checkmark-draw"
                     />
                     <span>{pt}</span>
                   </div>
@@ -809,6 +1000,9 @@ const Home = () => {
                 <img
                   src={Logo}
                   alt="Dalal Investments"
+                  width={176}
+                  height={176}
+                  decoding="async"
                   className="h-24 sm:h-36 lg:h-44 w-auto object-contain"
                 />
               </div>
@@ -829,9 +1023,36 @@ const Home = () => {
               <p className="font-sans text-[11px] sm:text-xs font-medium text-emerald-800 dark:text-emerald-400 mt-1">
                 {t.brandTagline}
               </p>
-              <p className="font-sans text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 mt-1 tracking-wider uppercase">
-                {t.brandMeta}
-              </p>
+              <button
+                type="button"
+                onClick={handleCopyArn}
+                title="Copy ARN-6217"
+                className={`mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-sans text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/5 transition-all cursor-pointer tracking-wider uppercase ${
+                  copiedArn ? "animate-pulse-confirm text-emerald-700 dark:text-emerald-400" : ""
+                } ${focusRingClass}`}
+              >
+                <span>
+                  ARN-<NumberOdometer value="6217" active={true} /> • {t.brandMeta.split("•")[1]?.trim()}
+                </span>
+                <span className="relative inline-block w-3 h-3 shrink-0">
+                  <Copy
+                    size={12}
+                    className={`absolute inset-0 transition-all duration-200 ${
+                      copiedArn
+                        ? "opacity-0 scale-75 blur-[3px]"
+                        : "opacity-70 scale-100 blur-0"
+                    }`}
+                  />
+                  <Check
+                    size={12}
+                    className={`absolute inset-0 text-emerald-700 dark:text-emerald-400 transition-all duration-200 ${
+                      copiedArn
+                        ? "opacity-100 scale-100 blur-0"
+                        : "opacity-0 scale-75 blur-[3px]"
+                    }`}
+                  />
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -859,10 +1080,10 @@ const Home = () => {
                         />
                       </div>
                       <span className="font-serif text-base sm:text-lg text-slate-950 dark:text-white block truncate group-hover:text-emerald-800 dark:group-hover:text-emerald-400 transition-colors">
-                        {item.title}
+                        <ScrambleText text={item.title} lang={lang} />
                       </span>
                       <span className="font-sans text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 block truncate mt-0.5">
-                        {item.sub}
+                        <ScrambleText text={item.sub} lang={lang} />
                       </span>
                     </div>
                     <ArrowUpRight
@@ -881,14 +1102,17 @@ const Home = () => {
       {/* EXPLORE TARGET SECTIONS                                             */}
       {/* =================================================================== */}
       <main ref={exploreRef} className="flex-1 w-full scroll-mt-16">
-        {/* 2. PRACTICE AREAS (2x2 Architectural Grid) */}
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-b border-slate-200 dark:border-white/10">
+        {/* 2. PRACTICE AREAS (2x2 Architectural Grid with Stagger & Number Odometer) */}
+        <section
+          ref={pillarsRef}
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-b border-slate-200 dark:border-white/10"
+        >
           <div className="max-w-3xl mb-8 sm:mb-12">
             <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-400 block mb-2">
-              {t.pillarsTitle}
+              <ScrambleText text={t.pillarsTitle} lang={lang} />
             </span>
             <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
-              {t.pillarsHeading}
+              <ScrambleText text={t.pillarsHeading} lang={lang} />
             </h2>
           </div>
 
@@ -896,7 +1120,12 @@ const Home = () => {
             {t.pillars.map((item, idx) => (
               <div
                 key={item.num}
-                className={`p-5 sm:p-9 flex flex-col justify-between hover:bg-[#FAF9F6]/70 dark:hover:bg-white/[0.02] transition-colors ${
+                style={{ transitionDelay: `${idx * 40}ms` }}
+                className={`p-5 sm:p-9 flex flex-col justify-between hover:bg-[#FAF9F6]/70 dark:hover:bg-white/[0.02] transition-all duration-500 ease-out motion-reduce:transition-none ${
+                  pillarsInView
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-2"
+                } ${
                   idx < 2 ? "border-b border-slate-200 dark:border-white/10" : ""
                 } ${
                   idx === 2
@@ -911,7 +1140,7 @@ const Home = () => {
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
                     <span className="font-serif italic font-normal text-base text-amber-700 dark:text-amber-400">
-                      {item.num}.
+                      <NumberOdometer value={item.num} active={pillarsInView} />.
                     </span>
                     <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
                       {item.tag}
@@ -919,11 +1148,11 @@ const Home = () => {
                   </div>
 
                   <h3 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white leading-snug">
-                    {item.title}
+                    <ScrambleText text={item.title} lang={lang} />
                   </h3>
 
-                  <p className="mt-2 sm:mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
-                    {item.desc}
+                  <p className="mt-2 sm:mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                    <ScrambleText text={item.desc} lang={lang} />
                   </p>
                 </div>
               </div>
@@ -931,19 +1160,22 @@ const Home = () => {
           </div>
         </section>
 
-        {/* 3. SELF-SERVE INVESTOR DESK */}
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-b border-slate-200 dark:border-white/10">
+        {/* 3. SELF-SERVE INVESTOR DESK (Staggered Cards) */}
+        <section
+          ref={toolsRef}
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 border-b border-slate-200 dark:border-white/10"
+        >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-8 sm:mb-12">
             <div>
               <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-2">
-                {t.toolsEyebrow}
+                <ScrambleText text={t.toolsEyebrow} lang={lang} />
               </span>
               <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
-                {t.toolsHeading}
+                <ScrambleText text={t.toolsHeading} lang={lang} />
               </h2>
             </div>
-            <p className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 max-w-md leading-relaxed">
-              {t.toolsDesc}
+            <p className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 max-w-prose leading-relaxed">
+              <ScrambleText text={t.toolsDesc} lang={lang} />
             </p>
           </div>
 
@@ -951,7 +1183,12 @@ const Home = () => {
             {t.toolCards.map((card, i) => (
               <div
                 key={i}
-                className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 rounded-xl p-5 sm:p-8 flex flex-col justify-between transition-colors"
+                style={{ transitionDelay: `${i * 45}ms` }}
+                className={`bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 rounded-xl p-5 sm:p-8 flex flex-col justify-between transition-all duration-500 ease-out motion-reduce:transition-none ${
+                  toolsInView
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-2"
+                }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3 sm:mb-4">
@@ -967,7 +1204,7 @@ const Home = () => {
                     {card.title}
                   </h3>
 
-                  <p className="mt-2 sm:mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <p className="mt-2 sm:mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
                     {card.desc}
                   </p>
                 </div>
@@ -975,7 +1212,7 @@ const Home = () => {
                 <div className="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-slate-100 dark:border-white/5">
                   <Link
                     to={card.to}
-                    className="inline-flex items-center gap-2 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline"
+                    className={`inline-flex items-center gap-2 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline rounded-sm ${focusRingClass}`}
                   >
                     <span>{card.cta}</span>
                     <ArrowRight size={14} />
@@ -987,29 +1224,37 @@ const Home = () => {
         </section>
 
         {/* 4. HOW WE WORK & CLOSING CONSULTATION CALLOUT */}
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
+        <section
+          ref={stepsRef}
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20"
+        >
           <div className="max-w-3xl mb-8 sm:mb-12">
             <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-2">
-              {t.processEyebrow}
+              <ScrambleText text={t.processEyebrow} lang={lang} />
             </span>
             <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
-              {t.processHeading}
+              <ScrambleText text={t.processHeading} lang={lang} />
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-8">
-            {t.steps.map((s) => (
+            {t.steps.map((s, idx) => (
               <div
                 key={s.step}
-                className="p-5 sm:p-7 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10"
+                style={{ transitionDelay: `${idx * 45}ms` }}
+                className={`p-5 sm:p-7 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 transition-all duration-500 ease-out motion-reduce:transition-none ${
+                  stepsInView
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-2"
+                }`}
               >
                 <span className="font-sans text-xs font-semibold tracking-wider text-amber-700 dark:text-amber-400 block mb-2.5 sm:mb-3">
-                  STEP {s.step}
+                  STEP <NumberOdometer value={s.step} active={stepsInView} />
                 </span>
                 <h3 className="font-serif text-lg sm:text-2xl text-slate-950 dark:text-white">
                   {s.title}
                 </h3>
-                <p className="mt-2 sm:mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                <p className="mt-2 sm:mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
                   {s.desc}
                 </p>
               </div>
@@ -1018,7 +1263,7 @@ const Home = () => {
 
           {/* Closing Consultation Callout Strip */}
           <div className="mt-10 sm:mt-14 rounded-xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6 text-white">
-            <div className="max-w-2xl">
+            <div className="max-w-prose">
               <h3 className="font-serif text-2xl sm:text-3xl text-white">
                 {t.ctaBannerTitle}
               </h3>
@@ -1030,14 +1275,14 @@ const Home = () => {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                className={`inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
               >
                 <CalendarCheck size={16} />
                 <span>{t.consultCta}</span>
               </Link>
               <Link
                 to="/about-us"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+                className={`inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
               >
                 <span>{t.ctaAboutBtn}</span>
               </Link>

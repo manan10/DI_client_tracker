@@ -10,11 +10,12 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { usePublicLang } from "../hooks/usePublicLang";
 
 const LAST_UPDATED = "December 17, 2026";
 
 const PrivacyPolicy = () => {
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = usePublicLang();
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-hidden transition-colors duration-300">

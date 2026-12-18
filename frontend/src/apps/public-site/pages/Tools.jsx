@@ -21,7 +21,44 @@ import { toast } from "sonner";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import Calculators from "../components/Calculators";
+import ScrambleText from "../components/ScrambleText";
+import { usePublicLang } from "../hooks/usePublicLang";
 import SeoHead from "../../../shared/components/SeoHead";
+
+const OdometerNum = ({ value }) => {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const digits = String(value).split("");
+  return (
+    <span className="inline-flex items-baseline overflow-hidden" aria-label={String(value)}>
+      {digits.map((ch, idx) => {
+        const n = Number(ch);
+        if (Number.isNaN(n)) return <span key={idx}>{ch}</span>;
+        return (
+          <span key={idx} className="relative inline-block h-[1.15em] overflow-hidden leading-[1.15em]">
+            <span
+              className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: mounted ? `translateY(-${n * 10}%)` : "translateY(0%)",
+                transitionDelay: `${idx * 45}ms`
+              }}
+            >
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
+                <span key={d} className="block h-[1.15em] leading-[1.15em]">
+                  {d}
+                </span>
+              ))}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+};
 import { RISK_QUESTIONS } from "../../../shared/utils/riskProfiler/riskQuestions";
 import { calculateRiskAssessment } from "../../../shared/utils/riskProfiler/riskScoringEngine";
 
@@ -343,8 +380,21 @@ const COPY = {
 };
 
 const Tools = () => {
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = usePublicLang();
   const [activeTab, setActiveTab] = useState("calculators");
+  const [tabFading, setTabFading] = useState(false);
+
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+
+  const handleSwitchTab = (nextTab) => {
+    if (nextTab === activeTab) return;
+    setTabFading(true);
+    setTimeout(() => {
+      setActiveTab(nextTab);
+      setTabFading(false);
+    }, 120);
+  };
 
   // Restore saved answers from localStorage so users who left midway can resume
   const [answers, setAnswers] = useState(() => {
@@ -552,7 +602,7 @@ const Tools = () => {
     assessment.answeredCount > 0 && !assessment.isComplete;
 
   return (
-    <div className="mayfair-tools min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-hidden transition-colors duration-300">
+    <div className="mayfair-tools min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-clip transition-colors duration-300">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
 
@@ -599,17 +649,19 @@ const Tools = () => {
             <div className="flex items-center gap-2 lg:gap-2.5 mb-2.5 lg:mb-4">
               <span className="h-[1.5px] w-5 lg:w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
               <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-wider lg:tracking-widest text-amber-800 dark:text-amber-300 leading-snug">
-                {t.eyebrow}
+                <ScrambleText text={t.eyebrow} lang={lang} />
               </span>
             </div>
 
             <h1 className="font-serif text-[1.9rem] sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
-              {t.headlineStart}
-              <span>{t.headlineItalic}</span>
+              <ScrambleText text={t.headlineStart} lang={lang} />
+              <span>
+                <ScrambleText text={t.headlineItalic} lang={lang} />
+              </span>
             </h1>
 
-            <p className="mt-3 lg:mt-4 font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
-              {t.subheadline}
+            <p className="mt-3 lg:mt-4 font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-prose leading-relaxed">
+              <ScrambleText text={t.subheadline} lang={lang} />
             </p>
 
             {/* Flush Editorial Tab Bar */}
@@ -622,12 +674,12 @@ const Tools = () => {
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`pb-3.5 inline-flex items-center gap-2 font-sans text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                    onClick={() => handleSwitchTab(tab.id)}
+                    className={`pb-3.5 inline-flex items-center gap-2 font-sans text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors cursor-pointer rounded-t-md ${
                       isSelected
                         ? "border-slate-950 dark:border-amber-400 font-bold text-slate-950 dark:text-white"
                         : "border-transparent font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
-                    }`}
+                    } ${focusRingClass}`}
                   >
                     <Icon
                       size={15}
@@ -637,7 +689,9 @@ const Tools = () => {
                           : "text-slate-400"
                       }
                     />
-                    <span>{tab.label}</span>
+                    <span>
+                      <ScrambleText text={tab.label} lang={lang} />
+                    </span>
                   </button>
                 );
               })}
@@ -654,7 +708,11 @@ const Tools = () => {
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-16 items-start">
             {/* LEFT 7 COLUMNS: 3-STAGE RISK PROFILER OR CALCULATOR ROADMAP */}
-            <div className="lg:col-span-7 print-full-width">
+            <div
+              className={`lg:col-span-7 print-full-width transition-all duration-200 ease-out ${
+                tabFading ? "opacity-0 blur-[3px] scale-[0.99]" : "opacity-100 blur-0 scale-100"
+              }`}
+            >
               {activeTab === "risk-profiler" ? (
                 <div>
                   {/* ------------------------------------------------------- */}
@@ -826,8 +884,8 @@ const Tools = () => {
                         {t.profiler.title}
                       </h2>
 
-                      {/* Sticky Progress Strip */}
-                      <div className="sticky top-[68px] z-20 mt-5 p-4 rounded-xl bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md border border-slate-200 dark:border-white/10 shadow-2xs">
+                      {/* Sticky Progress Strip (top-3 so it stays anchored even when Navbar auto-hides) */}
+                      <div className="sticky top-3 z-20 mt-5 p-4 rounded-xl bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md border border-slate-200 dark:border-white/10 shadow-sm">
                         <div className="flex items-center justify-between font-sans text-xs mb-2">
                           <span className="font-semibold text-slate-700 dark:text-zinc-300">
                             {assessment.answeredCount} /{" "}
@@ -868,17 +926,17 @@ const Tools = () => {
                                         onClick={() =>
                                           handleSelectOption(q.id, opt.value)
                                         }
-                                        className={`w-full text-left px-4 py-3 rounded-xl border font-sans text-xs sm:text-[13px] flex items-start justify-between gap-3 transition-all cursor-pointer ${
+                                        className={`w-full text-left px-4 py-3 rounded-xl border font-sans text-xs sm:text-[13px] flex items-start justify-between gap-3 active:scale-[0.985] transition-all cursor-pointer ${
                                           isSelected
                                             ? "bg-[#0B1120] border-[#0B1120] text-white dark:bg-amber-500/15 dark:border-amber-400/50 dark:text-amber-200 font-semibold"
                                             : "bg-[#FAF9F6] dark:bg-[#0B0D12] hover:bg-slate-100/80 dark:hover:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300 font-medium"
-                                        }`}
+                                        } ${focusRingClass}`}
                                       >
                                         <span className="leading-relaxed">
                                           {opt.label[lang] || opt.label.en}
                                         </span>
                                         <span
-                                          className={`w-4 h-4 rounded flex items-center justify-center shrink-0 mt-0.5 border ${
+                                          className={`w-4 h-4 rounded flex items-center justify-center shrink-0 mt-0.5 border transition-colors ${
                                             isSelected
                                               ? "border-white bg-white text-slate-950 dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950"
                                               : "border-slate-300 dark:border-zinc-600"
@@ -886,7 +944,7 @@ const Tools = () => {
                                         >
                                           {isSelected && (
                                             <Check
-                                              className="w-3 h-3"
+                                              className="w-3 h-3 animate-checkmark-draw"
                                               strokeWidth={3}
                                             />
                                           )}
@@ -901,20 +959,31 @@ const Tools = () => {
                         </div>
 
                         <div className="p-5 sm:px-7 bg-[#FAF9F6] dark:bg-[#0B0D12] border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                          <span className="font-sans text-xs font-medium text-slate-600 dark:text-zinc-400">
-                            {assessment.answeredCount} /{" "}
-                            {assessment.totalQuestions}{" "}
-                            {t.profiler.progressLabel}
-                          </span>
+                          <div className="space-y-0.5">
+                            <span className="font-sans text-xs font-medium text-slate-600 dark:text-zinc-400 block">
+                              {assessment.answeredCount} /{" "}
+                              {assessment.totalQuestions}{" "}
+                              {t.profiler.progressLabel}
+                            </span>
+                            {!assessment.isComplete && (
+                              <span className="font-sans text-[11px] text-amber-700 dark:text-amber-400 block">
+                                Answer {assessment.totalQuestions - assessment.answeredCount} more{" "}
+                                {assessment.totalQuestions - assessment.answeredCount === 1
+                                  ? "question"
+                                  : "questions"}{" "}
+                                to unlock your profile
+                              </span>
+                            )}
+                          </div>
 
                           <button
                             type="button"
                             onClick={handleGenerateProfile}
-                            className={`w-full sm:w-auto px-6 py-3.5 rounded-xl font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                            className={`w-full sm:w-auto px-6 py-3.5 rounded-xl font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.97] transition-all cursor-pointer ${
                               assessment.isComplete
                                 ? "bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950"
                                 : "bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-zinc-400"
-                            }`}
+                            } ${focusRingClass}`}
                           >
                             <span>{t.profiler.generateBtn}</span>
                             <ArrowRight size={15} />
@@ -960,7 +1029,7 @@ const Tools = () => {
                             className={`px-3 py-1 rounded-lg border font-sans text-xs font-bold ${assessment.tier.badgeClass}`}
                           >
                             {t.profiler.compositeLabel}:{" "}
-                            {assessment.compositeScore}/100
+                            <OdometerNum value={assessment.compositeScore} />/100
                           </span>
                         </div>
 
@@ -977,7 +1046,7 @@ const Tools = () => {
                             {t.profiler.capacityLabel}
                           </span>
                           <span className="font-serif text-2xl text-slate-950 dark:text-white mt-0.5 block">
-                            {assessment.capacityScore}%
+                            <OdometerNum value={assessment.capacityScore} />%
                           </span>
                         </div>
                         <div className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10">
@@ -985,7 +1054,7 @@ const Tools = () => {
                             {t.profiler.toleranceLabel}
                           </span>
                           <span className="font-serif text-2xl text-slate-950 dark:text-white mt-0.5 block">
-                            {assessment.toleranceScore}%
+                            <OdometerNum value={assessment.toleranceScore} />%
                           </span>
                         </div>
                       </div>
@@ -1173,7 +1242,7 @@ const Tools = () => {
                     <div key={idx} className="flex items-center gap-2.5">
                       <CheckCircle2
                         size={15}
-                        className="text-emerald-700 dark:text-emerald-400 shrink-0"
+                        className="text-emerald-700 dark:text-emerald-400 shrink-0 animate-checkmark-draw"
                       />
                       <span>{item}</span>
                     </div>

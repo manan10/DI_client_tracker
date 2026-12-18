@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useApi } from "../../../shared/hooks/useApi";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { usePublicLang } from "../hooks/usePublicLang";
 import { RISK_QUESTIONS } from "../../../shared/utils/riskProfiler/riskQuestions";
 import { calculateRiskAssessment } from "../../../shared/utils/riskProfiler/riskScoringEngine";
 import SeoHead from "../../../shared/components/SeoHead";
@@ -115,7 +116,7 @@ const RiskAssessment = () => {
   const [inviteError, setInviteError] = useState("");
   const [inviteData, setInviteData] = useState(null);
 
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = usePublicLang();
   const [answers, setAnswers] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submittedResult, setSubmittedResult] = useState(null);

@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigationType } from "react-router-dom";
 import {
   Search,
   Clock,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Loader2,
   PhoneCall,
   Calendar,
   Tag,
@@ -15,7 +14,86 @@ import {
 import { useApi } from "../../../shared/hooks/useApi";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import ScrambleText from "../components/ScrambleText";
+import { usePublicLang } from "../hooks/usePublicLang";
 import SeoHead from "../../../shared/components/SeoHead";
+
+const BLOGS_SCROLL_KEY = "dalal_blogs_scroll_y";
+
+// Forgiving typo-tolerant matcher (handles exact substring + 1–2 char typos per word)
+const editDistance = (a, b) => {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] =
+        a[i - 1] === b[j - 1]
+          ? dp[i - 1][j - 1]
+          : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+  return dp[a.length][b.length];
+};
+
+const isFuzzyMatch = (fields, query) => {
+  const combined = fields.filter(Boolean).join(" ").toLowerCase();
+  if (!combined) return false;
+  if (combined.includes(query)) return true;
+
+  const queryWords = query.split(/\s+/).filter((w) => w.length >= 3);
+  if (queryWords.length === 0) return false;
+  const targetWords = combined.split(/[\s,.\-—/()]+/).filter(Boolean);
+
+  return queryWords.every((qw) => {
+    if (combined.includes(qw)) return true;
+    const maxEdits = qw.length >= 7 ? 2 : 1;
+    return targetWords.some((tw) => editDistance(qw, tw) <= maxEdits);
+  });
+};
+
+const BlogsSkeleton = () => (
+  <div className="space-y-8 lg:space-y-12 animate-pulse" aria-hidden="true">
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 pb-8 lg:pb-10 border-b border-slate-200 dark:border-white/[0.08]">
+      <div className="lg:col-span-8 bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-2xl lg:rounded-xl p-5 sm:p-8 lg:p-10 space-y-5">
+        <div className="flex gap-2.5">
+          <div className="h-5 w-20 rounded bg-slate-200 dark:bg-white/10" />
+          <div className="h-5 w-24 rounded bg-slate-200 dark:bg-white/10" />
+        </div>
+        <div className="h-9 w-4/5 rounded-lg bg-slate-200 dark:bg-white/10" />
+        <div className="h-4 w-full rounded bg-slate-100 dark:bg-white/[0.06]" />
+        <div className="h-4 w-2/3 rounded bg-slate-100 dark:bg-white/[0.06]" />
+        <div className="pt-6 border-t border-slate-100 dark:border-white/[0.07] flex justify-between items-center">
+          <div className="h-4 w-40 rounded bg-slate-100 dark:bg-white/[0.06]" />
+          <div className="h-9 w-32 rounded-xl bg-slate-200 dark:bg-white/10" />
+        </div>
+      </div>
+      <div className="hidden lg:block lg:col-span-4 bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-xl p-6 space-y-4">
+        <div className="h-4 w-28 rounded bg-slate-200 dark:bg-white/10" />
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-2">
+            <div className="h-3 w-16 rounded bg-slate-100 dark:bg-white/[0.06]" />
+            <div className="h-4 w-full rounded bg-slate-200 dark:bg-white/10" />
+          </div>
+        ))}
+      </div>
+    </section>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className="bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] rounded-lg p-6 space-y-4"
+        >
+          <div className="h-4 w-20 rounded bg-slate-200 dark:bg-white/10" />
+          <div className="h-6 w-5/6 rounded bg-slate-200 dark:bg-white/10" />
+          <div className="h-4 w-full rounded bg-slate-100 dark:bg-white/[0.06]" />
+          <div className="h-4 w-2/3 rounded bg-slate-100 dark:bg-white/[0.06]" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
 const UI_TEXT = {
   en: {
@@ -126,14 +204,40 @@ const ACCENT_STYLES = {
 
 const Blogs = () => {
   const { request } = useApi();
+  const navType = useNavigationType();
 
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = usePublicLang();
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
 
   const t = UI_TEXT[lang] || UI_TEXT.en;
+
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#0B0C10]";
+
+  // Preserve scroll position only on browser Back/Forward (POP)
+  useEffect(() => {
+    if (navType === "POP") {
+      const savedY = sessionStorage.getItem(BLOGS_SCROLL_KEY);
+      if (savedY) {
+        const y = parseInt(savedY, 10);
+        if (!Number.isNaN(y) && y > 0) {
+          requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "instant" }));
+        }
+      }
+    }
+    const handleScroll = () => {
+      sessionStorage.setItem(BLOGS_SCROLL_KEY, String(window.scrollY));
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      sessionStorage.setItem(BLOGS_SCROLL_KEY, String(window.scrollY));
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [navType]);
 
   useEffect(() => {
     let isMounted = true;
@@ -169,16 +273,18 @@ const Blogs = () => {
         return false;
       }
       if (!q) return true;
-      return (
-        b.content?.en?.title?.toLowerCase().includes(q) ||
-        b.content?.hi?.title?.toLowerCase().includes(q) ||
-        b.content?.gu?.title?.toLowerCase().includes(q) ||
-        b.content?.en?.subtitle?.toLowerCase().includes(q) ||
-        b.content?.hi?.subtitle?.toLowerCase().includes(q) ||
-        b.content?.gu?.subtitle?.toLowerCase().includes(q) ||
-        b.category?.toLowerCase().includes(q) ||
-        (Array.isArray(b.tags) &&
-          b.tags.some((tag) => tag.toLowerCase().includes(q)))
+      return isFuzzyMatch(
+        [
+          b.content?.en?.title,
+          b.content?.hi?.title,
+          b.content?.gu?.title,
+          b.content?.en?.subtitle,
+          b.content?.hi?.subtitle,
+          b.content?.gu?.subtitle,
+          b.category,
+          ...(Array.isArray(b.tags) ? b.tags : [])
+        ],
+        q
       );
     });
   }, [blogs, selectedCategory, searchQuery]);
@@ -217,7 +323,7 @@ const Blogs = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-blogs min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col selection:bg-emerald-500/20">
+    <div className="mayfair-blogs min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col overflow-x-clip selection:bg-emerald-500/20">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
 
@@ -248,13 +354,13 @@ const Blogs = () => {
             <div className="flex items-center gap-2.5">
               <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
               <span className="text-amber-800 dark:text-amber-300 font-semibold">
-                {t.publicationName}
+                <ScrambleText text={t.publicationName} lang={lang} />
               </span>
               <span className="hidden sm:inline text-slate-300 dark:text-zinc-700">
                 •
               </span>
               <span className="hidden sm:inline text-slate-500 dark:text-zinc-400">
-                {t.editionTag}
+                <ScrambleText text={t.editionTag} lang={lang} />
               </span>
             </div>
             <div className="flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px]">
@@ -263,35 +369,45 @@ const Blogs = () => {
             </div>
           </div>
 
-          {/* Editorial Headline & Search Row */}
+          {/* Editorial Headline & Search Expand Row */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-end pb-5 lg:pb-7">
             <div className="lg:col-span-8 space-y-2 lg:space-y-3">
               <h1 className="font-serif text-[1.9rem] sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12]">
-                {t.headlineStart}
-                <span>{t.headlineItalic}</span>
+                <ScrambleText text={t.headlineStart} lang={lang} />
+                <span>
+                  <ScrambleText text={t.headlineItalic} lang={lang} />
+                </span>
               </h1>
-              <p className="font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
-                {t.heroSub}
+              <p className="font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+                <ScrambleText text={t.heroSub} lang={lang} />
               </p>
             </div>
 
-            {/* Search Input */}
-            <div className="lg:col-span-4 w-full">
-              <div className="relative">
+            {/* Expandable Forgiving Search Input */}
+            <div className="lg:col-span-4 w-full flex lg:justify-end">
+              <div
+                className={`relative w-full transition-all duration-250 ease-out origin-right ${
+                  searchFocused || searchQuery
+                    ? "lg:w-full scale-[1.01] shadow-sm"
+                    : "lg:w-[88%]"
+                }`}
+              >
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setSearchFocused(false)}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t.searchPlaceholder}
-                  className="w-full pl-10 pr-9 py-2.5 sm:py-3 rounded-xl bg-white dark:bg-[#111318] border border-slate-300/90 dark:border-white/15 focus:border-slate-900 dark:focus:border-emerald-400 text-xs sm:text-sm text-slate-900 dark:text-zinc-100 outline-none transition-colors"
+                  className={`w-full pl-10 pr-9 py-2.5 sm:py-3 rounded-xl bg-white dark:bg-[#111318] border border-slate-300/90 dark:border-white/15 focus:border-slate-900 dark:focus:border-emerald-400 text-xs sm:text-sm text-slate-900 dark:text-zinc-100 outline-none transition-all ${focusRingClass}`}
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer"
+                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer rounded-md ${focusRingClass}`}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -331,12 +447,7 @@ const Blogs = () => {
       {/* =================================================================== */}
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 lg:py-12 space-y-8 lg:space-y-12">
         {loading ? (
-          <div className="py-24 flex flex-col items-center justify-center">
-            <Loader2 className="w-7 h-7 text-slate-800 dark:text-sky-400 animate-spin mb-3" />
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
-              Loading Investor Guides...
-            </p>
-          </div>
+          <BlogsSkeleton />
         ) : filteredBlogs.length === 0 ? (
           <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.09] rounded-lg p-10 sm:p-16 text-center space-y-3">
             <BookOpen className="w-8 h-8 text-slate-400 mx-auto" />
@@ -589,7 +700,7 @@ const Blogs = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {remainingBlogs.map((blog) => {
+                  {remainingBlogs.map((blog, idx) => {
                     const loc =
                       blog.content?.[lang] || blog.content?.en || {};
                     const accent =
@@ -599,7 +710,8 @@ const Blogs = () => {
                       <Link
                         key={blog._id}
                         to={`/blogs/${blog.slug}`}
-                        className={`bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] border-t-4 ${accent.borderTop} hover:border-slate-400 dark:hover:border-white/25 rounded-lg p-6 flex flex-col justify-between transition-all group shadow-2xs`}
+                        style={{ animationDelay: `${Math.min(idx * 35, 180)}ms` }}
+                        className={`bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] border-t-4 ${accent.borderTop} hover:border-slate-400 dark:hover:border-white/25 rounded-lg p-6 flex flex-col justify-between transition-all group shadow-2xs active:scale-[0.99] ${focusRingClass}`}
                       >
                         <div className="space-y-3">
                           <div className="flex items-center justify-between gap-2">

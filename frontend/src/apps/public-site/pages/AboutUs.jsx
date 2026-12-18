@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   MapPin,
@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import ScrambleText from "../components/ScrambleText";
+import { usePublicLang } from "../hooks/usePublicLang";
 import Logo from "../../../assets/logo_nobrand.png";
 import SeoHead from "../../../shared/components/SeoHead";
 
@@ -325,12 +327,77 @@ const COPY = {
   }
 };
 
+const useInView = (threshold = 0.12) => {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return [ref, inView];
+};
+
+const OdometerText = ({ value, active = true }) => {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const chars = String(value).split("");
+  return (
+    <span className="inline-flex items-baseline overflow-hidden" aria-label={String(value)}>
+      {chars.map((char, idx) => {
+        const num = Number(char);
+        if (Number.isNaN(num) || char === " ") return <span key={idx}>{char}</span>;
+        return (
+          <span key={idx} className="relative inline-block h-[1.15em] overflow-hidden leading-[1.15em]">
+            <span
+              className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: active && mounted ? `translateY(-${num * 10}%)` : "translateY(0%)",
+                transitionDelay: `${idx * 55}ms`
+              }}
+            >
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                <span key={n} className="block h-[1.15em] leading-[1.15em]">
+                  {n}
+                </span>
+              ))}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
 const AboutUs = () => {
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = usePublicLang();
   const [arnCopied, setArnCopied] = useState(false);
   const [openMobileMember, setOpenMobileMember] = useState(0);
   const [storyExpanded, setStoryExpanded] = useState(false);
+  const [principlesRef, principlesInView] = useInView(0.12);
   const t = COPY[lang] || COPY.en;
+
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
 
   const whatsappUrl = `https://wa.me/919898065499?text=${encodeURIComponent(
     "Hello Udaybhai, I visited the Dalal Investments website and would like to connect."
@@ -353,7 +420,7 @@ const AboutUs = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-about min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-hidden transition-colors duration-300">
+    <div className="mayfair-about min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-clip transition-colors duration-300">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
 
@@ -384,33 +451,46 @@ const AboutUs = () => {
           <div className="flex items-center gap-2 mb-3">
             <span className="h-[1.5px] w-5 bg-amber-600 dark:bg-amber-400 shrink-0" />
             <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 leading-snug">
-              {t.eyebrow}
+              <ScrambleText text={t.eyebrow} lang={lang} />
             </span>
           </div>
 
           <h1 className="font-serif text-[1.9rem] sm:text-4xl text-slate-950 dark:text-slate-100 leading-[1.12]">
-            {t.headlineStart}
-            <span>{t.headlineItalic}</span>
+            <ScrambleText text={t.headlineStart} lang={lang} />
+            <span>
+              <ScrambleText text={t.headlineItalic} lang={lang} />
+            </span>
           </h1>
 
-          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
-            {t.subheadline}
+          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+            <ScrambleText text={t.subheadline} lang={lang} />
           </p>
 
-          {/* One-Tap ARN Credential Strip */}
+          {/* One-Tap ARN Credential Strip (Blur-Crossfade + Pulse to Confirm) */}
           <div className="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center gap-x-2 gap-y-1.5 font-sans text-[11.5px] font-medium text-slate-500 dark:text-zinc-400">
             <span>{t.credentialPrefix}</span>
             <button
               type="button"
               onClick={handleCopyArn}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-600/25 dark:border-amber-400/25 text-amber-900 dark:text-amber-300 font-semibold text-[11px] cursor-pointer"
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-600/25 dark:border-amber-400/25 text-amber-900 dark:text-amber-300 font-semibold text-[11px] active:scale-95 transition-all cursor-pointer ${
+                arnCopied ? "animate-pulse-confirm border-emerald-500/50 text-emerald-700 dark:text-emerald-400" : ""
+              } ${focusRingClass}`}
             >
               <span>ARN-6217</span>
-              {arnCopied ? (
-                <Check size={11} className="text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <Copy size={10} className="opacity-70" />
-              )}
+              <span className="relative inline-block w-3 h-3 shrink-0">
+                <Copy
+                  size={10}
+                  className={`absolute inset-0 m-auto transition-all duration-200 ${
+                    arnCopied ? "opacity-0 scale-75 blur-[3px]" : "opacity-70 scale-100 blur-0"
+                  }`}
+                />
+                <Check
+                  size={11}
+                  className={`absolute inset-0 m-auto text-emerald-600 dark:text-emerald-400 transition-all duration-200 ${
+                    arnCopied ? "opacity-100 scale-100 blur-0" : "opacity-0 scale-75 blur-[3px]"
+                  }`}
+                />
+              </span>
             </button>
             <span>• {t.credentialSuffix}</span>
           </div>
@@ -487,16 +567,24 @@ const AboutUs = () => {
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="mt-3 pl-13 space-y-1.5">
-                      <p className="font-sans text-[11px] font-medium text-slate-500 dark:text-zinc-400">
-                        {member.credentials}
-                      </p>
-                      <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                        {member.bio}
-                      </p>
+                  <div
+                    className={`grid transition-all ease-out ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100 duration-220"
+                        : "grid-rows-[0fr] opacity-0 duration-140"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="mt-3 pl-13 space-y-1.5">
+                        <p className="font-sans text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                          {member.credentials}
+                        </p>
+                        <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                          {member.bio}
+                        </p>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
@@ -821,17 +909,25 @@ const AboutUs = () => {
                       type="button"
                       onClick={handleCopyArn}
                       title={t.copyArnTitle}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/10 text-[11px] font-semibold text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/10 text-[11px] font-semibold text-slate-700 dark:text-zinc-300 active:scale-95 transition-all cursor-pointer ${
+                        arnCopied ? "animate-pulse-confirm text-emerald-700 dark:text-emerald-400" : ""
+                      } ${focusRingClass}`}
                     >
                       <span>ARN-6217</span>
-                      {arnCopied ? (
+                      <span className="relative inline-block w-3 h-3 shrink-0">
+                        <Copy
+                          size={10}
+                          className={`absolute inset-0 m-auto transition-all duration-200 ${
+                            arnCopied ? "opacity-0 scale-75 blur-[3px]" : "opacity-65 scale-100 blur-0"
+                          }`}
+                        />
                         <Check
                           size={11}
-                          className="text-emerald-600 dark:text-emerald-400"
+                          className={`absolute inset-0 m-auto text-emerald-600 dark:text-emerald-400 transition-all duration-200 ${
+                            arnCopied ? "opacity-100 scale-100 blur-0" : "opacity-0 scale-75 blur-[3px]"
+                          }`}
                         />
-                      ) : (
-                        <Copy size={10} className="opacity-65" />
-                      )}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -926,6 +1022,9 @@ const AboutUs = () => {
                     <img
                       src={Logo}
                       alt="Dalal Investments"
+                      width={72}
+                      height={72}
+                      decoding="async"
                       className="h-14 sm:h-16 lg:h-18 w-auto object-contain shrink-0"
                     />
                   </div>
@@ -988,14 +1087,17 @@ const AboutUs = () => {
         {/* ================================================================= */}
         {/* 4. GUIDING PRINCIPLES (3 UNBOXED EDITORIAL COLUMNS)               */}
         {/* ================================================================= */}
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
+        <section
+          ref={principlesRef}
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20"
+        >
           <div className="max-w-2xl mb-10 sm:mb-12">
             <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-2">
-              {t.principlesEyebrow}
+              <ScrambleText text={t.principlesEyebrow} lang={lang} />
             </span>
             <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
-              {t.principlesHeadingStart}
-              {t.principlesHeadingItalic}
+              <ScrambleText text={t.principlesHeadingStart} lang={lang} />
+              <ScrambleText text={t.principlesHeadingItalic} lang={lang} />
             </h2>
           </div>
 
@@ -1003,7 +1105,10 @@ const AboutUs = () => {
             {t.principles.map((item, idx) => (
               <div
                 key={item.num}
-                className={`py-6 sm:py-8 ${
+                style={{ transitionDelay: `${idx * 50}ms` }}
+                className={`py-6 sm:py-8 transition-all duration-500 ease-out ${
+                  principlesInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+                } ${
                   idx === 0
                     ? "md:pr-8 lg:pr-10"
                     : idx === 1
@@ -1012,12 +1117,12 @@ const AboutUs = () => {
                 }`}
               >
                 <span className="font-serif italic font-normal text-base text-amber-700 dark:text-amber-400 block mb-3">
-                  {item.num}.
+                  <OdometerText value={item.num} active={principlesInView} />.
                 </span>
                 <h3 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white leading-snug">
                   {item.title}
                 </h3>
-                <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
                   {item.desc}
                 </p>
               </div>

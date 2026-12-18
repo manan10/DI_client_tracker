@@ -53,3 +53,161 @@ input::-webkit-inner-spin-button {
     scrollbar-width: none;
   }
 }
+
+/* --- VIEW TRANSITIONS: DARK MODE WIPE PRESETS (diagonal, curtain, grid, roller, blurfade) --- */
+@keyframes wipe-diagonal {
+  0% {
+    clip-path: polygon(100% 0%, 100% 0%, 100% 0%, 100% 0%);
+  }
+  50% {
+    clip-path: polygon(100% 0%, -20% 0%, 100% 120%, 100% 100%);
+  }
+  100% {
+    clip-path: polygon(100% 0%, -100% 0%, 0% 200%, 100% 100%);
+  }
+}
+
+@keyframes wipe-curtain {
+  0% {
+    clip-path: inset(0 50% 0 50%);
+  }
+  100% {
+    clip-path: inset(0 0% 0 0%);
+  }
+}
+
+@keyframes wipe-grid {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+    filter: contrast(1.15) blur(4px);
+    clip-path: polygon(
+      0% 0%, 25% 0%, 25% 25%, 50% 25%, 50% 0%, 75% 0%, 75% 25%, 100% 25%,
+      100% 50%, 75% 50%, 75% 75%, 100% 75%, 100% 100%, 75% 100%, 75% 75%,
+      50% 75%, 50% 100%, 25% 100%, 25% 75%, 0% 75%, 0% 50%, 25% 50%, 25% 25%, 0% 25%
+    );
+  }
+  50% {
+    opacity: 0.9;
+    filter: contrast(1.05) blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: contrast(1) blur(0px);
+    clip-path: polygon(
+      0% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 100% 0%, 100% 0%, 100% 0%,
+      100% 50%, 100% 50%, 100% 100%, 100% 100%, 100% 100%, 50% 100%, 50% 100%,
+      50% 100%, 50% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 50%, 0% 50%, 0% 0%, 0% 0%
+    );
+  }
+}
+
+@keyframes wipe-roller {
+  0% {
+    clip-path: inset(0 0 100% 0);
+  }
+  100% {
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes wipe-blurfade {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  animation: wipe-diagonal var(--wipe-duration, 1800ms) cubic-bezier(0.4, 0, 0.2, 1) both;
+  z-index: 9999;
+}
+
+html[data-wipe-preset="diagonal"]::view-transition-new(root) {
+  animation-name: wipe-diagonal;
+}
+html[data-wipe-preset="curtain"]::view-transition-new(root) {
+  animation-name: wipe-curtain;
+}
+html[data-wipe-preset="grid"]::view-transition-new(root) {
+  animation-name: wipe-grid;
+}
+html[data-wipe-preset="roller"]::view-transition-new(root) {
+  animation-name: wipe-roller;
+}
+html[data-wipe-preset="blurfade"]::view-transition-new(root) {
+  animation-name: wipe-blurfade;
+}
+
+/* Disable CSS color transitions during View Transition snapshot so new(root) captures final theme colors immediately */
+html.theme-wipe-active *,
+html.theme-wipe-active *::before,
+html.theme-wipe-active *::after {
+  transition: none !important;
+}
+
+/* --- CHECKMARK SVG DRAW --- */
+@keyframes checkmark-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-checkmark-draw path,
+.animate-checkmark-draw polyline,
+.animate-checkmark-draw circle {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: checkmark-draw 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* --- PULSE TO CONFIRM --- */
+@keyframes pulse-confirm {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35);
+  }
+  50% {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.animate-pulse-confirm {
+  animation: pulse-confirm 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-checkmark-draw path,
+  .animate-checkmark-draw polyline,
+  .animate-checkmark-draw circle {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .animate-pulse-confirm {
+    animation: none;
+  }
+}

@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { Sun, Moon, Menu, X, ArrowUpRight, LayoutGrid, Lock } from "lucide-react";
 import { useAuth } from "../../../shared/hooks/useAuth";
+import ScrambleText from "./ScrambleText";
 import Logo from "../../../assets/logo_nobrand.png";
 
 const LANGUAGES = [
@@ -84,14 +86,85 @@ const Navbar = ({
     }
   }, [isDark]);
 
-  // Close mobile drawer on route change
+  // Close mobile drawer and reveal navbar on route change
   useEffect(() => {
     setMobileMenuOpen(false);
+    setNavHidden(false);
   }, [location.pathname]);
 
   const { isAuthenticated } = useAuth();
+  const themeBtnRef = useRef(null);
+  const lastWipeRef = useRef(null);
+  const lastScrollYRef = useRef(0);
+  const [navHidden, setNavHidden] = useState(false);
+
+  // Smart sticky: hide on scroll down, reveal immediately on scroll up
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      if (mobileMenuOpen || currentY < 48) {
+        setNavHidden(false);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      const delta = currentY - lastScrollYRef.current;
+      if (Math.abs(delta) < 8) return;
+
+      if (delta > 0 && currentY > 72) {
+        setNavHidden(true);
+      } else if (delta < 0) {
+        setNavHidden(false);
+      }
+      lastScrollYRef.current = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [mobileMenuOpen]);
+
+  const WIPE_POOL = ["diagonal", "curtain", "grid", "roller", "blurfade"];
 
   const isPathActive = (to) => location.pathname.startsWith(to);
+
+  const handleToggleTheme = () => {
+    const nextDark = !isDark;
+
+    if (
+      typeof document === "undefined" ||
+      typeof document.startViewTransition !== "function"
+    ) {
+      setIsDark(nextDark);
+      return;
+    }
+
+    const candidates = WIPE_POOL.filter((p) => p !== lastWipeRef.current);
+    const preset = candidates[Math.floor(Math.random() * candidates.length)];
+    lastWipeRef.current = preset;
+
+    const root = window.document.documentElement;
+    root.setAttribute("data-wipe-preset", preset);
+    root.style.setProperty("--wipe-duration", "1800ms");
+    root.classList.add("theme-wipe-active");
+
+    const transition = document.startViewTransition(() => {
+      if (nextDark) {
+        root.classList.add("dark");
+      } else {
+        root.classList.remove("dark");
+      }
+      flushSync(() => {
+        setIsDark(nextDark);
+      });
+    });
+
+    transition.finished.finally(() => {
+      root.classList.remove("theme-wipe-active");
+    });
+  };
+
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
 
   return (
     <>
@@ -114,7 +187,11 @@ const Navbar = ({
         }
       `}</style>
 
-      <header className="mayfair-navbar sticky top-0 z-40 w-full bg-[#FAF9F6]/95 dark:bg-[#09090B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 transition-colors duration-300">
+      <header
+        className={`mayfair-navbar sticky top-0 z-40 w-full bg-[#FAF9F6]/95 dark:bg-[#09090B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 transition-[transform,background-color,border-color] duration-220 ease-out ${
+          navHidden && !mobileMenuOpen ? "-translate-y-full" : "translate-y-0"
+        }`}
+      >
         <div className="w-full px-4 sm:px-8 lg:px-12 py-3.5 sm:py-4">
           <div className="flex items-center justify-between gap-3">
             {/* Left: Logo + Clean Firm Wordmark (Links to Public Home) */}
@@ -124,6 +201,7 @@ const Navbar = ({
               className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 text-left group outline-none"
             >
               <img
+                id="navbar-brand-logo"
                 src={Logo}
                 alt="Dalal Investments"
                 className="h-8 sm:h-9 w-auto object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
@@ -134,8 +212,12 @@ const Navbar = ({
                   Dalal Investments
                 </span>
                 <span className="font-sans text-[10.5px] sm:text-xs text-slate-500 dark:text-zinc-400 mt-1 block truncate">
-                  <span className="sm:hidden">{copy.subtitleMobile}</span>
-                  <span className="hidden sm:inline">{copy.subtitleDesktop}</span>
+                  <span className="sm:hidden">
+                    <ScrambleText text={copy.subtitleMobile} lang={lang} />
+                  </span>
+                  <span className="hidden sm:inline">
+                    <ScrambleText text={copy.subtitleDesktop} lang={lang} />
+                  </span>
                 </span>
               </div>
             </Link>
@@ -159,7 +241,9 @@ const Navbar = ({
                             : "font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white"
                         }`}
                       >
-                        <span>{item.label}</span>
+                        <span>
+                          <ScrambleText text={item.label} lang={lang} />
+                        </span>
                         {active && (
                           <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-emerald-800 dark:bg-emerald-400 rounded-full" />
                         )}
@@ -226,57 +310,98 @@ const Navbar = ({
                 <span>{isAuthenticated ? "Workspace" : "Staff Login"}</span>
               </Link>
 
-              {/* Minimal Editorial Theme Toggle */}
+              {/* Minimal Editorial Theme Toggle (Dark Mode Wipe + Crossfade Icons with Blur) */}
               <button
+                ref={themeBtnRef}
                 type="button"
-                onClick={() => setIsDark(!isDark)}
-                className="p-1.5 rounded-full text-slate-500 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-amber-300 hover:bg-slate-200/50 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+                onClick={handleToggleTheme}
+                className={`relative p-1.5 rounded-full text-slate-500 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-amber-300 hover:bg-slate-200/50 dark:hover:bg-white/5 active:scale-95 transition-all cursor-pointer shrink-0 ${focusRingClass}`}
                 aria-label="Toggle Theme"
                 title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
               >
-                {isDark ? (
-                  <Sun size={16} strokeWidth={2} />
-                ) : (
-                  <Moon size={16} strokeWidth={2} />
-                )}
+                <span className="relative block w-4 h-4">
+                  <Sun
+                    size={16}
+                    strokeWidth={2}
+                    className={`absolute inset-0 transition-all duration-200 ${
+                      isDark
+                        ? "opacity-100 scale-100 blur-0 rotate-0"
+                        : "opacity-0 scale-75 blur-[4px] -rotate-45 pointer-events-none"
+                    }`}
+                  />
+                  <Moon
+                    size={16}
+                    strokeWidth={2}
+                    className={`absolute inset-0 transition-all duration-200 ${
+                      !isDark
+                        ? "opacity-100 scale-100 blur-0 rotate-0"
+                        : "opacity-0 scale-75 blur-[4px] rotate-45 pointer-events-none"
+                    }`}
+                  />
+                </span>
               </button>
 
-              {/* Clean Mobile Menu Trigger (< lg) */}
+              {/* Clean Mobile Menu Trigger (< lg) with Crossfade Icons */}
               {showNavLinks && (
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen((prev) => !prev)}
-                  className="lg:hidden p-1.5 rounded-lg text-slate-800 dark:text-zinc-200 hover:bg-slate-200/60 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+                  className={`lg:hidden p-1.5 rounded-lg text-slate-800 dark:text-zinc-200 hover:bg-slate-200/60 dark:hover:bg-white/5 active:scale-95 transition-all cursor-pointer shrink-0 ${focusRingClass}`}
                   aria-label="Toggle Navigation Menu"
                   aria-expanded={mobileMenuOpen}
                 >
-                  {mobileMenuOpen ? (
-                    <X size={20} strokeWidth={2} />
-                  ) : (
-                    <Menu size={20} strokeWidth={2} />
-                  )}
+                  <span className="relative block w-5 h-5">
+                    <X
+                      size={20}
+                      strokeWidth={2}
+                      className={`absolute inset-0 transition-all duration-200 ${
+                        mobileMenuOpen
+                          ? "opacity-100 scale-100 blur-0 rotate-0"
+                          : "opacity-0 scale-75 blur-[4px] -rotate-45 pointer-events-none"
+                      }`}
+                    />
+                    <Menu
+                      size={20}
+                      strokeWidth={2}
+                      className={`absolute inset-0 transition-all duration-200 ${
+                        !mobileMenuOpen
+                          ? "opacity-100 scale-100 blur-0 rotate-0"
+                          : "opacity-0 scale-75 blur-[4px] rotate-45 pointer-events-none"
+                      }`}
+                    />
+                  </span>
                 </button>
               )}
             </div>
           </div>
         </div>
 
-        {/* Clean Collapsible Mobile Menu Drawer (< lg) */}
-        {showNavLinks && mobileMenuOpen && (
-          <div className="lg:hidden w-full border-t border-slate-200/80 dark:border-white/10 bg-[#FAF9F6] dark:bg-[#0B0C10] px-4 sm:px-8 py-4 shadow-lg">
+        {/* Origin-Aware Mobile Menu Drawer (< lg): starts at 0.95, 220ms enter, 140ms shorter exit */}
+        {showNavLinks && (
+          <div
+            aria-hidden={!mobileMenuOpen}
+            className={`lg:hidden absolute left-0 right-0 top-full w-full border-t border-slate-200/80 dark:border-white/10 bg-[#FAF9F6] dark:bg-[#0B0C10] px-4 sm:px-8 py-4 shadow-lg origin-top-right transition-all ease-out ${
+              mobileMenuOpen
+                ? "opacity-100 scale-100 translate-y-0 duration-220 pointer-events-auto"
+                : "opacity-0 scale-95 -translate-y-1 duration-140 pointer-events-none"
+            }`}
+          >
             <nav
               aria-label="Mobile Navigation"
               className="flex flex-col divide-y divide-slate-200/70 dark:divide-white/10"
             >
               <Link
                 to="/"
-                className={`py-3 flex items-center justify-between font-serif text-base ${
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                className={`py-3 flex items-center justify-between font-serif text-base rounded-md ${focusRingClass} ${
                   location.pathname === "/"
                     ? "text-emerald-800 dark:text-emerald-400"
                     : "text-slate-900 dark:text-zinc-100"
                 }`}
               >
-                <span>{copy.homeLabel}</span>
+                <span>
+                  <ScrambleText text={copy.homeLabel} lang={lang} />
+                </span>
                 <ArrowUpRight size={15} className="text-slate-400" />
               </Link>
 
@@ -286,7 +411,8 @@ const Navbar = ({
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`py-3 flex items-center justify-between font-serif text-base ${
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                    className={`py-3 flex items-center justify-between font-serif text-base rounded-md ${focusRingClass} ${
                       active
                         ? "text-emerald-800 dark:text-emerald-400"
                         : "text-slate-900 dark:text-zinc-100"
@@ -307,7 +433,8 @@ const Navbar = ({
 
               <Link
                 to={isAuthenticated ? "/app-picker" : "/login"}
-                className="py-3 flex items-center justify-between font-serif text-base text-slate-700 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white transition-colors"
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                className={`py-3 flex items-center justify-between font-serif text-base text-slate-700 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white transition-colors rounded-md ${focusRingClass}`}
               >
                 <span className="inline-flex items-center gap-2">
                   {isAuthenticated ? (

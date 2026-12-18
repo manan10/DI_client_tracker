@@ -23,7 +23,47 @@ import { useApi } from "../../../shared/hooks/useApi";
 import Logo from "../../../assets/logo_nobrand.png";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import ScrambleText from "../components/ScrambleText";
+import { usePublicLang } from "../hooks/usePublicLang";
 import SeoHead from "../../../shared/components/SeoHead";
+
+const BlogDetailSkeleton = () => (
+  <div className="flex-1 animate-pulse" aria-hidden="true">
+    <div className="border-b border-slate-200/90 dark:border-white/10">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-10 space-y-6">
+        <div className="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-white/[0.06]">
+          <div className="h-4 w-36 rounded bg-slate-200 dark:bg-white/10" />
+          <div className="flex gap-2">
+            <div className="h-8 w-24 rounded-md bg-slate-200 dark:bg-white/10" />
+            <div className="h-8 w-32 rounded-md bg-slate-200 dark:bg-white/10" />
+          </div>
+        </div>
+        <div className="max-w-4xl space-y-4">
+          <div className="flex gap-2.5">
+            <div className="h-5 w-24 rounded bg-slate-200 dark:bg-white/10" />
+            <div className="h-5 w-20 rounded bg-slate-100 dark:bg-white/[0.06]" />
+          </div>
+          <div className="h-10 w-4/5 rounded-lg bg-slate-200 dark:bg-white/10" />
+          <div className="h-5 w-2/3 rounded bg-slate-100 dark:bg-white/[0.06]" />
+        </div>
+      </div>
+    </div>
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="lg:col-span-8 space-y-6">
+        <div className="h-32 rounded-r-lg bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.08]" />
+        <div className="space-y-3 max-w-3xl">
+          <div className="h-4 w-full rounded bg-slate-200 dark:bg-white/10" />
+          <div className="h-4 w-11/12 rounded bg-slate-200 dark:bg-white/10" />
+          <div className="h-4 w-4/5 rounded bg-slate-100 dark:bg-white/[0.06]" />
+        </div>
+      </div>
+      <div className="hidden lg:block lg:col-span-4 space-y-5">
+        <div className="h-48 rounded-xl bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.08]" />
+        <div className="h-36 rounded-xl bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.08]" />
+      </div>
+    </div>
+  </div>
+);
 
 const DETAIL_TEXT = {
   en: {
@@ -280,7 +320,7 @@ const BlogDetail = () => {
   const { slug } = useParams();
   const { request } = useApi();
 
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = usePublicLang();
   const [blog, setBlog] = useState(null);
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -289,6 +329,9 @@ const BlogDetail = () => {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   const t = DETAIL_TEXT[lang] || DETAIL_TEXT.en;
+
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#0B0C10]";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -317,7 +360,6 @@ const BlogDetail = () => {
         if (isMounted && res?.success) {
           setBlog(res.data);
           setRelated(Array.isArray(res.related) ? res.related : []);
-          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       } catch (err) {
         if (isMounted) {
@@ -385,7 +427,7 @@ const BlogDetail = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-blog-detail min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col pb-20 lg:pb-0 selection:bg-emerald-500/20">
+    <div className="mayfair-blog-detail min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col overflow-x-clip pb-20 lg:pb-0 selection:bg-emerald-500/20">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
 
@@ -406,8 +448,8 @@ const BlogDetail = () => {
       `}</style>
       <Navbar lang={lang} setLang={setLang} />
 
-      {/* Live Reading Progress Bar */}
-      <div className="sticky top-[72px] z-30 w-full h-[3px] bg-slate-200/60 dark:bg-white/[0.06]">
+      {/* Live Reading Progress Bar (pinned to top edge so it never floats when Navbar auto-hides) */}
+      <div className="fixed top-0 left-0 right-0 z-50 h-[3px] bg-slate-200/60 dark:bg-white/[0.06] pointer-events-none">
         <div
           className={`h-full transition-all duration-150 ${accent.progress}`}
           style={{ width: `${scrollProgress}%` }}
@@ -415,12 +457,7 @@ const BlogDetail = () => {
       </div>
 
       {loading ? (
-        <div className="flex-1 py-28 flex flex-col items-center justify-center">
-          <Loader2 className="w-7 h-7 text-slate-800 dark:text-sky-400 animate-spin mb-3" />
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
-            Loading Article...
-          </p>
-        </div>
+        <BlogDetailSkeleton />
       ) : errorMsg || !blog ? (
         <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12">
           <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.09] rounded-xl p-10 sm:p-16 text-center space-y-3">
@@ -454,10 +491,12 @@ const BlogDetail = () => {
                 <div className="flex items-center gap-2.5 text-xs">
                   <Link
                     to="/blogs"
-                    className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-zinc-200 hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
+                    className={`inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-zinc-200 hover:text-sky-700 dark:hover:text-sky-400 transition-colors rounded-sm ${focusRingClass}`}
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>{t.backBtn}</span>
+                    <span>
+                      <ScrambleText text={t.backBtn} lang={lang} />
+                    </span>
                   </Link>
                   <span className="text-slate-300 dark:text-zinc-700">/</span>
                   <span className="font-bold uppercase tracking-wider text-[11px] text-slate-500 dark:text-zinc-400">
@@ -469,25 +508,29 @@ const BlogDetail = () => {
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-50 hover:bg-slate-100 dark:bg-[#14171F] dark:hover:bg-[#1C202B] border border-slate-200 dark:border-white/[0.1] text-xs font-semibold text-slate-700 dark:text-zinc-200 transition-colors cursor-pointer"
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-50 hover:bg-slate-100 dark:bg-[#14171F] dark:hover:bg-[#1C202B] border border-slate-200 dark:border-white/[0.1] text-xs font-semibold text-slate-700 dark:text-zinc-200 active:scale-[0.97] transition-all cursor-pointer ${
+                      copied ? "animate-pulse-confirm border-emerald-500/50 text-emerald-700 dark:text-emerald-400" : ""
+                    } ${focusRingClass}`}
                   >
-                    {copied ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>{t.copied}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
-                        <span>{t.copyLink}</span>
-                      </>
-                    )}
+                    <span className="relative inline-block w-3.5 h-3.5 shrink-0">
+                      <Copy
+                        className={`w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 absolute inset-0 transition-all duration-200 ${
+                          copied ? "opacity-0 scale-75 blur-[3px]" : "opacity-100 scale-100 blur-0"
+                        }`}
+                      />
+                      <Check
+                        className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 absolute inset-0 transition-all duration-200 ${
+                          copied ? "opacity-100 scale-100 blur-0" : "opacity-0 scale-75 blur-[3px]"
+                        }`}
+                      />
+                    </span>
+                    <span>{copied ? t.copied : t.copyLink}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleShareWhatsapp}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 text-xs font-semibold transition-colors cursor-pointer"
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 text-xs font-semibold active:scale-[0.97] transition-all cursor-pointer ${focusRingClass}`}
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{t.shareWhatsapp}</span>
@@ -531,6 +574,9 @@ const BlogDetail = () => {
                     <img
                       src={Logo}
                       alt="Dalal Investments"
+                      width={36}
+                      height={36}
+                      decoding="async"
                       className="h-9 w-auto object-contain shrink-0"
                     />
                     <div>
@@ -570,7 +616,7 @@ const BlogDetail = () => {
                 {takeaways.length > 0 && (
                   <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.08] border-l-4 border-l-slate-950 dark:border-l-sky-400 rounded-r-lg p-5 sm:p-6 space-y-3 shadow-2xs">
                     <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-900 dark:text-zinc-100 block">
-                      {t.keyTakeaways}
+                      <ScrambleText text={t.keyTakeaways} lang={lang} />
                     </span>
                     <ul className="space-y-2.5">
                       {takeaways.map((point, idx) => (
@@ -578,7 +624,7 @@ const BlogDetail = () => {
                           key={idx}
                           className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-zinc-200 font-medium leading-relaxed"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 animate-checkmark-draw" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -767,19 +813,23 @@ const BlogDetail = () => {
                     <button
                       type="button"
                       onClick={handleCopyLink}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-[#181C26] dark:hover:bg-[#1E2330] border border-slate-200 dark:border-white/[0.1] text-slate-800 dark:text-zinc-200 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-[#181C26] dark:hover:bg-[#1E2330] border border-slate-200 dark:border-white/[0.1] text-slate-800 dark:text-zinc-200 text-xs font-bold uppercase tracking-wider active:scale-[0.97] transition-all cursor-pointer ${
+                        copied ? "animate-pulse-confirm border-emerald-500/50 text-emerald-700 dark:text-emerald-400" : ""
+                      } ${focusRingClass}`}
                     >
-                      {copied ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          <span>{t.copied}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5 text-slate-500" />
-                          <span>{t.copyLink}</span>
-                        </>
-                      )}
+                      <span className="relative inline-block w-3.5 h-3.5 shrink-0">
+                        <Copy
+                          className={`w-3.5 h-3.5 text-slate-500 absolute inset-0 transition-all duration-200 ${
+                            copied ? "opacity-0 scale-75 blur-[3px]" : "opacity-100 scale-100 blur-0"
+                          }`}
+                        />
+                        <Check
+                          className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 absolute inset-0 transition-all duration-200 ${
+                            copied ? "opacity-100 scale-100 blur-0" : "opacity-0 scale-75 blur-[3px]"
+                          }`}
+                        />
+                      </span>
+                      <span>{copied ? t.copied : t.copyLink}</span>
                     </button>
                   </div>
                 </div>

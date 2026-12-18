@@ -7,11 +7,14 @@ import {
   Clock,
   ArrowRight,
   RotateCcw,
-  Send
+  Send,
+  Loader2
 } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import ScrambleText from "../components/ScrambleText";
+import { usePublicLang } from "../hooks/usePublicLang";
 import SeoHead from "../../../shared/components/SeoHead";
 
 const COPY = {
@@ -312,7 +315,7 @@ const COPY = {
 };
 
 const Consult = () => {
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = usePublicLang();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const t = COPY[lang] || COPY.en;
@@ -325,6 +328,17 @@ const Consult = () => {
   });
 
   const [submittedReceipt, setSubmittedReceipt] = useState(null);
+  const [touched, setTouched] = useState({ fullName: false, phone: false });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+
+  const trimmedName = formData.fullName.trim();
+  const phoneDigits = formData.phone.replace(/\D/g, "");
+  const isNameValid = trimmedName.length > 0;
+  const isPhoneValid = phoneDigits.length >= 10;
+  const isFormReady = isNameValid && isPhoneValid;
 
   const handleLanguageChange = (nextLang) => {
     setLang(nextLang);
@@ -362,19 +376,18 @@ const Consult = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setTouched({ fullName: true, phone: true });
 
-    const trimmedName = formData.fullName.trim();
-    const digitsOnly = formData.phone.replace(/\D/g, "");
-
-    if (!trimmedName) {
+    if (!isNameValid) {
       toast.error(t.errors.nameRequired);
       return;
     }
-    if (digitsOnly.length < 10) {
+    if (!isPhoneValid) {
       toast.error(t.errors.phoneRequired);
       return;
     }
 
+    setIsSubmitting(true);
     const selectedTopicObj = t.topics.find((item) => item.id === formData.topic);
     const receipt = {
       refCode: `DI-${Math.floor(100000 + Math.random() * 900000)}`,
@@ -384,9 +397,12 @@ const Consult = () => {
       notes: formData.notes.trim()
     };
 
-    setSubmittedReceipt(receipt);
-    window.open(buildWhatsappUrl(receipt), "_blank", "noopener,noreferrer");
-    toast.success("Opening WhatsApp enquiry...");
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setSubmittedReceipt(receipt);
+      window.open(buildWhatsappUrl(receipt), "_blank", "noopener,noreferrer");
+      toast.success("Opening WhatsApp enquiry...");
+    }, 360);
   };
 
   const handleReset = () => {
@@ -411,7 +427,7 @@ const Consult = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-consult min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-hidden transition-colors duration-300">
+    <div className="mayfair-consult min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-clip transition-colors duration-300">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
 
@@ -442,17 +458,19 @@ const Consult = () => {
             <div className="flex items-center gap-2 lg:gap-2.5 mb-2.5 lg:mb-4">
               <span className="h-[1.5px] w-5 lg:w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
               <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-wider lg:tracking-widest text-amber-800 dark:text-amber-300 leading-snug">
-                {t.eyebrow}
+                <ScrambleText text={t.eyebrow} lang={lang} />
               </span>
             </div>
 
             <h1 className="font-serif text-[1.9rem] sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
-              {t.headlineStart}
-              <span>{t.headlineItalic}</span>
+              <ScrambleText text={t.headlineStart} lang={lang} />
+              <span>
+                <ScrambleText text={t.headlineItalic} lang={lang} />
+              </span>
             </h1>
 
-            <p className="mt-3 lg:mt-5 font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
-              {t.subheadline}
+            <p className="mt-3 lg:mt-5 font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-prose leading-relaxed">
+              <ScrambleText text={t.subheadline} lang={lang} />
             </p>
 
             {/* Quiet Unboxed Credential Byline */}
@@ -598,7 +616,7 @@ const Consult = () => {
                     </div>
                   </div>
 
-                  {/* Name & Phone */}
+                  {/* Name & Phone (Inline Validation + Format Hints Upfront) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
@@ -611,12 +629,22 @@ const Consult = () => {
                         id="consult-fullName"
                         type="text"
                         value={formData.fullName}
+                        onBlur={() => setTouched((p) => ({ ...p, fullName: true }))}
                         onChange={(e) =>
                           handleChange("fullName", e.target.value)
                         }
                         placeholder={t.placeholders.fullName}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-300 dark:border-white/15 font-sans text-sm text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0F5288] dark:focus:border-amber-400 transition-colors"
+                        className={`w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border font-sans text-sm text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors ${
+                          touched.fullName && !isNameValid
+                            ? "border-rose-500 dark:border-rose-400"
+                            : "border-slate-300 dark:border-white/15 focus:border-[#0F5288] dark:focus:border-amber-400"
+                        } ${focusRingClass}`}
                       />
+                      {touched.fullName && !isNameValid && (
+                        <p className="mt-1 font-sans text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                          {t.errors.nameRequired}
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -630,10 +658,26 @@ const Consult = () => {
                         id="consult-phone"
                         type="tel"
                         value={formData.phone}
+                        onBlur={() => setTouched((p) => ({ ...p, phone: true }))}
                         onChange={(e) => handleChange("phone", e.target.value)}
                         placeholder={t.placeholders.phone}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-300 dark:border-white/15 font-sans text-sm text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0F5288] dark:focus:border-amber-400 transition-colors"
+                        className={`w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border font-sans text-sm text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors ${
+                          touched.phone && !isPhoneValid
+                            ? "border-rose-500 dark:border-rose-400"
+                            : "border-slate-300 dark:border-white/15 focus:border-[#0F5288] dark:focus:border-amber-400"
+                        } ${focusRingClass}`}
                       />
+                      <p
+                        className={`mt-1 font-sans text-[11px] ${
+                          touched.phone && !isPhoneValid
+                            ? "font-medium text-rose-600 dark:text-rose-400"
+                            : "text-slate-400 dark:text-zinc-500"
+                        }`}
+                      >
+                        {touched.phone && !isPhoneValid
+                          ? t.errors.phoneRequired
+                          : "10+ digits (e.g. +91 98765 43210)"}
+                      </p>
                     </div>
                   </div>
 
@@ -651,27 +695,46 @@ const Consult = () => {
                       value={formData.notes}
                       onChange={(e) => handleChange("notes", e.target.value)}
                       placeholder={t.placeholders.notes}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-300 dark:border-white/15 font-sans text-sm text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0F5288] dark:focus:border-amber-400 transition-colors resize-y"
+                      className={`w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-300 dark:border-white/15 font-sans text-sm text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0F5288] dark:focus:border-amber-400 transition-colors resize-y ${focusRingClass}`}
                     />
                   </div>
 
-                  {/* Submit CTA (WhatsApp-First) */}
-                  <div className="pt-1">
+                  {/* Submit CTA (Button to Progress + Explain Incomplete State) */}
+                  <div className="pt-1 space-y-2">
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-sans text-sm font-semibold tracking-tight transition-all cursor-pointer"
+                      disabled={isSubmitting}
+                      className={`w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl font-sans text-sm font-semibold tracking-tight active:scale-[0.985] transition-all cursor-pointer ${
+                        isFormReady
+                          ? "bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white"
+                          : "bg-emerald-700/80 hover:bg-emerald-700 text-white/95"
+                      } ${focusRingClass}`}
                     >
-                      <Send size={16} />
-                      <span>Send Enquiry on WhatsApp</span>
-                      <ArrowRight size={15} />
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 size={16} className="animate-spin" />
+                          <span>Preparing WhatsApp Enquiry...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send size={16} />
+                          <span>Send Enquiry on WhatsApp</span>
+                          <ArrowRight size={15} />
+                        </>
+                      )}
                     </button>
+                    {!isFormReady && (
+                      <p className="font-sans text-[11px] text-slate-500 dark:text-zinc-400 text-center">
+                        Enter your name and a valid 10-digit phone number to send.
+                      </p>
+                    )}
                   </div>
                 </form>
               ) : (
                 /* CONFIRMATION RECEIPT STATE */
                 <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-10">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 font-sans text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 mb-4">
-                    <CheckCircle2 size={13} />
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 font-sans text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 mb-4 animate-pulse-confirm">
+                    <CheckCircle2 size={13} className="animate-checkmark-draw" />
                     <span>{t.success.badge}</span>
                   </div>
 

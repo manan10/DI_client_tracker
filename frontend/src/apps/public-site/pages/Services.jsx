@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useNavigationType } from "react-router-dom";
 import {
   CalendarCheck,
   Calculator,
@@ -16,7 +16,149 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import ScrambleText from "../components/ScrambleText";
+import { usePublicLang } from "../hooks/usePublicLang";
 import SeoHead from "../../../shared/components/SeoHead";
+
+const SERVICES_SCROLL_KEY = "dalal_services_scroll_y";
+
+const useInView = (threshold = 0.12) => {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return [ref, inView];
+};
+
+const NumberOdometer = ({ value, active = true, className = "" }) => {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const digits = String(value).split("");
+  return (
+    <span className={`inline-flex items-baseline overflow-hidden ${className}`} aria-label={String(value)}>
+      {digits.map((char, idx) => {
+        const num = Number(char);
+        if (Number.isNaN(num)) return <span key={idx}>{char}</span>;
+        return (
+          <span key={idx} className="relative inline-block h-[1.15em] overflow-hidden leading-[1.15em]">
+            <span
+              className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: active && mounted ? `translateY(-${num * 10}%)` : "translateY(0%)",
+                transitionDelay: `${idx * 60}ms`
+              }}
+            >
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                <span key={n} className="block h-[1.15em] leading-[1.15em]">
+                  {n}
+                </span>
+              ))}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
+const AccordionBody = ({ isOpen, children }) => (
+  <div
+    className={`grid transition-all ease-out ${
+      isOpen
+        ? "grid-rows-[1fr] opacity-100 duration-220"
+        : "grid-rows-[0fr] opacity-0 duration-140"
+    }`}
+  >
+    <div className="overflow-hidden">{children}</div>
+  </div>
+);
+
+const DepthCarousel = ({ items, renderItem, className = "" }) => {
+  const containerRef = useRef(null);
+  const touchStartXRef = useRef(0);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [pullX, setPullX] = useState(0);
+  const [isPulling, setIsPulling] = useState(false);
+
+  const handleScroll = () => {
+    const el = containerRef.current;
+    if (!el) return;
+    const center = el.scrollLeft + el.clientWidth / 2;
+    let closest = 0;
+    let minDist = Infinity;
+    Array.from(el.children).forEach((child, idx) => {
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(center - childCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = idx;
+      }
+    });
+    setActiveIdx(closest);
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartXRef.current = e.touches[0].clientX;
+    setIsPulling(true);
+  };
+
+  const handleTouchMove = (e) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const deltaX = e.touches[0].clientX - touchStartXRef.current;
+    const atStart = el.scrollLeft <= 1 && deltaX > 0;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && deltaX < 0;
+    if (atStart || atEnd) {
+      setPullX(Math.max(-36, Math.min(36, deltaX * 0.28)));
+    } else if (pullX !== 0) {
+      setPullX(0);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    setIsPulling(false);
+    setPullX(0);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onScroll={handleScroll}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      style={{
+        transform: `translateX(${pullX}px)`,
+        transition: isPulling ? "none" : "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)"
+      }}
+      className={`flex gap-3 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-2 no-scrollbar ${className}`}
+    >
+      {items.map((item, idx) => renderItem(item, idx, activeIdx === idx))}
+    </div>
+  );
+};
 
 const PRODUCT_ICONS = [TrendingUp, Layers, Landmark, Scale, ShieldCheck, Clock];
 
@@ -1223,7 +1365,8 @@ const COPY = {
 };
 
 const Services = () => {
-  const [lang, setLang] = useState("en");
+  const navType = useNavigationType();
+  const [lang, setLang] = usePublicLang();
 
   // Desktop (Option 1): Left Side Rail + Right Stage
   const [activeServiceId, setActiveServiceId] = useState("goal-based");
@@ -1233,14 +1376,48 @@ const Services = () => {
   const [openMobileMap, setOpenMobileMap] = useState({ "goal-based": 0 });
 
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [stageFading, setStageFading] = useState(false);
+
+  const [productsRef, productsInView] = useInView(0.1);
+  const [stepsRef, stepsInView] = useInView(0.1);
+  const [tracksRef, tracksInView] = useInView(0.1);
+
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+
+  // Preserve scroll position only on browser Back/Forward (POP); fresh tab clicks start at top
+  useEffect(() => {
+    if (navType === "POP") {
+      const savedY = sessionStorage.getItem(SERVICES_SCROLL_KEY);
+      if (savedY) {
+        const y = parseInt(savedY, 10);
+        if (!Number.isNaN(y) && y > 0) {
+          requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "instant" }));
+        }
+      }
+    }
+    const handleScroll = () => {
+      sessionStorage.setItem(SERVICES_SCROLL_KEY, String(window.scrollY));
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      sessionStorage.setItem(SERVICES_SCROLL_KEY, String(window.scrollY));
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [navType]);
 
   const t = COPY[lang] || COPY.en;
   const activeService =
     t.services.find((s) => s.id === activeServiceId) || t.services[0];
 
   const handleSelectDesktopService = (id) => {
-    setActiveServiceId(id);
-    setOpenDesktopIdx(0);
+    if (id === activeServiceId) return;
+    setStageFading(true);
+    setTimeout(() => {
+      setActiveServiceId(id);
+      setOpenDesktopIdx(0);
+      setStageFading(false);
+    }, 130);
   };
 
   const toggleMobileAccordion = (serviceId, idx) => {
@@ -1260,7 +1437,7 @@ const Services = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-services min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-hidden transition-colors duration-300">
+    <div className="mayfair-services min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-clip transition-colors duration-300">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
 
@@ -1298,30 +1475,32 @@ const Services = () => {
           <div className="flex items-center gap-2 mb-3">
             <span className="h-[1.5px] w-5 bg-amber-600 dark:bg-amber-400 shrink-0" />
             <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 leading-snug">
-              {t.eyebrow}
+              <ScrambleText text={t.eyebrow} lang={lang} />
             </span>
           </div>
 
           <h1 className="font-serif text-[1.9rem] sm:text-4xl text-slate-950 dark:text-slate-100 leading-[1.12]">
-            {t.headlineStart}
-            <span>{t.headlineItalic}</span>
+            <ScrambleText text={t.headlineStart} lang={lang} />
+            <span>
+              <ScrambleText text={t.headlineItalic} lang={lang} />
+            </span>
           </h1>
 
-          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
-            {t.subheadline}
+          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+            <ScrambleText text={t.subheadline} lang={lang} />
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <Link
               to="/contact"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
             >
               <CalendarCheck size={14} />
               <span>{t.primaryCta}</span>
             </Link>
             <Link
               to="/investor-tools"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-[#111318] dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-zinc-200 font-sans text-xs sm:text-sm font-semibold transition-colors"
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-[#111318] dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-zinc-200 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
             >
               <Calculator size={14} />
               <span>{t.toolsCta}</span>
@@ -1363,9 +1542,13 @@ const Services = () => {
             })}
           </div>
 
-          {/* Active Service Card */}
+          {/* Active Service Card (Crossfade + Blur + Smooth Accordion) */}
           <div className="px-4 sm:px-8 mt-2">
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xs space-y-5">
+            <div
+              className={`p-5 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xs space-y-5 transition-all duration-200 ease-out ${
+                stageFading ? "opacity-0 blur-[3px] scale-[0.99]" : "opacity-100 blur-0 scale-100"
+              }`}
+            >
               <div className="space-y-2.5">
                 <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block">
                   {activeService.eyebrow}
@@ -1378,7 +1561,7 @@ const Services = () => {
                   {activeService.paras.map((p, i) => (
                     <p
                       key={i}
-                      className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed"
+                      className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose"
                     >
                       {p}
                     </p>
@@ -1387,7 +1570,7 @@ const Services = () => {
                 <div className="pt-1">
                   <Link
                     to={activeService.to}
-                    className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline"
+                    className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline rounded-sm ${focusRingClass}`}
                   >
                     <span>{activeService.ctaLabel}</span>
                     <ArrowRight size={13} />
@@ -1403,7 +1586,8 @@ const Services = () => {
                       <button
                         type="button"
                         onClick={() => setOpenDesktopIdx(isOpen ? -1 : idx)}
-                        className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
+                        aria-expanded={isOpen}
+                        className={`w-full flex items-center justify-between gap-3 text-left cursor-pointer rounded-md ${focusRingClass}`}
                       >
                         <span className="font-serif text-[15px] text-slate-950 dark:text-white">
                           {adv.title}
@@ -1417,11 +1601,11 @@ const Services = () => {
                           }`}
                         />
                       </button>
-                      {isOpen && (
-                        <p className="mt-2 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                      <AccordionBody isOpen={isOpen}>
+                        <p className="mt-2 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
                           {adv.desc}
                         </p>
-                      )}
+                      </AccordionBody>
                     </div>
                   );
                 })}
@@ -1445,13 +1629,16 @@ const Services = () => {
             </p>
           </div>
 
-          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-1 no-scrollbar">
-            {t.products.map((prod, idx) => {
+          <DepthCarousel
+            items={t.products}
+            renderItem={(prod, idx, isFocused) => {
               const Icon = PRODUCT_ICONS[idx % PRODUCT_ICONS.length];
               return (
                 <div
                   key={`mob-prod-${idx}`}
-                  className="w-[80%] sm:w-[55%] shrink-0 snap-start p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 flex flex-col gap-2.5 shadow-2xs"
+                  className={`w-[80%] sm:w-[55%] shrink-0 snap-center p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 flex flex-col gap-2.5 shadow-2xs transition-all duration-300 ease-out ${
+                    isFocused ? "scale-100 opacity-100" : "scale-[0.95] opacity-75"
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-emerald-800 dark:text-emerald-400">
@@ -1464,7 +1651,7 @@ const Services = () => {
                   <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
                     {prod.title}
                   </h3>
-                  <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
                     {prod.desc}
                   </p>
                   <p className="mt-auto pt-2 border-t border-slate-100 dark:border-white/10 font-sans text-[10.5px] font-medium text-amber-800 dark:text-amber-300">
@@ -1472,8 +1659,8 @@ const Services = () => {
                   </p>
                 </div>
               );
-            })}
-          </div>
+            }}
+          />
         </section>
 
         {/* 4. 3-STEP ONBOARDING TIMELINE */}
@@ -1552,30 +1739,33 @@ const Services = () => {
             </p>
           </div>
 
-          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-1 no-scrollbar">
-            {t.comparisonRows.map((row, idx) => (
+          <DepthCarousel
+            items={t.comparisonRows}
+            renderItem={(row, idx, isFocused) => (
               <div
                 key={`mob-cmp-${idx}`}
-                className="w-[84%] sm:w-[60%] shrink-0 snap-start p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-3 shadow-2xs"
+                className={`w-[84%] sm:w-[60%] shrink-0 snap-center p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-3 shadow-2xs transition-all duration-300 ease-out ${
+                  isFocused ? "scale-100 opacity-100" : "scale-[0.95] opacity-75"
+                }`}
               >
                 <span className="font-serif text-base text-slate-950 dark:text-white block border-b border-slate-100 dark:border-white/10 pb-2">
                   {row.aspect}
                 </span>
-                <div className="flex items-start gap-2">
+                <div className="flex items-start gap-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/[0.06] border border-emerald-200/70 dark:border-emerald-500/20 p-2.5">
                   <CheckCircle2
                     size={14}
-                    className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5"
+                    className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5 animate-checkmark-draw"
                   />
                   <div>
                     <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block">
                       Dalal Investments (Regular Plan)
                     </span>
-                    <p className="font-sans text-xs text-slate-700 dark:text-zinc-300 leading-relaxed mt-0.5">
+                    <p className="font-sans text-xs text-slate-800 dark:text-zinc-200 leading-relaxed mt-0.5">
                       {row.mfd}
                     </p>
                   </div>
                 </div>
-                <div className="pt-2 border-t border-slate-100 dark:border-white/10">
+                <div className="pt-1 px-1">
                   <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">
                     Self-Service / DIY Apps
                   </span>
@@ -1584,8 +1774,8 @@ const Services = () => {
                   </p>
                 </div>
               </div>
-            ))}
-          </div>
+            )}
+          />
         </section>
 
         {/* 7. FAQ ACCORDION & CLOSING CTA */}
@@ -1608,7 +1798,8 @@ const Services = () => {
                   <button
                     type="button"
                     onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                    className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
+                    aria-expanded={isOpen}
+                    className={`w-full flex items-center justify-between gap-3 text-left cursor-pointer rounded-md ${focusRingClass}`}
                   >
                     <span className="font-serif text-[15px] text-slate-950 dark:text-white leading-snug">
                       {faq.q}
@@ -1622,11 +1813,11 @@ const Services = () => {
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <p className="mt-2 font-sans text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                  <AccordionBody isOpen={isOpen}>
+                    <p className="mt-2 font-sans text-xs text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
                       {faq.a}
                     </p>
-                  )}
+                  </AccordionBody>
                 </div>
               );
             })}
@@ -1676,23 +1867,25 @@ const Services = () => {
             <div className="flex items-center gap-2.5 mb-4">
               <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
               <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
-                {t.eyebrow}
+                <ScrambleText text={t.eyebrow} lang={lang} />
               </span>
             </div>
 
             <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
-              {t.headlineStart}
-              <span>{t.headlineItalic}</span>
+              <ScrambleText text={t.headlineStart} lang={lang} />
+              <span>
+                <ScrambleText text={t.headlineItalic} lang={lang} />
+              </span>
             </h1>
 
-            <p className="mt-5 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
-              {t.subheadline}
+            <p className="mt-5 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-prose leading-relaxed">
+              <ScrambleText text={t.subheadline} lang={lang} />
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
               >
                 <CalendarCheck size={15} />
                 <span>{t.primaryCta}</span>
@@ -1700,7 +1893,7 @@ const Services = () => {
               </Link>
               <Link
                 to="/investor-tools"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 dark:bg-[#111318] dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-zinc-200 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 dark:bg-[#111318] dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-zinc-200 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
               >
                 <Calculator size={15} />
                 <span>{t.toolsCta}</span>
@@ -1774,8 +1967,12 @@ const Services = () => {
                 })}
               </nav>
 
-              {/* Right Stage: Live Overview + Accordion */}
-              <div className="col-span-8 p-10 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xs space-y-8">
+              {/* Right Stage: Live Overview + Accordion (Crossfade with Blur) */}
+              <div
+                className={`col-span-8 p-10 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xs space-y-8 transition-all duration-200 ease-out ${
+                  stageFading ? "opacity-0 blur-[4px] scale-[0.99]" : "opacity-100 blur-0 scale-100"
+                }`}
+              >
                 <div className="space-y-4">
                   <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block">
                     {activeService.eyebrow}
@@ -1788,7 +1985,7 @@ const Services = () => {
                     {activeService.paras.map((p, i) => (
                       <p
                         key={i}
-                        className="font-sans text-sm text-slate-600 dark:text-zinc-400 leading-relaxed"
+                        className="font-sans text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose"
                       >
                         {p}
                       </p>
@@ -1797,7 +1994,7 @@ const Services = () => {
                   <div className="pt-2">
                     <Link
                       to={activeService.to}
-                      className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline"
+                      className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline rounded-sm ${focusRingClass}`}
                     >
                       <span>{activeService.ctaLabel}</span>
                       <ArrowRight size={13} />
@@ -1814,7 +2011,8 @@ const Services = () => {
                         <button
                           type="button"
                           onClick={() => setOpenDesktopIdx(isOpen ? -1 : idx)}
-                          className="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
+                          aria-expanded={isOpen}
+                          className={`w-full flex items-center justify-between gap-4 text-left cursor-pointer group rounded-md ${focusRingClass}`}
                         >
                           <span className="font-serif text-lg text-slate-950 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-emerald-400 transition-colors">
                             {adv.title}
@@ -1828,11 +2026,11 @@ const Services = () => {
                             }`}
                           />
                         </button>
-                        {isOpen && (
-                          <p className="mt-2.5 font-sans text-sm text-slate-600 dark:text-zinc-400 leading-relaxed pr-6">
+                        <AccordionBody isOpen={isOpen}>
+                          <p className="mt-2.5 font-sans text-sm text-slate-600 dark:text-zinc-400 leading-relaxed pr-6 max-w-prose">
                             {adv.desc}
                           </p>
-                        )}
+                        </AccordionBody>
                       </div>
                     );
                   })}
@@ -1928,20 +2126,23 @@ const Services = () => {
         </section>
 
         {/* ================================================================= */}
-        {/* 3. MUTUAL FUND PRODUCT CATEGORIES (WARM BAND)                     */}
+        {/* 3. MUTUAL FUND PRODUCT CATEGORIES (WARM BAND, STAGGERED)          */}
         {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]">
+        <section
+          ref={productsRef}
+          className="border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]"
+        >
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
             <div className="max-w-3xl mb-8 sm:mb-12">
               <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-2">
-                {t.productsEyebrow}
+                <ScrambleText text={t.productsEyebrow} lang={lang} />
               </span>
               <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
-                {t.productsHeadingStart}
-                {t.productsHeadingItalic}
+                <ScrambleText text={t.productsHeadingStart} lang={lang} />
+                <ScrambleText text={t.productsHeadingItalic} lang={lang} />
               </h2>
-              <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
-                {t.productsSub}
+              <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                <ScrambleText text={t.productsSub} lang={lang} />
               </p>
             </div>
 
@@ -1951,7 +2152,10 @@ const Services = () => {
                 return (
                   <div
                     key={idx}
-                    className="p-6 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 flex flex-col gap-3 shadow-2xs"
+                    style={{ transitionDelay: `${Math.min(idx * 40, 200)}ms` }}
+                    className={`p-6 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 flex flex-col gap-3 shadow-2xs transition-all duration-500 ease-out motion-reduce:transition-none ${
+                      productsInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="p-2 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-emerald-800 dark:text-emerald-400">
@@ -1964,7 +2168,7 @@ const Services = () => {
                     <h3 className="font-serif text-lg sm:text-xl text-slate-950 dark:text-white leading-snug">
                       {prod.title}
                     </h3>
-                    <p className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    <p className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
                       {prod.desc}
                     </p>
                     <p className="mt-auto pt-2 border-t border-slate-100 dark:border-white/10 font-sans text-[11px] font-medium text-amber-800 dark:text-amber-300">
@@ -1978,17 +2182,20 @@ const Services = () => {
         </section>
 
         {/* ================================================================= */}
-        {/* 4. 3-STEP ONBOARDING PROCESS                                      */}
+        {/* 4. 3-STEP ONBOARDING PROCESS (ODOMETER + STAGGER)                 */}
         {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10">
+        <section
+          ref={stepsRef}
+          className="border-b border-slate-200/90 dark:border-white/10"
+        >
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
             <div className="max-w-2xl mb-10 sm:mb-12">
               <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-2">
-                {t.processEyebrow}
+                <ScrambleText text={t.processEyebrow} lang={lang} />
               </span>
               <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
-                {t.processHeadingStart}
-                {t.processHeadingItalic}
+                <ScrambleText text={t.processHeadingStart} lang={lang} />
+                <ScrambleText text={t.processHeadingItalic} lang={lang} />
               </h2>
             </div>
 
@@ -1996,7 +2203,10 @@ const Services = () => {
               {t.steps.map((item, idx) => (
                 <div
                   key={item.step}
-                  className={`py-6 sm:py-8 ${
+                  style={{ transitionDelay: `${idx * 50}ms` }}
+                  className={`py-6 sm:py-8 transition-all duration-500 ease-out motion-reduce:transition-none ${
+                    stepsInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+                  } ${
                     idx === 0
                       ? "md:pr-8 lg:pr-10"
                       : idx === 1
@@ -2005,12 +2215,12 @@ const Services = () => {
                   }`}
                 >
                   <span className="font-serif italic font-normal text-base text-amber-700 dark:text-amber-400 block mb-3">
-                    {item.step}.
+                    <NumberOdometer value={item.step} active={stepsInView} />.
                   </span>
                   <h3 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white leading-snug">
                     {item.title}
                   </h3>
-                  <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
                     {item.desc}
                   </p>
                 </div>
@@ -2022,15 +2232,18 @@ const Services = () => {
         {/* ================================================================= */}
         {/* 5. WHO WE SERVE (WARM BAND, 2x2 ARCHITECTURAL INDEX)              */}
         {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]">
+        <section
+          ref={tracksRef}
+          className="border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]"
+        >
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
             <div className="max-w-2xl mb-8 sm:mb-12">
               <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-2">
-                {t.whoWeServeEyebrow}
+                <ScrambleText text={t.whoWeServeEyebrow} lang={lang} />
               </span>
               <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
-                {t.whoWeServeHeadingStart}
-                {t.whoWeServeHeadingItalic}
+                <ScrambleText text={t.whoWeServeHeadingStart} lang={lang} />
+                <ScrambleText text={t.whoWeServeHeadingItalic} lang={lang} />
               </h2>
             </div>
 
@@ -2038,19 +2251,22 @@ const Services = () => {
               {t.clientTracks.map((track, idx) => (
                 <div
                   key={track.num}
-                  className={`py-6 sm:py-8 border-b border-slate-300/80 dark:border-white/10 ${
+                  style={{ transitionDelay: `${idx * 45}ms` }}
+                  className={`py-6 sm:py-8 border-b border-slate-300/80 dark:border-white/10 transition-all duration-500 ease-out motion-reduce:transition-none ${
+                    tracksInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+                  } ${
                     idx % 2 === 0
                       ? "md:pr-8 lg:pr-12 md:border-r md:border-slate-300/80 md:dark:border-white/10"
                       : "md:pl-8 lg:pl-12"
                   }`}
                 >
                   <span className="font-sans text-xs font-semibold tracking-wider text-amber-700 dark:text-amber-400 block mb-2.5">
-                    {track.num}
+                    <NumberOdometer value={track.num} active={tracksInView} />
                   </span>
                   <h3 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white leading-snug">
                     {track.title}
                   </h3>
-                  <p className="mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <p className="mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
                     {track.desc}
                   </p>
                 </div>
@@ -2089,16 +2305,16 @@ const Services = () => {
                     </span>
                   </div>
 
-                  <div className="lg:col-span-5 flex items-start gap-2.5">
+                  <div className="lg:col-span-5 flex items-start gap-2.5 rounded-lg bg-emerald-50/60 dark:bg-emerald-500/[0.05] border border-emerald-200/60 dark:border-emerald-500/15 p-3">
                     <CheckCircle2
                       size={16}
-                      className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5"
+                      className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5 animate-checkmark-draw"
                     />
                     <div>
                       <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block mb-0.5">
                         Dalal Investments (Regular Plan)
                       </span>
-                      <p className="font-sans text-xs sm:text-sm text-slate-700 dark:text-zinc-300 leading-relaxed">
+                      <p className="font-sans text-xs sm:text-sm text-slate-800 dark:text-zinc-200 leading-relaxed">
                         {row.mfd}
                       </p>
                     </div>
@@ -2140,7 +2356,8 @@ const Services = () => {
                   <button
                     type="button"
                     onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                    className="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    aria-expanded={isOpen}
+                    className={`w-full flex items-center justify-between gap-4 text-left cursor-pointer group rounded-md ${focusRingClass}`}
                   >
                     <span className="font-serif text-base sm:text-xl text-slate-950 dark:text-white group-hover:text-[#0F5288] dark:group-hover:text-amber-300 transition-colors">
                       {faq.q}
@@ -2155,11 +2372,11 @@ const Services = () => {
                     />
                   </button>
 
-                  {isOpen && (
-                    <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed pr-6">
+                  <AccordionBody isOpen={isOpen}>
+                    <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed pr-6 max-w-prose">
                       {faq.a}
                     </p>
-                  )}
+                  </AccordionBody>
                 </div>
               );
             })}

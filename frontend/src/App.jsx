@@ -1,9 +1,11 @@
-import React, { lazy, Suspense } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
+  useLocation,
+  useNavigationType,
 } from "react-router-dom";
 import { Toaster } from "sonner";
 
@@ -45,11 +47,25 @@ const ProtectedRoute = ({ children }) => {
   return isAuthenticated ? children : <Navigate to="/login" />;
 };
 
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  const navType = useNavigationType();
+
+  useEffect(() => {
+    if (navType !== "POP") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [pathname, navType]);
+
+  return null;
+};
+
 function App() {
   return (
     <AuthProvider>
       <Toaster position="top-right" richColors expand={true} />
       <Router>
+        <ScrollToTop />
         <div className="min-h-screen bg-gray-50 dark:bg-[#0B1120]">
           <Suspense fallback={<PageLoader />}>
             <Routes>

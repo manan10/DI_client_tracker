@@ -1,5 +1,6 @@
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
+import ScrambleText from "./ScrambleText";
 import {
   TrendingUp,
   Wallet,
@@ -542,11 +543,64 @@ const CalculatorControl = ({
   );
 };
 
+const NumberOdometer = ({ value, className = "" }) => {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const chars = String(value).split("");
+  return (
+    <span className={`inline-flex items-baseline overflow-hidden ${className}`} aria-label={String(value)}>
+      {chars.map((char, idx) => {
+        const num = Number(char);
+        if (Number.isNaN(num) || char === " ") {
+          return <span key={idx}>{char}</span>;
+        }
+        return (
+          <span
+            key={idx}
+            className="relative inline-block h-[1.15em] overflow-hidden leading-[1.15em]"
+          >
+            <span
+              className="flex flex-col transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: mounted ? `translateY(-${num * 10}%)` : "translateY(0%)" }}
+            >
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                <span key={n} className="block h-[1.15em] leading-[1.15em]">
+                  {n}
+                </span>
+              ))}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
 const Calculators = ({ lang = "en" }) => {
   const t = COPY[lang] || COPY.en;
   const topRef = useRef(null);
 
   const [activeCalcId, setActiveCalcId] = useState(null);
+  const [calcTransitioning, setCalcTransitioning] = useState(false);
+  const [resetPulsing, setResetPulsing] = useState(false);
+
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+
+  const switchCalcSmooth = (nextId, scrollTop = false) => {
+    setCalcTransitioning(true);
+    setTimeout(() => {
+      setActiveCalcId(nextId);
+      setCalcTransitioning(false);
+      if (scrollTop && topRef.current) {
+        topRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 120);
+  };
 
   // Inputs
   const [monthlySip, setMonthlySip] = useState(10000);
@@ -569,10 +623,7 @@ const Calculators = ({ lang = "en" }) => {
   const [swpReturn, setSwpReturn] = useState(8);
 
   const handleOpenCalculator = (id) => {
-    setActiveCalcId(id);
-    if (topRef.current) {
-      topRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    switchCalcSmooth(id, true);
   };
 
   const handleResetDefaults = () => {
@@ -588,6 +639,8 @@ const Calculators = ({ lang = "en" }) => {
     setSwpMonthly(30000);
     setSwpYears(20);
     setSwpReturn(8);
+    setResetPulsing(true);
+    setTimeout(() => setResetPulsing(false), 400);
   };
 
   const activeCalcObj = useMemo(
@@ -924,7 +977,12 @@ const Calculators = ({ lang = "en" }) => {
   }, [computed, activeCalcObj]);
 
   return (
-    <div ref={topRef} className="scroll-mt-20">
+    <div
+      ref={topRef}
+      className={`scroll-mt-20 transition-all duration-200 ease-out ${
+        calcTransitioning ? "opacity-0 blur-[3px] scale-[0.99]" : "opacity-100 blur-0 scale-100"
+      }`}
+    >
       {/* =================================================================== */}
       {/* VIEW 1: CALCULATOR DIRECTORY LIST                                   */}
       {/* =================================================================== */}
@@ -932,15 +990,17 @@ const Calculators = ({ lang = "en" }) => {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 font-sans text-[11px] font-semibold tracking-wide text-emerald-800 dark:text-emerald-300 mb-5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
-            <span>{t.badge}</span>
+            <span>
+              <ScrambleText text={t.badge} lang={lang} />
+            </span>
           </div>
 
           <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100 leading-snug">
-            {t.hubTitle}
+            <ScrambleText text={t.hubTitle} lang={lang} />
           </h2>
 
-          <p className="mt-3.5 font-sans text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed">
-            {t.hubDesc}
+          <p className="mt-3.5 font-sans text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+            <ScrambleText text={t.hubDesc} lang={lang} />
           </p>
 
           <div className="mt-8 sm:mt-10 space-y-9">
@@ -960,7 +1020,7 @@ const Calculators = ({ lang = "en" }) => {
                           key={calc.id}
                           type="button"
                           onClick={() => handleOpenCalculator(calc.id)}
-                          className="group text-left p-3.5 sm:p-5 rounded-2xl sm:rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 hover:border-slate-400 dark:hover:border-amber-400/50 transition-all cursor-pointer flex flex-col justify-between gap-3 sm:gap-4"
+                          className={`group text-left p-3.5 sm:p-5 rounded-2xl sm:rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 hover:border-slate-400 dark:hover:border-amber-400/50 active:scale-[0.98] transition-all cursor-pointer flex flex-col justify-between gap-3 sm:gap-4 ${focusRingClass}`}
                         >
                           <div className="flex items-start justify-between gap-2 sm:gap-3">
                             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[#FAF9F6] dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-emerald-800 dark:text-amber-300 group-hover:bg-[#0B1120] group-hover:text-white dark:group-hover:bg-amber-400 dark:group-hover:text-slate-950 transition-colors shrink-0">
@@ -998,8 +1058,8 @@ const Calculators = ({ lang = "en" }) => {
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <button
               type="button"
-              onClick={() => setActiveCalcId(null)}
-              className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
+              onClick={() => switchCalcSmooth(null, false)}
+              className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer rounded-md ${focusRingClass}`}
             >
               <ArrowLeft size={14} />
               <span>{t.backToAllBtn}</span>
@@ -1013,12 +1073,12 @@ const Calculators = ({ lang = "en" }) => {
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => setActiveCalcId(c.id)}
-                    className={`px-2.5 py-1 rounded-md font-mono text-[10.5px] font-bold tracking-wider transition-all cursor-pointer border ${
+                    onClick={() => c.id !== activeCalcId && switchCalcSmooth(c.id, false)}
+                    className={`px-2.5 py-1 rounded-md font-mono text-[10.5px] font-bold tracking-wider active:scale-95 transition-all cursor-pointer border ${
                       active
                         ? "bg-[#0B1120] text-amber-300 border-[#0B1120] dark:bg-amber-400 dark:text-slate-950 dark:border-amber-400"
                         : "bg-white dark:bg-[#111318] text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-white/10 hover:border-slate-400"
-                    }`}
+                    } ${focusRingClass}`}
                   >
                     {c.shortTag}
                   </button>
@@ -1028,10 +1088,10 @@ const Calculators = ({ lang = "en" }) => {
           </div>
 
           <h2 className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-slate-100 leading-snug">
-            {activeCalcObj.name}
+            <ScrambleText text={activeCalcObj.name} lang={lang} />
           </h2>
-          <p className="mt-1.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
-            {activeCalcObj.subtitle}
+          <p className="mt-1.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+            <ScrambleText text={activeCalcObj.subtitle} lang={lang} />
           </p>
 
           {/* CALCULATOR CHASSIS */}
@@ -1048,14 +1108,16 @@ const Calculators = ({ lang = "en" }) => {
               <button
                 type="button"
                 onClick={handleResetDefaults}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#1B1F2A] border border-slate-300 dark:border-white/15 text-slate-700 dark:text-zinc-300 hover:border-rose-400 hover:text-rose-700 dark:hover:text-rose-400 font-mono text-[10.5px] font-bold uppercase tracking-wider shadow-[0_1px_0_rgba(15,23,42,0.08)] transition-colors cursor-pointer"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#1B1F2A] border border-slate-300 dark:border-white/15 text-slate-700 dark:text-zinc-300 hover:border-rose-400 hover:text-rose-700 dark:hover:text-rose-400 font-mono text-[10.5px] font-bold uppercase tracking-wider shadow-[0_1px_0_rgba(15,23,42,0.08)] active:scale-95 transition-all cursor-pointer ${
+                  resetPulsing ? "animate-pulse-confirm" : ""
+                } ${focusRingClass}`}
               >
                 <RotateCcw size={11} />
                 <span>{t.resetKeyLabel}</span>
               </button>
             </div>
 
-            {/* RECESSED LCD DIGITAL DISPLAY SCREEN */}
+            {/* RECESSED LCD DIGITAL DISPLAY SCREEN (Number Odometer) */}
             {computed && (
               <div className="rounded-xl bg-[#0D171A] dark:bg-[#080D10] border-2 border-slate-700/80 dark:border-white/10 p-4 sm:p-6 text-white shadow-[inset_0_2px_10px_rgba(0,0,0,0.65)] space-y-3.5 sm:space-y-4">
                 {/* Primary Digital Number + Indian Words Readout */}
@@ -1064,7 +1126,7 @@ const Calculators = ({ lang = "en" }) => {
                     {computed.heroLabel}
                   </span>
                   <p className="font-mono text-3xl sm:text-4xl font-bold text-emerald-300 mt-1 tracking-tight">
-                    {computed.heroValue}
+                    <NumberOdometer value={computed.heroValue} />
                   </p>
                   <p className="font-sans text-xs font-medium text-emerald-200/80 mt-1">
                     {computed.heroWords}
@@ -1102,7 +1164,7 @@ const Calculators = ({ lang = "en" }) => {
                   </div>
                 )}
 
-                {/* Secondary Breakdown Tiles With Text Meaning */}
+                {/* Secondary Breakdown Tiles With Number Odometer */}
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-2 border-t border-white/10">
                   {computed.metrics.map((m, idx) => (
                     <div
@@ -1119,7 +1181,7 @@ const Calculators = ({ lang = "en" }) => {
                             : "text-white"
                         }`}
                       >
-                        {m.value}
+                        <NumberOdometer value={m.value} />
                       </span>
                       {m.sub && (
                         <span className="font-sans text-[11px] text-slate-400 block mt-0.5">
