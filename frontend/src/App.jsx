@@ -13,6 +13,7 @@ import { AuthProvider, useAuth } from "./shared/hooks/useAuth";
 
 // Modular App Routes
 import { renderPublicSiteRoutes } from "./apps/public-site/routes";
+import PublicRouteTransition from "./apps/public-site/components/PublicRouteTransition";
 import { renderClientTrackerRoutes } from "./apps/client-tracker/routes";
 import { renderExpenseTrackerRoutes } from "./apps/expense-tracker/routes";
 import { renderTvRankerRoutes } from "./apps/tv-ranker/routes";
@@ -66,6 +67,7 @@ function App() {
       <Toaster position="top-right" richColors expand={true} />
       <Router>
         <ScrollToTop />
+        <PublicRouteTransition />
         <div className="min-h-screen bg-gray-50 dark:bg-[#0B1120]">
           <Suspense fallback={<PageLoader />}>
             <Routes>
