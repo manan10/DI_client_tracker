@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Sun, Moon, LogOut, ChevronDown, Check, Menu, Home, Globe } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import { triggerAppLaunch } from "../AppLaunchSplash";
 import {
   ALL_APPS,
   NAVBAR_CONFIGS,
@@ -135,13 +136,34 @@ const AppNavbar = ({ appId }) => {
     setIsMenuOpen(false);
     setIsAppDropdownOpen(false);
     setIsProfileMenuOpen(false);
-    logout();
-    navigate("/login");
+    triggerAppLaunch({
+      id: "LOGOUT",
+      title: "Dalal Investments",
+      path: "/login",
+      replace: true,
+      onBeforeNavigate: logout
+    });
   };
 
-  const handleAppSelect = (path) => {
+  const handleAppSelect = (app) => {
     setIsAppDropdownOpen(false);
-    navigate(path);
+    if (app.id === appId) {
+      navigate(app.path);
+      return;
+    }
+    triggerAppLaunch(app);
+  };
+
+  const handleOpenAppPicker = (e) => {
+    e.preventDefault();
+    setIsMenuOpen(false);
+    setIsAppDropdownOpen(false);
+    setIsProfileMenuOpen(false);
+    triggerAppLaunch({
+      id: "APP_PICKER",
+      title: "Dalal Investments",
+      path: "/app-picker"
+    });
   };
 
   const toggleDropdown = () => setIsAppDropdownOpen((prev) => !prev);
@@ -180,7 +202,7 @@ const AppNavbar = ({ appId }) => {
               <button
                 key={app.id}
                 type="button"
-                onClick={() => handleAppSelect(app.path)}
+                onClick={() => handleAppSelect(app)}
                 className={`${classes.dropdownItemBase} ${
                   isCurrent
                     ? classes.dropdownItemActive
@@ -229,6 +251,7 @@ const AppNavbar = ({ appId }) => {
             <div className="flex items-center min-w-0 z-20">
               <div className={classes.leftGroup}>
                 <Link
+                  id="app-navbar-brand-emblem"
                   to={emblemLink.to}
                   className={emblemLink.className}
                   aria-label={emblemLink.ariaLabel}
@@ -402,7 +425,7 @@ const AppNavbar = ({ appId }) => {
 
                       <Link
                         to="/app-picker"
-                        onClick={() => setIsProfileMenuOpen(false)}
+                        onClick={handleOpenAppPicker}
                         className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#29303E]"
                       >
                         <Home
@@ -456,6 +479,7 @@ const AppNavbar = ({ appId }) => {
               <div className={classes.utilityDock}>
                 <Link
                   to="/app-picker"
+                  onClick={handleOpenAppPicker}
                   className={classes.utilityButton}
                   aria-label="App Switcher"
                   title="App Switcher"

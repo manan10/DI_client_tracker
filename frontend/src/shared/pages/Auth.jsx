@@ -210,7 +210,7 @@ const Auth = () => {
       {/* ========================================================================= */}
       <div className="absolute top-5 sm:top-6 lg:top-7 left-4 sm:left-8 lg:left-10 z-50">
         <Link
-          to="/"
+          to="/workspace?to=/"
           className={`group inline-flex items-center gap-1.5 font-sans text-xs sm:text-[13px] font-medium transition-colors outline-none ${
             isDark
               ? "text-zinc-400 hover:text-white"
@@ -259,7 +259,7 @@ const Auth = () => {
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left min-w-0">
             {/* Huge Crest Logo (Clickable back to PublicHome) */}
             <Link
-              to="/"
+              to="/workspace?to=/"
               title="Back to Dalal Investments Public Site"
               className="mb-3.5 sm:mb-6 lg:mb-7 select-none transition-transform duration-300 hover:scale-[1.03] inline-block outline-none"
             >
@@ -426,7 +426,7 @@ const Auth = () => {
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 pt-2.5 border-t border-slate-200/70 dark:border-white/10">
                   <Link
-                    to="/"
+                    to="/workspace?to=/"
                     className={`inline-flex items-center gap-1.5 text-xs font-sans font-semibold transition-colors ${
                       isDark
                         ? "text-emerald-400 hover:text-emerald-300"
@@ -440,7 +440,7 @@ const Auth = () => {
                   </Link>
 
                   <Link
-                    to="/investor-tools"
+                    to="/workspace?to=/investor-tools"
                     className={`inline-flex items-center gap-1.5 text-xs font-sans font-medium transition-colors ${
                       isDark
                         ? "text-zinc-300 hover:text-white"
@@ -454,7 +454,7 @@ const Auth = () => {
                   </Link>
 
                   <Link
-                    to="/contact"
+                    to="/workspace?to=/contact"
                     className={`inline-flex items-center gap-1.5 text-xs font-sans font-medium transition-colors ${
                       isDark
                         ? "text-zinc-300 hover:text-white"
@@ -504,7 +504,7 @@ const Auth = () => {
             </div>
 
             <Link
-              to="/"
+              to="/workspace?to=/"
               className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-sans font-semibold transition-colors ${
                 isDark
                   ? "text-zinc-300 hover:text-emerald-400"
@@ -594,7 +594,7 @@ const Auth = () => {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
             <Link
-              to="/"
+              to="/workspace?to=/"
               className={
                 isDark ? "hover:text-zinc-200" : "hover:text-slate-900"
               }
@@ -602,7 +602,7 @@ const Auth = () => {
               Public Home
             </Link>
             <Link
-              to="/blogs"
+              to="/workspace?to=/blogs"
               className={
                 isDark ? "hover:text-zinc-200" : "hover:text-slate-900"
               }
@@ -610,7 +610,7 @@ const Auth = () => {
               Journal
             </Link>
             <Link
-              to="/investor-tools"
+              to="/workspace?to=/investor-tools"
               className={
                 isDark ? "hover:text-zinc-200" : "hover:text-slate-900"
               }
@@ -618,7 +618,7 @@ const Auth = () => {
               Investor Tools
             </Link>
             <Link
-              to="/about-us"
+              to="/workspace?to=/about-us"
               className={
                 isDark ? "hover:text-zinc-200" : "hover:text-slate-900"
               }
@@ -626,7 +626,7 @@ const Auth = () => {
               About & Services
             </Link>
             <Link
-              to="/contact"
+              to="/workspace?to=/contact"
               className={
                 isDark ? "hover:text-zinc-200" : "hover:text-slate-900"
               }

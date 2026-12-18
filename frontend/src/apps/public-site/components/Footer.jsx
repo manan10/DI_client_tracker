@@ -96,7 +96,7 @@ const Footer = ({
               </Link>
             ))}
             <Link
-              to={isAuthenticated ? "/app-picker" : "/login"}
+              to="/workspace"
               className="text-slate-400 dark:text-zinc-500 hover:text-slate-950 dark:hover:text-white transition-colors"
             >
               {isAuthenticated ? "Team Portal" : "Staff Login"}

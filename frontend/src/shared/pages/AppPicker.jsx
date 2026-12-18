@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import Logo from "../../assets/logo_nobrand.png";
+import { triggerAppLaunch } from "../components/AppLaunchSplash";
 
 const allApps = [
   {
@@ -176,6 +177,25 @@ const AppPicker = () => {
   const { logout, user } = useAuth();
   const [activeId, setActiveId] = useState(null);
 
+  const handleLogout = () => {
+    triggerAppLaunch({
+      id: "LOGOUT",
+      title: "Dalal Investments",
+      path: "/login",
+      replace: true,
+      onBeforeNavigate: logout
+    });
+  };
+
+  const handleLaunchApp = (app) => {
+    if (app.id === "PUBLIC_SITE") {
+      navigate(app.path);
+      return;
+    }
+
+    triggerAppLaunch(app);
+  };
+
   const [isDark, setIsDark] = useState(() => {
     return (
       localStorage.theme === "dark" ||
@@ -257,7 +277,7 @@ const AppPicker = () => {
       subtitle: "Client-Facing Advisory Portal",
       category: "External",
       isExternal: true,
-      path: "/",
+      path: "/workspace?to=/",
       icon: Globe,
       theme: {
         iconTile:
@@ -345,7 +365,7 @@ const AppPicker = () => {
           </button>
           <button
             type="button"
-            onClick={logout}
+            onClick={handleLogout}
             className="w-7 h-7 flex items-center justify-center rounded-md text-rose-300 hover:bg-rose-500/20 transition-colors cursor-pointer outline-none"
             title="Sign Out"
             aria-label="Sign Out"
@@ -357,6 +377,7 @@ const AppPicker = () => {
         {/* Centered Prominent Branding (Logo on top, Name & Subtitle below) */}
         <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center py-2 sm:py-4">
           <img
+            id="app-picker-brand-logo"
             src={Logo}
             alt="Dalal Investments"
             className="h-14 sm:h-18 lg:h-24 w-auto object-contain mb-2.5 sm:mb-4 select-none drop-shadow-[0_8px_24px_rgba(245,158,11,0.25)]"
@@ -434,7 +455,7 @@ const AppPicker = () => {
 
             <button
               type="button"
-              onClick={logout}
+              onClick={handleLogout}
               className="h-7 px-2.5 flex items-center justify-center gap-1.5 rounded-md text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer outline-none"
               title="Sign Out"
               aria-label="Sign Out"
@@ -466,7 +487,7 @@ const AppPicker = () => {
                   type="button"
                   onMouseEnter={() => setActiveId(app.id)}
                   onMouseLeave={() => setActiveId(null)}
-                  onClick={() => navigate(app.path)}
+                  onClick={() => handleLaunchApp(app)}
                   className="group flex flex-col items-center text-center w-[88px] sm:w-26 cursor-pointer outline-none"
                 >
                   <div

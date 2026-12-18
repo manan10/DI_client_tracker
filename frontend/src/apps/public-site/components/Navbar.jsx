@@ -295,7 +295,7 @@ const Navbar = ({
 
               {/* Auth-Aware Portal Shortcut */}
               <Link
-                to={isAuthenticated ? "/app-picker" : "/login"}
+                to="/workspace"
                 className={`${
                   showNavLinks ? "hidden sm:inline-flex" : "inline-flex"
                 } items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-sans font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white bg-white/60 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/15 hover:border-slate-300 dark:hover:border-white/25 transition-colors shrink-0`}
@@ -432,7 +432,7 @@ const Navbar = ({
               })}
 
               <Link
-                to={isAuthenticated ? "/app-picker" : "/login"}
+                to="/workspace"
                 tabIndex={mobileMenuOpen ? 0 : -1}
                 className={`py-3 flex items-center justify-between font-serif text-base text-slate-700 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white transition-colors rounded-md ${focusRingClass}`}
               >

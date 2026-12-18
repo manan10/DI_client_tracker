@@ -14,6 +14,7 @@ import { AuthProvider, useAuth } from "./shared/hooks/useAuth";
 // Modular App Routes
 import { renderPublicSiteRoutes } from "./apps/public-site/routes";
 import PublicRouteTransition from "./apps/public-site/components/PublicRouteTransition";
+import AppLaunchSplash from "./shared/components/AppLaunchSplash";
 import { renderClientTrackerRoutes } from "./apps/client-tracker/routes";
 import { renderExpenseTrackerRoutes } from "./apps/expense-tracker/routes";
 import { renderTvRankerRoutes } from "./apps/tv-ranker/routes";
@@ -24,6 +25,7 @@ import { renderBookTrackerRoutes } from "./apps/book-tracker/routes";
 const Auth = lazy(() => import("./shared/pages/Auth"));
 const AppPicker = lazy(() => import("./shared/pages/AppPicker"));
 const Settings = lazy(() => import("./shared/pages/Settings"));
+const WorkspaceHandoff = lazy(() => import("./shared/pages/WorkspaceHandoff"));
 
 const PageLoader = () => (
   <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-[#0B1120]">
@@ -68,6 +70,7 @@ function App() {
       <Router>
         <ScrollToTop />
         <PublicRouteTransition />
+        <AppLaunchSplash />
         <div className="min-h-screen bg-gray-50 dark:bg-[#0B1120]">
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -75,6 +78,7 @@ function App() {
               {renderPublicSiteRoutes()}
 
               {/* Shared Routes */}
+              <Route path="/workspace" element={<WorkspaceHandoff />} />
               <Route path="/login" element={<Auth />} />
               <Route
                 path="/app-picker"
