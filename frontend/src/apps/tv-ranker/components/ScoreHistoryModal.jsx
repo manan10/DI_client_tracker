@@ -18,7 +18,7 @@ const STATUS_OPTIONS = [
     value: 'WATCHING', 
     label: 'Watching', 
     icon: PlayCircle,
-    active: 'bg-pink-500/15 text-pink-600 dark:text-pink-400 border-pink-500/50 shadow-[0_2px_0_0_rgba(236,72,153,0.3)]' 
+    active: 'bg-[var(--tv-accent-glow)] text-[var(--tv-accent-text)] border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-accent-glow)]' 
   },
   { 
     value: 'PLAN_TO_WATCH', 
@@ -75,7 +75,7 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
     if (val >= 9.0) {
       return { 
         label: 'Masterpiece', 
-        badge: 'text-pink-600 dark:text-pink-400 bg-pink-500/15 border-pink-500/40 shadow-[0_2px_0_0_rgba(236,72,153,0.3)]' 
+        badge: 'text-[var(--tv-accent-text)] bg-[var(--tv-accent-glow)] border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-accent-glow)]' 
       };
     }
     if (val >= 8.0) {
@@ -92,7 +92,7 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
     }
     return { 
       label: 'Average', 
-      badge: 'text-slate-600 dark:text-stone-300 bg-slate-200 dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545] shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' 
+      badge: 'text-[var(--tv-ink-muted)] bg-[var(--tv-surface-alt)] border-[var(--tv-border)] shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' 
     };
   };
 
@@ -138,15 +138,15 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
     >
       {/* Slide-over Drawer Frame */}
       <div 
-        className="w-full sm:w-[500px] md:w-[540px] bg-white dark:bg-[#161B22] border-t-2 sm:border-t-0 sm:border-l-2 border-slate-300 dark:border-[#2C3545] shadow-[0_15px_45px_rgba(0,0,0,0.25)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col max-h-[92dvh] sm:max-h-screen rounded-t-xs sm:rounded-none text-slate-800 dark:text-stone-200 overflow-hidden relative"
+        className="w-full sm:w-[500px] md:w-[540px] bg-[var(--tv-surface-alt)] border-t-2 sm:border-t-0 sm:border-l-2 border-[var(--tv-border)] shadow-[0_15px_45px_rgba(0,0,0,0.25)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col max-h-[92dvh] sm:max-h-screen rounded-t-xs sm:rounded-none text-[var(--tv-ink)] overflow-hidden relative"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-pink-500 to-transparent pointer-events-none z-30" />
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--tv-accent)] to-transparent pointer-events-none z-30" />
 
 {/* ========================================================================= */}
         {/* RE-ARCHITECTED CINEMATIC HERO SECTION                                      */}
         {/* ========================================================================= */}
-        <div className="relative w-full bg-gradient-to-r from-[#0d131f] via-[#101726] to-[#0c121e] border-b-2 border-slate-200/90 dark:border-[#262E3B] shrink-0 overflow-hidden select-none">
+        <div className="relative w-full bg-gradient-to-r from-[#0d131f] via-[#101726] to-[#0c121e] border-b-2 border-[var(--tv-border-subtle)] shrink-0 overflow-hidden select-none">
           
           {/* Ambient Lighting & Horizon Glow */}
           {posterImage && (
@@ -260,13 +260,13 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-4.5 no-scrollbar flex-1 text-left">
           
           {/* Rating Console */}
-          <div className="p-3.5 sm:p-4 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] shadow-[0_3px_0_0_#CBD5E1] dark:shadow-[0_3px_0_0_#0B0E14] space-y-3 sm:space-y-3.5 relative">
-            <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-[#262E3B] pb-2.5 sm:pb-3">
+          <div className="p-3.5 sm:p-4 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] shadow-[0_3px_0_0_var(--tv-border)] space-y-3 sm:space-y-3.5 relative">
+            <div className="flex items-center justify-between border-b border-[var(--tv-border-subtle)] pb-2.5 sm:pb-3">
               <div>
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink)] block">
                   New Score
                 </span>
-                <span className="text-[10px] font-mono text-slate-400 dark:text-stone-400">
+                <span className="text-[10px] font-mono text-[var(--tv-ink-muted)]">
                   Choose from 0.0 to 10.0
                 </span>
               </div>
@@ -282,13 +282,13 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-xs font-mono font-bold border transition-all cursor-pointer active:translate-y-[1px] ${
                     isFavorite
                       ? 'bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-400 shadow-[0_2px_0_0_rgba(244,63,94,0.3)]'
-                      : 'bg-slate-100 dark:bg-[#161B22] border-slate-300 dark:border-[#2C3545] text-slate-600 dark:text-stone-300 hover:text-slate-900 dark:hover:text-white shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14]'
+                      : 'bg-[var(--tv-surface-alt)] border-[var(--tv-border)] text-[var(--tv-ink)] shadow-[0_2px_0_0_var(--tv-border)]'
                   }`}
                   title={isFavorite ? 'Saved as favorite' : 'Add to favorites'}
                 >
                   <Heart 
                     size={12} 
-                    className={`transition-colors ${isFavorite ? 'fill-rose-500 text-rose-500' : 'text-slate-400 dark:text-stone-400'}`} 
+                    className={`transition-colors ${isFavorite ? 'fill-rose-500 text-rose-500' : 'text-[var(--tv-ink-muted)]'}`} 
                   />
                   <span>Favorite</span>
                 </button>
@@ -296,13 +296,13 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
             </div>
 
             {/* Score Display Card + Presets */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xs bg-slate-50 dark:bg-[#0D1117] border border-slate-300 dark:border-[#2C3545] shadow-inner">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xs bg-[var(--tv-bg)] border border-[var(--tv-border)] shadow-inner">
               <div className="flex items-baseline justify-between sm:justify-start gap-1">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white font-mono leading-none">
+                  <span className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--tv-ink)] font-mono leading-none">
                     {rating.toFixed(1)}
                   </span>
-                  <span className="text-xs font-mono font-bold text-slate-400 dark:text-stone-400">/ 10</span>
+                  <span className="text-xs font-mono font-bold text-[var(--tv-ink-muted)]">/ 10</span>
                 </div>
               </div>
 
@@ -315,8 +315,8 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
                     onClick={() => setRating(val)}
                     className={`h-8 sm:h-auto px-1 sm:px-2.5 py-1 text-center rounded-2xs text-xs font-mono font-bold border transition-all cursor-pointer active:translate-y-[1px] active:shadow-none ${
                       Math.abs(rating - val) < 0.05
-                        ? 'bg-pink-500 text-white border-pink-600 font-bold shadow-[0_2px_0_0_#be185d]'
-                        : 'bg-white dark:bg-[#161B22] text-slate-700 dark:text-stone-300 border-slate-300 dark:border-[#2C3545] hover:border-slate-400 dark:hover:border-stone-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14]'
+                        ? 'bg-[var(--tv-accent)] text-[var(--tv-ink-inverse)] border-[var(--tv-accent)] font-bold shadow-[0_2px_0_0_var(--tv-accent-hover)]'
+                        : 'bg-[var(--tv-surface)] text-[var(--tv-ink)] border-[var(--tv-border)] hover:border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-border)]'
                     }`}
                   >
                     {val === 10 ? '10' : val.toFixed(1)}
@@ -330,7 +330,7 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
               <button
                 type="button"
                 onClick={() => adjustScore(-0.1)}
-                className="w-8 h-8 rounded-xs bg-slate-100 dark:bg-[#161B22] hover:bg-slate-200 dark:hover:bg-[#1E242E] border border-slate-300 dark:border-[#2C3545] flex items-center justify-center text-slate-700 dark:text-stone-300 font-mono transition-all cursor-pointer active:translate-y-[1px] active:shadow-none shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] shrink-0"
+                className="w-8 h-8 rounded-xs bg-[var(--tv-surface-alt)] hover:bg-[var(--tv-surface)] border border-[var(--tv-border)] flex items-center justify-center text-[var(--tv-ink)] font-mono transition-all cursor-pointer active:translate-y-[1px] active:shadow-none shadow-[0_2px_0_0_var(--tv-border)] shrink-0"
                 title="Subtract 0.1"
               >
                 <Minus size={13} strokeWidth={2.5} />
@@ -343,13 +343,13 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
                 step="0.1"
                 value={rating}
                 onChange={(e) => setRating(parseFloat(e.target.value))}
-                className="flex-1 h-2 bg-slate-200 dark:bg-[#0D1117] rounded-xs appearance-none accent-pink-500 cursor-pointer"
+                className="flex-1 h-2 bg-[var(--tv-bg)] rounded-xs appearance-none accent-[var(--tv-accent)] cursor-pointer"
               />
 
               <button
                 type="button"
                 onClick={() => adjustScore(0.1)}
-                className="w-8 h-8 rounded-xs bg-slate-100 dark:bg-[#161B22] hover:bg-slate-200 dark:hover:bg-[#1E242E] border border-slate-300 dark:border-[#2C3545] flex items-center justify-center text-slate-700 dark:text-stone-300 font-mono transition-all cursor-pointer active:translate-y-[1px] active:shadow-none shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] shrink-0"
+                className="w-8 h-8 rounded-xs bg-[var(--tv-surface-alt)] hover:bg-[var(--tv-surface)] border border-[var(--tv-border)] flex items-center justify-center text-[var(--tv-ink)] font-mono transition-all cursor-pointer active:translate-y-[1px] active:shadow-none shadow-[0_2px_0_0_var(--tv-border)] shrink-0"
                 title="Add 0.1"
               >
                 <Plus size={13} strokeWidth={2.5} />
@@ -359,7 +359,7 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
 
           {/* Watch Status Buttons */}
           <div className="space-y-1.5">
-            <label className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+            <label className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink)] block">
               Watch Status
             </label>
 
@@ -378,7 +378,7 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
                     } ${
                       isSelected
                         ? opt.active
-                        : 'bg-white dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545] text-slate-600 dark:text-stone-300 hover:border-slate-400 dark:hover:border-stone-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14]'
+                        : 'bg-[var(--tv-surface)] border-[var(--tv-border)] text-[var(--tv-ink)] hover:border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-border)]'
                     }`}
                   >
                     <Icon size={14} className="shrink-0" />
@@ -391,7 +391,7 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
 
           {/* Reason for Change */}
           <div className="space-y-1.5">
-            <label className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+            <label className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink)] block">
               Why are you changing this score?
             </label>
             <input
@@ -399,13 +399,13 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g., Rewatched season 2, loved the ending, lost interest..."
-              className="w-full h-11 px-3.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-400 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors"
+              className="w-full h-11 px-3.5 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] text-xs font-mono font-semibold text-[var(--tv-ink)] placeholder:text-[var(--tv-ink-muted)] outline-none focus:border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-border)] transition-colors"
             />
           </div>
 
           {/* Review & Thoughts */}
           <div className="space-y-1.5">
-            <label className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+            <label className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink)] block">
               Your Review & Thoughts
             </label>
             <textarea
@@ -413,43 +413,43 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
               value={review}
               onChange={(e) => setReview(e.target.value)}
               placeholder="Write your thoughts on the story, characters, acting..."
-              className="w-full p-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-400 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors resize-none"
+              className="w-full p-3 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] text-xs font-mono font-medium text-[var(--tv-ink)] placeholder:text-[var(--tv-ink-muted)] outline-none focus:border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-border)] transition-colors resize-none"
             />
           </div>
 
           {/* Past Score Changes */}
           <div className="space-y-2 pt-1">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 flex items-center gap-1.5">
-                <Clock size={13} className="text-pink-600 dark:text-pink-400" />
+              <label className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink)] flex items-center gap-1.5">
+                <Clock size={13} className="text-[var(--tv-accent-text)]" />
                 <span>Past Score Changes ({history.length})</span>
               </label>
-              <span className="text-[10px] font-mono text-slate-400 dark:text-stone-400 font-semibold uppercase">
+              <span className="text-[10px] font-mono text-[var(--tv-ink-muted)] font-semibold uppercase">
                 History
               </span>
             </div>
 
             <div className="space-y-1.5 max-h-36 overflow-y-auto no-scrollbar">
               {history.length === 0 ? (
-                <div className="p-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-center shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14]">
-                  <p className="text-xs font-mono text-slate-400 dark:text-stone-400 italic">No past changes logged yet.</p>
+                <div className="p-3 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] text-center shadow-[0_2px_0_0_var(--tv-border)]">
+                  <p className="text-xs font-mono text-[var(--tv-ink-muted)] italic">No past changes logged yet.</p>
                 </div>
               ) : (
                 history.map((entry, idx) => (
                   <div
                     key={idx}
-                    className="p-2.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] flex items-center justify-between gap-3 text-xs"
+                    className="p-2.5 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] shadow-[0_2px_0_0_var(--tv-border)] flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="font-mono font-bold text-pink-600 dark:text-pink-400 text-xs px-2 py-0.5 rounded-2xs bg-pink-500/10 border border-pink-500/30 shrink-0">
+                      <span className="font-mono font-bold text-[var(--tv-accent-text)] text-xs px-2 py-0.5 rounded-2xs bg-[var(--tv-accent-glow)] border border-[var(--tv-accent)]/30 shrink-0">
                         {entry.score.toFixed(1)}
                       </span>
-                      <span className="text-slate-700 dark:text-stone-300 font-semibold truncate text-xs">
+                      <span className="text-[var(--tv-ink)] font-semibold truncate text-xs">
                         {entry.reason || 'Score updated'}
                       </span>
                     </div>
 
-                    <span className="text-[10px] font-mono text-slate-400 dark:text-stone-400 shrink-0">
+                    <span className="text-[10px] font-mono text-[var(--tv-ink-muted)] shrink-0">
                       {new Date(entry.changedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </span>
                   </div>
@@ -461,11 +461,11 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
         </form>
 
         {/* Footer Bar */}
-        <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-t-2 border-slate-200/90 dark:border-[#262E3B] bg-slate-50 dark:bg-[#12171F] flex items-center justify-between gap-3 shrink-0 shadow-[0_-2px_6px_rgba(0,0,0,0.03)] dark:shadow-[0_-2px_10px_rgba(0,0,0,0.25)] pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
+        <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-t-2 border-[var(--tv-border-subtle)] bg-[var(--tv-surface)] flex items-center justify-between gap-3 shrink-0 shadow-[0_-2px_6px_rgba(0,0,0,0.03)] dark:shadow-[0_-2px_10px_rgba(0,0,0,0.25)] pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xs text-xs font-mono font-bold text-slate-600 dark:text-stone-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xs text-xs font-mono font-bold text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -474,7 +474,7 @@ const ScoreHistoryModal = ({ item, isOpen, onClose, onUpdated }) => {
             type="button"
             onClick={handleSubmit}
             disabled={loading}
-            className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xs bg-pink-500 hover:bg-pink-600 text-white text-xs font-mono font-bold uppercase tracking-wider border border-pink-600 border-b-[3px] border-b-pink-700 active:border-b active:translate-y-[2px] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-[0_4px_12px_rgba(236,72,153,0.3)]"
+            className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xs bg-[var(--tv-accent)] hover:bg-[var(--tv-accent-hover)] text-[var(--tv-ink-inverse)] text-xs font-mono font-bold uppercase tracking-wider border border-[var(--tv-accent)] border-b-[3px] border-b-[var(--tv-accent-hover)] active:border-b active:translate-y-[2px] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-[0_4px_12px_var(--tv-accent-glow)]"
           >
             {loading ? (
               <>

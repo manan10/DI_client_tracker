@@ -352,7 +352,15 @@ exports.getReadingLogs = async (req, res) => {
       ? req.query.month
       : todayKey.slice(0, 7);
 
-    const [logs, streakStats] = await Promise.all([
+    const recentDays = Math.min(31, Math.max(0, Number(req.query.days) || 0));
+    let recentStartKey = null;
+    if (recentDays > 0) {
+      const [ty, tm, td] = todayKey.split('-').map(Number);
+      const startDt = new Date(ty, tm - 1, td - (recentDays - 1));
+      recentStartKey = `${startDt.getFullYear()}-${String(startDt.getMonth() + 1).padStart(2, '0')}-${String(startDt.getDate()).padStart(2, '0')}`;
+    }
+
+    const [logs, streakStats, recentLogs] = await Promise.all([
       ReadingLog.find({
         user: userId,
         dateKey: { $gte: `${targetMonth}-01`, $lte: `${targetMonth}-31` }
@@ -360,7 +368,16 @@ exports.getReadingLogs = async (req, res) => {
         .populate('book', 'title author genre series seriesOrder totalPages')
         .sort({ dateKey: -1, createdAt: -1 })
         .lean(),
-      computeUserStreakStats(userId, todayKey)
+      computeUserStreakStats(userId, todayKey),
+      recentStartKey
+        ? ReadingLog.find({
+            user: userId,
+            dateKey: { $gte: recentStartKey, $lte: todayKey }
+          })
+            .populate('book', 'title author genre series seriesOrder totalPages')
+            .sort({ dateKey: -1, createdAt: -1 })
+            .lean()
+        : Promise.resolve([])
     ]);
 
     // Group logs by dateKey for fast calendar rendering
@@ -389,6 +406,35 @@ exports.getReadingLogs = async (req, res) => {
       monthChapters += log.chaptersRead || 0;
     }
 
+    const recentByDate = {};
+    const lastSessionByBook = {};
+    for (const log of recentLogs) {
+      if (!recentByDate[log.dateKey]) {
+        recentByDate[log.dateKey] = {
+          dateKey: log.dateKey,
+          totalPages: 0,
+          totalMinutes: 0,
+          totalChapters: 0,
+          sessions: []
+        };
+      }
+      recentByDate[log.dateKey].totalPages += log.pagesRead || 0;
+      recentByDate[log.dateKey].totalMinutes += log.minutesRead || 0;
+      recentByDate[log.dateKey].totalChapters += log.chaptersRead || 0;
+      recentByDate[log.dateKey].sessions.push(log);
+
+      const entryKey = String(log.bookEntry);
+      if (!lastSessionByBook[entryKey]) {
+        lastSessionByBook[entryKey] = {
+          dateKey: log.dateKey,
+          minutesRead: log.minutesRead || 0,
+          pagesRead: log.pagesRead || 0,
+          endProgress: log.endProgress ?? null,
+          note: log.note || ''
+        };
+      }
+    }
+
     return res.status(200).json({
       success: true,
       data: {
@@ -402,6 +448,8 @@ exports.getReadingLogs = async (req, res) => {
           totalChapters: monthChapters
         },
         byDate,
+        recentByDate,
+        lastSessionByBook,
         logs
       }
     });
@@ -425,6 +473,7 @@ exports.logReadingSession = async (req, res) => {
       unit = 'PAGES', // 'PAGES' | 'MINUTES' | 'CHAPTERS'
       entryMode = 'DELTA', // 'DELTA' (+N read) | 'ABSOLUTE' (stopped at page/chapter N)
       value,
+      minutes,
       note,
       markFinished
     } = req.body;
@@ -437,6 +486,14 @@ exports.logReadingSession = async (req, res) => {
     }
 
     const numericValue = Number(value);
+    const extraMinutes = minutes !== undefined && minutes !== null && minutes !== '' ? Number(minutes) : 0;
+    if (!Number.isFinite(extraMinutes) || extraMinutes < 0 || extraMinutes > MAX_PROGRESS_VALUE) {
+      return res.status(400).json({
+        success: false,
+        message: `Please enter a valid minutes amount between 0 and ${MAX_PROGRESS_VALUE}`
+      });
+    }
+
     if (!Number.isFinite(numericValue) || numericValue <= 0 || numericValue > MAX_PROGRESS_VALUE) {
       return res.status(400).json({
         success: false,
@@ -495,6 +552,9 @@ exports.logReadingSession = async (req, res) => {
         endProgress = prevPage + numericValue;
         entry.currentPage = endProgress;
       }
+      if (extraMinutes > 0) {
+        minutesRead = extraMinutes;
+      }
     } else if (normalizedUnit === 'CHAPTERS') {
       const prevChapter = entry.currentChapter || 0;
       startProgress = prevChapter;
@@ -507,6 +567,9 @@ exports.logReadingSession = async (req, res) => {
         chaptersRead = numericValue;
         endProgress = prevChapter + numericValue;
         entry.currentChapter = endProgress;
+      }
+      if (extraMinutes > 0) {
+        minutesRead = extraMinutes;
       }
     } else if (normalizedUnit === 'MINUTES') {
       minutesRead = numericValue;
@@ -616,6 +679,94 @@ exports.deleteReadingLog = async (req, res) => {
     });
   } catch (error) {
     return handleControllerError(res, 'Delete Reading Log Error', error);
+  }
+};
+
+/**
+ * @desc    Update a daily reading log entry (minutes, pages, chapters, or note)
+ * @route   PATCH /api/books/logs/:logId
+ * @access  Private
+ */
+exports.updateReadingLog = async (req, res) => {
+  try {
+    const { logId } = req.params;
+    const userId = req.user._id;
+
+    if (!mongoose.Types.ObjectId.isValid(logId)) {
+      return res.status(400).json({ success: false, message: 'Invalid log ID' });
+    }
+
+    const log = await ReadingLog.findOne({ _id: logId, user: userId }).populate(
+      'book',
+      'title author genre series seriesOrder totalPages'
+    );
+    if (!log) {
+      return res.status(404).json({ success: false, message: 'Reading log not found' });
+    }
+
+    const { minutesRead, pagesRead, chaptersRead, note, todayKey } = req.body;
+
+    if (minutesRead !== undefined) {
+      const m = Number(minutesRead);
+      if (!Number.isFinite(m) || m < 0 || m > MAX_PROGRESS_VALUE) {
+        return res.status(400).json({
+          success: false,
+          message: `Minutes must be between 0 and ${MAX_PROGRESS_VALUE}`
+        });
+      }
+      log.minutesRead = m;
+    }
+
+    if (pagesRead !== undefined) {
+      const p = Number(pagesRead);
+      if (!Number.isFinite(p) || p < 0 || p > MAX_PROGRESS_VALUE) {
+        return res.status(400).json({
+          success: false,
+          message: `Pages must be between 0 and ${MAX_PROGRESS_VALUE}`
+        });
+      }
+      log.pagesRead = p;
+    }
+
+    if (chaptersRead !== undefined) {
+      const c = Number(chaptersRead);
+      if (!Number.isFinite(c) || c < 0 || c > MAX_PROGRESS_VALUE) {
+        return res.status(400).json({
+          success: false,
+          message: `Chapters must be between 0 and ${MAX_PROGRESS_VALUE}`
+        });
+      }
+      log.chaptersRead = c;
+    }
+
+    if (note !== undefined) {
+      const cleanNote = String(note).trim();
+      if (cleanNote.length > 500) {
+        return res.status(400).json({
+          success: false,
+          message: 'Session note cannot exceed 500 characters'
+        });
+      }
+      log.note = cleanNote;
+    }
+
+    await log.save();
+
+    const resolvedTodayKey = /^\d{4}-\d{2}-\d{2}$/.test(todayKey || '')
+      ? todayKey
+      : getFallbackDateKey();
+    const streakStats = await computeUserStreakStats(userId, resolvedTodayKey);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Reading log updated',
+      data: {
+        log: log.toObject(),
+        streak: streakStats
+      }
+    });
+  } catch (error) {
+    return handleControllerError(res, 'Update Reading Log Error', error);
   }
 };
 

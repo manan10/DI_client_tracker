@@ -163,28 +163,28 @@ const DETAIL_TEXT = {
 
 const ACCENT_STYLES = {
   emerald: {
-    pill: "text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30",
-    progress: "bg-emerald-600 dark:bg-emerald-400",
-    bullet: "bg-emerald-600 dark:bg-emerald-400",
-    tocActive: "border-emerald-600 text-emerald-700 dark:text-emerald-400"
+    pill: "text-[var(--pub-accent-text)] bg-[var(--pub-bg)] border-[var(--pub-border)]",
+    progress: "bg-[#6B1D2F] dark:bg-[#E5A9A2]",
+    bullet: "bg-[#6B1D2F] dark:bg-[#E5A9A2]",
+    tocActive: "border-[#6B1D2F] text-[var(--pub-accent-text)]"
   },
   sky: {
-    pill: "text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border-sky-200 dark:border-sky-500/30",
-    progress: "bg-sky-600 dark:bg-sky-400",
-    bullet: "bg-sky-600 dark:bg-sky-400",
-    tocActive: "border-sky-600 text-sky-700 dark:text-sky-400"
+    pill: "text-[var(--pub-accent-text)] bg-[var(--pub-bg)] border-[var(--pub-border)]",
+    progress: "bg-[#6B1D2F] dark:bg-[#E5A9A2]",
+    bullet: "bg-[#6B1D2F] dark:bg-[#E5A9A2]",
+    tocActive: "border-[#6B1D2F] text-[var(--pub-accent-text)]"
   },
   amber: {
-    pill: "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30",
-    progress: "bg-amber-500 dark:bg-amber-400",
-    bullet: "bg-amber-600 dark:bg-amber-400",
-    tocActive: "border-amber-500 text-amber-700 dark:text-amber-400"
+    pill: "text-[var(--pub-accent-text)] bg-[var(--pub-bg)] border-[var(--pub-border)]",
+    progress: "bg-[#6B1D2F] dark:bg-[#E5A9A2]",
+    bullet: "bg-[#6B1D2F] dark:bg-[#E5A9A2]",
+    tocActive: "border-[#6B1D2F] text-[var(--pub-accent-text)]"
   },
   indigo: {
-    pill: "text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30",
-    progress: "bg-indigo-600 dark:bg-indigo-400",
-    bullet: "bg-indigo-600 dark:bg-indigo-400",
-    tocActive: "border-indigo-600 text-indigo-700 dark:text-indigo-400"
+    pill: "text-[var(--pub-accent-text)] bg-[var(--pub-bg)] border-[var(--pub-border)]",
+    progress: "bg-[#6B1D2F] dark:bg-[#E5A9A2]",
+    bullet: "bg-[#6B1D2F] dark:bg-[#E5A9A2]",
+    tocActive: "border-[#6B1D2F] text-[var(--pub-accent-text)]"
   }
 };
 
@@ -331,7 +331,7 @@ const BlogDetail = () => {
   const t = DETAIL_TEXT[lang] || DETAIL_TEXT.en;
 
   const focusRingClass =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#0B0C10]";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1D2F] dark:focus-visible:ring-[#E5A9A2] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6EE] dark:focus-visible:ring-offset-[#1D1B18]";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -427,29 +427,30 @@ const BlogDetail = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-blog-detail min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col overflow-x-clip pb-20 lg:pb-0 selection:bg-emerald-500/20">
+    <div className="dalal-page min-h-screen bg-[var(--pub-bg)] text-[var(--pub-ink)] flex flex-col overflow-x-clip pb-20 lg:pb-0 selection:bg-[#6B1D2F]/15 dark:selection:bg-[#E5A9A2]/20">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-        .mayfair-blog-detail {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
-        .mayfair-blog-detail .font-serif {
-          font-family: 'Lora', Georgia, serif;
-          font-weight: 600;
-          letter-spacing: -0.015em;
+        .dalal-page .font-display,
+        .dalal-page .font-serif {
+          font-family: 'Newsreader', Georgia, serif;
+          font-weight: 500;
+          letter-spacing: -0.02em;
           font-variant-numeric: lining-nums;
         }
-        .mayfair-blog-detail .font-sans {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page .font-sans {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
       `}</style>
       <Navbar lang={lang} setLang={setLang} />
 
-      {/* Live Reading Progress Bar (pinned to top edge so it never floats when Navbar auto-hides) */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-[3px] bg-slate-200/60 dark:bg-white/[0.06] pointer-events-none">
+      {/* Live Reading Progress Bar */}
+      <div className="fixed top-0 left-0 right-0 z-50 h-[3px] bg-[#E5DAC4]/60 dark:bg-[#38342E]/60 pointer-events-none">
         <div
           className={`h-full transition-all duration-150 ${accent.progress}`}
           style={{ width: `${scrollProgress}%` }}
@@ -459,19 +460,19 @@ const BlogDetail = () => {
       {loading ? (
         <BlogDetailSkeleton />
       ) : errorMsg || !blog ? (
-        <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12">
-          <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.09] rounded-xl p-10 sm:p-16 text-center space-y-3">
-            <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
-            <h2 className="font-serif text-xl font-bold text-slate-900 dark:text-white">
+        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-12">
+          <div className="bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-10 sm:p-16 text-center space-y-3">
+            <AlertCircle className="w-8 h-8 text-[var(--pub-accent-text)] mx-auto" />
+            <h2 className="font-display text-xl text-[var(--pub-ink)]">
               Article Unavailable
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 max-w-md mx-auto">
+            <p className="text-xs sm:text-sm text-[var(--pub-ink-muted)] max-w-md mx-auto">
               {errorMsg}
             </p>
             <div className="pt-2">
               <Link
                 to="/blogs"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-slate-950 dark:bg-sky-500 text-white text-xs font-bold uppercase tracking-wider"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] text-xs font-semibold"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{t.backBtn}</span>
@@ -484,22 +485,22 @@ const BlogDetail = () => {
           {/* ================================================================= */}
           {/* OPEN FULL-BLEED EDITORIAL HEADER BAND                             */}
           {/* ================================================================= */}
-          <header className="border-b border-slate-200/90 dark:border-white/10">
-            <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-4 sm:pt-7 lg:pt-8 pb-6 sm:pb-10 lg:pb-12">
+          <header className="border-b border-[var(--pub-border)]">
+            <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 pt-4 sm:pt-7 lg:pt-8 pb-6 sm:pb-10 lg:pb-12">
               {/* Top Breadcrumb & Quick Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 mb-4 lg:pb-6 lg:mb-6 border-b border-slate-100 dark:border-white/[0.06]">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 mb-4 lg:pb-6 lg:mb-6 border-b border-[var(--pub-border)]">
                 <div className="flex items-center gap-2.5 text-xs">
                   <Link
                     to="/blogs"
-                    className={`inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-zinc-200 hover:text-sky-700 dark:hover:text-sky-400 transition-colors rounded-sm ${focusRingClass}`}
+                    className={`inline-flex items-center gap-1.5 font-semibold text-[var(--pub-ink)] hover:text-[var(--pub-accent-text)] transition-colors rounded-sm ${focusRingClass}`}
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>
                       <ScrambleText text={t.backBtn} lang={lang} />
                     </span>
                   </Link>
-                  <span className="text-slate-300 dark:text-zinc-700">/</span>
-                  <span className="font-bold uppercase tracking-wider text-[11px] text-slate-500 dark:text-zinc-400">
+                  <span className="text-[#C7B99E] dark:text-[#524B42]">/</span>
+                  <span className="font-semibold uppercase tracking-wider text-[11px] text-[var(--pub-ink-muted)]">
                     {blog.category}
                   </span>
                 </div>
@@ -508,18 +509,18 @@ const BlogDetail = () => {
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-50 hover:bg-slate-100 dark:bg-[#14171F] dark:hover:bg-[#1C202B] border border-slate-200 dark:border-white/[0.1] text-xs font-semibold text-slate-700 dark:text-zinc-200 active:scale-[0.97] transition-all cursor-pointer ${
-                      copied ? "animate-pulse-confirm border-emerald-500/50 text-emerald-700 dark:text-emerald-400" : ""
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] dark:hover:bg-[#2F2B26] border border-[var(--pub-border)] text-xs font-semibold text-[var(--pub-ink)] transition-all cursor-pointer ${
+                      copied ? "border-[var(--pub-accent-text)] text-[var(--pub-accent-text)]" : ""
                     } ${focusRingClass}`}
                   >
                     <span className="relative inline-block w-3.5 h-3.5 shrink-0">
                       <Copy
-                        className={`w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 absolute inset-0 transition-all duration-200 ${
+                        className={`w-3.5 h-3.5 text-[var(--pub-ink-muted)] absolute inset-0 transition-all duration-200 ${
                           copied ? "opacity-0 scale-75 blur-[3px]" : "opacity-100 scale-100 blur-0"
                         }`}
                       />
                       <Check
-                        className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 absolute inset-0 transition-all duration-200 ${
+                        className={`w-3.5 h-3.5 text-[var(--pub-accent-text)] absolute inset-0 transition-all duration-200 ${
                           copied ? "opacity-100 scale-100 blur-0" : "opacity-0 scale-75 blur-[3px]"
                         }`}
                       />
@@ -530,7 +531,7 @@ const BlogDetail = () => {
                   <button
                     type="button"
                     onClick={handleShareWhatsapp}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 text-xs font-semibold active:scale-[0.97] transition-all cursor-pointer ${focusRingClass}`}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] text-xs font-semibold transition-all cursor-pointer ${focusRingClass}`}
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{t.shareWhatsapp}</span>
@@ -542,34 +543,34 @@ const BlogDetail = () => {
               <div className="max-w-4xl space-y-5">
                 <div className="flex flex-wrap items-center gap-3">
                   <span
-                    className={`px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-widest border ${accent.pill}`}
+                    className={`px-2.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-widest border ${accent.pill}`}
                   >
                     {blog.category}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--pub-ink-muted)]">
                     <Clock className="w-3.5 h-3.5" />
                     <span>{loc.readTime || "4 min read"}</span>
                   </span>
                   {publishedDate && (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--pub-ink-muted)]">
                       <Calendar className="w-3.5 h-3.5" />
                       <span>{publishedDate}</span>
                     </span>
                   )}
                 </div>
 
-                <h1 className="font-serif text-2xl sm:text-4xl lg:text-[46px] font-bold text-slate-950 dark:text-white tracking-tight leading-[1.14]">
+                <h1 className="font-display text-2xl sm:text-4xl lg:text-[46px] text-[var(--pub-ink)] tracking-tight leading-[1.1]">
                   {loc.title || blog.content?.en?.title}
                 </h1>
 
                 {loc.subtitle && (
-                  <p className="text-sm sm:text-xl text-slate-600 dark:text-zinc-300 leading-relaxed font-normal">
+                  <p className="text-sm sm:text-xl text-[var(--pub-ink-muted)] leading-relaxed font-normal">
                     {loc.subtitle}
                   </p>
                 )}
 
                 {/* Author, Regulatory Credential & AI Transparency Byline */}
-                <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-white/[0.06]">
+                <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--pub-border)]">
                   <div className="flex items-center gap-3">
                     <img
                       src={Logo}
@@ -580,23 +581,23 @@ const BlogDetail = () => {
                       className="h-9 w-auto object-contain shrink-0"
                     />
                     <div>
-                      <div className="text-xs sm:text-sm font-extrabold text-slate-950 dark:text-white">
+                      <div className="text-xs sm:text-sm font-bold text-[var(--pub-ink)]">
                         Uday Ashokbhai Dalal
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-zinc-400">
+                      <div className="text-[11px] text-[var(--pub-ink-muted)]">
                         {t.authorRole}
                       </div>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-white/[0.04] px-3 py-1.5 rounded-md border border-slate-200/80 dark:border-white/[0.08]">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--pub-ink-muted)] bg-[var(--pub-surface)] px-3 py-1.5 rounded-lg border border-[var(--pub-border)]">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--pub-accent-text)]" />
                       <span>Investor Education Series</span>
                     </div>
 
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-white/[0.04] px-3 py-1.5 rounded-md border border-slate-200/80 dark:border-white/[0.08]">
-                      <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--pub-ink-muted)] bg-[var(--pub-surface)] px-3 py-1.5 rounded-lg border border-[var(--pub-border)]">
+                      <Sparkles className="w-3.5 h-3.5 text-[var(--pub-accent-text)]" />
                       <span>{t.aiBadge}</span>
                     </div>
                   </div>
@@ -608,23 +609,23 @@ const BlogDetail = () => {
           {/* ================================================================= */}
           {/* MAIN OPEN EDITORIAL COLUMN + STICKY COMPANION RAIL                */}
           {/* ================================================================= */}
-          <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 lg:py-12 space-y-8 lg:space-y-14">
+          <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 lg:py-12 space-y-8 lg:space-y-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-              {/* LEFT 8 COLUMNS: OPEN EDITORIAL PROSE FLOW (NO OUTER BOX) */}
-              <article className="lg:col-span-8 lg:pr-8 lg:border-r lg:border-slate-200/90 dark:lg:border-white/[0.08] space-y-6 lg:space-y-8">
+              {/* LEFT 8 COLUMNS: OPEN EDITORIAL PROSE FLOW */}
+              <article className="lg:col-span-8 lg:pr-8 lg:border-r lg:border-[#E5DAC4] dark:lg:border-[#38342E] space-y-6 lg:space-y-8">
                 {/* Key Takeaways Highlight Strip */}
                 {takeaways.length > 0 && (
-                  <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.08] border-l-4 border-l-slate-950 dark:border-l-sky-400 rounded-r-lg p-5 sm:p-6 space-y-3 shadow-2xs">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-900 dark:text-zinc-100 block">
+                  <div className="bg-[var(--pub-surface)] border border-[var(--pub-border)] border-l-4 border-l-[#6B1D2F] dark:border-l-[#E5A9A2] rounded-r-xl p-5 sm:p-6 space-y-3">
+                    <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--pub-accent-text)] block">
                       <ScrambleText text={t.keyTakeaways} lang={lang} />
                     </span>
                     <ul className="space-y-2.5">
                       {takeaways.map((point, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-zinc-200 font-medium leading-relaxed"
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--pub-ink)] font-medium leading-relaxed"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 animate-checkmark-draw" />
+                          <CheckCircle2 className="w-4 h-4 text-[var(--pub-accent-text)] shrink-0 mt-0.5" />
                           <span>{point}</span>
                         </li>
                       ))}
@@ -634,52 +635,52 @@ const BlogDetail = () => {
 
                 {/* Illustrative Number Comparison Panel */}
                 {callout?.heading && (
-                  <div className="p-5 sm:p-7 rounded-xl bg-slate-950 dark:bg-[#12151C] border border-slate-800 dark:border-white/[0.1] text-white space-y-4 shadow-sm">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-sky-400 block">
+                  <div className="p-5 sm:p-7 rounded-xl bg-[var(--pub-band-bg)] border border-[var(--pub-band-border)] text-[var(--pub-band-ink)] space-y-4">
+                    <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--pub-accent-text)] block">
                       {callout.heading}
                     </span>
 
                     <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-                      <div className="p-4 rounded-lg bg-white/[0.05] border border-white/10">
-                        <span className="text-xs text-slate-300 block">
+                      <div className="p-4 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)]">
+                        <span className="text-xs text-[var(--pub-band-ink-muted)] block">
                           {callout.leftLabel}
                         </span>
-                        <span className="text-2xl sm:text-3xl font-extrabold font-mono text-white mt-1 block">
+                        <span className="text-2xl sm:text-3xl font-bold font-mono text-[var(--pub-band-ink)] mt-1 block">
                           {callout.leftValue}
                         </span>
                       </div>
 
-                      <div className="p-4 rounded-lg bg-emerald-500/15 border border-emerald-400/40">
-                        <span className="text-xs text-emerald-300 font-semibold block">
+                      <div className="p-4 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-accent)]/40">
+                        <span className="text-xs text-[var(--pub-accent-text)] font-semibold block">
                           {callout.rightLabel}
                         </span>
-                        <span className="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-300 mt-1 block">
+                        <span className="text-2xl sm:text-3xl font-bold font-mono text-[var(--pub-accent-text)] mt-1 block">
                           {callout.rightValue}
                         </span>
                       </div>
                     </div>
 
                     {callout.highlightNote && (
-                      <div className="text-xs sm:text-sm font-bold text-amber-300 pt-1">
+                      <div className="text-xs sm:text-sm font-semibold text-[var(--pub-accent-text)] pt-1">
                         {callout.highlightNote}
                       </div>
                     )}
 
-                    <p className="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-white/10">
+                    <p className="text-[11px] text-[var(--pub-band-ink-muted)] leading-relaxed pt-2 border-t border-[var(--pub-band-border)]">
                       {t.calloutIllustrationNote}
                     </p>
                   </div>
                 )}
 
                 {/* Formatted Editorial Body */}
-                <div className="max-w-3xl space-y-6 text-[16px] sm:text-[17.5px] text-slate-800 dark:text-zinc-200 leading-[1.85]">
+                <div className="max-w-3xl space-y-6 text-[16px] sm:text-[17.5px] text-[var(--pub-ink)] leading-[1.85]">
                   {articleNodes.map((node, idx) => {
                     if (node.type === "heading") {
                       return (
                         <h2
                           key={idx}
                           id={node.id}
-                          className="scroll-mt-28 font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-slate-950 dark:text-white pt-5 pb-2 border-b border-slate-200/80 dark:border-white/[0.08] tracking-tight leading-snug"
+                          className="scroll-mt-28 font-display text-xl sm:text-2xl lg:text-[26px] text-[var(--pub-ink)] pt-5 pb-2 border-b border-[var(--pub-border)] tracking-tight leading-snug"
                         >
                           {node.text}
                         </h2>
@@ -690,7 +691,7 @@ const BlogDetail = () => {
                       return (
                         <ul
                           key={idx}
-                          className="space-y-3 bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] rounded-lg p-5 sm:p-6 my-2"
+                          className="space-y-3 bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-5 sm:p-6 my-2"
                         >
                           {node.items.map((item, li) => (
                             <li
@@ -712,7 +713,7 @@ const BlogDetail = () => {
                         key={idx}
                         className={
                           node.isLead
-                            ? "first-letter:font-serif first-letter:text-4xl sm:first-letter:text-5xl first-letter:font-bold first-letter:text-slate-950 dark:first-letter:text-white first-letter:float-left first-letter:mr-3 first-letter:leading-none"
+                            ? "first-letter:font-display first-letter:text-4xl sm:first-letter:text-5xl first-letter:font-medium first-letter:text-[#6B1D2F] dark:first-letter:text-[#E5A9A2] first-letter:float-left first-letter:mr-3 first-letter:leading-none"
                             : ""
                         }
                       >
@@ -723,7 +724,7 @@ const BlogDetail = () => {
                 </div>
 
                 {/* End-of-Article Author & AI Transparency Stamp */}
-                <div className="max-w-3xl pt-8 mt-10 border-t-2 border-slate-900 dark:border-white/20 space-y-5">
+                <div className="max-w-3xl pt-8 mt-10 border-t border-[var(--pub-border)] space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5">
                       <img
@@ -732,13 +733,13 @@ const BlogDetail = () => {
                         className="h-10 w-auto object-contain shrink-0"
                       />
                       <div>
-                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">
+                        <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--pub-accent-text)] block">
                           {t.authorLabel}
                         </span>
-                        <div className="text-sm font-extrabold text-slate-950 dark:text-white">
+                        <div className="text-sm font-bold text-[var(--pub-ink)]">
                           Dalal Investments • Uday Ashokbhai Dalal
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-zinc-400">
+                        <div className="text-xs text-[var(--pub-ink-muted)]">
                           {t.authorRole} • +91 98980 65499
                         </div>
                       </div>
@@ -747,7 +748,7 @@ const BlogDetail = () => {
                     <button
                       type="button"
                       onClick={handleShareWhatsapp}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer self-start sm:self-auto"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] text-xs font-semibold transition-colors cursor-pointer self-start sm:self-auto"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{t.shareWhatsapp}</span>
@@ -755,8 +756,8 @@ const BlogDetail = () => {
                   </div>
 
                   {/* Subtle AI Content & Illustration Transparency Note */}
-                  <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg bg-white dark:bg-[#12151C] border border-slate-200/80 dark:border-white/[0.07] text-[11.5px] text-slate-500 dark:text-zinc-400 leading-relaxed">
-                    <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)] text-[11.5px] text-[var(--pub-ink-muted)] leading-relaxed">
+                    <Sparkles className="w-3.5 h-3.5 text-[var(--pub-accent-text)] shrink-0 mt-0.5" />
                     <span>{t.aiDisclosure}</span>
                   </div>
                 </div>
@@ -764,12 +765,12 @@ const BlogDetail = () => {
 
               {/* RIGHT 4 COLUMNS: STICKY EDITORIAL COMPANION RAIL */}
               <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-                {/* 1. In This Guide (Auto-Generated Table of Contents) */}
+                {/* 1. In This Guide */}
                 {articleHeadings.length > 0 && (
-                  <div className="bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] rounded-xl p-6 space-y-3.5">
-                    <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-white/[0.07]">
-                      <ListOrdered className="w-4 h-4 text-slate-800 dark:text-sky-400" />
-                      <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">
+                  <div className="bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-6 space-y-3.5">
+                    <div className="flex items-center gap-2 pb-3 border-b border-[var(--pub-border)]">
+                      <ListOrdered className="w-4 h-4 text-[var(--pub-accent-text)]" />
+                      <h3 className="text-xs font-semibold uppercase tracking-widest text-[var(--pub-ink)]">
                         {t.tocHeading}
                       </h3>
                     </div>
@@ -779,9 +780,9 @@ const BlogDetail = () => {
                         <a
                           key={h.id}
                           href={`#${h.id}`}
-                          className="flex items-start gap-2.5 py-1 text-xs sm:text-[13px] font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-sky-400 transition-colors leading-snug"
+                          className="flex items-start gap-2.5 py-1 text-xs sm:text-[13px] font-medium text-[var(--pub-ink-muted)] hover:text-[var(--pub-accent-text)] transition-colors leading-snug"
                         >
-                          <span className="font-mono text-[11px] text-slate-400 pt-0.5">
+                          <span className="font-mono text-[11px] text-[var(--pub-accent-text)] pt-0.5">
                             0{i + 1}.
                           </span>
                           <span>{h.title}</span>
@@ -791,11 +792,11 @@ const BlogDetail = () => {
                   </div>
                 )}
 
-                {/* 2. Share & Forward Box (Desktop sidebar only; mobile uses top bar) */}
-                <div className="hidden lg:block bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] rounded-xl p-6 space-y-3.5">
-                  <div className="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-white/[0.07]">
-                    <Share2 className="w-4 h-4 text-slate-800 dark:text-sky-400" />
-                    <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">
+                {/* 2. Share & Forward Box */}
+                <div className="hidden lg:block bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-6 space-y-3.5">
+                  <div className="flex items-center gap-2 pb-3 border-b border-[var(--pub-border)]">
+                    <Share2 className="w-4 h-4 text-[var(--pub-accent-text)]" />
+                    <h3 className="text-xs font-semibold uppercase tracking-widest text-[var(--pub-ink)]">
                       {t.shareHeading}
                     </h3>
                   </div>
@@ -804,7 +805,7 @@ const BlogDetail = () => {
                     <button
                       type="button"
                       onClick={handleShareWhatsapp}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{t.shareWhatsapp}</span>
@@ -813,18 +814,18 @@ const BlogDetail = () => {
                     <button
                       type="button"
                       onClick={handleCopyLink}
-                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-[#181C26] dark:hover:bg-[#1E2330] border border-slate-200 dark:border-white/[0.1] text-slate-800 dark:text-zinc-200 text-xs font-bold uppercase tracking-wider active:scale-[0.97] transition-all cursor-pointer ${
-                        copied ? "animate-pulse-confirm border-emerald-500/50 text-emerald-700 dark:text-emerald-400" : ""
+                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#FAF6EE] hover:bg-[#EFE6D5] dark:bg-[#1D1B18] dark:hover:bg-[#2F2B26] border border-[var(--pub-border)] text-[var(--pub-ink)] text-xs font-semibold transition-all cursor-pointer ${
+                        copied ? "border-[var(--pub-accent-text)] text-[var(--pub-accent-text)]" : ""
                       } ${focusRingClass}`}
                     >
                       <span className="relative inline-block w-3.5 h-3.5 shrink-0">
                         <Copy
-                          className={`w-3.5 h-3.5 text-slate-500 absolute inset-0 transition-all duration-200 ${
+                          className={`w-3.5 h-3.5 text-[var(--pub-ink-muted)] absolute inset-0 transition-all duration-200 ${
                             copied ? "opacity-0 scale-75 blur-[3px]" : "opacity-100 scale-100 blur-0"
                           }`}
                         />
                         <Check
-                          className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 absolute inset-0 transition-all duration-200 ${
+                          className={`w-3.5 h-3.5 text-[var(--pub-accent-text)] absolute inset-0 transition-all duration-200 ${
                             copied ? "opacity-100 scale-100 blur-0" : "opacity-0 scale-75 blur-[3px]"
                           }`}
                         />
@@ -834,15 +835,15 @@ const BlogDetail = () => {
                   </div>
                 </div>
 
-                {/* 3. Direct Portfolio Review Sidebar Card (Desktop sidebar only; mobile uses bottom banner) */}
-                <div className="hidden lg:block bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-xl p-6 space-y-3">
-                  <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-amber-400 block">
+                {/* 3. Direct Portfolio Review Sidebar Card */}
+                <div className="hidden lg:block bg-[var(--pub-accent)] text-[var(--pub-ink-inverse)] rounded-xl p-6 space-y-3">
+                  <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-[var(--pub-accent-soft)] block">
                     ARN-6217 • SURAT
                   </span>
-                  <h3 className="font-serif text-lg text-white leading-snug">
+                  <h3 className="font-display text-lg leading-snug">
                     {t.sidebarCtaTitle}
                   </h3>
-                  <p className="font-sans text-xs text-slate-300 leading-relaxed">
+                  <p className="font-sans text-xs text-[#FAF6EE]/85 dark:text-[#EFE4D4]/85 leading-relaxed">
                     {t.sidebarCtaSub}
                   </p>
                   <div className="pt-1">
@@ -854,7 +855,7 @@ const BlogDetail = () => {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs font-semibold transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#FAF6EE] hover:bg-white text-[#6B1D2F] dark:text-[#8C1D1A] font-sans text-xs font-semibold transition-colors"
                     >
                       <PhoneCall className="w-3.5 h-3.5" />
                       <span>{t.sidebarCtaBtn}</span>
@@ -864,15 +865,15 @@ const BlogDetail = () => {
 
                 {/* 4. Continue Reading Related Guides */}
                 {related.length > 0 && (
-                  <div className="bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] rounded-xl p-6 space-y-4">
-                    <div className="flex items-center gap-2 pb-3 border-b-2 border-slate-900 dark:border-white/20">
-                      <BookOpen className="w-4 h-4 text-slate-900 dark:text-sky-400" />
-                      <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">
+                  <div className="bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-6 space-y-4">
+                    <div className="flex items-center gap-2 pb-3 border-b border-[var(--pub-border)]">
+                      <BookOpen className="w-4 h-4 text-[var(--pub-accent-text)]" />
+                      <h3 className="text-xs font-semibold uppercase tracking-widest text-[var(--pub-ink)]">
                         {t.moreGuides}
                       </h3>
                     </div>
 
-                    <div className="divide-y divide-slate-100 dark:divide-white/[0.07]">
+                    <div className="divide-y divide-[var(--pub-border)]">
                       {related.map((item) => {
                         const rLoc =
                           item.content?.[lang] || item.content?.en || {};
@@ -882,14 +883,14 @@ const BlogDetail = () => {
                             to={`/blogs/${item.slug}`}
                             className="py-3.5 first:pt-0 last:pb-0 block group space-y-1"
                           >
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 block">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--pub-accent-text)] block">
                               {item.category}
                             </span>
                             <div className="flex items-start justify-between gap-2">
-                              <h4 className="font-serif text-sm font-bold text-slate-900 dark:text-zinc-100 group-hover:text-sky-700 dark:group-hover:text-sky-300 transition-colors leading-snug line-clamp-2">
+                              <h4 className="font-display text-sm text-[var(--pub-ink)] group-hover:text-[#6B1D2F] dark:group-hover:text-[#E5A9A2] transition-colors leading-snug line-clamp-2">
                                 {rLoc.title || item.content?.en?.title}
                               </h4>
-                              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-sky-600 shrink-0 mt-0.5" />
+                              <ArrowUpRight className="w-4 h-4 text-[var(--pub-ink-muted)] group-hover:text-[#6B1D2F] dark:group-hover:text-[#E5A9A2] shrink-0 mt-0.5" />
                             </div>
                           </Link>
                         );
@@ -903,23 +904,23 @@ const BlogDetail = () => {
             {/* =============================================================== */}
             {/* BOTTOM PORTFOLIO REVIEW BANNER                                  */}
             {/* =============================================================== */}
-            <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-2xl lg:rounded-xl p-5 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-6">
+            <section className="bg-[var(--pub-band-bg)] border border-[var(--pub-band-border)] text-[var(--pub-band-ink)] rounded-xl p-5 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-6">
               <div className="space-y-1.5 lg:space-y-2 max-w-2xl">
-                <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-widest text-amber-400 block">
+                <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block">
                   {t.ctaKicker}
                 </span>
-                <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl text-white leading-snug">
+                <h3 className="font-display text-xl sm:text-2xl lg:text-3xl leading-snug">
                   {t.ctaTitle}
                 </h3>
-                <p className="font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="font-sans text-xs sm:text-sm text-[var(--pub-band-ink-muted)] leading-relaxed">
                   {t.ctaSub}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 lg:gap-3 shrink-0">
+              <div className="flex flex-row flex-wrap items-center gap-2.5 lg:gap-3 shrink-0">
                 <Link
                   to="/contact"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
                 >
                   <span>{t.ctaReviewBtn}</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -932,7 +933,7 @@ const BlogDetail = () => {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-lg border border-[var(--pub-band-btn-outline)] hover:border-[var(--pub-band-ink)] text-[var(--pub-band-ink)] font-sans text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
                 >
                   <PhoneCall className="w-4 h-4" />
                   <span>{t.ctaBtn}</span>
@@ -946,7 +947,7 @@ const BlogDetail = () => {
       {/* =================================================================== */}
       {/* SEBI COMPLIANCE & DISTRIBUTOR FOOTER                                */}
       {/* =================================================================== */}
-      <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+      <Footer disclaimer={t.disclaimer} maxWidthClass="w-full" />
 
       {blog && (
         <SeoHead

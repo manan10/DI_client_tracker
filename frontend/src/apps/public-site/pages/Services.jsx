@@ -1383,7 +1383,7 @@ const Services = () => {
   const [tracksRef, tracksInView] = useInView(0.1);
 
   const focusRingClass =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1D2F] dark:focus-visible:ring-[#E5A9A2] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6EE] dark:focus-visible:ring-offset-[#1D1B18]";
 
   // Preserve scroll position only on browser Back/Forward (POP); fresh tab clicks start at top
   useEffect(() => {
@@ -1437,22 +1437,23 @@ const Services = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-services min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-clip transition-colors duration-300">
+    <div className="dalal-page min-h-screen bg-[var(--pub-bg)] text-[var(--pub-ink)] flex flex-col overflow-x-clip transition-colors duration-300">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-        .mayfair-services {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
-        .mayfair-services .font-serif {
-          font-family: 'Lora', Georgia, serif;
-          font-weight: 600;
-          letter-spacing: -0.015em;
+        .dalal-page .font-display,
+        .dalal-page .font-serif {
+          font-family: 'Newsreader', Georgia, serif;
+          font-weight: 500;
+          letter-spacing: -0.02em;
           font-variant-numeric: lining-nums;
         }
-        .mayfair-services .font-sans {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page .font-sans {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
         .no-scrollbar::-webkit-scrollbar {
@@ -1471,36 +1472,31 @@ const Services = () => {
       {/* ================================================================= */}
       <main className="lg:hidden flex-1 w-full">
         {/* 1. COMPACT EDITORIAL HEADER */}
-        <section className="px-4 sm:px-8 pt-7 pb-7 border-b border-slate-200/90 dark:border-white/10">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="h-[1.5px] w-5 bg-amber-600 dark:bg-amber-400 shrink-0" />
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 leading-snug">
-              <ScrambleText text={t.eyebrow} lang={lang} />
-            </span>
-          </div>
+        <section className="px-4 sm:px-8 pt-7 pb-7 border-b border-[var(--pub-border)]">
+          <p className="font-sans text-xs font-medium text-[var(--pub-accent-text)] mb-2.5">
+            <ScrambleText text={t.eyebrow} lang={lang} />
+          </p>
 
-          <h1 className="font-serif text-[1.9rem] sm:text-4xl text-slate-950 dark:text-slate-100 leading-[1.12]">
+          <h1 className="font-display text-[2rem] sm:text-4xl text-[var(--pub-ink)] leading-[1.08]">
             <ScrambleText text={t.headlineStart} lang={lang} />
-            <span>
-              <ScrambleText text={t.headlineItalic} lang={lang} />
-            </span>
+            <ScrambleText text={t.headlineItalic} lang={lang} />
           </h1>
 
-          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+          <p className="mt-3 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
             <ScrambleText text={t.subheadline} lang={lang} />
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-5 flex flex-row flex-wrap items-center gap-2.5">
             <Link
               to="/contact"
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs font-semibold whitespace-nowrap transition-colors ${focusRingClass}`}
             >
               <CalendarCheck size={14} />
               <span>{t.primaryCta}</span>
             </Link>
             <Link
               to="/investor-tools"
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-[#111318] dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-zinc-200 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] dark:hover:bg-[#2F2B26] border border-[var(--pub-border-subtle)] text-[var(--pub-ink)] font-sans text-xs font-semibold whitespace-nowrap transition-colors ${focusRingClass}`}
             >
               <Calculator size={14} />
               <span>{t.toolsCta}</span>
@@ -1509,18 +1505,18 @@ const Services = () => {
         </section>
 
         {/* 2. CORE SERVICES: HORIZONTAL PILL TABS + ACTIVE STAGE */}
-        <section className="py-8 border-b border-slate-200/90 dark:border-white/10">
+        <section className="py-8 border-b border-[var(--pub-border)] bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)]">
           <div className="px-4 sm:px-8 mb-4">
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-1">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-1">
               {t.pillarsEyebrow}
             </span>
-            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+            <h2 className="font-display text-2xl text-[var(--pub-ink)]">
               {t.pillarsHeadingStart}
               {t.pillarsHeadingItalic}
             </h2>
           </div>
 
-          {/* Scrollable Service Selector Pills */}
+          {/* Scrollable Service Selector Tabs */}
           <div className="flex gap-2 overflow-x-auto px-4 sm:px-8 pb-3 no-scrollbar">
             {t.services.map((svc) => {
               const isSelected = svc.id === activeService.id;
@@ -1529,39 +1525,39 @@ const Services = () => {
                   key={`mob-tab-${svc.id}`}
                   type="button"
                   onClick={() => handleSelectDesktopService(svc.id)}
-                  className={`shrink-0 px-3.5 py-2 rounded-full border font-sans text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`shrink-0 px-3.5 py-2 rounded-lg border font-sans text-xs font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-[#0B1120] text-white border-[#0B1120] dark:bg-white dark:text-slate-950 dark:border-white"
-                      : "bg-white dark:bg-[#111318] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/10"
+                      ? "bg-[#6B1D2F] text-[#FAF6EE] border-[#6B1D2F] dark:bg-[#8C1D1A] dark:text-[#EFE4D4] dark:border-[#8C1D1A]"
+                      : "bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] text-[var(--pub-ink-muted)] border-[var(--pub-border)]"
                   }`}
                 >
-                  <span className="mr-1.5 opacity-65">{svc.num}</span>
+                  <span className="mr-1.5 opacity-70">{svc.num}</span>
                   <span>{svc.title}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Active Service Card (Crossfade + Blur + Smooth Accordion) */}
+          {/* Active Service Card */}
           <div className="px-4 sm:px-8 mt-2">
             <div
-              className={`p-5 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xs space-y-5 transition-all duration-200 ease-out ${
+              className={`p-5 rounded-xl bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] border border-[var(--pub-border)] space-y-5 transition-all duration-200 ease-out ${
                 stageFading ? "opacity-0 blur-[3px] scale-[0.99]" : "opacity-100 blur-0 scale-100"
               }`}
             >
               <div className="space-y-2.5">
-                <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block">
+                <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block">
                   {activeService.eyebrow}
                 </span>
-                <h3 className="font-serif text-xl text-slate-950 dark:text-slate-100 leading-snug">
+                <h3 className="font-display text-xl text-[var(--pub-ink)] leading-snug">
                   {activeService.headingStart}
-                  <span>{activeService.headingItalic}</span>
+                  {activeService.headingItalic}
                 </h3>
                 <div className="space-y-2">
                   {activeService.paras.map((p, i) => (
                     <p
                       key={i}
-                      className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose"
+                      className="font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose"
                     >
                       {p}
                     </p>
@@ -1570,7 +1566,7 @@ const Services = () => {
                 <div className="pt-1">
                   <Link
                     to={activeService.to}
-                    className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline rounded-sm ${focusRingClass}`}
+                    className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[var(--pub-accent-text)] hover:underline rounded-sm ${focusRingClass}`}
                   >
                     <span>{activeService.ctaLabel}</span>
                     <ArrowRight size={13} />
@@ -1578,7 +1574,7 @@ const Services = () => {
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-white/10 divide-y divide-slate-200 dark:divide-white/10">
+              <div className="border-t border-[var(--pub-border)] divide-y divide-[var(--pub-border)]">
                 {activeService.items.map((adv, idx) => {
                   const isOpen = openDesktopIdx === idx;
                   return (
@@ -1589,20 +1585,20 @@ const Services = () => {
                         aria-expanded={isOpen}
                         className={`w-full flex items-center justify-between gap-3 text-left cursor-pointer rounded-md ${focusRingClass}`}
                       >
-                        <span className="font-serif text-[15px] text-slate-950 dark:text-white">
+                        <span className="font-display text-base text-[var(--pub-ink)]">
                           {adv.title}
                         </span>
                         <ChevronDown
                           size={16}
-                          className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                          className={`text-[var(--pub-ink-muted)] shrink-0 transition-transform duration-200 ${
                             isOpen
-                              ? "rotate-180 text-emerald-700 dark:text-emerald-400"
+                              ? "rotate-180 text-[var(--pub-accent-text)]"
                               : ""
                           }`}
                         />
                       </button>
                       <AccordionBody isOpen={isOpen}>
-                        <p className="mt-2 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                        <p className="mt-2 font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
                           {adv.desc}
                         </p>
                       </AccordionBody>
@@ -1615,16 +1611,16 @@ const Services = () => {
         </section>
 
         {/* 3. PRODUCT CATEGORIES (HORIZONTAL SNAP CAROUSEL) */}
-        <section className="py-8 border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]">
+        <section className="py-8 border-b border-[var(--pub-border)] bg-[var(--pub-bg)]">
           <div className="px-4 sm:px-8 mb-4">
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-1">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-1">
               {t.productsEyebrow}
             </span>
-            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+            <h2 className="font-display text-2xl text-[var(--pub-ink)]">
               {t.productsHeadingStart}
               {t.productsHeadingItalic}
             </h2>
-            <p className="mt-1.5 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+            <p className="mt-1.5 font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed">
               {t.productsSub}
             </p>
           </div>
@@ -1636,25 +1632,25 @@ const Services = () => {
               return (
                 <div
                   key={`mob-prod-${idx}`}
-                  className={`w-[80%] sm:w-[55%] shrink-0 snap-center p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 flex flex-col gap-2.5 shadow-2xs transition-all duration-300 ease-out ${
+                  className={`w-[80%] sm:w-[55%] shrink-0 snap-center p-4 rounded-xl bg-[var(--pub-surface)] border border-[var(--pub-border)] flex flex-col gap-2.5 transition-all duration-300 ease-out ${
                     isFocused ? "scale-100 opacity-100" : "scale-[0.95] opacity-75"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-emerald-800 dark:text-emerald-400">
+                    <span className="p-1.5 rounded-lg bg-[var(--pub-bg)] text-[var(--pub-accent-text)]">
                       <Icon size={16} strokeWidth={1.8} />
                     </span>
-                    <span className="font-sans text-[10.5px] font-semibold text-slate-500 dark:text-zinc-400">
+                    <span className="font-sans text-[11px] font-medium text-[var(--pub-ink-muted)]">
                       {prod.horizon}
                     </span>
                   </div>
-                  <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
+                  <h3 className="font-display text-base text-[var(--pub-ink)] leading-snug">
                     {prod.title}
                   </h3>
-                  <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                  <p className="font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
                     {prod.desc}
                   </p>
-                  <p className="mt-auto pt-2 border-t border-slate-100 dark:border-white/10 font-sans text-[10.5px] font-medium text-amber-800 dark:text-amber-300">
+                  <p className="mt-auto pt-2 border-t border-[var(--pub-border)] font-sans text-[11px] font-medium text-[var(--pub-accent-text)]">
                     Typical Volatility: {prod.risk}
                   </p>
                 </div>
@@ -1664,27 +1660,27 @@ const Services = () => {
         </section>
 
         {/* 4. 3-STEP ONBOARDING TIMELINE */}
-        <section className="px-4 sm:px-8 py-8 border-b border-slate-200/90 dark:border-white/10">
+        <section className="px-4 sm:px-8 py-8 border-b border-[var(--pub-border)] bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)]">
           <div className="mb-5">
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-1">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-1">
               {t.processEyebrow}
             </span>
-            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+            <h2 className="font-display text-2xl text-[var(--pub-ink)]">
               {t.processHeadingStart}
               {t.processHeadingItalic}
             </h2>
           </div>
 
-          <div className="relative pl-6 space-y-5 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-px before:bg-slate-200 dark:before:bg-white/10">
+          <div className="relative pl-6 space-y-5 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-px before:bg-[#E5DAC4] dark:before:bg-[#38342E]">
             {t.steps.map((item) => (
               <div key={`mob-svc-step-${item.step}`} className="relative">
-                <span className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[#FAF9F6] dark:bg-[#09090B] border border-amber-600/50 dark:border-amber-400/50 flex items-center justify-center font-sans text-[9px] font-bold text-amber-800 dark:text-amber-300">
+                <span className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] border border-[#6B1D2F]/40 dark:border-[#E5A9A2]/40 flex items-center justify-center font-sans text-[9px] font-bold text-[var(--pub-accent-text)]">
                   {item.step}
                 </span>
-                <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
+                <h3 className="font-display text-base text-[var(--pub-ink)] leading-snug">
                   {item.title}
                 </h3>
-                <p className="mt-1 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                <p className="mt-1 font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -1692,13 +1688,13 @@ const Services = () => {
           </div>
         </section>
 
-        {/* 5. WHO WE SERVE (COMPACT 2-COL / STACKED CARDS) */}
-        <section className="px-4 sm:px-8 py-8 border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]">
+        {/* 5. WHO WE SERVE */}
+        <section className="px-4 sm:px-8 py-8 border-b border-[var(--pub-border)] bg-[var(--pub-bg)]">
           <div className="mb-4">
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-1">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-1">
               {t.whoWeServeEyebrow}
             </span>
-            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+            <h2 className="font-display text-2xl text-[var(--pub-ink)]">
               {t.whoWeServeHeadingStart}
               {t.whoWeServeHeadingItalic}
             </h2>
@@ -1708,15 +1704,15 @@ const Services = () => {
             {t.clientTracks.map((track) => (
               <div
                 key={`mob-track-${track.num}`}
-                className="p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 shadow-2xs"
+                className="p-4 rounded-xl bg-[var(--pub-surface)] border border-[var(--pub-border)]"
               >
-                <span className="font-sans text-[10.5px] font-semibold tracking-wider text-amber-700 dark:text-amber-400 block mb-1">
+                <span className="font-display text-xs font-medium text-[var(--pub-accent-text)] block mb-1">
                   {track.num}
                 </span>
-                <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
+                <h3 className="font-display text-base text-[var(--pub-ink)] leading-snug">
                   {track.title}
                 </h3>
-                <p className="mt-1.5 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                <p className="mt-1.5 font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed">
                   {track.desc}
                 </p>
               </div>
@@ -1724,17 +1720,17 @@ const Services = () => {
           </div>
         </section>
 
-        {/* 6. MFD VS DIY APPS COMPARISON (SWIPEABLE CARDS) */}
-        <section className="py-8 border-b border-slate-200/90 dark:border-white/10">
+        {/* 6. MFD VS DIY APPS COMPARISON */}
+        <section className="py-8 border-b border-[var(--pub-border)] bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)]">
           <div className="px-4 sm:px-8 mb-4">
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-1">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-1">
               {t.comparisonEyebrow}
             </span>
-            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+            <h2 className="font-display text-2xl text-[var(--pub-ink)]">
               {t.comparisonHeadingStart}
               {t.comparisonHeadingItalic}
             </h2>
-            <p className="mt-1.5 font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+            <p className="mt-1.5 font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed">
               {t.comparisonSub}
             </p>
           </div>
@@ -1744,32 +1740,32 @@ const Services = () => {
             renderItem={(row, idx, isFocused) => (
               <div
                 key={`mob-cmp-${idx}`}
-                className={`w-[84%] sm:w-[60%] shrink-0 snap-center p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-3 shadow-2xs transition-all duration-300 ease-out ${
+                className={`w-[84%] sm:w-[60%] shrink-0 snap-center p-4 rounded-xl bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] border border-[var(--pub-border)] space-y-3 transition-all duration-300 ease-out ${
                   isFocused ? "scale-100 opacity-100" : "scale-[0.95] opacity-75"
                 }`}
               >
-                <span className="font-serif text-base text-slate-950 dark:text-white block border-b border-slate-100 dark:border-white/10 pb-2">
+                <span className="font-display text-base text-[var(--pub-ink)] block border-b border-[var(--pub-border)] pb-2">
                   {row.aspect}
                 </span>
-                <div className="flex items-start gap-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/[0.06] border border-emerald-200/70 dark:border-emerald-500/20 p-2.5">
+                <div className="flex items-start gap-2 rounded-lg bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)] border border-[var(--pub-border)] p-2.5">
                   <CheckCircle2
                     size={14}
-                    className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5 animate-checkmark-draw"
+                    className="text-[var(--pub-accent-text)] shrink-0 mt-0.5"
                   />
                   <div>
-                    <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block">
+                    <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-[var(--pub-accent-text)] block">
                       Dalal Investments (Regular Plan)
                     </span>
-                    <p className="font-sans text-xs text-slate-800 dark:text-zinc-200 leading-relaxed mt-0.5">
+                    <p className="font-sans text-xs text-[var(--pub-ink)] leading-relaxed mt-0.5">
                       {row.mfd}
                     </p>
                   </div>
                 </div>
                 <div className="pt-1 px-1">
-                  <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">
+                  <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-[var(--pub-ink-muted)] block">
                     Self-Service / DIY Apps
                   </span>
-                  <p className="font-sans text-xs text-slate-500 dark:text-zinc-400 leading-relaxed mt-0.5">
+                  <p className="font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed mt-0.5">
                     {row.diy}
                   </p>
                 </div>
@@ -1779,18 +1775,18 @@ const Services = () => {
         </section>
 
         {/* 7. FAQ ACCORDION & CLOSING CTA */}
-        <section className="px-4 sm:px-8 py-8 space-y-6">
+        <section className="px-4 sm:px-8 py-8 space-y-6 bg-[var(--pub-bg)]">
           <div>
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-1">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-1">
               {t.faqEyebrow}
             </span>
-            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+            <h2 className="font-display text-2xl text-[var(--pub-ink)]">
               {t.faqHeadingStart}
               {t.faqHeadingItalic}
             </h2>
           </div>
 
-          <div className="rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 divide-y divide-slate-200/80 dark:divide-white/10 px-4 shadow-2xs">
+          <div className="rounded-xl bg-[var(--pub-surface)] border border-[var(--pub-border)] divide-y divide-[var(--pub-border)] px-4">
             {t.faqs.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
@@ -1801,20 +1797,20 @@ const Services = () => {
                     aria-expanded={isOpen}
                     className={`w-full flex items-center justify-between gap-3 text-left cursor-pointer rounded-md ${focusRingClass}`}
                   >
-                    <span className="font-serif text-[15px] text-slate-950 dark:text-white leading-snug">
+                    <span className="font-display text-[15px] text-[var(--pub-ink)] leading-snug">
                       {faq.q}
                     </span>
                     <ChevronDown
                       size={16}
-                      className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                      className={`text-[var(--pub-ink-muted)] shrink-0 transition-transform duration-200 ${
                         isOpen
-                          ? "rotate-180 text-[#0F5288] dark:text-amber-400"
+                          ? "rotate-180 text-[var(--pub-accent-text)]"
                           : ""
                       }`}
                     />
                   </button>
                   <AccordionBody isOpen={isOpen}>
-                    <p className="mt-2 font-sans text-xs text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+                    <p className="mt-2 font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
                       {faq.a}
                     </p>
                   </AccordionBody>
@@ -1823,20 +1819,20 @@ const Services = () => {
             })}
           </div>
 
-          <div className="rounded-2xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 p-5 text-white space-y-4">
+          <div className="rounded-xl bg-[var(--pub-band-bg)] border border-[var(--pub-band-border)] p-5 text-[var(--pub-band-ink)] space-y-4">
             <div>
-              <h3 className="font-serif text-xl text-white leading-snug">
+              <h3 className="font-display text-xl leading-snug">
                 {t.ctaTitleStart}
                 {t.ctaTitleItalic}
               </h3>
-              <p className="mt-1.5 font-sans text-xs text-slate-300 leading-relaxed">
+              <p className="mt-1.5 font-sans text-xs text-[var(--pub-band-ink-muted)] leading-relaxed">
                 {t.ctaSub}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-row flex-wrap items-center gap-2.5">
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs font-semibold whitespace-nowrap transition-colors"
               >
                 <CalendarCheck size={14} />
                 <span>{t.ctaPrimary}</span>
@@ -1845,7 +1841,7 @@ const Services = () => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-sans text-xs font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--pub-band-btn-outline)] hover:border-[var(--pub-band-ink)] text-[var(--pub-band-ink)] font-sans text-xs font-semibold whitespace-nowrap transition-colors"
               >
                 <PhoneCall size={14} />
                 <span>{t.ctaSecondary}</span>
@@ -1856,36 +1852,29 @@ const Services = () => {
       </main>
 
       {/* ================================================================= */}
-      {/* DESKTOP VIEW (>= lg) — UNCHANGED                                  */}
+      {/* DESKTOP VIEW (>= lg)                                              */}
       {/* ================================================================= */}
       <main className="hidden lg:block flex-1 w-full">
-        {/* ================================================================= */}
-        {/* 1. EDITORIAL HEADER                                               */}
-        {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-16">
-            <div className="flex items-center gap-2.5 mb-4">
-              <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
-                <ScrambleText text={t.eyebrow} lang={lang} />
-              </span>
-            </div>
+        {/* 1. EDITORIAL HEADER */}
+        <section className="border-b border-[var(--pub-border)]">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 pt-16 pb-14 lg:pt-20 lg:pb-16">
+            <p className="font-sans text-xs font-medium text-[var(--pub-accent-text)] mb-4">
+              <ScrambleText text={t.eyebrow} lang={lang} />
+            </p>
 
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
+            <h1 className="font-display text-5xl lg:text-[3.75rem] text-[var(--pub-ink)] leading-[1.06] max-w-4xl">
               <ScrambleText text={t.headlineStart} lang={lang} />
-              <span>
-                <ScrambleText text={t.headlineItalic} lang={lang} />
-              </span>
+              <ScrambleText text={t.headlineItalic} lang={lang} />
             </h1>
 
-            <p className="mt-5 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-prose leading-relaxed">
+            <p className="mt-5 font-sans text-base lg:text-lg text-[var(--pub-ink-muted)] max-w-2xl leading-relaxed">
               <ScrambleText text={t.subheadline} lang={lang} />
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/contact"
-                className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
+                className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-sm font-semibold transition-colors ${focusRingClass}`}
               >
                 <CalendarCheck size={15} />
                 <span>{t.primaryCta}</span>
@@ -1893,7 +1882,7 @@ const Services = () => {
               </Link>
               <Link
                 to="/investor-tools"
-                className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 dark:bg-[#111318] dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-zinc-200 font-sans text-xs sm:text-sm font-semibold active:scale-[0.97] transition-all ${focusRingClass}`}
+                className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white hover:bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] dark:hover:bg-[#2F2B26] border border-[var(--pub-border-subtle)] text-[var(--pub-ink)] font-sans text-sm font-semibold transition-colors ${focusRingClass}`}
               >
                 <Calculator size={15} />
                 <span>{t.toolsCta}</span>
@@ -1902,20 +1891,18 @@ const Services = () => {
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* 2A. DESKTOP (>= lg): OPTION 1 — LEFT SIDE RAIL + RIGHT STAGE      */}
-        {/* ================================================================= */}
-        <section className="hidden lg:block border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1440px] mx-auto px-12 py-20">
+        {/* 2. DESKTOP: LEFT SIDE RAIL + RIGHT STAGE */}
+        <section className="border-b border-[var(--pub-border)] bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)]">
+          <div className="max-w-[1320px] mx-auto px-12 py-20">
             <div className="max-w-2xl mb-10">
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-2">
+              <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-2">
                 {t.pillarsEyebrow}
               </span>
-              <h2 className="font-serif text-4xl text-slate-950 dark:text-slate-100">
+              <h2 className="font-display text-4xl text-[var(--pub-ink)]">
                 {t.pillarsHeadingStart}
                 {t.pillarsHeadingItalic}
               </h2>
-              <p className="mt-2 font-sans text-sm text-slate-500 dark:text-zinc-400">
+              <p className="mt-2 font-sans text-sm text-[var(--pub-ink-muted)]">
                 {t.pillarsHint}
               </p>
             </div>
@@ -1924,7 +1911,7 @@ const Services = () => {
               {/* Left Sticky Rail */}
               <nav
                 aria-label="Core Services Index"
-                className="col-span-4 sticky top-24 border-t border-slate-200 dark:border-white/10 divide-y divide-slate-200 dark:divide-white/10"
+                className="col-span-4 sticky top-24 border-t border-[var(--pub-border)] divide-y divide-[var(--pub-border)]"
               >
                 {t.services.map((svc) => {
                   const isSelected = svc.id === activeService.id;
@@ -1935,30 +1922,30 @@ const Services = () => {
                       onClick={() => handleSelectDesktopService(svc.id)}
                       className={`w-full text-left py-4 pl-4 pr-3 transition-all duration-200 cursor-pointer flex items-start gap-3 border-l-2 ${
                         isSelected
-                          ? "border-emerald-700 dark:border-emerald-400 bg-white/80 dark:bg-white/[0.03]"
-                          : "border-transparent hover:border-slate-300 dark:hover:border-white/20 hover:bg-white/40 dark:hover:bg-white/[0.015]"
+                          ? "border-[var(--pub-accent-text)] bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)]"
+                          : "border-transparent hover:border-[#C7B99E] dark:hover:border-[#524B42] hover:bg-[#FAF6EE]/50 dark:hover:bg-[#25221E]/50"
                       }`}
                     >
                       <span
-                        className={`font-sans text-xs font-semibold tracking-wider pt-0.5 shrink-0 ${
+                        className={`font-display text-xs font-medium pt-0.5 shrink-0 ${
                           isSelected
-                            ? "text-emerald-800 dark:text-emerald-400"
-                            : "text-amber-700/80 dark:text-amber-400/80"
+                            ? "text-[var(--pub-accent-text)]"
+                            : "text-[var(--pub-ink-muted)]"
                         }`}
                       >
                         {svc.num}
                       </span>
                       <div className="min-w-0 flex-1">
                         <span
-                          className={`font-serif text-lg block leading-snug ${
+                          className={`font-display text-lg block leading-snug ${
                             isSelected
-                              ? "text-slate-950 dark:text-white"
-                              : "text-slate-700 dark:text-zinc-300"
+                              ? "text-[var(--pub-ink)]"
+                              : "text-[var(--pub-ink-muted)]"
                           }`}
                         >
                           {svc.title}
                         </span>
-                        <span className="font-sans text-[11px] text-slate-500 dark:text-zinc-400 block mt-0.5 truncate">
+                        <span className="font-sans text-[11px] text-[var(--pub-ink-muted)] block mt-0.5 truncate">
                           {svc.tag}
                         </span>
                       </div>
@@ -1967,25 +1954,25 @@ const Services = () => {
                 })}
               </nav>
 
-              {/* Right Stage: Live Overview + Accordion (Crossfade with Blur) */}
+              {/* Right Stage */}
               <div
-                className={`col-span-8 p-10 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xs space-y-8 transition-all duration-200 ease-out ${
+                className={`col-span-8 p-10 rounded-xl bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] border border-[var(--pub-border)] space-y-8 transition-all duration-200 ease-out ${
                   stageFading ? "opacity-0 blur-[4px] scale-[0.99]" : "opacity-100 blur-0 scale-100"
                 }`}
               >
                 <div className="space-y-4">
-                  <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block">
+                  <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block">
                     {activeService.eyebrow}
                   </span>
-                  <h3 className="font-serif text-4xl text-slate-950 dark:text-slate-100 leading-tight">
+                  <h3 className="font-display text-4xl text-[var(--pub-ink)] leading-tight">
                     {activeService.headingStart}
-                    <span>{activeService.headingItalic}</span>
+                    {activeService.headingItalic}
                   </h3>
                   <div className="space-y-3 pt-1">
                     {activeService.paras.map((p, i) => (
                       <p
                         key={i}
-                        className="font-sans text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose"
+                        className="font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose"
                       >
                         {p}
                       </p>
@@ -1994,7 +1981,7 @@ const Services = () => {
                   <div className="pt-2">
                     <Link
                       to={activeService.to}
-                      className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline rounded-sm ${focusRingClass}`}
+                      className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[var(--pub-accent-text)] hover:underline rounded-sm ${focusRingClass}`}
                     >
                       <span>{activeService.ctaLabel}</span>
                       <ArrowRight size={13} />
@@ -2003,7 +1990,7 @@ const Services = () => {
                 </div>
 
                 {/* Accordion */}
-                <div className="border-t border-slate-200 dark:border-white/10 divide-y divide-slate-200 dark:divide-white/10">
+                <div className="border-t border-[var(--pub-border)] divide-y divide-[var(--pub-border)]">
                   {activeService.items.map((adv, idx) => {
                     const isOpen = openDesktopIdx === idx;
                     return (
@@ -2014,20 +2001,20 @@ const Services = () => {
                           aria-expanded={isOpen}
                           className={`w-full flex items-center justify-between gap-4 text-left cursor-pointer group rounded-md ${focusRingClass}`}
                         >
-                          <span className="font-serif text-lg text-slate-950 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-emerald-400 transition-colors">
+                          <span className="font-display text-lg text-[var(--pub-ink)] group-hover:text-[#6B1D2F] dark:group-hover:text-[#E5A9A2] transition-colors">
                             {adv.title}
                           </span>
                           <ChevronDown
                             size={17}
-                            className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                            className={`text-[var(--pub-ink-muted)] shrink-0 transition-transform duration-200 ${
                               isOpen
-                                ? "rotate-180 text-emerald-700 dark:text-emerald-400"
+                                ? "rotate-180 text-[var(--pub-accent-text)]"
                                 : ""
                             }`}
                           />
                         </button>
                         <AccordionBody isOpen={isOpen}>
-                          <p className="mt-2.5 font-sans text-sm text-slate-600 dark:text-zinc-400 leading-relaxed pr-6 max-w-prose">
+                          <p className="mt-2.5 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed pr-6 max-w-prose">
                             {adv.desc}
                           </p>
                         </AccordionBody>
@@ -2040,108 +2027,21 @@ const Services = () => {
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* 2B. MOBILE/TABLET (< lg): OPTION 2 — ALTERNATING CHAPTERS         */}
-        {/* ================================================================= */}
-        <section className="lg:hidden border-b border-slate-200/90 dark:border-white/10">
-          {t.services.map((svc, sIdx) => {
-            const isWarm = sIdx % 2 === 1;
-            const openIdx = openMobileMap[svc.id] ?? -1;
-
-            return (
-              <div
-                key={`mobile-${svc.id}`}
-                className={`border-b border-slate-200/90 dark:border-white/10 last:border-b-0 ${
-                  isWarm
-                    ? "bg-[#F3F1EC] dark:bg-[#0E1015]"
-                    : "bg-[#FAF9F6] dark:bg-[#09090B]"
-                }`}
-              >
-                <div className="px-4 sm:px-8 py-10 sm:py-12 space-y-6">
-                  <div className="space-y-3">
-                    <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block">
-                      {svc.eyebrow}
-                    </span>
-                    <h2 className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-slate-100 leading-tight">
-                      {svc.headingStart}
-                      <span>{svc.headingItalic}</span>
-                    </h2>
-                    <div className="space-y-2.5 pt-1">
-                      {svc.paras.map((p, i) => (
-                        <p
-                          key={i}
-                          className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed"
-                        >
-                          {p}
-                        </p>
-                      ))}
-                    </div>
-                    <div className="pt-1">
-                      <Link
-                        to={svc.to}
-                        className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 hover:underline"
-                      >
-                        <span>{svc.ctaLabel}</span>
-                        <ArrowRight size={13} />
-                      </Link>
-                    </div>
-                  </div>
-
-                  {/* Accordion */}
-                  <div className="border-t border-slate-300/80 dark:border-white/10 divide-y divide-slate-300/80 dark:divide-white/10">
-                    {svc.items.map((adv, idx) => {
-                      const isOpen = openIdx === idx;
-                      return (
-                        <div key={idx} className="py-3.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleMobileAccordion(svc.id, idx)}
-                            className="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
-                          >
-                            <span className="font-serif text-base text-slate-950 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-emerald-400 transition-colors">
-                              {adv.title}
-                            </span>
-                            <ChevronDown
-                              size={16}
-                              className={`text-slate-400 shrink-0 transition-transform duration-200 ${
-                                isOpen
-                                  ? "rotate-180 text-emerald-700 dark:text-emerald-400"
-                                  : ""
-                              }`}
-                            />
-                          </button>
-                          {isOpen && (
-                            <p className="mt-2 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed pr-4">
-                              {adv.desc}
-                            </p>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </section>
-
-        {/* ================================================================= */}
-        {/* 3. MUTUAL FUND PRODUCT CATEGORIES (WARM BAND, STAGGERED)          */}
-        {/* ================================================================= */}
+        {/* 3. MUTUAL FUND PRODUCT CATEGORIES */}
         <section
           ref={productsRef}
-          className="border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]"
+          className="border-b border-[var(--pub-border)] bg-[var(--pub-bg)]"
         >
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-            <div className="max-w-3xl mb-8 sm:mb-12">
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-2">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-16 lg:py-20">
+            <div className="max-w-3xl mb-12">
+              <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-2">
                 <ScrambleText text={t.productsEyebrow} lang={lang} />
               </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+              <h2 className="font-display text-4xl text-[var(--pub-ink)]">
                 <ScrambleText text={t.productsHeadingStart} lang={lang} />
                 <ScrambleText text={t.productsHeadingItalic} lang={lang} />
               </h2>
-              <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+              <p className="mt-3 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
                 <ScrambleText text={t.productsSub} lang={lang} />
               </p>
             </div>
@@ -2153,25 +2053,25 @@ const Services = () => {
                   <div
                     key={idx}
                     style={{ transitionDelay: `${Math.min(idx * 40, 200)}ms` }}
-                    className={`p-6 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 flex flex-col gap-3 shadow-2xs transition-all duration-500 ease-out motion-reduce:transition-none ${
+                    className={`p-6 rounded-xl bg-[var(--pub-surface)] border border-[var(--pub-border)] flex flex-col gap-3 transition-all duration-500 ease-out motion-reduce:transition-none ${
                       productsInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="p-2 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-emerald-800 dark:text-emerald-400">
+                      <span className="p-2 rounded-lg bg-[var(--pub-bg)] text-[var(--pub-accent-text)]">
                         <Icon size={18} strokeWidth={1.8} />
                       </span>
-                      <span className="font-sans text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
+                      <span className="font-sans text-[11px] font-medium text-[var(--pub-ink-muted)]">
                         {prod.horizon}
                       </span>
                     </div>
-                    <h3 className="font-serif text-lg sm:text-xl text-slate-950 dark:text-white leading-snug">
+                    <h3 className="font-display text-xl text-[var(--pub-ink)] leading-snug">
                       {prod.title}
                     </h3>
-                    <p className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                    <p className="font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
                       {prod.desc}
                     </p>
-                    <p className="mt-auto pt-2 border-t border-slate-100 dark:border-white/10 font-sans text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                    <p className="mt-auto pt-2 border-t border-[var(--pub-border)] font-sans text-[11px] font-medium text-[var(--pub-accent-text)]">
                       Typical Volatility: {prod.risk}
                     </p>
                   </div>
@@ -2181,30 +2081,28 @@ const Services = () => {
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* 4. 3-STEP ONBOARDING PROCESS (ODOMETER + STAGGER)                 */}
-        {/* ================================================================= */}
+        {/* 4. 3-STEP ONBOARDING PROCESS */}
         <section
           ref={stepsRef}
-          className="border-b border-slate-200/90 dark:border-white/10"
+          className="border-b border-[var(--pub-border)] bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)]"
         >
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-            <div className="max-w-2xl mb-10 sm:mb-12">
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-2">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-16 lg:py-20">
+            <div className="max-w-2xl mb-12">
+              <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-2">
                 <ScrambleText text={t.processEyebrow} lang={lang} />
               </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+              <h2 className="font-display text-4xl text-[var(--pub-ink)]">
                 <ScrambleText text={t.processHeadingStart} lang={lang} />
                 <ScrambleText text={t.processHeadingItalic} lang={lang} />
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 border-t border-slate-200 dark:border-white/10 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/10">
+            <div className="grid grid-cols-1 md:grid-cols-3 border-t border-[var(--pub-border)] divide-y md:divide-y-0 md:divide-x divide-[var(--pub-border)]">
               {t.steps.map((item, idx) => (
                 <div
                   key={item.step}
                   style={{ transitionDelay: `${idx * 50}ms` }}
-                  className={`py-6 sm:py-8 transition-all duration-500 ease-out motion-reduce:transition-none ${
+                  className={`py-8 transition-all duration-500 ease-out motion-reduce:transition-none ${
                     stepsInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
                   } ${
                     idx === 0
@@ -2214,13 +2112,13 @@ const Services = () => {
                       : "md:pl-8 lg:pl-10"
                   }`}
                 >
-                  <span className="font-serif italic font-normal text-base text-amber-700 dark:text-amber-400 block mb-3">
+                  <span className="font-display text-base text-[var(--pub-accent-text)] block mb-3">
                     <NumberOdometer value={item.step} active={stepsInView} />.
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white leading-snug">
+                  <h3 className="font-display text-2xl text-[var(--pub-ink)] leading-snug">
                     {item.title}
                   </h3>
-                  <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                  <p className="mt-3 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
                     {item.desc}
                   </p>
                 </div>
@@ -2229,44 +2127,42 @@ const Services = () => {
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* 5. WHO WE SERVE (WARM BAND, 2x2 ARCHITECTURAL INDEX)              */}
-        {/* ================================================================= */}
+        {/* 5. WHO WE SERVE */}
         <section
           ref={tracksRef}
-          className="border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]"
+          className="border-b border-[var(--pub-border)] bg-[var(--pub-bg)]"
         >
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-            <div className="max-w-2xl mb-8 sm:mb-12">
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-[#0F5288] dark:text-sky-400 block mb-2">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-16 lg:py-20">
+            <div className="max-w-2xl mb-12">
+              <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-2">
                 <ScrambleText text={t.whoWeServeEyebrow} lang={lang} />
               </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+              <h2 className="font-display text-4xl text-[var(--pub-ink)]">
                 <ScrambleText text={t.whoWeServeHeadingStart} lang={lang} />
                 <ScrambleText text={t.whoWeServeHeadingItalic} lang={lang} />
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 border-t border-slate-300/80 dark:border-white/10">
+            <div className="grid grid-cols-1 md:grid-cols-2 border-t border-[var(--pub-border)]">
               {t.clientTracks.map((track, idx) => (
                 <div
                   key={track.num}
                   style={{ transitionDelay: `${idx * 45}ms` }}
-                  className={`py-6 sm:py-8 border-b border-slate-300/80 dark:border-white/10 transition-all duration-500 ease-out motion-reduce:transition-none ${
+                  className={`py-8 border-b border-[var(--pub-border)] transition-all duration-500 ease-out motion-reduce:transition-none ${
                     tracksInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
                   } ${
                     idx % 2 === 0
-                      ? "md:pr-8 lg:pr-12 md:border-r md:border-slate-300/80 md:dark:border-white/10"
+                      ? "md:pr-8 lg:pr-12 md:border-r md:border-[#E5DAC4] md:dark:border-[#38342E]"
                       : "md:pl-8 lg:pl-12"
                   }`}
                 >
-                  <span className="font-sans text-xs font-semibold tracking-wider text-amber-700 dark:text-amber-400 block mb-2.5">
+                  <span className="font-display text-xs font-medium text-[var(--pub-accent-text)] block mb-2.5">
                     <NumberOdometer value={track.num} active={tracksInView} />
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white leading-snug">
+                  <h3 className="font-display text-2xl text-[var(--pub-ink)] leading-snug">
                     {track.title}
                   </h3>
-                  <p className="mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                  <p className="mt-2.5 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
                     {track.desc}
                   </p>
                 </div>
@@ -2275,56 +2171,54 @@ const Services = () => {
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* 6. MFD VS DIY APPS COMPARISON                                     */}
-        {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-            <div className="max-w-3xl mb-8 sm:mb-10">
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-400 block mb-2">
+        {/* 6. MFD VS DIY APPS COMPARISON */}
+        <section className="border-b border-[var(--pub-border)] bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)]">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-16 lg:py-20">
+            <div className="max-w-3xl mb-10">
+              <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-2">
                 {t.comparisonEyebrow}
               </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+              <h2 className="font-display text-4xl text-[var(--pub-ink)]">
                 {t.comparisonHeadingStart}
                 {t.comparisonHeadingItalic}
               </h2>
-              <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+              <p className="mt-3 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed">
                 {t.comparisonSub}
               </p>
             </div>
 
-            <div className="border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden bg-white dark:bg-[#111318] divide-y divide-slate-200 dark:divide-white/10 shadow-2xs">
+            <div className="border border-[var(--pub-border)] rounded-xl overflow-hidden bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] divide-y divide-[var(--pub-border)]">
               {t.comparisonRows.map((row, idx) => (
                 <div
                   key={idx}
-                  className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start"
+                  className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
                 >
                   <div className="lg:col-span-3">
-                    <span className="font-serif text-base sm:text-lg text-slate-950 dark:text-white">
+                    <span className="font-display text-lg text-[var(--pub-ink)]">
                       {row.aspect}
                     </span>
                   </div>
 
-                  <div className="lg:col-span-5 flex items-start gap-2.5 rounded-lg bg-emerald-50/60 dark:bg-emerald-500/[0.05] border border-emerald-200/60 dark:border-emerald-500/15 p-3">
+                  <div className="lg:col-span-5 flex items-start gap-2.5 rounded-lg bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)] border border-[var(--pub-border)] p-3">
                     <CheckCircle2
                       size={16}
-                      className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5 animate-checkmark-draw"
+                      className="text-[var(--pub-accent-text)] shrink-0 mt-0.5"
                     />
                     <div>
-                      <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block mb-0.5">
+                      <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-[var(--pub-accent-text)] block mb-0.5">
                         Dalal Investments (Regular Plan)
                       </span>
-                      <p className="font-sans text-xs sm:text-sm text-slate-800 dark:text-zinc-200 leading-relaxed">
+                      <p className="font-sans text-sm text-[var(--pub-ink)] leading-relaxed">
                         {row.mfd}
                       </p>
                     </div>
                   </div>
 
-                  <div className="lg:col-span-4 lg:border-l lg:border-slate-100 lg:dark:border-white/10 lg:pl-5">
-                    <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block mb-0.5">
+                  <div className="lg:col-span-4 lg:border-l lg:border-[#E5DAC4] lg:dark:border-[#38342E] lg:pl-5">
+                    <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-[var(--pub-ink-muted)] block mb-0.5">
                       Self-Service / DIY Apps
                     </span>
-                    <p className="font-sans text-xs sm:text-sm text-slate-500 dark:text-zinc-400 leading-relaxed">
+                    <p className="font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed">
                       {row.diy}
                     </p>
                   </div>
@@ -2334,46 +2228,44 @@ const Services = () => {
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* 7. INVESTOR FAQ ACCORDION & CLOSING STRIP                         */}
-        {/* ================================================================= */}
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-          <div className="max-w-3xl mb-8 sm:mb-10">
-            <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-2">
+        {/* 7. INVESTOR FAQ ACCORDION & CLOSING STRIP */}
+        <section className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-16 lg:py-20">
+          <div className="max-w-3xl mb-10">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-2">
               {t.faqEyebrow}
             </span>
-            <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+            <h2 className="font-display text-4xl text-[var(--pub-ink)]">
               {t.faqHeadingStart}
               {t.faqHeadingItalic}
             </h2>
           </div>
 
-          <div className="border-t border-slate-200 dark:border-white/10 divide-y divide-slate-200 dark:divide-white/10 max-w-4xl">
+          <div className="border-t border-[var(--pub-border)] divide-y divide-[var(--pub-border)] max-w-4xl">
             {t.faqs.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
-                <div key={idx} className="py-4 sm:py-5">
+                <div key={idx} className="py-5">
                   <button
                     type="button"
                     onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
                     aria-expanded={isOpen}
                     className={`w-full flex items-center justify-between gap-4 text-left cursor-pointer group rounded-md ${focusRingClass}`}
                   >
-                    <span className="font-serif text-base sm:text-xl text-slate-950 dark:text-white group-hover:text-[#0F5288] dark:group-hover:text-amber-300 transition-colors">
+                    <span className="font-display text-xl text-[var(--pub-ink)] group-hover:text-[#6B1D2F] dark:group-hover:text-[#E5A9A2] transition-colors">
                       {faq.q}
                     </span>
                     <ChevronDown
                       size={18}
-                      className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                      className={`text-[var(--pub-ink-muted)] shrink-0 transition-transform duration-200 ${
                         isOpen
-                          ? "rotate-180 text-[#0F5288] dark:text-amber-400"
+                          ? "rotate-180 text-[var(--pub-accent-text)]"
                           : ""
                       }`}
                     />
                   </button>
 
                   <AccordionBody isOpen={isOpen}>
-                    <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed pr-6 max-w-prose">
+                    <p className="mt-3 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed pr-6 max-w-prose">
                       {faq.a}
                     </p>
                   </AccordionBody>
@@ -2383,21 +2275,21 @@ const Services = () => {
           </div>
 
           {/* Closing Consultation Callout */}
-          <div className="mt-12 sm:mt-16 rounded-xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-white">
+          <div className="mt-16 rounded-xl bg-[var(--pub-band-bg)] border border-[var(--pub-band-border)] p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-[var(--pub-band-ink)]">
             <div className="max-w-2xl">
-              <h3 className="font-serif text-2xl sm:text-3xl text-white">
+              <h3 className="font-display text-3xl">
                 {t.ctaTitleStart}
                 {t.ctaTitleItalic}
               </h3>
-              <p className="mt-2 font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <p className="mt-2 font-sans text-sm text-[var(--pub-band-ink-muted)] leading-relaxed">
                 {t.ctaSub}
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <div className="flex flex-row flex-wrap items-center gap-3 shrink-0">
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-sm font-semibold transition-colors"
               >
                 <CalendarCheck size={16} />
                 <span>{t.ctaPrimary}</span>
@@ -2408,7 +2300,7 @@ const Services = () => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-[var(--pub-band-btn-outline)] hover:border-[var(--pub-band-ink)] text-[var(--pub-band-ink)] font-sans text-sm font-semibold transition-colors"
               >
                 <PhoneCall size={15} />
                 <span>{t.ctaSecondary}</span>
@@ -2418,7 +2310,7 @@ const Services = () => {
         </section>
       </main>
 
-      <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+      <Footer disclaimer={t.disclaimer} maxWidthClass="w-full" />
 
       <SeoHead
         title="Mutual Fund Distribution Services in Surat | Goal-Based Investing, Portfolio Review, SWP & NRI • Dalal Investments"

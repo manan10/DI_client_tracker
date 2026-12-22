@@ -239,7 +239,7 @@ const Journal = () => {
         '--font-mono': "'Fira Code', monospace",
         fontFamily: "'Cormorant Garamond', Georgia, serif"
       }}
-      className="min-h-screen bg-[#F3EFE6] dark:bg-[#11100F] text-[#1E1915] dark:text-[#F4EFE6] selection:bg-[#7C2D36]/15 selection:text-[#1E1915] dark:selection:bg-[#E88B95]/25 dark:selection:text-white transition-colors duration-300 pb-28 lg:pb-20 relative overflow-x-hidden"
+      className="min-h-screen bg-[var(--book-bg)] text-[var(--book-ink)] selection:bg-[var(--book-accent-glow)] selection:text-[var(--book-ink)] transition-colors duration-300 pb-28 lg:pb-20 relative overflow-x-hidden"
     >
       <style>{`
         @keyframes floatMote {
@@ -307,13 +307,13 @@ const Journal = () => {
             <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-60" />
           </div>
 
-          <h1 className="text-[26px] sm:text-[42px] font-bold uppercase tracking-[0.05em] sm:tracking-[0.06em] leading-tight sm:leading-none text-[#2A1F18] dark:text-[#F4EFE6]">
+          <h1 className="text-[26px] sm:text-[42px] font-bold uppercase tracking-[0.05em] sm:tracking-[0.06em] leading-tight sm:leading-none text-[var(--book-ink)]">
             The Commonplace Book
           </h1>
 
           <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-md pt-0.5">
             <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-50" />
-            <p className="text-[13px] sm:text-[16px] italic text-[#6B6054] dark:text-[#C8BCA9] leading-snug">
+            <p className="text-[13px] sm:text-[16px] italic text-[var(--book-ink-muted)] leading-snug">
               Inscribed Quotes, Volume Notes &amp; Daily Reflections
             </p>
             <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-50" />
@@ -321,7 +321,7 @@ const Journal = () => {
         </div>
 
         {/* Ruled Ledger Bar: Filter Tabs + Search + Inscribe Quote */}
-        <div className="border-y border-[#CBBFA8] dark:border-[#3A322B] py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="border-y border-[var(--book-border)] py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
             {[
               { id: 'ALL', label: 'All' },
@@ -337,8 +337,8 @@ const Journal = () => {
                   onClick={() => setActiveFilter(tab.id)}
                   className={`relative px-2.5 sm:px-3.5 py-1.5 text-sm sm:text-base transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                     isActive
-                      ? 'text-[#7C2D36] dark:text-[#E88B95] font-bold'
-                      : 'text-[#6B6054] dark:text-[#B8AA96] hover:text-[#1E1915] dark:hover:text-[#F5E6CC] font-semibold'
+                      ? 'text-[var(--book-accent-text)] font-bold'
+                      : 'text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] font-semibold'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -346,14 +346,14 @@ const Journal = () => {
                     style={{ fontFamily: "'Fira Code', monospace" }}
                     className={`text-[9px] sm:text-[10px] px-1.5 rounded-full font-bold ${
                       isActive
-                        ? 'bg-[#7C2D36]/12 dark:bg-[#E88B95]/18 text-[#7C2D36] dark:text-[#E88B95]'
-                        : 'text-[#8E8273] dark:text-[#968978]'
+                        ? 'bg-[var(--book-accent-glow)] text-[var(--book-accent-text)]'
+                        : 'text-[var(--book-ink-muted)]'
                     }`}
                   >
                     {counts[tab.id]}
                   </span>
                   {isActive && (
-                    <span className="absolute bottom-0 inset-x-2 h-[2px] rounded-full bg-[#7C2D36] dark:bg-[#E88B95]" />
+                    <span className="absolute bottom-0 inset-x-2 h-[2px] rounded-full bg-[var(--book-accent)]" />
                   )}
                 </button>
               );
@@ -361,20 +361,20 @@ const Journal = () => {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="relative flex-1 sm:w-56 border-b border-[#B8A68B] dark:border-[#4A3F35] focus-within:border-[#7C2D36] dark:focus-within:border-[#E88B95]">
+            <div className="relative flex-1 sm:w-56 border-b border-[var(--book-border)] focus-within:border-[var(--book-accent)]">
               <Search className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[#8C6D46] dark:text-[#D9B675] size-3.5 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search passages or books..."
-                className="w-full h-8 pl-7 pr-6 bg-transparent text-[15px] italic text-[#1E1915] dark:text-[#F5E6CC] placeholder:text-[#8E8273] outline-none"
+                className="w-full h-8 pl-7 pr-6 bg-transparent text-[15px] italic text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 text-[#8E8273] hover:text-[#1E1915] cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] cursor-pointer"
                 >
                   <X size={13} />
                 </button>
@@ -385,7 +385,7 @@ const Journal = () => {
               type="button"
               onClick={() => setIsComposerOpen((p) => !p)}
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#E88B95] dark:hover:bg-[#F09EA7] text-[#FAF6EC] dark:text-zinc-950 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--book-accent)] hover:bg-[var(--book-accent-hover)] text-[var(--book-ink-inverse)] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
             >
               <Plus size={13} strokeWidth={2.5} />
               <span>Inscribe Quote</span>
@@ -397,10 +397,10 @@ const Journal = () => {
         {isComposerOpen && (
           <form
             onSubmit={handleSaveQuote}
-            className="p-4 sm:p-5 rounded-xl bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-200"
+            className="p-4 sm:p-5 rounded-xl bg-[var(--book-surface)] border border-[var(--book-border)] space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-200"
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[#7C2D36] dark:text-[#E88B95]">
+              <div className="flex items-center gap-2 text-[var(--book-accent-text)]">
                 <Feather size={15} />
                 <span
                   style={{ fontFamily: "'Fira Code', monospace" }}
@@ -412,7 +412,7 @@ const Journal = () => {
               <button
                 type="button"
                 onClick={() => setIsComposerOpen(false)}
-                className="text-[#8E8273] hover:text-[#1E1915] dark:hover:text-white cursor-pointer"
+                className="text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] cursor-pointer"
               >
                 <X size={15} />
               </button>
@@ -422,7 +422,7 @@ const Journal = () => {
               <div className="sm:col-span-3 space-y-1">
                 <label
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] font-bold uppercase text-[#6B6054] dark:text-[#B8AA96] block"
+                  className="text-[10px] font-bold uppercase text-[var(--book-ink-muted)] block"
                 >
                   Volume
                 </label>
@@ -430,7 +430,7 @@ const Journal = () => {
                   value={quoteEntryId}
                   onChange={(e) => setQuoteEntryId(e.target.value)}
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="w-full h-9 px-2.5 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-semibold text-[#1E1915] dark:text-[#F4EFE6] outline-none focus:border-[#7C2D36]"
+                  className="w-full h-9 px-2.5 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs font-semibold text-[var(--book-ink)] outline-none focus:border-[var(--book-accent)]"
                 >
                   {sortedBooksForSelect.map((e) => (
                     <option key={e._id} value={e._id}>
@@ -443,7 +443,7 @@ const Journal = () => {
               <div className="space-y-1">
                 <label
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] font-bold uppercase text-[#6B6054] dark:text-[#B8AA96] block"
+                  className="text-[10px] font-bold uppercase text-[var(--book-ink-muted)] block"
                 >
                   Page # (Opt)
                 </label>
@@ -454,7 +454,7 @@ const Journal = () => {
                   onChange={(e) => setQuotePage(e.target.value)}
                   placeholder="e.g. 142"
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="w-full h-9 px-2.5 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-semibold text-[#1E1915] dark:text-[#F4EFE6] outline-none focus:border-[#7C2D36]"
+                  className="w-full h-9 px-2.5 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs font-semibold text-[var(--book-ink)] outline-none focus:border-[var(--book-accent)]"
                 />
               </div>
             </div>
@@ -462,7 +462,7 @@ const Journal = () => {
             <div className="space-y-1">
               <label
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] font-bold uppercase text-[#6B6054] dark:text-[#B8AA96] block"
+                className="text-[10px] font-bold uppercase text-[var(--book-ink-muted)] block"
               >
                 Quote / Passage *
               </label>
@@ -472,7 +472,7 @@ const Journal = () => {
                 value={quoteText}
                 onChange={(e) => setQuoteText(e.target.value)}
                 placeholder="Transcribe the passage you want to remember..."
-                className="w-full p-3 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-base italic text-[#1E1915] dark:text-[#F4EFE6] placeholder:text-[#9A8E7E] outline-none focus:border-[#7C2D36] resize-none"
+                className="w-full p-3 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-base italic text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none focus:border-[var(--book-accent)] resize-none"
               />
             </div>
 
@@ -483,13 +483,13 @@ const Journal = () => {
                 onChange={(e) => setQuoteNote(e.target.value)}
                 placeholder="Optional reflection or context..."
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="flex-1 h-9 px-3 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs text-[#1E1915] dark:text-[#F4EFE6] placeholder:text-[#9A8E7E] outline-none focus:border-[#7C2D36]"
+                className="flex-1 h-9 px-3 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none focus:border-[var(--book-accent)]"
               />
               <button
                 type="submit"
                 disabled={isSavingQuote}
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="h-9 px-4 rounded-md bg-[#2B4C3F] hover:bg-[#1E362C] dark:bg-[#6CA88E] dark:hover:bg-[#7DB89E] text-[#FAF6EC] dark:text-zinc-950 text-[11px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 shrink-0"
+                className="h-9 px-4 rounded-md bg-[#2B4C3F] hover:bg-[#1E362C] dark:bg-[#6CA88E] dark:hover:bg-[#7DB89E] text-[var(--book-ink-inverse)] text-[11px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {isSavingQuote ? 'Inscribing...' : 'Save Passage'}
               </button>
@@ -500,29 +500,29 @@ const Journal = () => {
         {/* Manuscript Entries Feed */}
         {isLoading ? (
           <div className="w-full h-64 flex flex-col items-center justify-center gap-3">
-            <Loader2 size={26} className="text-[#7C2D36] dark:text-[#E88B95] animate-spin" />
+            <Loader2 size={26} className="text-[var(--book-accent-text)] animate-spin" />
             <p
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-xs font-semibold uppercase tracking-widest text-[#6B6054] dark:text-[#B8AA96]"
+              className="text-xs font-semibold uppercase tracking-widest text-[var(--book-ink-muted)]"
             >
               Opening Commonplace Book...
             </p>
           </div>
         ) : visibleItems.length === 0 ? (
-          <div className="py-14 text-center space-y-3 border border-dashed border-[#CBBFA8] dark:border-[#3A322B] rounded-xl">
+          <div className="py-14 text-center space-y-3 border border-dashed border-[var(--book-border)] rounded-xl">
             <Sparkles size={22} className="mx-auto text-[#8C6D46] dark:text-[#D9B675]" />
-            <p className="text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+            <p className="text-lg font-bold text-[var(--book-ink)]">
               No inscribed passages yet
             </p>
             <p
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-xs text-[#6B6054] dark:text-[#B8AA96] max-w-md mx-auto px-4"
+              className="text-xs text-[var(--book-ink-muted)] max-w-md mx-auto px-4"
             >
               Inscribe favorite quotes above, or add notes when logging reading sessions or editing books.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#D8CEB8] dark:divide-[#2E2822]">
+          <div className="divide-y divide-[var(--book-border-subtle)]">
             {visibleItems.map((item) => (
               <article key={item.id} className="py-5 first:pt-1 space-y-2">
                 <div className="flex items-start justify-between gap-3">
@@ -531,7 +531,7 @@ const Journal = () => {
                       style={{ fontFamily: "'Fira Code', monospace" }}
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${
                         item.type === 'QUOTE'
-                          ? 'bg-[#7C2D36]/10 dark:bg-[#E88B95]/15 text-[#7C2D36] dark:text-[#E88B95] border-[#7C2D36]/30'
+                          ? 'bg-[var(--book-accent-glow)] text-[var(--book-accent-text)] border-[var(--book-accent)]/30'
                           : item.type === 'BOOK_NOTE'
                           ? 'bg-[#8C6D46]/12 dark:bg-[#D9B675]/15 text-[#6B5132] dark:text-[#D9B675] border-[#8C6D46]/35'
                           : 'bg-[#2B4C3F]/12 dark:bg-[#6CA88E]/15 text-[#2B4C3F] dark:text-[#6CA88E] border-[#2B4C3F]/30'
@@ -549,11 +549,11 @@ const Journal = () => {
                       </span>
                     </span>
 
-                    <span className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+                    <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
                       {item.title}
                     </span>
                     {item.author && (
-                      <span className="text-sm italic text-[#6B6054] dark:text-[#B8AA96]">
+                      <span className="text-sm italic text-[var(--book-ink-muted)]">
                         by {item.author}
                       </span>
                     )}
@@ -561,7 +561,7 @@ const Journal = () => {
 
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="flex items-center gap-2 shrink-0 text-[10px] text-[#8E8273] dark:text-[#968978]"
+                    className="flex items-center gap-2 shrink-0 text-[10px] text-[var(--book-ink-muted)]"
                   >
                     {item.type === 'QUOTE' && item.page !== null && item.page !== undefined && (
                       <span className="font-bold text-[#8C6D46] dark:text-[#D9B675]">
@@ -576,7 +576,7 @@ const Journal = () => {
                         type="button"
                         onClick={() => handleDeleteQuote(item.entryId, item.quoteId)}
                         disabled={deletingQuoteKey === `${item.entryId}-${item.quoteId}`}
-                        className="p-1 rounded text-[#8E8273] hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer transition-colors"
+                        className="p-1 rounded text-[var(--book-ink-muted)] hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer transition-colors"
                         title="Remove quote"
                       >
                         <Trash2 size={13} />
@@ -588,9 +588,9 @@ const Journal = () => {
                 <blockquote
                   className={`pl-3.5 border-l-2 ${
                     item.type === 'QUOTE'
-                      ? 'border-[#7C2D36]/50 dark:border-[#E88B95]/50 text-lg sm:text-xl italic'
-                      : 'border-[#CBBFA8] dark:border-[#3A322B] text-base sm:text-lg'
-                  } text-[#2A1F18] dark:text-[#F4EFE6] leading-relaxed`}
+                      ? 'border-[var(--book-accent)]/50 text-lg sm:text-xl italic'
+                      : 'border-[var(--book-border)] text-base sm:text-lg'
+                  } text-[var(--book-ink)] leading-relaxed`}
                 >
                   {item.type === 'QUOTE' ? `“${item.text}”` : item.text}
                 </blockquote>
@@ -598,7 +598,7 @@ const Journal = () => {
                 {item.subNote && (
                   <p
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[11px] text-[#6B6054] dark:text-[#B8AA96] pl-3.5"
+                    className="text-[11px] text-[var(--book-ink-muted)] pl-3.5"
                   >
                     ↳ {item.subNote}
                   </p>

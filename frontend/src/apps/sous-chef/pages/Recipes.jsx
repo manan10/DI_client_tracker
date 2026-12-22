@@ -92,19 +92,19 @@ const EditorialSelect = ({
         onClick={() => setOpen((p) => !p)}
         className={`w-full h-9 px-2.5 sm:px-3 border text-xs font-mono flex items-center justify-between gap-1.5 transition-colors cursor-pointer outline-none ${
           isFiltered
-            ? "border-stone-900 dark:border-amber-400 bg-amber-500/15 dark:bg-amber-500/20 text-stone-900 dark:text-amber-300"
-            : "border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] hover:border-stone-900 dark:hover:border-stone-500 text-stone-900 dark:text-white"
+            ? "border-[var(--chef-accent)] bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)]"
+            : "border-[var(--chef-border)] bg-[var(--chef-surface)] hover:border-[var(--chef-border-strong)] text-[var(--chef-ink)]"
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0 truncate">
           {Icon && (
             <Icon
               size={12}
-              className="text-amber-700 dark:text-amber-400 shrink-0"
+              className="text-[var(--chef-accent-text)] shrink-0"
             />
           )}
           {prefix && (
-            <span className="text-stone-400 dark:text-stone-500 font-bold uppercase text-[10px] shrink-0">
+            <span className="text-[var(--chef-ink-muted)] font-bold uppercase text-[10px] shrink-0">
               {prefix}:
             </span>
           )}
@@ -114,8 +114,8 @@ const EditorialSelect = ({
         </div>
         <ChevronDown
           size={12}
-          className={`text-stone-500 dark:text-stone-400 shrink-0 transition-transform duration-150 ${
-            open ? "rotate-180 text-amber-600 dark:text-amber-400" : ""
+          className={`text-[var(--chef-ink-muted)] shrink-0 transition-transform duration-150 ${
+            open ? "rotate-180 text-[var(--chef-accent-text)]" : ""
           }`}
         />
       </button>
@@ -124,7 +124,7 @@ const EditorialSelect = ({
         <div
           className={`absolute ${
             align === "right" ? "right-0" : "left-0"
-          } mt-1 w-48 border-2 border-stone-900 dark:border-stone-600 bg-[#FAF9F6] dark:bg-[#14110E] shadow-lg divide-y divide-stone-200 dark:divide-stone-800 z-30 max-h-64 overflow-y-auto`}
+          } mt-1 w-48 border-2 border-[var(--chef-border-strong)] bg-[var(--chef-bg)] shadow-lg divide-y divide-[var(--chef-border)] z-30 max-h-64 overflow-y-auto`}
         >
           {options.map((opt) => {
             const active = opt.id === value;
@@ -138,8 +138,8 @@ const EditorialSelect = ({
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2 text-[11px] font-mono uppercase tracking-wider transition-colors cursor-pointer text-left ${
                   active
-                    ? "bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 font-extrabold"
-                    : "text-stone-700 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-white/5 font-bold"
+                    ? "bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] font-extrabold"
+                    : "text-[var(--chef-ink)] hover:bg-[var(--chef-surface-alt)] font-bold"
                 }`}
               >
                 <span className="truncate">{opt.label}</span>
@@ -421,7 +421,7 @@ const Recipies = () => {
   });
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF9F6] dark:bg-[#0E0C0A] text-stone-900 dark:text-stone-100 font-sans transition-colors duration-300 pb-24">
+    <div className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] font-sans transition-colors duration-300 pb-24">
 
       {/* ========================================================================= */}
       {/* FULL WIDESCREEN MENU CANVAS                                               */}
@@ -432,30 +432,30 @@ const Recipies = () => {
         {/* ========================================================================= */}
         <header className="mb-5 sm:mb-8">
           {/* Top Double-Rule Architectural Header */}
-          <div className="border-t-2 sm:border-t-4 border-stone-900 dark:border-stone-200 pt-0.5 sm:pt-1">
-            <div className="border-t border-stone-900 dark:border-stone-200 pt-2.5 pb-3 sm:pt-4 sm:pb-5 border-b-2 border-stone-900 dark:border-stone-200 flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4">
+          <div className="border-t-2 sm:border-t-4 border-[var(--chef-border-strong)] pt-0.5 sm:pt-1">
+            <div className="border-t border-[var(--chef-border-strong)] pt-2.5 pb-3 sm:pt-4 sm:pb-5 border-b-2 border-[var(--chef-border-strong)] flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
-                  <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 dark:border-amber-400/40">
+                  <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border border-[var(--chef-border)]">
                     शाही रसोई • House Repertoire
                   </span>
-                  <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider bg-stone-200 dark:bg-[#2A2520] text-stone-800 dark:text-stone-100 border border-stone-300 dark:border-stone-600 tabular-nums">
+                  <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider bg-[var(--chef-surface-alt)] text-[var(--chef-ink)] border border-[var(--chef-border)] tabular-nums">
                     {processedRecipes.length}{" "}
                     {processedRecipes.length === 1 ? "Selection" : "Selections"}
                   </span>
                 </div>
 
-                <h1 className="text-3xl sm:text-6xl lg:text-7xl font-sans font-[1000] uppercase tracking-tighter text-stone-900 dark:text-white leading-[0.9]">
+                <h1 className="text-3xl sm:text-6xl lg:text-7xl font-sans font-[1000] uppercase tracking-tighter text-[var(--chef-ink)] leading-[0.9]">
                   Off The{" "}
-                  <span className="text-amber-700 dark:text-[#f59e0b]">Menu</span>
+                  <span className="text-[var(--chef-accent-text)]">Menu</span>
                 </h1>
               </div>
 
               <div className="md:text-right space-y-1">
-                <p className="hidden sm:block text-xs sm:text-sm font-mono font-bold text-stone-800 dark:text-stone-200">
+                <p className="hidden sm:block text-xs sm:text-sm font-mono font-bold text-[var(--chef-ink)]">
                   An exhaustive list of things we swear we know how to cook.
                 </p>
-                <div className="flex flex-wrap md:justify-end items-center gap-2 sm:gap-3 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-stone-500 dark:text-stone-400">
+                <div className="flex flex-wrap md:justify-end items-center gap-2 sm:gap-3 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-[var(--chef-ink-muted)]">
                   <span>[J] Jain</span>
                   <span>•</span>
                   <span>[SW] Swaminarayan</span>
@@ -478,21 +478,21 @@ const Recipies = () => {
               <div className="relative flex-1 xl:max-w-96 min-w-0">
                 <Search
                   size={14}
-                  className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-500 pointer-events-none"
+                  className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-[var(--chef-ink-muted)] pointer-events-none"
                 />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search dishes, ingredients..."
-                  className="w-full h-9 pl-8 sm:pl-9 pr-8 sm:pr-14 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-xs font-mono text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:outline-none focus:border-stone-900 dark:focus:border-amber-400 transition-colors"
+                  className="w-full h-9 pl-8 sm:pl-9 pr-8 sm:pr-14 border border-[var(--chef-border)] bg-[var(--chef-surface)] text-xs font-mono text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:outline-none focus:border-[var(--chef-accent)] transition-colors"
                 />
                 {searchTerm && (
                   <button
                     type="button"
                     onClick={() => setSearchTerm("")}
                     aria-label="Clear search"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-amber-700 dark:hover:text-amber-400 cursor-pointer p-0.5"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--chef-ink-muted)] hover:text-[var(--chef-accent-text)] cursor-pointer p-0.5"
                   >
                     <X size={13} />
                   </button>
@@ -505,33 +505,33 @@ const Recipies = () => {
                 onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
                 className={`xl:hidden h-9 px-2.5 sm:px-3 border inline-flex items-center justify-center gap-1.5 text-[10px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer shrink-0 ${
                   isMobileFiltersOpen || activeFilterCount > 0
-                    ? "border-stone-900 dark:border-amber-400 bg-amber-500/15 dark:bg-amber-500/20 text-stone-900 dark:text-amber-300"
-                    : "border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-stone-800 dark:text-stone-200 hover:border-stone-900 dark:hover:border-stone-500"
+                    ? "border-[var(--chef-accent)] bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)]"
+                    : "border-[var(--chef-border)] bg-[var(--chef-surface)] text-[var(--chef-ink)] hover:border-[var(--chef-border-strong)]"
                 }`}
                 aria-expanded={isMobileFiltersOpen}
                 aria-label="Toggle Menu Filters"
               >
                 <SlidersHorizontal
                   size={13}
-                  className="text-amber-700 dark:text-amber-400 shrink-0"
+                  className="text-[var(--chef-accent-text)] shrink-0"
                 />
                 <span className="hidden xs:inline">Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="px-1.5 py-0.2 bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 text-[9px] font-black tabular-nums">
+                  <span className="px-1.5 py-0.2 bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] text-[9px] font-black tabular-nums">
                     {activeFilterCount}
                   </span>
                 )}
               </button>
 
               {/* Mobile / Tablet 3-Edition Toggle (< xl) */}
-              <div className="xl:hidden inline-flex items-center h-9 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] divide-x divide-stone-900/30 dark:divide-stone-700 shrink-0">
+              <div className="xl:hidden inline-flex items-center h-9 border border-[var(--chef-border)] bg-[var(--chef-surface)] divide-x divide-[var(--chef-border)] shrink-0">
                 <button
                   type="button"
                   onClick={() => handleSelectMenuStyle("BISTRO")}
                   className={`h-full px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                     menuStyle === "BISTRO"
-                      ? "bg-stone-900 dark:bg-[#f59e0b] text-white dark:text-[#140F0A] font-extrabold"
-                      : "text-stone-600 dark:text-stone-400 font-bold hover:text-stone-900 dark:hover:text-white"
+                      ? "bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] font-extrabold"
+                      : "text-[var(--chef-ink-muted)] font-bold hover:text-[var(--chef-ink)]"
                   }`}
                   title="Bistro Course Boxes"
                   aria-label="Bistro Course Boxes"
@@ -545,8 +545,8 @@ const Recipies = () => {
                   onClick={() => handleSelectMenuStyle("INDEX")}
                   className={`h-full px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                     menuStyle === "INDEX"
-                      ? "bg-stone-900 dark:bg-[#f59e0b] text-white dark:text-[#140F0A] font-extrabold"
-                      : "text-stone-600 dark:text-stone-400 font-bold hover:text-stone-900 dark:hover:text-white"
+                      ? "bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] font-extrabold"
+                      : "text-[var(--chef-ink-muted)] font-bold hover:text-[var(--chef-ink)]"
                   }`}
                   title="Chef's Tasting Carte"
                   aria-label="Chef's Tasting Carte"
@@ -560,8 +560,8 @@ const Recipies = () => {
                   onClick={() => handleSelectMenuStyle("BOOK")}
                   className={`h-full px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                     menuStyle === "BOOK"
-                      ? "bg-stone-900 dark:bg-[#f59e0b] text-white dark:text-[#140F0A] font-extrabold"
-                      : "text-stone-600 dark:text-stone-400 font-bold hover:text-stone-900 dark:hover:text-white"
+                      ? "bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] font-extrabold"
+                      : "text-[var(--chef-ink-muted)] font-bold hover:text-[var(--chef-ink)]"
                   }`}
                   title="Menu Book Edition"
                   aria-label="Menu Book Edition"
@@ -576,7 +576,7 @@ const Recipies = () => {
             <div
               className={`${
                 isMobileFiltersOpen
-                  ? "grid grid-cols-2 sm:flex sm:flex-wrap p-2.5 border border-stone-900/30 dark:border-stone-700 bg-stone-100/70 dark:bg-[#14110E]/90"
+                  ? "grid grid-cols-2 sm:flex sm:flex-wrap p-2.5 border border-[var(--chef-border)] bg-[var(--chef-surface-alt)]"
                   : "hidden"
               } xl:flex xl:flex-nowrap xl:p-0 xl:border-0 xl:bg-transparent items-center gap-2 shrink-0`}
             >
@@ -626,7 +626,7 @@ const Recipies = () => {
                 <button
                   type="button"
                   onClick={handleToggleCollapseAll}
-                  className="col-span-2 sm:col-span-1 w-full sm:w-auto h-9 px-2.5 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] hover:border-stone-900 dark:hover:border-stone-500 text-stone-700 dark:text-stone-300 inline-flex items-center justify-center gap-1.5 text-[10px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                  className="col-span-2 sm:col-span-1 w-full sm:w-auto h-9 px-2.5 border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:border-[var(--chef-border-strong)] text-[var(--chef-ink)] inline-flex items-center justify-center gap-1.5 text-[10px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
                   title={
                     areAllCollapsed ? "Expand All Sections" : "Collapse All Sections"
                   }
@@ -635,7 +635,7 @@ const Recipies = () => {
                     <>
                       <ChevronsUpDown
                         size={13}
-                        className="text-amber-700 dark:text-amber-400"
+                        className="text-[var(--chef-accent-text)]"
                       />
                       <span>Expand All</span>
                     </>
@@ -643,7 +643,7 @@ const Recipies = () => {
                     <>
                       <ChevronsDownUp
                         size={13}
-                        className="text-amber-700 dark:text-amber-400"
+                        className="text-[var(--chef-accent-text)]"
                       />
                       <span>Collapse All</span>
                     </>
@@ -652,14 +652,14 @@ const Recipies = () => {
               )}
 
               {/* 6. Desktop Sharp 3-Edition Toggle (Bistro vs Carte vs Book) */}
-              <div className="hidden xl:inline-flex items-center h-9 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] divide-x divide-stone-900/30 dark:divide-stone-700 shrink-0">
+              <div className="hidden xl:inline-flex items-center h-9 border border-[var(--chef-border)] bg-[var(--chef-surface)] divide-x divide-[var(--chef-border)] shrink-0">
                 <button
                   type="button"
                   onClick={() => handleSelectMenuStyle("BISTRO")}
                   className={`h-full px-2.5 inline-flex items-center justify-center gap-1.5 text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                     menuStyle === "BISTRO"
-                      ? "bg-stone-900 dark:bg-[#f59e0b] text-white dark:text-[#140F0A] font-extrabold"
-                      : "text-stone-600 dark:text-stone-400 font-bold hover:text-stone-900 dark:hover:text-white"
+                      ? "bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] font-extrabold"
+                      : "text-[var(--chef-ink-muted)] font-bold hover:text-[var(--chef-ink)]"
                   }`}
                   title="Bistro Course Boxes"
                 >
@@ -671,8 +671,8 @@ const Recipies = () => {
                   onClick={() => handleSelectMenuStyle("INDEX")}
                   className={`h-full px-2.5 inline-flex items-center justify-center gap-1.5 text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                     menuStyle === "INDEX"
-                      ? "bg-stone-900 dark:bg-[#f59e0b] text-white dark:text-[#140F0A] font-extrabold"
-                      : "text-stone-600 dark:text-stone-400 font-bold hover:text-stone-900 dark:hover:text-white"
+                      ? "bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] font-extrabold"
+                      : "text-[var(--chef-ink-muted)] font-bold hover:text-[var(--chef-ink)]"
                   }`}
                   title="Chef's Tasting Carte"
                 >
@@ -684,8 +684,8 @@ const Recipies = () => {
                   onClick={() => handleSelectMenuStyle("BOOK")}
                   className={`h-full px-2.5 inline-flex items-center justify-center gap-1.5 text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                     menuStyle === "BOOK"
-                      ? "bg-stone-900 dark:bg-[#f59e0b] text-white dark:text-[#140F0A] font-extrabold"
-                      : "text-stone-600 dark:text-stone-400 font-bold hover:text-stone-900 dark:hover:text-white"
+                      ? "bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] font-extrabold"
+                      : "text-[var(--chef-ink-muted)] font-bold hover:text-[var(--chef-ink)]"
                   }`}
                   title="Menu Book Edition"
                 >
@@ -700,26 +700,26 @@ const Recipies = () => {
         {/* LOADING & EMPTY STATES                                                    */}
         {/* ========================================================================= */}
         {loading ? (
-          <div className="py-28 flex flex-col items-center justify-center text-stone-400 gap-3">
-            <Loader2 size={32} className="animate-spin text-amber-500" />
-            <p className="text-xs font-mono font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+          <div className="py-28 flex flex-col items-center justify-center text-[var(--chef-ink-muted)] gap-3">
+            <Loader2 size={32} className="animate-spin text-[var(--chef-accent-text)]" />
+            <p className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--chef-accent-text)]">
               Typesetting Kitchen Menu...
             </p>
           </div>
         ) : processedRecipes.length === 0 ? (
-          <div className="py-20 text-center border-2 border-dashed border-stone-300 dark:border-stone-700 p-8 max-w-lg mx-auto">
-            <ChefHat size={38} className="mx-auto text-stone-400 mb-3" />
-            <h3 className="font-sans font-[1000] uppercase tracking-tighter text-xl text-stone-900 dark:text-white">
+          <div className="py-20 text-center border-2 border-dashed border-[var(--chef-border)] p-8 max-w-lg mx-auto">
+            <ChefHat size={38} className="mx-auto text-[var(--chef-ink-muted)] mb-3" />
+            <h3 className="font-sans font-[1000] uppercase tracking-tighter text-xl text-[var(--chef-ink)]">
               Nothing on the Menu Matches
             </h3>
-            <p className="text-xs font-mono text-stone-600 dark:text-stone-300 mt-2">
+            <p className="text-xs font-mono text-[var(--chef-ink-muted)] mt-2">
               Try clearing your active filters or adding a new dish to the kitchen archive.
             </p>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="mt-4 px-4 py-2 border border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-[#f59e0b] text-white dark:text-[#140F0A] text-xs font-mono font-extrabold uppercase tracking-wider cursor-pointer"
+                className="mt-4 px-4 py-2 border border-[var(--chef-accent)] bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] text-xs font-mono font-extrabold uppercase tracking-wider cursor-pointer"
               >
                 Reset Filters
               </button>

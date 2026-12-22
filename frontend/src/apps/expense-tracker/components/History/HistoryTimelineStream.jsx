@@ -69,21 +69,21 @@ const HistoryTimelineStream = ({
   return (
     <section className="w-full flex flex-col pt-2 select-none antialiased">
       {/* ── Top Statement Summary Header ── */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-stone-200/90 dark:border-white/[0.07] mb-5">
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--exp-border)] mb-5">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-1 h-3.5 rounded-full bg-emerald-700 dark:bg-[#4EA885] shrink-0" />
-          <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-stone-800 dark:text-stone-100 truncate">
+          <span className="w-1 h-3.5 rounded-full bg-[var(--exp-accent)] shrink-0" />
+          <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--exp-ink)] truncate">
             Activity Timeline
           </h2>
           <span
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-            className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-stone-200/70 dark:bg-white/[0.06] text-stone-700 dark:text-stone-200 shrink-0"
+            className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-[var(--exp-surface-alt)] text-[var(--exp-ink)] shrink-0"
           >
             {transactionsCount}
           </span>
         </div>
 
-        <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400 shrink-0">
+        <span className="text-[11px] font-medium text-[var(--exp-ink-muted)] shrink-0">
           {selectedMonthName} {selectedYear}
         </span>
       </div>
@@ -91,26 +91,26 @@ const HistoryTimelineStream = ({
       {/* ── Feed Content ── */}
       {loading && transactionsCount === 0 ? (
         <div className="py-20 flex flex-col items-center justify-center text-center space-y-3 w-full">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-stone-200 dark:border-white/10 border-t-emerald-700 dark:border-t-[#4EA885]" />
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-[var(--exp-border)] border-t-[var(--exp-accent)]" />
           <p
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-            className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400"
+            className="text-xs font-semibold uppercase tracking-wider text-[var(--exp-ink-muted)]"
           >
             Loading History...
           </p>
         </div>
       ) : groupedTransactions.length === 0 ? (
-        <div className="-mx-4 sm:mx-0 py-14 flex flex-col items-center justify-center text-center px-4 border-y sm:border border-stone-200/80 dark:border-white/[0.07] sm:rounded-2xl bg-white dark:bg-[#1A1C20] w-full">
-          <div className="w-10 h-10 rounded-xl bg-stone-100 dark:bg-white/[0.06] flex items-center justify-center mb-2.5 text-stone-500 dark:text-stone-400">
+        <div className="-mx-4 sm:mx-0 py-14 flex flex-col items-center justify-center text-center px-4 border-y sm:border border-[var(--exp-border)] sm:rounded-2xl bg-[var(--exp-surface)] w-full">
+          <div className="w-10 h-10 rounded-xl bg-[var(--exp-surface-alt)] flex items-center justify-center mb-2.5 text-[var(--exp-ink-muted)]">
             <Search size={18} />
           </div>
           <h3
             style={{ fontFamily: "'Lora', serif" }}
-            className="text-base font-bold tracking-tight text-stone-900 dark:text-stone-50"
+            className="text-base font-bold tracking-tight text-[var(--exp-ink)]"
           >
             No Transactions Found
           </h3>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-sm">
+          <p className="text-xs text-[var(--exp-ink-muted)] mt-1 max-w-sm">
             No entries match your filters for {selectedMonthName} {selectedYear}.
           </p>
         </div>
@@ -131,44 +131,44 @@ const HistoryTimelineStream = ({
                 <div className="flex items-center gap-2.5 px-0.5 mb-2.5 w-full min-w-0">
                   <div
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                    className="inline-flex items-stretch rounded-md bg-stone-900 text-white dark:bg-[#22252C] dark:text-stone-100 shadow-2xs overflow-hidden shrink-0"
+                    className="inline-flex items-stretch rounded-md bg-[var(--exp-ink)] text-[var(--exp-ink-inverse)] shadow-2xs overflow-hidden shrink-0"
                   >
                     <span className="px-2.5 py-1 text-xs sm:text-sm font-bold leading-none flex items-center">
                       {dayNum}
                     </span>
-                    <span className="px-2 py-1 text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-wider bg-emerald-700 text-white dark:bg-[#4EA885] dark:text-[#121315] flex items-center">
+                    <span className="px-2 py-1 text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-wider bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)] flex items-center">
                       {monthText}
                     </span>
                   </div>
 
                   <div
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                    className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-stone-600 dark:text-stone-300"
+                    className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[var(--exp-ink-muted)]"
                   >
                     {dayText && (
-                      <span className="text-emerald-700 dark:text-[#68C19D] font-bold uppercase">
+                      <span className="text-[var(--exp-accent-text)] font-bold uppercase">
                         {dayText}
                       </span>
                     )}
-                    <span className="text-stone-300 dark:text-stone-700">•</span>
+                    <span className="text-[var(--exp-border-subtle)]">•</span>
                     <span>{yearText}</span>
                     {group.header?.tag && (
                       <span
                         style={{ fontFamily: "'Nunito Sans', sans-serif" }}
-                        className="ml-1 px-1.5 py-0.5 text-[9.5px] uppercase font-bold tracking-wider rounded bg-emerald-700/10 dark:bg-[#4EA885]/18 text-emerald-800 dark:text-[#86D4B4]"
+                        className="ml-1 px-1.5 py-0.5 text-[9.5px] uppercase font-bold tracking-wider rounded bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)]"
                       >
                         {group.header.tag}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex-1 h-px bg-stone-200/90 dark:bg-white/[0.07] ml-1" />
+                  <div className="flex-1 h-px bg-[var(--exp-border)] ml-1" />
                 </div>
 
                 {/* ── De-boxed Editorial Sheet ── */}
-                <div className="-mx-4 sm:mx-0 sm:w-full rounded-none sm:rounded-2xl bg-white dark:bg-[#1A1C20] border-y border-x-0 sm:border border-stone-200/80 dark:border-white/[0.07] sm:shadow-2xs overflow-hidden">
+                <div className="-mx-4 sm:mx-0 sm:w-full rounded-none sm:rounded-2xl bg-[var(--exp-surface)] border-y border-x-0 sm:border border-[var(--exp-border)] sm:shadow-2xs overflow-hidden">
                   {/* Desktop Table Header Strip */}
-                  <div className="hidden lg:grid grid-cols-12 gap-4 px-6 py-3 border-b border-stone-200/80 dark:border-white/[0.07] select-none text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400 bg-[#FAF9F6] dark:bg-[#16181C]">
+                  <div className="hidden lg:grid grid-cols-12 gap-4 px-6 py-3 border-b border-[var(--exp-border)] select-none text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--exp-ink-muted)] bg-[var(--exp-surface-alt)]/60">
                     <div className="col-span-5">Item &amp; Category</div>
                     <div className="col-span-3">Account</div>
                     <div className="col-span-2 text-right">Amount</div>
@@ -176,7 +176,7 @@ const HistoryTimelineStream = ({
                   </div>
 
                   {/* List Rows */}
-                  <div className="flex flex-col divide-y divide-stone-100 dark:divide-white/[0.05]">
+                  <div className="flex flex-col divide-y divide-[var(--exp-border-subtle)]">
                     {group.items.map((item) => {
                       const isExpanded = expandedId === item._id;
                       const isPopulated =
@@ -247,10 +247,10 @@ const HistoryTimelineStream = ({
                           key={item._id}
                           className={`group relative flex flex-col transition-colors duration-150 select-none ${
                             isExpanded
-                              ? "bg-stone-50/90 dark:bg-[#202329]"
+                              ? "bg-[var(--exp-surface-alt)]/70"
                               : isSystem
-                              ? "bg-stone-50/30 dark:bg-white/[0.01] hover:bg-stone-50/80 dark:hover:bg-white/[0.025]"
-                              : "hover:bg-stone-50/80 dark:hover:bg-white/[0.025]"
+                              ? "bg-[var(--exp-surface-alt)]/25 hover:bg-[var(--exp-surface-alt)]/50"
+                              : "hover:bg-[var(--exp-surface-alt)]/50"
                           }`}
                         >
                           {/* Left Accent Stripe */}
@@ -295,19 +295,19 @@ const HistoryTimelineStream = ({
                                     style={{ fontFamily: "'Lora', serif" }}
                                     className={`font-bold tracking-tight text-[13.5px] leading-snug ${
                                       isSystem
-                                        ? "text-stone-700 dark:text-stone-200"
-                                        : "text-stone-950 dark:text-stone-50"
+                                        ? "text-[var(--exp-ink-muted)]"
+                                        : "text-[var(--exp-ink)]"
                                     }`}
                                   >
                                     {displayTitle}
                                   </span>
-                                  <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                                  <span className="text-[11px] font-medium text-[var(--exp-ink-muted)]">
                                     {categoryLabel}
                                   </span>
                                 </div>
 
                                 {item.description ? (
-                                  <span className="text-[11.5px] text-stone-500 dark:text-stone-400 truncate mt-0.5">
+                                  <span className="text-[11.5px] text-[var(--exp-ink-muted)] truncate mt-0.5">
                                     &ldquo;{item.description}&rdquo;
                                   </span>
                                 ) : (
@@ -315,7 +315,7 @@ const HistoryTimelineStream = ({
                                     style={{
                                       fontFamily: "'IBM Plex Mono', monospace",
                                     }}
-                                    className="text-[10.5px] text-stone-400 dark:text-stone-500 mt-0.5"
+                                    className="text-[10.5px] text-[var(--exp-ink-muted)] opacity-75 mt-0.5"
                                   >
                                     {timeStr}
                                   </span>
@@ -326,10 +326,10 @@ const HistoryTimelineStream = ({
                             {/* 2. Account Column */}
                             <div className="col-span-3 flex items-center min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold tracking-wide capitalize bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-stone-200">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold tracking-wide capitalize bg-[var(--exp-surface-alt)] text-[var(--exp-ink)]">
                                   <Wallet
                                     size={10}
-                                    className="shrink-0 text-emerald-700 dark:text-[#68C19D]"
+                                    className="shrink-0 text-[var(--exp-accent-text)]"
                                   />
                                   <span className="truncate max-w-32">
                                     {sourceName}
@@ -340,9 +340,9 @@ const HistoryTimelineStream = ({
                                   <>
                                     <ArrowRight
                                       size={11}
-                                      className="text-stone-400 shrink-0"
+                                      className="text-[var(--exp-ink-muted)] shrink-0"
                                     />
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold tracking-wide capitalize bg-emerald-700/10 dark:bg-[#4EA885]/15 text-emerald-800 dark:text-[#86D4B4]">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold tracking-wide capitalize bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)]">
                                       <Wallet
                                         size={10}
                                         className="shrink-0 opacity-90"
@@ -400,7 +400,7 @@ const HistoryTimelineStream = ({
                                   e.stopPropagation();
                                   onEditClick(item, e);
                                 }}
-                                className="p-1.5 rounded-lg hover:bg-stone-200/70 dark:hover:bg-white/[0.08] text-stone-400 hover:text-emerald-700 dark:hover:text-[#68C19D] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg hover:bg-[var(--exp-surface-alt)] text-[var(--exp-ink-muted)] hover:text-[var(--exp-accent-text)] transition-colors cursor-pointer"
                                 title="Edit entry"
                               >
                                 <Edit3 size={13} strokeWidth={2.2} />
@@ -411,12 +411,12 @@ const HistoryTimelineStream = ({
                                   e.stopPropagation();
                                   onDeleteClick(item, e);
                                 }}
-                                className="p-1.5 rounded-lg hover:bg-rose-700/10 dark:hover:bg-[#E88D96]/15 text-stone-400 hover:text-rose-700 dark:hover:text-[#F09BA3] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg hover:bg-rose-700/10 dark:hover:bg-[#E88D96]/15 text-[var(--exp-ink-muted)] hover:text-rose-700 dark:hover:text-[#F09BA3] transition-colors cursor-pointer"
                                 title="Delete entry"
                               >
                                 <Trash2 size={13} strokeWidth={2.2} />
                               </button>
-                              <div className="text-stone-400 group-hover:text-stone-800 dark:group-hover:text-stone-200 transition-colors p-1 shrink-0">
+                              <div className="text-[var(--exp-ink-muted)] group-hover:text-[var(--exp-ink)] transition-colors p-1 shrink-0">
                                 {isExpanded ? (
                                   <ChevronUp size={14} />
                                 ) : (
@@ -559,41 +559,41 @@ const HistoryTimelineStream = ({
 
                           {/* ── EXPANDED INSPECTION DRAWER ── */}
                           {isExpanded && (
-                            <div className="px-4 sm:px-6 pb-4 pt-1 bg-[#FAF9F6] dark:bg-[#16181C] border-t border-stone-200/70 dark:border-white/[0.06] animate-in fade-in duration-100">
-                              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 p-4 bg-white dark:bg-[#1A1C20] border border-stone-200/80 dark:border-white/[0.07] rounded-xl mt-1.5">
+                            <div className="px-4 sm:px-6 pb-4 pt-1 bg-[var(--exp-bg)] border-t border-[var(--exp-border)] animate-in fade-in duration-100">
+                              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 p-4 bg-[var(--exp-surface)] border border-[var(--exp-border)] rounded-xl mt-1.5">
                                 {/* Section 1: Details */}
-                                <div className="flex flex-col gap-1.5 lg:border-r border-stone-100 dark:border-white/[0.06] lg:pr-4">
-                                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1.5">
+                                <div className="flex flex-col gap-1.5 lg:border-r border-[var(--exp-border-subtle)] lg:pr-4">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] flex items-center gap-1.5">
                                     <Tag
                                       size={11}
-                                      className="text-emerald-700 dark:text-[#68C19D]"
+                                      className="text-[var(--exp-accent-text)]"
                                     />{" "}
                                     Details
                                   </span>
                                   <div className="flex flex-col mt-0.5">
                                     <span
                                       style={{ fontFamily: "'Lora', serif" }}
-                                      className="text-xs font-bold tracking-tight text-stone-950 dark:text-white"
+                                      className="text-xs font-bold tracking-tight text-[var(--exp-ink)]"
                                     >
                                       {displayTitle}
                                     </span>
-                                    <span className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
+                                    <span className="text-[11px] text-[var(--exp-ink-muted)] mt-0.5">
                                       Category:{" "}
-                                      <strong className="text-stone-800 dark:text-stone-200 font-semibold">
+                                      <strong className="text-[var(--exp-ink)] font-semibold">
                                         {categoryLabel}
                                       </strong>
                                     </span>
                                   </div>
                                   {item.description && (
-                                    <div className="mt-1 p-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#16181C] text-[11.5px] text-stone-700 dark:text-stone-200">
+                                    <div className="mt-1 p-2.5 rounded-lg bg-[var(--exp-surface-alt)] text-[11.5px] text-[var(--exp-ink)]">
                                       &ldquo;{item.description}&rdquo;
                                     </div>
                                   )}
                                 </div>
 
                                 {/* Section 2: Wallet Balance */}
-                                <div className="flex flex-col gap-1.5 lg:border-r border-stone-100 dark:border-white/[0.06] lg:px-4">
-                                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1.5">
+                                <div className="flex flex-col gap-1.5 lg:border-r border-[var(--exp-border-subtle)] lg:px-4">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] flex items-center gap-1.5">
                                     {isDebit ? (
                                       <TrendingDown
                                         size={11}
@@ -611,7 +611,7 @@ const HistoryTimelineStream = ({
                                   <div className="flex flex-col gap-1 mt-0.5">
                                     <span
                                       style={{ fontFamily: "'Lora', serif" }}
-                                      className="text-xs font-bold tracking-tight text-stone-900 dark:text-white truncate"
+                                      className="text-xs font-bold tracking-tight text-[var(--exp-ink)] truncate"
                                     >
                                       {sourceName}
                                     </span>
@@ -619,16 +619,16 @@ const HistoryTimelineStream = ({
                                       style={{
                                         fontFamily: "'IBM Plex Mono', monospace",
                                       }}
-                                      className="flex items-center gap-2 text-xs font-bold bg-[#FAF9F6] dark:bg-[#16181C] p-2.5 rounded-lg"
+                                      className="flex items-center gap-2 text-xs font-bold bg-[var(--exp-surface-alt)] p-2.5 rounded-lg"
                                     >
                                       {beforeSource !== null && (
                                         <>
-                                          <span className="text-stone-500 dark:text-stone-400 tabular-nums">
+                                          <span className="text-[var(--exp-ink-muted)] tabular-nums">
                                             ₹{formatINR(beforeSource)}
                                           </span>
                                           <ArrowRight
                                             size={11}
-                                            className="text-stone-400"
+                                            className="text-[var(--exp-ink-muted)]"
                                           />
                                         </>
                                       )}
@@ -642,7 +642,7 @@ const HistoryTimelineStream = ({
                                         ₹{formatINR(afterSource ?? item.amount)}
                                       </span>
                                     </div>
-                                    <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                                    <span className="text-[11px] font-medium text-[var(--exp-ink-muted)]">
                                       {isDebit
                                         ? `Amount deducted: ₹${formatINR(item.amount)}`
                                         : `Amount credited: ₹${formatINR(item.amount)}`}
@@ -653,10 +653,10 @@ const HistoryTimelineStream = ({
                                 {/* Section 3: Summary, Actions & Status */}
                                 <div className="flex flex-col justify-between lg:pl-4">
                                   <div className="flex flex-col gap-1">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] flex items-center gap-1.5">
                                       <Clock
                                         size={11}
-                                        className="text-emerald-700 dark:text-[#68C19D]"
+                                        className="text-[var(--exp-accent-text)]"
                                       />{" "}
                                       Date &amp; Time
                                     </span>
@@ -664,13 +664,13 @@ const HistoryTimelineStream = ({
                                       style={{
                                         fontFamily: "'IBM Plex Mono', monospace",
                                       }}
-                                      className="text-xs font-semibold text-stone-900 dark:text-white mt-0.5"
+                                      className="text-xs font-semibold text-[var(--exp-ink)] mt-0.5"
                                     >
                                       {dayNum} {monthText} {yearText} at {timeStr}
                                     </span>
-                                    <span className="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
+                                    <span className="text-[11px] text-[var(--exp-ink-muted)] mt-1">
                                       Entry Type:{" "}
-                                      <strong className="text-stone-800 dark:text-stone-200 font-semibold">
+                                      <strong className="text-[var(--exp-ink)] font-semibold">
                                         {isTransfer || isSystem
                                           ? "Internal / System"
                                           : isDebit
@@ -680,7 +680,7 @@ const HistoryTimelineStream = ({
                                     </span>
                                   </div>
 
-                                  <div className="pt-2.5 mt-2 border-t border-stone-100 dark:border-white/[0.06] flex items-center justify-between text-[11px]">
+                                  <div className="pt-2.5 mt-2 border-t border-[var(--exp-border-subtle)] flex items-center justify-between text-[11px]">
                                     <div className="flex items-center gap-3">
                                       <button
                                         type="button"
@@ -688,12 +688,12 @@ const HistoryTimelineStream = ({
                                           e.stopPropagation();
                                           onEditClick(item, e);
                                         }}
-                                        className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-[#68C19D] hover:underline cursor-pointer"
+                                        className="inline-flex items-center gap-1 text-xs font-bold text-[var(--exp-accent-text)] hover:underline cursor-pointer"
                                       >
                                         <Edit3 size={11} strokeWidth={2.2} />
                                         <span>Edit</span>
                                       </button>
-                                      <span className="text-stone-300 dark:text-stone-700">
+                                      <span className="text-[var(--exp-border)]">
                                         |
                                       </span>
                                       <button

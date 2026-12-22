@@ -322,7 +322,7 @@ const ExpenseHistory = () => {
         "--kp-font-body": "'Nunito Sans', sans-serif",
         "--kp-font-mono": "'IBM Plex Mono', monospace",
       }}
-      className="min-h-screen bg-[#F5F4F0] dark:bg-[#121315] text-stone-900 dark:text-stone-100 selection:bg-emerald-700/15 dark:selection:bg-[#4EA885]/25 overflow-x-hidden pb-32 relative transition-colors duration-200"
+      className="min-h-screen bg-[var(--exp-bg)] text-[var(--exp-ink)] selection:bg-[var(--exp-accent-glow)] overflow-x-hidden pb-32 relative transition-colors duration-200"
     >
       {/* 1. Warm Editorial Header Band with Period Picker & Month Totals */}
       <HistoryHeader

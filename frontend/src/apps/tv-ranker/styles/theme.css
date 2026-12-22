@@ -1,0 +1,42 @@
+/*
+ * TV Ranker Color Palette (Single Source of Truth)
+ * ---------------------------------------------------------------------------
+ * Light Mode: Crisp Slate & Cinema Pink
+ * Dark Mode:  Screening Room Navy & Neon Rose
+ */
+
+:root {
+  --tv-bg: #F8FAFC;
+  --tv-surface: #FFFFFF;
+  --tv-surface-alt: #F1F5F9;
+
+  --tv-ink: #020617;
+  --tv-ink-muted: #475569;
+  --tv-ink-inverse: #FFFFFF;
+
+  --tv-accent: #DB2777;
+  --tv-accent-hover: #BE185D;
+  --tv-accent-text: #DB2777;
+  --tv-accent-glow: rgba(219, 39, 119, 0.14);
+
+  --tv-border: #CBD5E1;
+  --tv-border-subtle: #E2E8F0;
+}
+
+.dark {
+  --tv-bg: #1B2230;
+  --tv-surface: #12171F;
+  --tv-surface-alt: #1E2634;
+
+  --tv-ink: #F5F5F4;
+  --tv-ink-muted: #94A3B8;
+  --tv-ink-inverse: #FFFFFF;
+
+  --tv-accent: #EC4899;
+  --tv-accent-hover: #F472B6;
+  --tv-accent-text: #F472B6;
+  --tv-accent-glow: rgba(236, 72, 153, 0.2);
+
+  --tv-border: #2C3545;
+  --tv-border-subtle: #232B3A;
+}

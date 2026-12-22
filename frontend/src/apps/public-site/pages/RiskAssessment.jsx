@@ -213,20 +213,21 @@ const RiskAssessment = () => {
 
   const mayfairStyles = (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-      .mayfair-assessment {
-        font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      .dalal-assessment {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         font-variant-numeric: lining-nums tabular-nums;
       }
-      .mayfair-assessment .font-serif {
-        font-family: 'Lora', Georgia, serif;
-        font-weight: 600;
-        letter-spacing: -0.015em;
+      .dalal-assessment .font-display,
+      .dalal-assessment .font-serif {
+        font-family: 'Newsreader', Georgia, serif;
+        font-weight: 500;
+        letter-spacing: -0.02em;
         font-variant-numeric: lining-nums;
       }
-      .mayfair-assessment .font-sans {
-        font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      .dalal-assessment .font-sans {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         font-variant-numeric: lining-nums tabular-nums;
       }
     `}</style>
@@ -234,10 +235,10 @@ const RiskAssessment = () => {
 
   if (loadingInvite) {
     return (
-      <div className="mayfair-assessment min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] flex flex-col items-center justify-center p-6">
+      <div className="dalal-assessment min-h-screen bg-[var(--pub-bg)] flex flex-col items-center justify-center p-6">
         {mayfairStyles}
-        <Loader2 className="w-7 h-7 text-emerald-800 dark:text-amber-400 animate-spin mb-3" />
-        <p className="font-sans text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+        <Loader2 className="w-7 h-7 text-[var(--pub-accent-text)] animate-spin mb-3" />
+        <p className="font-sans text-xs font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)]">
           {labels.loadingText}
         </p>
       </div>
@@ -246,22 +247,22 @@ const RiskAssessment = () => {
 
   if (inviteError) {
     return (
-      <div className="mayfair-assessment min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col">
+      <div className="dalal-assessment min-h-screen bg-[var(--pub-bg)] text-[var(--pub-ink)] flex flex-col">
         {mayfairStyles}
         <Navbar lang={lang} setLang={setLang} />
         <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
-          <div className="max-w-md w-full bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-8 text-center space-y-3">
-            <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
-            <h2 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white">
+          <div className="max-w-md w-full bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-6 sm:p-8 text-center space-y-3">
+            <AlertCircle className="w-8 h-8 text-[var(--pub-accent-text)] mx-auto" />
+            <h2 className="font-display text-xl sm:text-2xl text-[var(--pub-ink)]">
               {labels.unavailableTitle}
             </h2>
-            <p className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+            <p className="font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed">
               {inviteError}
             </p>
             <div className="pt-2">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B1120] dark:bg-white text-white dark:text-slate-950 font-sans text-xs font-semibold"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs font-semibold"
               >
                 <span>{labels.homeBtn}</span>
                 <ArrowRight size={14} />
@@ -269,13 +270,13 @@ const RiskAssessment = () => {
             </div>
           </div>
         </main>
-        <Footer disclaimer={labels.disclaimer} maxWidthClass="max-w-[1440px]" />
+        <Footer disclaimer={labels.disclaimer} maxWidthClass="w-full" />
       </div>
     );
   }
 
   return (
-    <div className="mayfair-assessment min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-hidden transition-colors duration-300">
+    <div className="dalal-assessment min-h-screen bg-[var(--pub-bg)] text-[var(--pub-ink)] flex flex-col overflow-x-hidden transition-colors duration-300">
       {mayfairStyles}
 
       <Navbar lang={lang} setLang={setLang} />
@@ -283,52 +284,49 @@ const RiskAssessment = () => {
       {/* ================================================================= */}
       {/* 1. CLEAN EDITORIAL MASTHEAD                                       */}
       {/* ================================================================= */}
-      <section className="border-b border-slate-200/90 dark:border-white/10">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-5 sm:pt-12 sm:pb-10 lg:pt-14 lg:pb-12">
-          <div className="flex items-center gap-2 sm:gap-2.5 mb-2.5 sm:mb-4">
-            <span className="h-[1.5px] w-5 sm:w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-            <span className="font-sans text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-wider sm:tracking-widest text-amber-800 dark:text-amber-300">
-              {labels.eyebrow}
-            </span>
-          </div>
+      <section className="border-b border-[var(--pub-border)]">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-5 sm:pt-12 sm:pb-10 lg:pt-14 lg:pb-12">
+          <p className="font-sans text-xs font-medium text-[var(--pub-accent-text)] mb-2.5 sm:mb-4">
+            {labels.eyebrow}
+          </p>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
             <div>
-              <h1 className="font-serif text-[1.9rem] sm:text-5xl text-slate-950 dark:text-slate-100 leading-[1.12]">
+              <h1 className="font-display text-[2rem] sm:text-5xl text-[var(--pub-ink)] leading-[1.08]">
                 {labels.headlineStart}
-                <span>{labels.headlineItalic}</span>
+                {labels.headlineItalic}
               </h1>
 
               {inviteData?.investorName && (
-                <div className="mt-4 inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10">
-                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                <div className="mt-4 inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)]">
+                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-[var(--pub-ink-muted)]">
                     {labels.greeting}:
                   </span>
-                  <span className="font-serif text-sm sm:text-base text-slate-950 dark:text-white">
+                  <span className="font-display text-sm sm:text-base text-[var(--pub-ink)]">
                     {inviteData.investorName}
                   </span>
                 </div>
               )}
 
-              <p className="mt-4 font-sans text-sm sm:text-base text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
+              <p className="mt-4 font-sans text-sm sm:text-base text-[var(--pub-ink-muted)] max-w-2xl leading-relaxed">
                 {labels.instructions}
               </p>
             </div>
 
             {!submittedResult && (
-              <div className="lg:w-64 shrink-0 p-4 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10">
+              <div className="lg:w-64 shrink-0 p-4 rounded-xl bg-[var(--pub-surface)] border border-[var(--pub-border)]">
                 <div className="flex items-center justify-between font-sans text-xs mb-2">
-                  <span className="font-semibold text-slate-500 dark:text-zinc-400">
+                  <span className="font-semibold text-[var(--pub-ink-muted)]">
                     {labels.progressLabel}
                   </span>
-                  <span className="font-bold text-slate-950 dark:text-white">
+                  <span className="font-bold text-[var(--pub-accent-text)]">
                     {assessment.answeredCount}/{assessment.totalQuestions}{" "}
                     {labels.completedCount}
                   </span>
                 </div>
-                <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                <div className="w-full h-1.5 rounded-full bg-[var(--pub-border)] overflow-hidden">
                   <div
-                    className="h-full bg-emerald-700 dark:bg-amber-400 transition-all duration-300"
+                    className="h-full bg-[var(--pub-accent-text)] transition-all duration-300"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
@@ -341,46 +339,46 @@ const RiskAssessment = () => {
       {/* ================================================================= */}
       {/* 2. ASSESSMENT QUESTIONNAIRE OR COMPLETED RESULT LEDGER              */}
       {/* ================================================================= */}
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-14">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-14">
         {submittedResult ? (
           <div className="max-w-4xl mx-auto space-y-8">
-            <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-10 space-y-7">
-              <div className="flex items-start gap-4 pb-6 border-b border-slate-200 dark:border-white/10">
-                <div className="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-6 sm:p-10 space-y-7">
+              <div className="flex items-start gap-4 pb-6 border-b border-[var(--pub-border)]">
+                <div className="w-11 h-11 rounded-full bg-[var(--pub-bg)] border border-[var(--pub-border)] text-[var(--pub-accent-text)] flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-300 block mb-1">
+                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[var(--pub-accent-text)] block mb-1">
                     {labels.thankYouBadge}
                   </span>
-                  <h2 className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-white">
+                  <h2 className="font-display text-2xl sm:text-3xl text-[var(--pub-ink)]">
                     {labels.thankYouTitle}
                   </h2>
-                  <p className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-300 mt-1.5 leading-relaxed">
+                  <p className="font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] mt-1.5 leading-relaxed">
                     {labels.thankYouSub}
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                <div className="p-5 sm:p-6 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10 space-y-2.5">
-                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400 block">
+                <div className="p-5 sm:p-6 rounded-xl bg-[var(--pub-bg)] border border-[var(--pub-border)] space-y-2.5">
+                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)] block">
                     {labels.assignedProfile}
                   </span>
                   <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                    <span className="font-serif text-2xl text-slate-950 dark:text-white">
+                    <ShieldCheck className="w-5 h-5 text-[var(--pub-accent-text)] shrink-0" />
+                    <span className="font-display text-2xl text-[var(--pub-ink)]">
                       {assessment.tier.title[lang] || assessment.tier.title.en}
                     </span>
                   </div>
-                  <p className="font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed pt-1">
+                  <p className="font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed pt-1">
                     {assessment.tier.summary[lang] ||
                       assessment.tier.summary.en}
                   </p>
                 </div>
 
-                <div className="p-5 sm:p-6 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10 space-y-3.5">
-                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400 block">
+                <div className="p-5 sm:p-6 rounded-xl bg-[var(--pub-bg)] border border-[var(--pub-border)] space-y-3.5">
+                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)] block">
                     {labels.allocationTitle}
                   </span>
                   <div className="space-y-2.5">
@@ -389,32 +387,32 @@ const RiskAssessment = () => {
                         key={idx}
                         className="flex items-center justify-between font-sans text-xs sm:text-sm"
                       >
-                        <span className="flex items-center gap-2.5 font-medium text-slate-700 dark:text-zinc-300">
+                        <span className="flex items-center gap-2.5 font-medium text-[var(--pub-ink)]">
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: item.color }}
                           />
                           {item.name[lang] || item.name.en}
                         </span>
-                        <span className="font-bold text-slate-950 dark:text-white">
+                        <span className="font-bold text-[var(--pub-ink)]">
                           {item.value}%
                         </span>
                       </div>
                     ))}
                   </div>
-                  <p className="font-sans text-[11px] text-slate-500 dark:text-zinc-400 pt-2.5 border-t border-slate-200/80 dark:border-white/10 leading-relaxed">
+                  <p className="font-sans text-[11px] text-[var(--pub-ink-muted)] pt-2.5 border-t border-[var(--pub-border)] leading-relaxed">
                     {labels.allocationNote}
                   </p>
                 </div>
               </div>
 
               {/* Next Step Strip */}
-              <div className="pt-4 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="pt-4 border-t border-[var(--pub-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="font-serif text-lg text-slate-950 dark:text-white">
+                  <h3 className="font-display text-lg text-[var(--pub-ink)]">
                     {labels.nextStepsTitle}
                   </h3>
-                  <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
+                  <p className="font-sans text-xs text-[var(--pub-ink-muted)] mt-0.5">
                     {labels.nextStepsDesc}
                   </p>
                 </div>
@@ -423,14 +421,14 @@ const RiskAssessment = () => {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-sans text-xs font-semibold transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs font-semibold transition-colors"
                   >
                     <PhoneCall size={14} />
                     <span>{labels.whatsappBtn}</span>
                   </a>
                   <Link
                     to="/"
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-slate-300 dark:border-white/15 text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-white/5 font-sans text-xs font-semibold transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-lg border border-[var(--pub-border-subtle)] text-[var(--pub-ink)] hover:border-[var(--pub-ink)] font-sans text-xs font-semibold transition-colors"
                   >
                     <span>{labels.homeBtn}</span>
                     <ArrowRight size={14} />
@@ -440,18 +438,18 @@ const RiskAssessment = () => {
             </div>
           </div>
         ) : (
-          <div className="max-w-4xl mx-auto bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden">
+          <div className="max-w-4xl mx-auto bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl overflow-hidden">
             {/* 10 Questions */}
-            <div className="divide-y divide-slate-200 dark:divide-white/10 px-4 sm:px-9">
+            <div className="divide-y divide-[var(--pub-border)] px-4 sm:px-9">
               {RISK_QUESTIONS.map((q, qIdx) => {
                 const selectedVal = answers[q.id];
                 return (
                   <div key={q.id} className="py-4 sm:py-8">
                     <div className="flex items-start gap-2.5 sm:gap-3 mb-3 sm:mb-4">
-                      <span className="font-serif italic font-normal text-sm sm:text-base text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">
+                      <span className="font-display text-sm sm:text-base text-[var(--pub-accent-text)] shrink-0 mt-0.5">
                         {String(qIdx + 1).padStart(2, "0")}.
                       </span>
-                      <h3 className="font-serif text-[15px] sm:text-xl text-slate-950 dark:text-white leading-snug">
+                      <h3 className="font-display text-[15px] sm:text-xl text-[var(--pub-ink)] leading-snug">
                         {q.text[lang] || q.text.en}
                       </h3>
                     </div>
@@ -464,10 +462,10 @@ const RiskAssessment = () => {
                             key={opt.value}
                             type="button"
                             onClick={() => handleSelectOption(q.id, opt.value)}
-                            className={`w-full text-left px-3.5 py-2.5 sm:px-4 sm:py-3.5 rounded-xl border font-sans text-xs sm:text-[13px] flex items-start justify-between gap-3 transition-all cursor-pointer ${
+                            className={`w-full text-left px-3.5 py-2.5 sm:px-4 sm:py-3.5 rounded-lg border font-sans text-xs sm:text-[13px] flex items-start justify-between gap-3 transition-all cursor-pointer ${
                               isSelected
-                                ? "bg-[#0B1120] border-[#0B1120] text-white dark:bg-amber-500/15 dark:border-amber-400/50 dark:text-amber-200 font-semibold"
-                                : "bg-[#FAF9F6] dark:bg-[#0B0D12] hover:bg-slate-100/80 dark:hover:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300 font-medium"
+                                ? "bg-[var(--pub-accent)] border-[var(--pub-accent)] text-[var(--pub-ink-inverse)] font-semibold"
+                                : "bg-[var(--pub-bg)] hover:bg-[var(--pub-surface-alt)] border-[var(--pub-border)] text-[var(--pub-ink)] font-medium"
                             }`}
                           >
                             <span className="leading-relaxed">
@@ -476,8 +474,8 @@ const RiskAssessment = () => {
                             <span
                               className={`w-4 h-4 rounded flex items-center justify-center shrink-0 mt-0.5 border ${
                                 isSelected
-                                  ? "border-white bg-white text-slate-950 dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950"
-                                  : "border-slate-300 dark:border-zinc-600"
+                                  ? "border-[var(--pub-ink-inverse)] bg-[var(--pub-ink-inverse)] text-[var(--pub-accent)]"
+                                  : "border-[var(--pub-border-subtle)]"
                               }`}
                             >
                               {isSelected && (
@@ -494,8 +492,8 @@ const RiskAssessment = () => {
             </div>
 
             {/* Submit Bar */}
-            <div className="p-4 sm:px-9 sm:py-6 bg-[#FAF9F6] dark:bg-[#0B0D12] border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-              <span className="font-sans text-xs font-medium text-slate-600 dark:text-zinc-400">
+            <div className="p-4 sm:px-9 sm:py-6 bg-[var(--pub-bg)] border-t border-[var(--pub-border)] flex flex-wrap items-center justify-between gap-3">
+              <span className="font-sans text-xs font-medium text-[var(--pub-ink-muted)]">
                 {assessment.answeredCount} / {assessment.totalQuestions}{" "}
                 {labels.completedCount}
               </span>
@@ -504,7 +502,7 @@ const RiskAssessment = () => {
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitting || !assessment.isComplete}
-                className="px-5 py-2.5 sm:px-7 sm:py-3.5 rounded-xl font-sans text-xs sm:text-sm font-semibold bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
+                className="px-5 py-2.5 sm:px-7 sm:py-3.5 rounded-lg font-sans text-xs sm:text-sm font-semibold bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
               >
                 <span>
                   {submitting ? labels.submittingBtn : labels.submitBtn}
@@ -519,7 +517,7 @@ const RiskAssessment = () => {
       {/* ================================================================= */}
       {/* SEBI / AMFI COMPLIANCE FOOTER                                     */}
       {/* ================================================================= */}
-      <Footer disclaimer={labels.disclaimer} maxWidthClass="max-w-[1440px]" />
+      <Footer disclaimer={labels.disclaimer} maxWidthClass="w-full" />
 
       <SeoHead
         title="Investor Risk Suitability Profile | Dalal Investments (ARN-6217)"

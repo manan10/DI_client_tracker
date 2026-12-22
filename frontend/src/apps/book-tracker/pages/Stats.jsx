@@ -41,10 +41,10 @@ const formatHeatmapDate = (dateKey) => {
 };
 
 const SectionHeading = ({ title, meta, icon: Icon }) => (
-  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2 border-b border-[#D8CEB8] dark:border-[#2E2822]">
+  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2 border-b border-[var(--book-border-subtle)]">
     <div className="flex items-center gap-2 min-w-0">
       {Icon && <Icon size={15} className="text-[#8C6D46] dark:text-[#D9B675] shrink-0" />}
-      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[#1E1915] dark:text-[#F4EFE6]">
+      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
         {title}
       </h2>
     </div>
@@ -445,8 +445,8 @@ const Stats = () => {
       key: 'reading',
       label: 'Reading',
       count: overview.reading || 0,
-      bar: 'bg-[#7C2D36] dark:bg-[#E88B95]',
-      dot: 'bg-[#7C2D36] dark:bg-[#E88B95]'
+      bar: 'bg-[var(--book-accent)]',
+      dot: 'bg-[var(--book-accent)]'
     },
     {
       key: 'backlog',
@@ -459,8 +459,8 @@ const Stats = () => {
       key: 'wishlist',
       label: 'Wishlist',
       count: overview.wishlist || 0,
-      bar: 'bg-[#4D2C44] dark:bg-[#C08CB2]',
-      dot: 'bg-[#4D2C44] dark:bg-[#C08CB2]'
+      bar: 'bg-[var(--book-secondary)]',
+      dot: 'bg-[var(--book-secondary)]'
     },
     {
       key: 'read',
@@ -510,7 +510,7 @@ const Stats = () => {
         '--font-mono': "'Fira Code', monospace",
         fontFamily: "'Cormorant Garamond', Georgia, serif"
       }}
-      className="min-h-screen bg-[#F3EFE6] dark:bg-[#11100F] text-[#1E1915] dark:text-[#F4EFE6] selection:bg-[#7C2D36]/15 selection:text-[#1E1915] dark:selection:bg-[#E88B95]/25 dark:selection:text-white transition-colors duration-300 pb-28 lg:pb-20 relative overflow-x-hidden"
+      className="min-h-screen bg-[var(--book-bg)] text-[var(--book-ink)] selection:bg-[var(--book-accent-glow)] selection:text-[var(--book-ink)] transition-colors duration-300 pb-28 lg:pb-20 relative overflow-x-hidden"
     >
       <style>{`
         @keyframes floatMote {
@@ -579,13 +579,13 @@ const Stats = () => {
             <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-60" />
           </div>
 
-          <h1 className="text-[26px] sm:text-[42px] font-bold uppercase tracking-[0.05em] sm:tracking-[0.06em] leading-tight sm:leading-none text-[#2A1F18] dark:text-[#F4EFE6]">
+          <h1 className="text-[26px] sm:text-[42px] font-bold uppercase tracking-[0.05em] sm:tracking-[0.06em] leading-tight sm:leading-none text-[var(--book-ink)]">
             The Grand Archive
           </h1>
 
           <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-md pt-0.5">
             <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-50" />
-            <p className="text-[13px] sm:text-[16px] italic text-[#6B6054] dark:text-[#C8BCA9] leading-snug">
+            <p className="text-[13px] sm:text-[16px] italic text-[var(--book-ink-muted)] leading-snug">
               Reading Analytics, Streaks &amp; Library Compendium
             </p>
             <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-50" />
@@ -594,10 +594,10 @@ const Stats = () => {
 
         {isLoading && !stats ? (
           <div className="w-full h-72 flex flex-col items-center justify-center gap-3">
-            <Loader2 size={28} className="text-[#7C2D36] dark:text-[#E88B95] animate-spin" />
+            <Loader2 size={28} className="text-[var(--book-accent-text)] animate-spin" />
             <p
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-xs font-semibold uppercase tracking-widest text-[#6B6054] dark:text-[#B8AA96]"
+              className="text-xs font-semibold uppercase tracking-widest text-[var(--book-ink-muted)]"
             >
               Consulting the Archives...
             </p>
@@ -607,13 +607,13 @@ const Stats = () => {
             {/* ================================================================= */}
             {/* 1. OPEN RULED ARCHIVAL LEDGER VITALS (2x3 MOBILE / 6-COL DESKTOP) */}
             {/* ================================================================= */}
-            <section className="border-y border-[#CBBFA8] dark:border-[#3A322B] py-3.5 sm:py-5">
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-y-4 gap-x-4 lg:gap-x-0 lg:divide-x divide-[#D8CEB8] dark:divide-[#2E2822]">
+            <section className="border-y border-[var(--book-border)] py-3.5 sm:py-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-y-4 gap-x-4 lg:gap-x-0 lg:divide-x divide-[var(--book-border-subtle)]">
                 {/* 1. Volumes Read */}
-                <div className="lg:pr-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[#E5DEC9]/70 dark:border-[#2C2722]/70">
+                <div className="lg:pr-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[var(--book-border-subtle)]">
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+                    className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
                   >
                     Volumes Read
                   </div>
@@ -626,55 +626,55 @@ const Stats = () => {
                     </span>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[#7A6F62] dark:text-[#A89C8E]"
+                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
                     >
                       /{derived.ownedCount}
                     </span>
                   </div>
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[#8E8273] dark:text-[#968978] mt-1 truncate"
+                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
                   >
                     {derived.ownedCompletionPct}% owned â€¢ {overview.wishlist} wish
                   </div>
                 </div>
 
                 {/* 2. Habit Streak */}
-                <div className="lg:px-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[#E5DEC9]/70 dark:border-[#2C2722]/70">
+                <div className="lg:px-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[var(--book-border-subtle)]">
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
                   >
                     <span>Habit Streak</span>
-                    <Flame size={11} className="text-[#7C2D36] dark:text-[#E88B95]" />
+                    <Flame size={11} className="text-[var(--book-accent-text)]" />
                   </div>
                   <div className="flex items-baseline gap-1.5 mt-1">
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[#7C2D36] dark:text-[#E88B95] leading-none"
+                      className="text-xl sm:text-2xl font-bold text-[var(--book-accent-text)] leading-none"
                     >
                       {streak.currentStreak}d
                     </span>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[#7A6F62] dark:text-[#A89C8E]"
+                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
                     >
                       best {streak.longestStreak}d
                     </span>
                   </div>
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[#8E8273] dark:text-[#968978] mt-1 truncate"
+                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
                   >
                     {streak.totalActiveDays} active days
                   </div>
                 </div>
 
                 {/* 3. Logged Output */}
-                <div className="lg:px-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[#E5DEC9]/70 dark:border-[#2C2722]/70">
+                <div className="lg:px-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[var(--book-border-subtle)]">
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
                   >
                     <span>Logged Output</span>
                     <Clock size={11} className="text-[#8C6D46] dark:text-[#D9B675]" />
@@ -682,7 +682,7 @@ const Stats = () => {
                   <div className="flex items-baseline gap-1.5 mt-1">
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-none"
+                      className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-none"
                     >
                       {activity.totalPages}p
                     </span>
@@ -695,37 +695,37 @@ const Stats = () => {
                   </div>
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[#8E8273] dark:text-[#968978] mt-1 truncate"
+                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
                   >
                     {activity.totalSessions} logs â€¢ {avgPagesPerSession}p/{avgMinsPerSession}m
                   </div>
                 </div>
 
                 {/* 4. Pace & Queue */}
-                <div className="lg:px-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[#E5DEC9]/70 dark:border-[#2C2722]/70">
+                <div className="lg:px-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[var(--book-border-subtle)]">
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+                    className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
                   >
                     Reading Pace
                   </div>
                   <div className="flex items-baseline gap-1 mt-1">
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-none"
+                      className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-none"
                     >
                       {pagesPerHour || 'â€”'}
                     </span>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[#7A6F62] dark:text-[#A89C8E]"
+                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
                     >
                       p/hr
                     </span>
                   </div>
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[#8E8273] dark:text-[#968978] mt-1 truncate"
+                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
                   >
                     {estQueueHours ? `~${estQueueHours}h queue` : `${derived.pagesRemainingActive}p active`}
                   </div>
@@ -735,7 +735,7 @@ const Stats = () => {
                 <div className="lg:px-4">
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
                   >
                     <span>My Score</span>
                     <Star size={11} className="text-[#8C6D46] dark:text-[#D9B675]" />
@@ -743,20 +743,20 @@ const Stats = () => {
                   <div className="flex items-baseline gap-1 mt-1">
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-none"
+                      className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-none"
                     >
                       {derived.avgPersonalScore !== null ? derived.avgPersonalScore : 'â€”'}
                     </span>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[#7A6F62] dark:text-[#A89C8E]"
+                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
                     >
                       /10
                     </span>
                   </div>
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[#8E8273] dark:text-[#968978] mt-1 truncate"
+                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
                   >
                     GR {overview.avgGoodreadsRating || 'â€”'} â˜… â€¢ {overview.favorites} favs
                   </div>
@@ -766,27 +766,27 @@ const Stats = () => {
                 <div className="lg:pl-4">
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B6054] dark:text-[#B8AA96]"
+                    className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
                   >
                     Archive Depth
                   </div>
                   <div className="flex items-baseline gap-1 mt-1">
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[#1E1915] dark:text-[#F4EFE6] leading-none"
+                      className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-none"
                     >
                       {overview.totalBooks}
                     </span>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[#7A6F62] dark:text-[#A89C8E]"
+                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
                     >
                       vols
                     </span>
                   </div>
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[#8E8273] dark:text-[#968978] mt-1 truncate"
+                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
                   >
                     {derived.notedCount} noted â€¢ {derived.inSeriesCount} series
                   </div>
@@ -806,7 +806,7 @@ const Stats = () => {
                 />
 
                 {/* Segmented Ribbon */}
-                <div className="h-3 w-full rounded-full overflow-hidden bg-[#E7E0D1] dark:bg-[#1B1815] flex">
+                <div className="h-3 w-full rounded-full overflow-hidden bg-[var(--book-surface-alt)] flex">
                   {overview.totalBooks > 0 &&
                     statusBreakdown
                       .filter((s) => s.count > 0)
@@ -832,10 +832,10 @@ const Stats = () => {
                     return (
                       <div key={s.key} className="inline-flex items-center gap-1.5">
                         <span className={`w-2 h-2 rounded-full shrink-0 ${s.dot}`} />
-                        <span className="font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+                        <span className="font-bold text-[var(--book-ink)]">
                           {s.label}
                         </span>
-                        <span className="text-[#7A6F62] dark:text-[#9E9180]">
+                        <span className="text-[var(--book-ink-muted)]">
                           {s.count} ({pct}%)
                         </span>
                       </div>
@@ -844,26 +844,26 @@ const Stats = () => {
                 </div>
 
                 {/* Volume Length, Series Split & Wishlist Pages */}
-                <div className="pt-3 border-t border-dashed border-[#D8CEB8] dark:border-[#2E2822] grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div className="pt-3 border-t border-dashed border-[var(--book-border-subtle)] grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                   <div>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                     >
                       Avg Length
                     </span>
-                    <span className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+                    <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
                       {derived.avgBookPages ? `${derived.avgBookPages}p` : 'â€”'}
                     </span>
                   </div>
                   <div>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                     >
                       Series / Solo
                     </span>
-                    <span className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+                    <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
                       {derived.inSeriesCount} / {derived.standaloneCount}
                     </span>
                   </div>
@@ -871,11 +871,11 @@ const Stats = () => {
                     <div>
                       <span
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                        className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                       >
                         Longest ({derived.longestBook.book.totalPages}p)
                       </span>
-                      <span className="text-sm font-bold text-[#7C2D36] dark:text-[#E88B95] truncate block">
+                      <span className="text-sm font-bold text-[var(--book-accent-text)] truncate block">
                         {derived.longestBook.book.title}
                       </span>
                     </div>
@@ -884,7 +884,7 @@ const Stats = () => {
                     <div>
                       <span
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                        className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                       >
                         Shortest ({derived.shortestBook.book.totalPages}p)
                       </span>
@@ -907,12 +907,12 @@ const Stats = () => {
                 {derived.activeReads.length === 0 ? (
                   <p
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-4 text-xs text-[#8E8273]"
+                    className="py-4 text-xs text-[var(--book-ink-muted)]"
                   >
                     No books currently marked as Reading.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[#E5DEC9] dark:divide-[#2C2722]">
+                  <div className="divide-y divide-[var(--book-border-subtle)]">
                     {derived.activeReads.slice(0, 4).map((entry) => {
                       const total = entry.book?.totalPages || 0;
                       const cur = entry.currentPage || 0;
@@ -920,20 +920,20 @@ const Stats = () => {
                       return (
                         <div key={entry._id} className="py-2.5 first:pt-0 space-y-1.5">
                           <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-base font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate">
+                            <span className="text-base font-bold text-[var(--book-ink)] truncate">
                               {entry.book?.title}
                             </span>
                             <span
                               style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[10px] font-bold text-[#7C2D36] dark:text-[#E88B95] shrink-0"
+                              className="text-[10px] font-bold text-[var(--book-accent-text)] shrink-0"
                             >
                               {total ? `p.${cur}/${total} (${pct}%)` : `p.${cur}`}
                             </span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-[#E7E0D1] dark:bg-[#1B1815] overflow-hidden">
+                          <div className="h-1.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
                             <div
                               style={{ width: `${Math.max(pct, cur > 0 ? 5 : 0)}%` }}
-                              className="h-full rounded-full bg-[#7C2D36] dark:bg-[#E88B95] transition-all duration-500"
+                              className="h-full rounded-full bg-[var(--book-accent)] transition-all duration-500"
                             />
                           </div>
                         </div>
@@ -996,10 +996,10 @@ const Stats = () => {
 
               return (
                 <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[#D8CEB8] dark:border-[#2E2822]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
                     <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[#7C2D36] dark:text-[#E88B95] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[#1E1915] dark:text-[#F4EFE6]">
+                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
+                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
                         Reading Charter &amp; Milestones
                       </h2>
                     </div>
@@ -1012,7 +1012,7 @@ const Stats = () => {
                           setIsEditingGoal(true);
                         }}
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#7C2D36] dark:text-[#E88B95] hover:underline cursor-pointer"
+                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
                       >
                         Edit Target ({annualGoal} vols)
                       </button>
@@ -1025,12 +1025,12 @@ const Stats = () => {
                           value={goalDraft}
                           onChange={(e) => setGoalDraft(e.target.value)}
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold outline-none focus:border-[#7C2D36]"
+                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
                         />
                         <button
                           type="submit"
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[#7C2D36] dark:bg-[#E88B95] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase cursor-pointer"
+                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
                         >
                           Save
                         </button>
@@ -1042,7 +1042,7 @@ const Stats = () => {
                     {/* Annual Goal Bar */}
                     <div className="lg:col-span-5 space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
                           {overview.read} of {annualGoal} Volumes ({goalPct}%)
                         </span>
                         <span
@@ -1061,7 +1061,7 @@ const Stats = () => {
                         </span>
                       </div>
 
-                      <div className="h-2.5 w-full rounded-full bg-[#E7E0D1] dark:bg-[#1B1815] overflow-hidden">
+                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
                         <div
                           style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
                           className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
@@ -1077,7 +1077,7 @@ const Stats = () => {
                           className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
                             m.unlocked
                               ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[#D8CEB8]/60 dark:border-[#2C2722]/60 opacity-45'
+                              : 'border-[var(--book-border-subtle)] opacity-45'
                           }`}
                         >
                           <ShieldCheck
@@ -1085,16 +1085,16 @@ const Stats = () => {
                             className={
                               m.unlocked
                                 ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[#8E8273] shrink-0'
+                                : 'text-[var(--book-ink-muted)] shrink-0'
                             }
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
+                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
                               {m.label}
                             </div>
                             <div
                               style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
                             >
                               {m.desc}
                             </div>
@@ -1127,16 +1127,16 @@ const Stats = () => {
                     <div key={wIdx} className="flex flex-col gap-1 sm:gap-1.5">
                       {week.map((day) => {
                         const tone = day.isFuture
-                          ? 'bg-transparent border border-dashed border-[#D8CEB8]/60 dark:border-[#2C2722]/60'
+                          ? 'bg-transparent border border-dashed border-[var(--book-border-subtle)]'
                           : day.level === 4
-                          ? 'bg-[#7C2D36] dark:bg-[#E88B95]'
+                          ? 'bg-[var(--book-accent)]'
                           : day.level === 3
-                          ? 'bg-[#7C2D36]/75 dark:bg-[#E88B95]/75'
+                          ? 'bg-[var(--book-accent)]/75'
                           : day.level === 2
                           ? 'bg-[#8C6D46]/65 dark:bg-[#D9B675]/65'
                           : day.level === 1
                           ? 'bg-[#8C6D46]/30 dark:bg-[#D9B675]/30'
-                          : 'bg-[#E7E0D1]/80 dark:bg-[#1C1916]';
+                          : 'bg-[var(--book-surface-alt)]';
 
                         return (
                           <button
@@ -1146,7 +1146,7 @@ const Stats = () => {
                             onClick={() => setHoveredHeatDay(day)}
                             className={`w-full aspect-square rounded-[2px] sm:rounded-[3px] transition-transform hover:scale-110 cursor-pointer ${tone} ${
                               day.isToday
-                                ? 'ring-1 ring-[#7C2D36] dark:ring-[#D9B675] ring-offset-1 ring-offset-[#F3EFE6] dark:ring-offset-[#11100F]'
+                                ? 'ring-1 ring-[var(--book-accent)] ring-offset-1 ring-offset-[var(--book-bg)]'
                                 : ''
                             }`}
                             title={`${formatHeatmapDate(day.key)}: ${day.pages}p, ${day.minutes}m`}
@@ -1159,7 +1159,7 @@ const Stats = () => {
 
                 <div
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="flex items-center justify-between gap-2 text-[9px] text-[#8E8273] dark:text-[#968978]"
+                  className="flex items-center justify-between gap-2 text-[9px] text-[var(--book-ink-muted)]"
                 >
                   <span className="truncate">
                     {hoveredHeatDay
@@ -1168,11 +1168,11 @@ const Stats = () => {
                   </span>
                   <div className="flex items-center gap-1 shrink-0">
                     <span>Less</span>
-                    <span className="w-2 h-2 rounded-[2px] bg-[#E7E0D1] dark:bg-[#1C1916]" />
+                    <span className="w-2 h-2 rounded-[2px] bg-[var(--book-surface-alt)]" />
                     <span className="w-2 h-2 rounded-[2px] bg-[#8C6D46]/30 dark:bg-[#D9B675]/30" />
                     <span className="w-2 h-2 rounded-[2px] bg-[#8C6D46]/65 dark:bg-[#D9B675]/65" />
-                    <span className="w-2 h-2 rounded-[2px] bg-[#7C2D36]/75 dark:bg-[#E88B95]/75" />
-                    <span className="w-2 h-2 rounded-[2px] bg-[#7C2D36] dark:bg-[#E88B95]" />
+                    <span className="w-2 h-2 rounded-[2px] bg-[var(--book-accent)]/75" />
+                    <span className="w-2 h-2 rounded-[2px] bg-[var(--book-accent)]" />
                     <span>More</span>
                   </div>
                 </div>
@@ -1197,11 +1197,11 @@ const Stats = () => {
                         >
                           <span
                             style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[9px] font-bold text-[#7C2D36] dark:text-[#E88B95]"
+                            className="text-[9px] font-bold text-[var(--book-accent-text)]"
                           >
                             {m.pages}p
                           </span>
-                          <div className="w-full max-w-[32px] flex-1 flex items-end bg-[#E7E0D1]/70 dark:bg-[#1B1815] rounded-t-sm overflow-hidden">
+                          <div className="w-full max-w-[32px] flex-1 flex items-end bg-[var(--book-surface-alt)] rounded-t-sm overflow-hidden">
                             <div
                               style={{ height: `${heightPct}%` }}
                               className="w-full bg-gradient-to-t from-[#7C2D36] to-[#9E414B] dark:from-[#C96B76] dark:to-[#E88B95] rounded-t-sm transition-all duration-500"
@@ -1210,7 +1210,7 @@ const Stats = () => {
                           </div>
                           <span
                             style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[9px] font-bold uppercase text-[#6B6054] dark:text-[#B8AA96]"
+                            className="text-[9px] font-bold uppercase text-[var(--book-ink-muted)]"
                           >
                             {formatShortMonth(m.month)}
                           </span>
@@ -1221,7 +1221,7 @@ const Stats = () => {
                 ) : (
                   <p
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-10 text-center text-xs text-[#8E8273]"
+                    className="py-10 text-center text-xs text-[var(--book-ink-muted)]"
                   >
                     Log sessions to unlock monthly trends.
                   </p>
@@ -1248,7 +1248,7 @@ const Stats = () => {
                         key={d.label}
                         className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
                       >
-                        <div className="w-full max-w-[24px] flex-1 flex items-end bg-[#E7E0D1]/60 dark:bg-[#1B1815] rounded-t-sm overflow-hidden">
+                        <div className="w-full max-w-[24px] flex-1 flex items-end bg-[var(--book-surface-alt)] rounded-t-sm overflow-hidden">
                           <div
                             style={{ height: `${hPct}%` }}
                             className="w-full bg-[#8C6D46] dark:bg-[#D9B675] rounded-t-sm transition-all duration-500"
@@ -1257,7 +1257,7 @@ const Stats = () => {
                         </div>
                         <span
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="text-[9px] font-bold uppercase text-[#6B6054] dark:text-[#B8AA96]"
+                          className="text-[9px] font-bold uppercase text-[var(--book-ink-muted)]"
                         >
                           {d.label.slice(0, 2)}
                         </span>
@@ -1321,10 +1321,10 @@ const Stats = () => {
 
               return (
                 <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[#D8CEB8] dark:border-[#2E2822]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
                     <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[#7C2D36] dark:text-[#E88B95] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[#1E1915] dark:text-[#F4EFE6]">
+                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
+                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
                         Reading Charter &amp; Milestones
                       </h2>
                     </div>
@@ -1337,7 +1337,7 @@ const Stats = () => {
                           setIsEditingGoal(true);
                         }}
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#7C2D36] dark:text-[#E88B95] hover:underline cursor-pointer"
+                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
                       >
                         Edit Target ({annualGoal} vols)
                       </button>
@@ -1350,12 +1350,12 @@ const Stats = () => {
                           value={goalDraft}
                           onChange={(e) => setGoalDraft(e.target.value)}
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold outline-none focus:border-[#7C2D36]"
+                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
                         />
                         <button
                           type="submit"
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[#7C2D36] dark:bg-[#E88B95] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase cursor-pointer"
+                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
                         >
                           Save
                         </button>
@@ -1367,7 +1367,7 @@ const Stats = () => {
                     {/* Annual Goal Bar */}
                     <div className="lg:col-span-5 space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
                           {overview.read} of {annualGoal} Volumes ({goalPct}%)
                         </span>
                         <span
@@ -1386,7 +1386,7 @@ const Stats = () => {
                         </span>
                       </div>
 
-                      <div className="h-2.5 w-full rounded-full bg-[#E7E0D1] dark:bg-[#1B1815] overflow-hidden">
+                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
                         <div
                           style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
                           className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
@@ -1402,7 +1402,7 @@ const Stats = () => {
                           className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
                             m.unlocked
                               ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[#D8CEB8]/60 dark:border-[#2C2722]/60 opacity-45'
+                              : 'border-[var(--book-border-subtle)] opacity-45'
                           }`}
                         >
                           <ShieldCheck
@@ -1410,16 +1410,16 @@ const Stats = () => {
                             className={
                               m.unlocked
                                 ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[#8E8273] shrink-0'
+                                : 'text-[var(--book-ink-muted)] shrink-0'
                             }
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
+                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
                               {m.label}
                             </div>
                             <div
                               style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
                             >
                               {m.desc}
                             </div>
@@ -1444,17 +1444,17 @@ const Stats = () => {
                   <div>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                     >
                       Best Day (Pages)
                     </span>
-                    <span className="text-lg sm:text-xl font-bold text-[#7C2D36] dark:text-[#E88B95] block">
+                    <span className="text-lg sm:text-xl font-bold text-[var(--book-accent-text)] block">
                       {records.bestDayByPages ? `${records.bestDayByPages.pages} pages` : 'â€”'}
                     </span>
                     {records.bestDayByPages && (
                       <span
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] text-[#6B6054] dark:text-[#B8AA96]"
+                        className="text-[9px] text-[var(--book-ink-muted)]"
                       >
                         {formatHeatmapDate(records.bestDayByPages.dateKey)}
                       </span>
@@ -1464,7 +1464,7 @@ const Stats = () => {
                   <div>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                     >
                       Best Day (Time)
                     </span>
@@ -1474,7 +1474,7 @@ const Stats = () => {
                     {records.bestDayByMinutes && (
                       <span
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] text-[#6B6054] dark:text-[#B8AA96]"
+                        className="text-[9px] text-[var(--book-ink-muted)]"
                       >
                         {formatHeatmapDate(records.bestDayByMinutes.dateKey)}
                       </span>
@@ -1484,17 +1484,17 @@ const Stats = () => {
                   <div>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                     >
                       Best Month
                     </span>
-                    <span className="text-lg sm:text-xl font-bold text-[#1E1915] dark:text-[#F4EFE6] block">
+                    <span className="text-lg sm:text-xl font-bold text-[var(--book-ink)] block">
                       {records.bestMonth ? `${records.bestMonth.pages} pages` : 'â€”'}
                     </span>
                     {records.bestMonth && (
                       <span
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] text-[#6B6054] dark:text-[#B8AA96]"
+                        className="text-[9px] text-[var(--book-ink-muted)]"
                       >
                         {formatShortMonth(records.bestMonth.month)} â€¢ {records.bestMonth.activeDays} active days
                       </span>
@@ -1504,16 +1504,16 @@ const Stats = () => {
                   <div>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                     >
                       Wishlist Queue
                     </span>
-                    <span className="text-lg sm:text-xl font-bold text-[#4D2C44] dark:text-[#C08CB2] block">
+                    <span className="text-lg sm:text-xl font-bold text-[var(--book-secondary)] block">
                       {overview.wishlist} books
                     </span>
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] text-[#6B6054] dark:text-[#B8AA96]"
+                      className="text-[9px] text-[var(--book-ink-muted)]"
                     >
                       {derived.pagesInWishlist > 0 ? `${derived.pagesInWishlist.toLocaleString()}p total` : 'Unowned queue'}
                     </span>
@@ -1536,7 +1536,7 @@ const Stats = () => {
                 {derived.bothRatedCount === 0 ? (
                   <p
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-4 text-xs text-[#8E8273]"
+                    className="py-4 text-xs text-[var(--book-ink-muted)]"
                   >
                     Rate books with a Goodreads score to see how your taste compares.
                   </p>
@@ -1546,18 +1546,18 @@ const Stats = () => {
                       <div>
                         <span
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                          className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                         >
                           Your Avg (5â˜… eq.)
                         </span>
-                        <span className="text-xl font-bold text-[#7C2D36] dark:text-[#E88B95]">
+                        <span className="text-xl font-bold text-[var(--book-accent-text)]">
                           {derived.personalFiveAvg} â˜…
                         </span>
                       </div>
                       <div>
                         <span
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                          className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                         >
                           Goodreads Avg
                         </span>
@@ -1568,11 +1568,11 @@ const Stats = () => {
                       <div>
                         <span
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="text-[9px] uppercase font-bold text-[#8E8273] block"
+                          className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
                         >
                           Verdict
                         </span>
-                        <span className="text-sm italic font-bold text-[#5C5146] dark:text-[#C8BCA9]">
+                        <span className="text-sm italic font-bold text-[var(--book-ink-muted)]">
                           {derived.criticDelta > 0.15
                             ? 'Generous admirer'
                             : derived.criticDelta < -0.15
@@ -1582,7 +1582,7 @@ const Stats = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-dashed border-[#D8CEB8] dark:border-[#2E2822]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-dashed border-[var(--book-border-subtle)]">
                       {derived.hiddenGem && (
                         <div>
                           <span
@@ -1591,7 +1591,7 @@ const Stats = () => {
                           >
                             Rated Higher ({derived.hiddenGem.diff >= 0 ? '+' : ''}{derived.hiddenGem.diff}â˜…)
                           </span>
-                          <span className="text-sm font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate block">
+                          <span className="text-sm font-bold text-[var(--book-ink)] truncate block">
                             {derived.hiddenGem.title}
                           </span>
                         </div>
@@ -1600,11 +1600,11 @@ const Stats = () => {
                         <div>
                           <span
                             style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[9px] uppercase font-bold text-[#7C2D36] dark:text-[#E88B95] block"
+                            className="text-[9px] uppercase font-bold text-[var(--book-accent-text)] block"
                           >
                             Toughest Pick ({derived.toughPick.diff >= 0 ? '+' : ''}{derived.toughPick.diff}â˜…)
                           </span>
-                          <span className="text-sm font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate block">
+                          <span className="text-sm font-bold text-[var(--book-ink)] truncate block">
                             {derived.toughPick.title}
                           </span>
                         </div>
@@ -1668,10 +1668,10 @@ const Stats = () => {
 
               return (
                 <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[#D8CEB8] dark:border-[#2E2822]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
                     <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[#7C2D36] dark:text-[#E88B95] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[#1E1915] dark:text-[#F4EFE6]">
+                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
+                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
                         Reading Charter &amp; Milestones
                       </h2>
                     </div>
@@ -1684,7 +1684,7 @@ const Stats = () => {
                           setIsEditingGoal(true);
                         }}
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#7C2D36] dark:text-[#E88B95] hover:underline cursor-pointer"
+                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
                       >
                         Edit Target ({annualGoal} vols)
                       </button>
@@ -1697,12 +1697,12 @@ const Stats = () => {
                           value={goalDraft}
                           onChange={(e) => setGoalDraft(e.target.value)}
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold outline-none focus:border-[#7C2D36]"
+                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
                         />
                         <button
                           type="submit"
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[#7C2D36] dark:bg-[#E88B95] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase cursor-pointer"
+                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
                         >
                           Save
                         </button>
@@ -1714,7 +1714,7 @@ const Stats = () => {
                     {/* Annual Goal Bar */}
                     <div className="lg:col-span-5 space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
                           {overview.read} of {annualGoal} Volumes ({goalPct}%)
                         </span>
                         <span
@@ -1733,7 +1733,7 @@ const Stats = () => {
                         </span>
                       </div>
 
-                      <div className="h-2.5 w-full rounded-full bg-[#E7E0D1] dark:bg-[#1B1815] overflow-hidden">
+                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
                         <div
                           style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
                           className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
@@ -1749,7 +1749,7 @@ const Stats = () => {
                           className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
                             m.unlocked
                               ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[#D8CEB8]/60 dark:border-[#2C2722]/60 opacity-45'
+                              : 'border-[var(--book-border-subtle)] opacity-45'
                           }`}
                         >
                           <ShieldCheck
@@ -1757,16 +1757,16 @@ const Stats = () => {
                             className={
                               m.unlocked
                                 ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[#8E8273] shrink-0'
+                                : 'text-[var(--book-ink-muted)] shrink-0'
                             }
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
+                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
                               {m.label}
                             </div>
                             <div
                               style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
                             >
                               {m.desc}
                             </div>
@@ -1793,18 +1793,18 @@ const Stats = () => {
                     return (
                       <div key={g.genre} className="space-y-1">
                         <div className="flex items-baseline justify-between gap-2 text-sm">
-                          <span className="font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate">
+                          <span className="font-bold text-[var(--book-ink)] truncate">
                             {g.genre}
                           </span>
                           <span
                             style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[10px] font-bold text-[#6B6054] dark:text-[#B8AA96] shrink-0"
+                            className="text-[10px] font-bold text-[var(--book-ink-muted)] shrink-0"
                           >
                             {g.read}/{g.total}
                             {g.avgGoodreadsRating ? ` â€¢ â˜… ${g.avgGoodreadsRating}` : ''}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-[#E7E0D1] dark:bg-[#1B1815] overflow-hidden">
+                        <div className="h-1.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
                           <div
                             style={{ width: `${Math.max(pct, g.read > 0 ? 5 : 0)}%` }}
                             className="h-full rounded-full bg-[#2B4C3F] dark:bg-[#6CA88E] transition-all duration-500"
@@ -1839,8 +1839,8 @@ const Stats = () => {
                       },
                       {
                         tier: 'Advanced',
-                        color: 'bg-[#7C2D36] dark:bg-[#E88B95]',
-                        text: 'text-[#7C2D36] dark:text-[#E88B95]'
+                        color: 'bg-[var(--book-accent)]',
+                        text: 'text-[var(--book-accent-text)]'
                       }
                     ].map(({ tier, color, text }) => {
                       const statsTier = byDifficulty[tier] || { total: 0, read: 0 };
@@ -1852,11 +1852,11 @@ const Stats = () => {
                           <div className={`text-sm sm:text-base font-bold ${text}`}>{tier}</div>
                           <div
                             style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[9px] sm:text-[10px] font-bold text-[#6B6054] dark:text-[#B8AA96] truncate"
+                            className="text-[9px] sm:text-[10px] font-bold text-[var(--book-ink-muted)] truncate"
                           >
                             {statsTier.read}/{statsTier.total} â€¢ {pct}%
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-[#E7E0D1] dark:bg-[#1B1815] overflow-hidden">
+                          <div className="h-1.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
                             <div
                               style={{ width: `${pct}%` }}
                               className={`h-full rounded-full ${color}`}
@@ -1869,7 +1869,7 @@ const Stats = () => {
                 </div>
 
                 {/* Score Tiers & Popularity Tiers */}
-                <div className="grid grid-cols-2 gap-4 sm:gap-5 pt-2 border-t border-dashed border-[#D8CEB8] dark:border-[#2E2822]">
+                <div className="grid grid-cols-2 gap-4 sm:gap-5 pt-2 border-t border-dashed border-[var(--book-border-subtle)]">
                   <div className="space-y-2">
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
@@ -1884,8 +1884,8 @@ const Stats = () => {
                           style={{ fontFamily: "'Fira Code', monospace" }}
                           className="flex items-center justify-between text-[9px] sm:text-[10px] gap-1"
                         >
-                          <span className="text-[#5C5146] dark:text-[#C8BCA9] truncate">{b.label}</span>
-                          <span className="font-bold text-[#1E1915] dark:text-[#F4EFE6] shrink-0">
+                          <span className="text-[var(--book-ink-muted)] truncate">{b.label}</span>
+                          <span className="font-bold text-[var(--book-ink)] shrink-0">
                             {b.count}
                           </span>
                         </div>
@@ -1907,10 +1907,10 @@ const Stats = () => {
                           style={{ fontFamily: "'Fira Code', monospace" }}
                           className="flex items-center justify-between text-[9px] sm:text-[10px] gap-1"
                         >
-                          <span className="text-[#5C5146] dark:text-[#C8BCA9] truncate">
+                          <span className="text-[var(--book-ink-muted)] truncate">
                             {p.tier}
                           </span>
-                          <span className="font-bold text-[#1E1915] dark:text-[#F4EFE6] shrink-0">
+                          <span className="font-bold text-[var(--book-ink)] shrink-0">
                             {p.count}
                           </span>
                         </div>
@@ -1974,10 +1974,10 @@ const Stats = () => {
 
               return (
                 <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[#D8CEB8] dark:border-[#2E2822]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
                     <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[#7C2D36] dark:text-[#E88B95] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[#1E1915] dark:text-[#F4EFE6]">
+                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
+                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
                         Reading Charter &amp; Milestones
                       </h2>
                     </div>
@@ -1990,7 +1990,7 @@ const Stats = () => {
                           setIsEditingGoal(true);
                         }}
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#7C2D36] dark:text-[#E88B95] hover:underline cursor-pointer"
+                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
                       >
                         Edit Target ({annualGoal} vols)
                       </button>
@@ -2003,12 +2003,12 @@ const Stats = () => {
                           value={goalDraft}
                           onChange={(e) => setGoalDraft(e.target.value)}
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold outline-none focus:border-[#7C2D36]"
+                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
                         />
                         <button
                           type="submit"
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[#7C2D36] dark:bg-[#E88B95] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase cursor-pointer"
+                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
                         >
                           Save
                         </button>
@@ -2020,7 +2020,7 @@ const Stats = () => {
                     {/* Annual Goal Bar */}
                     <div className="lg:col-span-5 space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
                           {overview.read} of {annualGoal} Volumes ({goalPct}%)
                         </span>
                         <span
@@ -2039,7 +2039,7 @@ const Stats = () => {
                         </span>
                       </div>
 
-                      <div className="h-2.5 w-full rounded-full bg-[#E7E0D1] dark:bg-[#1B1815] overflow-hidden">
+                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
                         <div
                           style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
                           className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
@@ -2055,7 +2055,7 @@ const Stats = () => {
                           className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
                             m.unlocked
                               ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[#D8CEB8]/60 dark:border-[#2C2722]/60 opacity-45'
+                              : 'border-[var(--book-border-subtle)] opacity-45'
                           }`}
                         >
                           <ShieldCheck
@@ -2063,16 +2063,16 @@ const Stats = () => {
                             className={
                               m.unlocked
                                 ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[#8E8273] shrink-0'
+                                : 'text-[var(--book-ink-muted)] shrink-0'
                             }
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
+                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
                               {m.label}
                             </div>
                             <div
                               style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
                             >
                               {m.desc}
                             </div>
@@ -2099,7 +2099,7 @@ const Stats = () => {
                 {derived.seriesList.length === 0 ? (
                   <p
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-6 text-xs text-[#8E8273]"
+                    className="py-6 text-xs text-[var(--book-ink-muted)]"
                   >
                     No series volumes cataloged yet.
                   </p>
@@ -2111,24 +2111,24 @@ const Stats = () => {
                         <div key={s.name} className="space-y-1">
                           <div className="flex items-baseline justify-between gap-2">
                             <div className="min-w-0">
-                              <span className="text-base font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate block leading-tight">
+                              <span className="text-base font-bold text-[var(--book-ink)] truncate block leading-tight">
                                 {s.name}
                               </span>
-                              <span className="text-xs italic text-[#6B6054] dark:text-[#B8AA96]">
+                              <span className="text-xs italic text-[var(--book-ink-muted)]">
                                 {s.author}
                               </span>
                             </div>
                             <span
                               style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[10px] font-bold text-[#7C2D36] dark:text-[#E88B95] shrink-0"
+                              className="text-[10px] font-bold text-[var(--book-accent-text)] shrink-0"
                             >
                               {s.read}/{s.total} read
                             </span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-[#E7E0D1] dark:bg-[#1B1815] overflow-hidden">
+                          <div className="h-1.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
                             <div
                               style={{ width: `${Math.max(pct, s.read > 0 ? 6 : 0)}%` }}
-                              className="h-full rounded-full bg-[#7C2D36] dark:bg-[#E88B95]"
+                              className="h-full rounded-full bg-[var(--book-accent)]"
                             />
                           </div>
                         </div>
@@ -2142,13 +2142,13 @@ const Stats = () => {
               <section className="lg:col-span-3 space-y-4">
                 <SectionHeading title="Top Authors" meta="Read / Total" />
 
-                <div className="divide-y divide-[#E5DEC9] dark:divide-[#2C2722]">
+                <div className="divide-y divide-[var(--book-border-subtle)]">
                   {derived.topAuthors.map((a) => (
                     <div
                       key={a.author}
                       className="py-2 first:pt-0 flex items-baseline justify-between gap-2"
                     >
-                      <span className="text-sm sm:text-base font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate">
+                      <span className="text-sm sm:text-base font-bold text-[var(--book-ink)] truncate">
                         {a.author}
                       </span>
                       <span
@@ -2169,22 +2169,22 @@ const Stats = () => {
                 {derived.hallOfFame.length === 0 ? (
                   <p
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-6 text-xs text-[#8E8273]"
+                    className="py-6 text-xs text-[var(--book-ink-muted)]"
                   >
                     Rate or favorite books to feature them here.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[#E5DEC9] dark:divide-[#2C2722]">
+                  <div className="divide-y divide-[var(--book-border-subtle)]">
                     {derived.hallOfFame.map((entry) => (
                       <div
                         key={entry._id}
                         className="py-2 first:pt-0 flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <div className="text-sm sm:text-base font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
+                          <div className="text-sm sm:text-base font-bold text-[var(--book-ink)] truncate leading-tight">
                             {entry.book?.title}
                           </div>
-                          <div className="text-xs italic text-[#6B6054] dark:text-[#B8AA96] truncate">
+                          <div className="text-xs italic text-[var(--book-ink-muted)] truncate">
                             {entry.book?.author}
                           </div>
                         </div>
@@ -2195,11 +2195,11 @@ const Stats = () => {
                           {entry.isFavorite && (
                             <Heart
                               size={12}
-                              className="fill-[#7C2D36] text-[#7C2D36] dark:fill-[#E88B95] dark:text-[#E88B95]"
+                              className="fill-[var(--book-accent)] text-[var(--book-accent-text)]"
                             />
                           )}
                           {typeof entry.rating === 'number' && (
-                            <span className="text-[11px] font-bold text-[#7C2D36] dark:text-[#E88B95]">
+                            <span className="text-[11px] font-bold text-[var(--book-accent-text)]">
                               {entry.rating.toFixed(1)}
                             </span>
                           )}
@@ -2264,10 +2264,10 @@ const Stats = () => {
 
               return (
                 <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[#D8CEB8] dark:border-[#2E2822]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
                     <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[#7C2D36] dark:text-[#E88B95] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[#1E1915] dark:text-[#F4EFE6]">
+                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
+                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
                         Reading Charter &amp; Milestones
                       </h2>
                     </div>
@@ -2280,7 +2280,7 @@ const Stats = () => {
                           setIsEditingGoal(true);
                         }}
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#7C2D36] dark:text-[#E88B95] hover:underline cursor-pointer"
+                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
                       >
                         Edit Target ({annualGoal} vols)
                       </button>
@@ -2293,12 +2293,12 @@ const Stats = () => {
                           value={goalDraft}
                           onChange={(e) => setGoalDraft(e.target.value)}
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold outline-none focus:border-[#7C2D36]"
+                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
                         />
                         <button
                           type="submit"
                           style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[#7C2D36] dark:bg-[#E88B95] text-[#FAF6EC] dark:text-zinc-950 text-[10px] font-bold uppercase cursor-pointer"
+                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
                         >
                           Save
                         </button>
@@ -2310,7 +2310,7 @@ const Stats = () => {
                     {/* Annual Goal Bar */}
                     <div className="lg:col-span-5 space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6]">
+                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
                           {overview.read} of {annualGoal} Volumes ({goalPct}%)
                         </span>
                         <span
@@ -2329,7 +2329,7 @@ const Stats = () => {
                         </span>
                       </div>
 
-                      <div className="h-2.5 w-full rounded-full bg-[#E7E0D1] dark:bg-[#1B1815] overflow-hidden">
+                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
                         <div
                           style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
                           className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
@@ -2345,7 +2345,7 @@ const Stats = () => {
                           className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
                             m.unlocked
                               ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[#D8CEB8]/60 dark:border-[#2C2722]/60 opacity-45'
+                              : 'border-[var(--book-border-subtle)] opacity-45'
                           }`}
                         >
                           <ShieldCheck
@@ -2353,16 +2353,16 @@ const Stats = () => {
                             className={
                               m.unlocked
                                 ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[#8E8273] shrink-0'
+                                : 'text-[var(--book-ink-muted)] shrink-0'
                             }
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
+                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
                               {m.label}
                             </div>
                             <div
                               style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
                             >
                               {m.desc}
                             </div>

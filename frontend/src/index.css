@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "./apps/public-site/styles/theme.css";
+@import "./apps/book-tracker/styles/theme.css";
+@import "./apps/expense-tracker/styles/theme.css";
+@import "./apps/sous-chef/styles/theme.css";
+@import "./apps/tv-ranker/styles/theme.css";
 
 @theme {
   --color-brand-beige: #F9F7F2; 

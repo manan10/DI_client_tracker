@@ -188,12 +188,12 @@ const ExpenseAnalytics = () => {
     return (
       <div
         style={{ fontFamily: "'Nunito Sans', sans-serif" }}
-        className="fixed inset-0 bg-[#F5F4F0] dark:bg-[#121315] z-50 flex flex-col items-center justify-center p-6"
+        className="fixed inset-0 bg-[var(--exp-bg)] z-50 flex flex-col items-center justify-center p-6"
       >
-        <div className="animate-spin rounded-full h-8 w-8 border-2 border-stone-200 dark:border-white/10 border-t-emerald-700 dark:border-t-[#4EA885] mb-4" />
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-[var(--exp-border)] border-t-[var(--exp-accent)] mb-4" />
         <p
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 text-center"
+          className="text-xs font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] text-center"
         >
           Loading Analytics...
         </p>
@@ -209,7 +209,7 @@ const ExpenseAnalytics = () => {
         "--kp-font-body": "'Nunito Sans', sans-serif",
         "--kp-font-mono": "'IBM Plex Mono', monospace",
       }}
-      className="min-h-screen bg-[#F5F4F0] dark:bg-[#121315] text-stone-900 dark:text-stone-100 selection:bg-emerald-700/15 dark:selection:bg-[#4EA885]/25 text-left transition-colors duration-200 pb-32"
+      className="min-h-screen bg-[var(--exp-bg)] text-[var(--exp-ink)] selection:bg-[var(--exp-accent-glow)] text-left transition-colors duration-200 pb-32"
     >
       {/* Section 1: Warm Editorial Header Band & Period Switcher */}
       <AnalyticsHeader

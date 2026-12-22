@@ -496,10 +496,10 @@ const CalculatorControl = ({
             onChange={handleInputChange}
             onBlur={handleBlur}
             aria-label={label}
-            className="w-20 sm:w-22 text-right font-mono text-xs sm:text-sm font-bold text-slate-950 dark:text-amber-300 bg-transparent outline-none"
+            className="w-20 sm:w-22 text-right font-mono text-xs sm:text-sm font-bold text-[#1E1B18] dark:text-[#E5A9A2] bg-transparent outline-none"
           />
           {suffix && (
-            <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-zinc-400 ml-1 select-none">
+            <span className="font-mono text-[11px] font-semibold text-[var(--pub-ink-muted)] ml-1 select-none">
               {suffix}
             </span>
           )}
@@ -514,7 +514,7 @@ const CalculatorControl = ({
         step={step}
         value={Math.min(max, Math.max(min, value))}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-emerald-700 dark:accent-amber-400 cursor-pointer"
+        className="w-full accent-[var(--pub-accent-text)] cursor-pointer"
       />
 
       {/* Keycap Preset Buttons */}
@@ -529,8 +529,8 @@ const CalculatorControl = ({
                 onClick={() => onChange(p.val)}
                 className={`px-2 py-0.5 rounded font-mono text-[11px] font-semibold transition-all cursor-pointer border ${
                   active
-                    ? "bg-[#0B1120] text-white border-[#0B1120] dark:bg-amber-400 dark:text-slate-950 dark:border-amber-400 shadow-2xs"
-                    : "bg-white dark:bg-[#14171F] text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-white/10 hover:border-slate-400 shadow-[0_1px_0_rgba(15,23,42,0.06)]"
+                    ? "bg-[#6B1D2F] text-[#FAF6EE] border-[#6B1D2F] dark:bg-[#8C1D1A] dark:text-[#EFE4D4] dark:border-[#8C1D1A]"
+                    : "bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)] text-[var(--pub-ink-muted)] border-[var(--pub-border)] hover:border-[var(--pub-accent-text)]"
                 }`}
               >
                 {p.label}
@@ -589,7 +589,7 @@ const Calculators = ({ lang = "en" }) => {
   const [resetPulsing, setResetPulsing] = useState(false);
 
   const focusRingClass =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1D2F] dark:focus-visible:ring-[#E5A9A2] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6EE] dark:focus-visible:ring-offset-[#1D1B18]";
 
   const switchCalcSmooth = (nextId, scrollTop = false) => {
     setCalcTransitioning(true);
@@ -988,18 +988,18 @@ const Calculators = ({ lang = "en" }) => {
       {/* =================================================================== */}
       {!activeCalcObj ? (
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 font-sans text-[11px] font-semibold tracking-wide text-emerald-800 dark:text-emerald-300 mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)] font-sans text-[11px] font-semibold tracking-wide text-[var(--pub-accent-text)] mb-5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#6B1D2F] dark:bg-[#E5A9A2] shrink-0" />
             <span>
               <ScrambleText text={t.badge} lang={lang} />
             </span>
           </div>
 
-          <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100 leading-snug">
+          <h2 className="font-display text-2xl sm:text-4xl text-[var(--pub-ink)] leading-snug">
             <ScrambleText text={t.hubTitle} lang={lang} />
           </h2>
 
-          <p className="mt-3.5 font-sans text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+          <p className="mt-3.5 font-sans text-sm sm:text-base text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
             <ScrambleText text={t.hubDesc} lang={lang} />
           </p>
 
@@ -1008,7 +1008,7 @@ const Calculators = ({ lang = "en" }) => {
               const items = t.calculators.filter((c) => c.group === grp.id);
               return (
                 <div key={grp.id}>
-                  <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block mb-3.5">
+                  <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)] block mb-3.5">
                     {grp.label}
                   </span>
 
@@ -1020,23 +1020,23 @@ const Calculators = ({ lang = "en" }) => {
                           key={calc.id}
                           type="button"
                           onClick={() => handleOpenCalculator(calc.id)}
-                          className={`group text-left p-3.5 sm:p-5 rounded-2xl sm:rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 hover:border-slate-400 dark:hover:border-amber-400/50 active:scale-[0.98] transition-all cursor-pointer flex flex-col justify-between gap-3 sm:gap-4 ${focusRingClass}`}
+                          className={`group text-left p-3.5 sm:p-5 rounded-xl bg-[var(--pub-surface)] border border-[var(--pub-border)] hover:border-[var(--pub-accent-text)] transition-all cursor-pointer flex flex-col justify-between gap-3 sm:gap-4 ${focusRingClass}`}
                         >
                           <div className="flex items-start justify-between gap-2 sm:gap-3">
-                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[#FAF9F6] dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-emerald-800 dark:text-amber-300 group-hover:bg-[#0B1120] group-hover:text-white dark:group-hover:bg-amber-400 dark:group-hover:text-slate-950 transition-colors shrink-0">
+                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[var(--pub-bg)] border border-[var(--pub-border)] flex items-center justify-center text-[var(--pub-accent-text)] group-hover:bg-[#6B1D2F] group-hover:text-[#FAF6EE] dark:group-hover:bg-[#8C1D1A] dark:group-hover:text-[#EFE4D4] transition-colors shrink-0">
                               <Icon size={16} />
                             </div>
                             <ArrowRight
                               size={14}
-                              className="text-slate-400 group-hover:text-slate-950 dark:group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all mt-1"
+                              className="text-[var(--pub-ink-muted)] group-hover:text-[#6B1D2F] dark:group-hover:text-[#E5A9A2] group-hover:translate-x-0.5 transition-all mt-1"
                             />
                           </div>
 
                           <div>
-                            <h3 className="font-serif text-[15px] sm:text-xl text-slate-950 dark:text-white leading-snug">
+                            <h3 className="font-display text-[15px] sm:text-xl text-[var(--pub-ink)] leading-snug">
                               {calc.name}
                             </h3>
-                            <p className="mt-1 font-sans text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 leading-relaxed line-clamp-2 sm:line-clamp-none">
+                            <p className="mt-1 font-sans text-[11px] sm:text-xs text-[var(--pub-ink-muted)] leading-relaxed line-clamp-2 sm:line-clamp-none">
                               {calc.shortDesc}
                             </p>
                           </div>
@@ -1059,7 +1059,7 @@ const Calculators = ({ lang = "en" }) => {
             <button
               type="button"
               onClick={() => switchCalcSmooth(null, false)}
-              className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer rounded-md ${focusRingClass}`}
+              className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)] transition-colors cursor-pointer rounded-md ${focusRingClass}`}
             >
               <ArrowLeft size={14} />
               <span>{t.backToAllBtn}</span>
@@ -1076,8 +1076,8 @@ const Calculators = ({ lang = "en" }) => {
                     onClick={() => c.id !== activeCalcId && switchCalcSmooth(c.id, false)}
                     className={`px-2.5 py-1 rounded-md font-mono text-[10.5px] font-bold tracking-wider active:scale-95 transition-all cursor-pointer border ${
                       active
-                        ? "bg-[#0B1120] text-amber-300 border-[#0B1120] dark:bg-amber-400 dark:text-slate-950 dark:border-amber-400"
-                        : "bg-white dark:bg-[#111318] text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-white/10 hover:border-slate-400"
+                        ? "bg-[#6B1D2F] text-[#FAF6EE] border-[#6B1D2F] dark:bg-[#8C1D1A] dark:text-[#EFE4D4] dark:border-[#8C1D1A]"
+                        : "bg-[var(--pub-surface)] text-[var(--pub-ink-muted)] border-[var(--pub-border)] hover:border-[var(--pub-accent-text)]"
                     } ${focusRingClass}`}
                   >
                     {c.shortTag}
@@ -1087,20 +1087,20 @@ const Calculators = ({ lang = "en" }) => {
             </div>
           </div>
 
-          <h2 className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-slate-100 leading-snug">
+          <h2 className="font-display text-2xl sm:text-3xl text-[var(--pub-ink)] leading-snug">
             <ScrambleText text={activeCalcObj.name} lang={lang} />
           </h2>
-          <p className="mt-1.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+          <p className="mt-1.5 font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
             <ScrambleText text={activeCalcObj.subtitle} lang={lang} />
           </p>
 
           {/* CALCULATOR CHASSIS */}
-          <div className="mt-6 rounded-2xl bg-[#F3F1EC] dark:bg-[#13161E] border-2 border-slate-300/90 dark:border-white/15 p-3 sm:p-5 shadow-sm space-y-4">
+          <div className="mt-6 rounded-xl bg-[var(--pub-surface)] border border-[var(--pub-border)] p-3 sm:p-5 space-y-4">
             {/* Calculator Top Bezel Bar */}
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-mono text-[10px] font-bold tracking-widest uppercase text-slate-500 dark:text-zinc-400">
+                <span className="w-2 h-2 rounded-full bg-[#6B1D2F] dark:bg-[#E5A9A2]" />
+                <span className="font-mono text-[10px] font-bold tracking-widest uppercase text-[var(--pub-ink-muted)]">
                   {t.lcdModeTag}
                 </span>
               </div>
@@ -1108,7 +1108,7 @@ const Calculators = ({ lang = "en" }) => {
               <button
                 type="button"
                 onClick={handleResetDefaults}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#1B1F2A] border border-slate-300 dark:border-white/15 text-slate-700 dark:text-zinc-300 hover:border-rose-400 hover:text-rose-700 dark:hover:text-rose-400 font-mono text-[10.5px] font-bold uppercase tracking-wider shadow-[0_1px_0_rgba(15,23,42,0.08)] active:scale-95 transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--pub-bg)] border border-[var(--pub-border)] text-[var(--pub-ink)] hover:border-[var(--pub-accent-text)] font-mono text-[10.5px] font-bold uppercase tracking-wider active:scale-95 transition-all cursor-pointer ${
                   resetPulsing ? "animate-pulse-confirm" : ""
                 } ${focusRingClass}`}
               >
@@ -1117,74 +1117,74 @@ const Calculators = ({ lang = "en" }) => {
               </button>
             </div>
 
-            {/* RECESSED LCD DIGITAL DISPLAY SCREEN (Number Odometer) */}
+            {/* RECESSED LCD DIGITAL DISPLAY SCREEN */}
             {computed && (
-              <div className="rounded-xl bg-[#0D171A] dark:bg-[#080D10] border-2 border-slate-700/80 dark:border-white/10 p-4 sm:p-6 text-white shadow-[inset_0_2px_10px_rgba(0,0,0,0.65)] space-y-3.5 sm:space-y-4">
+              <div className="rounded-xl bg-[var(--pub-band-bg)] border border-[var(--pub-band-border)] p-4 sm:p-6 text-[var(--pub-band-ink)] space-y-3.5 sm:space-y-4">
                 {/* Primary Digital Number + Indian Words Readout */}
-                <div className="pb-4 border-b border-white/10">
-                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-widest text-amber-400 block">
+                <div className="pb-4 border-b border-[var(--pub-band-border)]">
+                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-widest text-[var(--pub-accent-text)] block">
                     {computed.heroLabel}
                   </span>
-                  <p className="font-mono text-3xl sm:text-4xl font-bold text-emerald-300 mt-1 tracking-tight">
+                  <p className="font-mono text-3xl sm:text-4xl font-bold text-[var(--pub-band-ink)] mt-1 tracking-tight">
                     <NumberOdometer value={computed.heroValue} />
                   </p>
-                  <p className="font-sans text-xs font-medium text-emerald-200/80 mt-1">
+                  <p className="font-sans text-xs font-medium text-[var(--pub-band-ink-muted)] mt-1">
                     {computed.heroWords}
                   </p>
                 </div>
 
                 {/* Plain-Language Meaning Sentence */}
-                <p className="font-sans text-xs sm:text-[13px] text-slate-200 leading-relaxed bg-white/[0.04] border border-white/10 rounded-lg p-3.5">
+                <p className="font-sans text-xs sm:text-[13px] text-[var(--pub-band-ink)] leading-relaxed bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-lg p-3.5">
                   {computed.meaning}
                 </p>
 
                 {/* Visual Ratio Bar */}
                 {computed.bar && (
                   <div className="space-y-1.5">
-                    <div className="w-full h-2.5 rounded-full bg-white/10 overflow-hidden flex">
+                    <div className="w-full h-2.5 rounded-full bg-[var(--pub-surface-alt)] overflow-hidden flex">
                       <div
-                        className="h-full bg-slate-400 transition-all duration-300"
+                        className="h-full bg-[var(--pub-border-subtle)] transition-all duration-300"
                         style={{ width: `${computed.bar.leftPct}%` }}
                       />
                       <div
-                        className="h-full bg-emerald-400 transition-all duration-300"
+                        className="h-full bg-[var(--pub-accent)] transition-all duration-300"
                         style={{ width: `${computed.bar.rightPct}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between font-sans text-[11px] text-slate-300">
+                    <div className="flex items-center justify-between font-sans text-[11px] text-[var(--pub-band-ink-muted)]">
                       <span className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-slate-400" />
+                        <span className="w-2 h-2 rounded-full bg-[var(--pub-border-subtle)]" />
                         {computed.bar.leftLabel} ({computed.bar.leftPct}%)
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                        <span className="w-2 h-2 rounded-full bg-[var(--pub-accent)]" />
                         {computed.bar.rightLabel} ({computed.bar.rightPct}%)
                       </span>
                     </div>
                   </div>
                 )}
 
-                {/* Secondary Breakdown Tiles With Number Odometer */}
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-2 border-t border-white/10">
+                {/* Secondary Breakdown Tiles */}
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-2 border-t border-[var(--pub-band-border)]">
                   {computed.metrics.map((m, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-lg bg-white/[0.03] border border-white/10"
+                      className="p-3 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)]"
                     >
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400 block">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--pub-band-ink-muted)] block">
                         {m.label}
                       </span>
                       <span
                         className={`font-mono text-lg sm:text-xl font-bold mt-0.5 block ${
                           m.accent === "emerald"
-                            ? "text-emerald-300"
-                            : "text-white"
+                            ? "text-[var(--pub-accent-text)]"
+                            : "text-[var(--pub-band-ink)]"
                         }`}
                       >
                         <NumberOdometer value={m.value} />
                       </span>
                       {m.sub && (
-                        <span className="font-sans text-[11px] text-slate-400 block mt-0.5">
+                        <span className="font-sans text-[11px] text-[var(--pub-band-ink-muted)] block mt-0.5">
                           {m.sub}
                         </span>
                       )}
@@ -1195,7 +1195,7 @@ const Calculators = ({ lang = "en" }) => {
             )}
 
             {/* KEYPAD / SLIDER INPUT MATRIX */}
-            <div className="rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 p-3.5 sm:p-6 space-y-4 sm:space-y-5">
+            <div className="rounded-xl bg-[var(--pub-bg)] border border-[var(--pub-border)] p-3.5 sm:p-6 space-y-4 sm:space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                 {activeCalcId === "sip" && (
                   <>
@@ -1598,12 +1598,12 @@ const Calculators = ({ lang = "en" }) => {
               </div>
 
               {/* Mandatory SEBI Illustrative Disclaimer */}
-              <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200/80 dark:border-white/10 flex items-start gap-2.5">
+              <div className="p-3.5 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)] flex items-start gap-2.5">
                 <Info
                   size={14}
-                  className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+                  className="text-[var(--pub-accent-text)] shrink-0 mt-0.5"
                 />
-                <p className="font-sans text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                <p className="font-sans text-[11px] text-[var(--pub-ink-muted)] leading-relaxed">
                   {t.assumedNote}
                 </p>
               </div>
@@ -1620,7 +1620,7 @@ const Calculators = ({ lang = "en" }) => {
                           : "new-sip",
                       notes: computed.summaryText
                     }}
-                    className="h-11 sm:h-12 px-4 sm:px-5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+                    className="h-11 sm:h-12 px-4 sm:px-5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
                   >
                     <CalendarCheck size={14} className="shrink-0" />
                     <span>{t.discussBtn}</span>
@@ -1631,9 +1631,9 @@ const Calculators = ({ lang = "en" }) => {
                     href={whatsappShareUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-11 sm:h-12 px-4 sm:px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+                    className="h-11 sm:h-12 px-4 sm:px-5 rounded-lg border border-[var(--pub-border-subtle)] bg-[var(--pub-surface)] hover:border-[var(--pub-ink)] text-[var(--pub-ink)] font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
                   >
-                    <PhoneCall size={14} className="shrink-0" />
+                    <PhoneCall size={14} className="shrink-0 text-[var(--pub-accent-text)]" />
                     <span>{t.whatsappBtn}</span>
                   </a>
                 </div>

@@ -65,6 +65,7 @@ router.get('/catalog', bookController.searchCatalog);
 // --- Daily Habit Calendar & Reading Logs ---
 router.get('/logs', bookController.getReadingLogs);
 router.post('/logs', bookController.logReadingSession);
+router.patch('/logs/:logId', bookController.updateReadingLog);
 router.delete('/logs/:logId', bookController.deleteReadingLog);
 
 // --- Commonplace Book (Quotes, Notes & Reflections) ---

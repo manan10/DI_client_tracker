@@ -332,7 +332,7 @@ const Consult = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const focusRingClass =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pub-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--pub-bg)]";
 
   const trimmedName = formData.fullName.trim();
   const phoneDigits = formData.phone.replace(/\D/g, "");
@@ -427,22 +427,23 @@ const Consult = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-consult min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-clip transition-colors duration-300">
+    <div className="dalal-page min-h-screen bg-[var(--pub-bg)] text-[var(--pub-ink)] flex flex-col overflow-x-clip transition-colors duration-300">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-        .mayfair-consult {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
-        .mayfair-consult .font-serif {
-          font-family: 'Lora', Georgia, serif;
-          font-weight: 600;
-          letter-spacing: -0.015em;
+        .dalal-page .font-display,
+        .dalal-page .font-serif {
+          font-family: 'Newsreader', Georgia, serif;
+          font-weight: 500;
+          letter-spacing: -0.02em;
           font-variant-numeric: lining-nums;
         }
-        .mayfair-consult .font-sans {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page .font-sans {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
       `}</style>
@@ -451,31 +452,26 @@ const Consult = () => {
 
       <main className="flex-1 w-full">
         {/* ================================================================= */}
-        {/* 1. CLEAN EDITORIAL MASTHEAD (MATCHING ABOUT US)                   */}
+        {/* 1. CLEAN EDITORIAL MASTHEAD                                       */}
         {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-6 sm:pt-12 sm:pb-12 lg:pt-20 lg:pb-16">
-            <div className="flex items-center gap-2 lg:gap-2.5 mb-2.5 lg:mb-4">
-              <span className="h-[1.5px] w-5 lg:w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-              <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-wider lg:tracking-widest text-amber-800 dark:text-amber-300 leading-snug">
-                <ScrambleText text={t.eyebrow} lang={lang} />
-              </span>
-            </div>
+        <section className="border-b border-[var(--pub-border)]">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-6 sm:pt-12 sm:pb-12 lg:pt-20 lg:pb-16">
+            <p className="font-sans text-xs font-medium text-[var(--pub-accent-text)] mb-2.5 lg:mb-3.5">
+              <ScrambleText text={t.eyebrow} lang={lang} />
+            </p>
 
-            <h1 className="font-serif text-[1.9rem] sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
+            <h1 className="font-display text-[2rem] sm:text-5xl lg:text-[3.5rem] text-[var(--pub-ink)] leading-[1.08] max-w-4xl">
               <ScrambleText text={t.headlineStart} lang={lang} />
-              <span>
-                <ScrambleText text={t.headlineItalic} lang={lang} />
-              </span>
+              <ScrambleText text={t.headlineItalic} lang={lang} />
             </h1>
 
-            <p className="mt-3 lg:mt-5 font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-prose leading-relaxed">
+            <p className="mt-3 lg:mt-5 font-sans text-sm sm:text-base lg:text-lg text-[var(--pub-ink-muted)] max-w-2xl leading-relaxed">
               <ScrambleText text={t.subheadline} lang={lang} />
             </p>
 
             {/* Quiet Unboxed Credential Byline */}
-            <div className="mt-4 pt-3 lg:mt-8 lg:pt-5 border-t border-slate-200/80 dark:border-white/10">
-              <p className="font-sans text-[11px] sm:text-[13px] font-medium text-slate-500 dark:text-zinc-400 tracking-wide">
+            <div className="mt-4 pt-3 lg:mt-8 lg:pt-5 border-t border-[var(--pub-border)]">
+              <p className="font-sans text-[11px] sm:text-[13px] font-medium text-[var(--pub-ink-muted)] tracking-wide">
                 {t.credentialLine}
               </p>
             </div>
@@ -485,27 +481,27 @@ const Consult = () => {
         {/* ================================================================= */}
         {/* 2. TWO-COLUMN CONSULTATION STAGE                                  */}
         {/* ================================================================= */}
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-20">
+        <section className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-16 items-start">
             {/* LEFT 5 COLUMNS: UNBOXED PROCESS, OFFICE & DIRECT WHATSAPP */}
             <aside className="lg:col-span-5 space-y-6 lg:space-y-9 order-2 lg:order-1">
               {/* 3-Step Expectations */}
               <div>
-                <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block mb-3 lg:mb-4">
+                <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-3 lg:mb-4">
                   {t.stepsTitle}
                 </span>
 
-                <div className="border-t border-slate-200 dark:border-white/10 divide-y divide-slate-200 dark:divide-white/10">
+                <div className="border-t border-[var(--pub-border)] divide-y divide-[var(--pub-border)]">
                   {t.steps.map((s) => (
                     <div key={s.num} className="py-3.5 lg:py-5 flex items-start gap-3 lg:gap-4">
-                      <span className="font-serif italic font-normal text-sm lg:text-base text-amber-700 dark:text-amber-400 mt-0.5 shrink-0 w-5">
+                      <span className="font-display text-sm lg:text-base text-[var(--pub-accent-text)] mt-0.5 shrink-0 w-5">
                         {s.num}.
                       </span>
                       <div>
-                        <h2 className="font-serif text-base lg:text-xl text-slate-950 dark:text-white leading-snug">
+                        <h2 className="font-display text-base lg:text-xl text-[var(--pub-ink)] leading-snug">
                           {s.title}
                         </h2>
-                        <p className="mt-1 lg:mt-1.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                        <p className="mt-1 lg:mt-1.5 font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed">
                           {s.desc}
                         </p>
                       </div>
@@ -516,31 +512,31 @@ const Consult = () => {
 
               {/* Unboxed Office & Registration Details */}
               <div className="pt-2 space-y-3">
-                <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block">
+                <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block">
                   {t.officeTitle}
                 </span>
 
                 <div>
-                  <p className="font-serif text-xl text-slate-950 dark:text-white">
+                  <p className="font-display text-xl text-[var(--pub-ink)]">
                     Dalal Investments
                   </p>
-                  <p className="font-sans text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-0.5">
+                  <p className="font-sans text-xs sm:text-sm font-medium text-[var(--pub-ink-muted)] mt-0.5">
                     Uday Ashokbhai Dalal • ARN-6217
                   </p>
                 </div>
 
-                <div className="pt-2 space-y-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
+                <div className="pt-2 space-y-2.5 font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)]">
                   <div className="flex items-start gap-2.5">
                     <MapPin
                       size={15}
-                      className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+                      className="text-[var(--pub-accent-text)] shrink-0 mt-0.5"
                     />
                     <span>{t.officeLocation}</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Clock
                       size={15}
-                      className="text-[#0F5288] dark:text-sky-400 shrink-0"
+                      className="text-[var(--pub-accent-text)] shrink-0"
                     />
                     <span>{t.officeHours}</span>
                   </div>
@@ -548,11 +544,11 @@ const Consult = () => {
               </div>
 
               {/* Direct WhatsApp Alternative */}
-              <div className="p-6 rounded-xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white">
-                <h3 className="font-serif text-xl sm:text-2xl text-white">
+              <div className="p-6 rounded-xl bg-[var(--pub-band-bg)] border border-[var(--pub-band-border)] text-[var(--pub-band-ink)]">
+                <h3 className="font-display text-xl sm:text-2xl">
                   {t.whatsappHeading}
                 </h3>
-                <p className="mt-1.5 font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="mt-1.5 font-sans text-xs sm:text-sm text-[var(--pub-band-ink-muted)] leading-relaxed">
                   {t.whatsappDesc}
                 </p>
 
@@ -560,7 +556,7 @@ const Consult = () => {
                   href={directWhatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                  className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <PhoneCall size={15} />
                   <span>{t.whatsappBtn}</span>
@@ -573,21 +569,21 @@ const Consult = () => {
               {!submittedReceipt ? (
                 <form
                   onSubmit={handleSubmit}
-                  className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-2xl lg:rounded-xl p-4 sm:p-8 lg:p-10 space-y-4 lg:space-y-6"
+                  className="bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-4 sm:p-8 lg:p-10 space-y-4 lg:space-y-6"
                 >
-                  <div className="border-b border-slate-100 dark:border-white/10 pb-3.5 lg:pb-5">
-                    <h2 className="font-serif text-xl sm:text-2xl lg:text-3xl text-slate-950 dark:text-white">
+                  <div className="border-b border-[var(--pub-border)] pb-3.5 lg:pb-5">
+                    <h2 className="font-display text-xl sm:text-2xl lg:text-3xl text-[var(--pub-ink)]">
                       {t.formTitleStart}
                       {t.formTitleItalic}
                     </h2>
-                    <p className="font-sans text-[11.5px] lg:text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                    <p className="font-sans text-[11.5px] lg:text-xs text-[var(--pub-ink-muted)] mt-1">
                       {t.formSubtitle}
                     </p>
                   </div>
 
-                  {/* Primary Topic Selection (Compact Pills on Mobile, 2-Col Grid on Desktop) */}
+                  {/* Primary Topic Selection */}
                   <div>
-                    <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-zinc-300 mb-2 lg:mb-2.5">
+                    <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-[var(--pub-ink)] mb-2 lg:mb-2.5">
                       {t.labels.topic}
                     </label>
                     <div className="flex flex-wrap gap-2 lg:grid lg:grid-cols-2 lg:gap-2.5">
@@ -601,12 +597,12 @@ const Consult = () => {
                             key={item.id}
                             type="button"
                             onClick={() => handleChange("topic", item.id)}
-                            className={`px-3 py-2 lg:px-3.5 lg:py-3 rounded-full lg:rounded-xl border text-left font-sans text-xs lg:text-[13px] font-semibold transition-all cursor-pointer ${
+                            className={`px-3 py-2 lg:px-3.5 lg:py-3 rounded-lg border text-left font-sans text-xs lg:text-[13px] font-semibold transition-all cursor-pointer ${
                               isLastOdd ? "lg:col-span-2" : ""
                             } ${
                               selected
-                                ? "bg-[#0B1120] text-white border-[#0B1120] dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/50"
-                                : "bg-[#FAF9F6] dark:bg-[#0B0D12] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20"
+                                ? "bg-[var(--pub-accent)] text-[var(--pub-ink-inverse)] border-[var(--pub-accent)]"
+                                : "bg-[var(--pub-bg)] text-[var(--pub-ink)] border-[var(--pub-border)] hover:border-[var(--pub-accent-text)]"
                             }`}
                           >
                             {item.label}
@@ -616,12 +612,12 @@ const Consult = () => {
                     </div>
                   </div>
 
-                  {/* Name & Phone (Inline Validation + Format Hints Upfront) */}
+                  {/* Name & Phone */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
                         htmlFor="consult-fullName"
-                        className="block font-sans text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5"
+                        className="block font-sans text-xs font-semibold text-[var(--pub-ink)] mb-1.5"
                       >
                         {t.labels.fullName}
                       </label>
@@ -634,14 +630,14 @@ const Consult = () => {
                           handleChange("fullName", e.target.value)
                         }
                         placeholder={t.placeholders.fullName}
-                        className={`w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border font-sans text-sm text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors ${
+                        className={`w-full px-3.5 py-2.5 rounded-lg bg-[var(--pub-bg)] border font-sans text-sm text-[var(--pub-ink)] placeholder:text-[#575049]/60 dark:placeholder:text-[#B8AD9E]/50 focus:outline-none transition-colors ${
                           touched.fullName && !isNameValid
-                            ? "border-rose-500 dark:border-rose-400"
-                            : "border-slate-300 dark:border-white/15 focus:border-[#0F5288] dark:focus:border-amber-400"
+                            ? "border-[var(--pub-accent-text)]"
+                            : "border-[var(--pub-border)] focus:border-[var(--pub-accent-text)]"
                         } ${focusRingClass}`}
                       />
                       {touched.fullName && !isNameValid && (
-                        <p className="mt-1 font-sans text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                        <p className="mt-1 font-sans text-[11px] font-medium text-[var(--pub-accent-text)]">
                           {t.errors.nameRequired}
                         </p>
                       )}
@@ -650,7 +646,7 @@ const Consult = () => {
                     <div>
                       <label
                         htmlFor="consult-phone"
-                        className="block font-sans text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5"
+                        className="block font-sans text-xs font-semibold text-[var(--pub-ink)] mb-1.5"
                       >
                         {t.labels.phone}
                       </label>
@@ -661,17 +657,17 @@ const Consult = () => {
                         onBlur={() => setTouched((p) => ({ ...p, phone: true }))}
                         onChange={(e) => handleChange("phone", e.target.value)}
                         placeholder={t.placeholders.phone}
-                        className={`w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border font-sans text-sm text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors ${
+                        className={`w-full px-3.5 py-2.5 rounded-lg bg-[var(--pub-bg)] border font-sans text-sm text-[var(--pub-ink)] placeholder:text-[#575049]/60 dark:placeholder:text-[#B8AD9E]/50 focus:outline-none transition-colors ${
                           touched.phone && !isPhoneValid
-                            ? "border-rose-500 dark:border-rose-400"
-                            : "border-slate-300 dark:border-white/15 focus:border-[#0F5288] dark:focus:border-amber-400"
+                            ? "border-[var(--pub-accent-text)]"
+                            : "border-[var(--pub-border)] focus:border-[var(--pub-accent-text)]"
                         } ${focusRingClass}`}
                       />
                       <p
                         className={`mt-1 font-sans text-[11px] ${
                           touched.phone && !isPhoneValid
-                            ? "font-medium text-rose-600 dark:text-rose-400"
-                            : "text-slate-400 dark:text-zinc-500"
+                            ? "font-medium text-[var(--pub-accent-text)]"
+                            : "text-[var(--pub-ink-muted)]"
                         }`}
                       >
                         {touched.phone && !isPhoneValid
@@ -685,7 +681,7 @@ const Consult = () => {
                   <div>
                     <label
                       htmlFor="consult-notes"
-                      className="block font-sans text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5"
+                      className="block font-sans text-xs font-semibold text-[var(--pub-ink)] mb-1.5"
                     >
                       {t.labels.notes}
                     </label>
@@ -695,19 +691,19 @@ const Consult = () => {
                       value={formData.notes}
                       onChange={(e) => handleChange("notes", e.target.value)}
                       placeholder={t.placeholders.notes}
-                      className={`w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-300 dark:border-white/15 font-sans text-sm text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0F5288] dark:focus:border-amber-400 transition-colors resize-y ${focusRingClass}`}
+                      className={`w-full px-3.5 py-2.5 rounded-lg bg-[var(--pub-bg)] border border-[var(--pub-border)] font-sans text-sm text-[var(--pub-ink)] placeholder:text-[#575049]/60 dark:placeholder:text-[#B8AD9E]/50 focus:outline-none focus:border-[var(--pub-accent-text)] transition-colors resize-y ${focusRingClass}`}
                     />
                   </div>
 
-                  {/* Submit CTA (Button to Progress + Explain Incomplete State) */}
+                  {/* Submit CTA */}
                   <div className="pt-1 space-y-2">
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className={`w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl font-sans text-sm font-semibold tracking-tight active:scale-[0.985] transition-all cursor-pointer ${
+                      className={`w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-lg font-sans text-sm font-semibold tracking-tight transition-all cursor-pointer ${
                         isFormReady
-                          ? "bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white"
-                          : "bg-emerald-700/80 hover:bg-emerald-700 text-white/95"
+                          ? "bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)]"
+                          : "bg-[var(--pub-accent)]/85 hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)]"
                       } ${focusRingClass}`}
                     >
                       {isSubmitting ? (
@@ -724,7 +720,7 @@ const Consult = () => {
                       )}
                     </button>
                     {!isFormReady && (
-                      <p className="font-sans text-[11px] text-slate-500 dark:text-zinc-400 text-center">
+                      <p className="font-sans text-[11px] text-[var(--pub-ink-muted)] text-center">
                         Enter your name and a valid 10-digit phone number to send.
                       </p>
                     )}
@@ -732,53 +728,53 @@ const Consult = () => {
                 </form>
               ) : (
                 /* CONFIRMATION RECEIPT STATE */
-                <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-10">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 font-sans text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 mb-4 animate-pulse-confirm">
-                    <CheckCircle2 size={13} className="animate-checkmark-draw" />
+                <div className="bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-6 sm:p-10">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--pub-bg)] border border-[var(--pub-border)] font-sans text-[11px] font-semibold uppercase tracking-wider text-[var(--pub-accent-text)] mb-4">
+                    <CheckCircle2 size={13} />
                     <span>{t.success.badge}</span>
                   </div>
 
-                  <h2 className="font-serif text-3xl sm:text-4xl text-slate-950 dark:text-white">
+                  <h2 className="font-display text-3xl sm:text-4xl text-[var(--pub-ink)]">
                     {t.success.titleStart}
                     {submittedReceipt.fullName}.
                   </h2>
 
-                  <p className="mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed max-w-xl">
+                  <p className="mt-2.5 font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-xl">
                     {t.success.desc}
                   </p>
 
                   {/* Summary Ledger */}
-                  <div className="mt-6 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10 p-4 sm:p-5 space-y-2.5 font-sans text-xs">
-                    <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/10">
-                      <span className="text-slate-500 dark:text-zinc-400 font-semibold">
+                  <div className="mt-6 rounded-xl bg-[var(--pub-bg)] border border-[var(--pub-border)] p-4 sm:p-5 space-y-2.5 font-sans text-xs">
+                    <div className="flex items-center justify-between pb-2.5 border-b border-[var(--pub-border)]">
+                      <span className="text-[var(--pub-ink-muted)] font-semibold">
                         {t.success.refLabel}
                       </span>
-                      <span className="font-bold text-slate-950 dark:text-amber-300">
+                      <span className="font-bold text-[var(--pub-accent-text)]">
                         {submittedReceipt.refCode}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-slate-500 dark:text-zinc-400">
+                      <span className="text-[var(--pub-ink-muted)]">
                         Topic
                       </span>
-                      <span className="font-semibold text-slate-900 dark:text-white text-right">
+                      <span className="font-semibold text-[var(--pub-ink)] text-right">
                         {submittedReceipt.topicLabel}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-slate-500 dark:text-zinc-400">
+                      <span className="text-[var(--pub-ink-muted)]">
                         Contact
                       </span>
-                      <span className="font-medium text-slate-800 dark:text-zinc-200 text-right">
+                      <span className="font-medium text-[var(--pub-ink)] text-right">
                         {submittedReceipt.phone}
                       </span>
                     </div>
                     {submittedReceipt.notes && (
-                      <div className="pt-2 border-t border-slate-200/80 dark:border-white/10">
-                        <span className="text-slate-500 dark:text-zinc-400 block mb-1">
+                      <div className="pt-2 border-t border-[var(--pub-border)]">
+                        <span className="text-[var(--pub-ink-muted)] block mb-1">
                           Notes
                         </span>
-                        <p className="text-slate-700 dark:text-zinc-300 leading-relaxed">
+                        <p className="text-[var(--pub-ink)] leading-relaxed">
                           {submittedReceipt.notes}
                         </p>
                       </div>
@@ -791,7 +787,7 @@ const Consult = () => {
                       href={receiptWhatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold transition-colors"
                     >
                       <PhoneCall size={15} />
                       <span>{t.success.whatsappForwardBtn}</span>
@@ -800,7 +796,7 @@ const Consult = () => {
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border border-slate-300 dark:border-white/15 text-slate-800 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-white/5 font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-[var(--pub-border-subtle)] bg-[var(--pub-bg)] text-[var(--pub-ink)] hover:border-[var(--pub-ink)] font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                     >
                       <RotateCcw size={14} />
                       <span>{t.success.resetBtn}</span>
@@ -808,7 +804,7 @@ const Consult = () => {
 
                     <Link
                       to="/"
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-3 font-sans text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-3 font-sans text-xs font-semibold text-[var(--pub-ink-muted)] hover:text-[var(--pub-accent-text)]"
                     >
                       <span>{t.success.backHomeBtn}</span>
                       <ArrowRight size={14} />
@@ -824,7 +820,7 @@ const Consult = () => {
       {/* ================================================================= */}
       {/* SEBI / AMFI COMPLIANCE FOOTER                                     */}
       {/* ================================================================= */}
-      <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+      <Footer disclaimer={t.disclaimer} maxWidthClass="w-full" />
 
       <SeoHead
         title="Book a 15-Minute Portfolio Review | Dalal Investments (ARN-6217)"

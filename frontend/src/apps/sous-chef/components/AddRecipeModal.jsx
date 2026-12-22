@@ -312,27 +312,27 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
 
       {/* Main Container: Mobile Bottom-Drawer / Desktop Slide-Drawer */}
       <div
-        className="relative z-10 w-full sm:w-[580px] max-h-[92vh] sm:max-h-full h-[90vh] sm:h-full flex flex-col bg-[#FAF9F6] dark:bg-[#0E0C0A] border-t-4 sm:border-t-4 border-t-stone-900 dark:border-t-[#f59e0b] sm:border-l-2 sm:border-l-stone-900 dark:sm:border-l-stone-700 text-stone-900 dark:text-stone-100 shadow-2xl overflow-hidden"
+        className="relative z-10 w-full sm:w-[580px] max-h-[92vh] sm:max-h-full h-[90vh] sm:h-full flex flex-col bg-[var(--chef-bg)] border-t-4 border-t-[var(--chef-accent)] sm:border-l-2 sm:border-l-[var(--chef-border-strong)] text-[var(--chef-ink)] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Editorial Masthead Header (Mirrors Recipies.jsx) */}
-        <header className="px-5 sm:px-6 pt-4 pb-3.5 border-b-2 border-stone-900 dark:border-stone-800 bg-white dark:bg-[#14110E] flex items-start justify-between gap-4 shrink-0">
+        <header className="px-5 sm:px-6 pt-4 pb-3.5 border-b-2 border-[var(--chef-border-strong)] bg-[var(--chef-surface)] flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-extrabold uppercase tracking-wider bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+              <span className="px-1.5 py-0.5 text-[9px] font-mono font-extrabold uppercase tracking-wider bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border border-[var(--chef-border)]">
                 शाही रसोई • Kitchen Entry
               </span>
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700">
+              <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-[var(--chef-surface-alt)] text-[var(--chef-ink-muted)] border border-[var(--chef-border)]">
                 {isImportOpen ? "AI Importer" : `Step 0${currentStep} / 02`}
               </span>
             </div>
 
-            <h2 className="font-sans font-[1000] uppercase tracking-tighter text-2xl sm:text-3xl text-stone-900 dark:text-white leading-none truncate pt-0.5">
+            <h2 className="font-sans font-[1000] uppercase tracking-tighter text-2xl sm:text-3xl text-[var(--chef-ink)] leading-none truncate pt-0.5">
               {formData.title.trim() ? (
                 formData.title
               ) : (
                 <>
-                  Add <span className="text-amber-700 dark:text-[#f59e0b]">Recipe</span>
+                  Add <span className="text-[var(--chef-accent-text)]">Recipe</span>
                 </>
               )}
             </h2>
@@ -341,7 +341,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
           <button
             type="button"
             onClick={onClose}
-            className="h-8 px-2.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] hover:border-stone-900 dark:hover:border-amber-400 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white flex items-center gap-1 text-[10px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+            className="h-8 px-2.5 border border-[var(--chef-border)] bg-[var(--chef-bg)] hover:border-[var(--chef-accent)] text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] flex items-center gap-1 text-[10px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
             aria-label="Close"
           >
             <span>Esc</span>
@@ -359,7 +359,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
         />
 
         {/* Scrollable Viewport */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs no-scrollbar bg-[#FAF9F6] dark:bg-[#0E0C0A]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs no-scrollbar bg-[var(--chef-bg)]">
           {isImportOpen ? (
             <SmartPasteStep
               rawText={rawText}
@@ -385,7 +385,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
         </div>
 
         {/* Structured Command Bar Footer */}
-        <footer className="px-5 sm:px-6 py-3.5 border-t-2 border-stone-900 dark:border-stone-800 bg-white dark:bg-[#14110E] flex items-center justify-between gap-3 shrink-0 font-mono">
+        <footer className="px-5 sm:px-6 py-3.5 border-t-2 border-[var(--chef-border-strong)] bg-[var(--chef-surface)] flex items-center justify-between gap-3 shrink-0 font-mono">
           {/* Left Side: Back or Bordered Cancel */}
           <div className="flex items-center gap-2.5">
             {isImportOpen || currentStep > 1 ? (
@@ -393,7 +393,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
                 type="button"
                 onClick={handlePrevStep}
                 disabled={isAiParsing || loading}
-                className="h-9 px-3.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] text-stone-800 dark:text-stone-200 hover:border-stone-900 dark:hover:border-stone-500 text-[11px] font-mono font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40"
+                className="h-9 px-3.5 border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[var(--chef-ink)] hover:border-[var(--chef-border-strong)] text-[11px] font-mono font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40"
               >
                 <ArrowLeft size={13} strokeWidth={2.4} />
                 <span>{isImportOpen ? "Back to Details" : "Back"}</span>
@@ -403,7 +403,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
                 type="button"
                 disabled={loading || isAiParsing}
                 onClick={onClose}
-                className="h-9 px-3.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] hover:border-stone-900 dark:hover:border-stone-500 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white text-[11px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40"
+                className="h-9 px-3.5 border border-[var(--chef-border)] bg-[var(--chef-bg)] hover:border-[var(--chef-border-strong)] text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] text-[11px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40"
               >
                 Cancel
               </button>
@@ -411,7 +411,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
 
             {/* Subtle Status Readout on Desktop */}
             {!isImportOpen && (
-              <span className="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-stone-400 dark:text-stone-500">
+              <span className="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-[var(--chef-ink-muted)]">
                 {isDetailsValid ? "• Ready" : "• Title required"}
               </span>
             )}
@@ -427,13 +427,13 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
                     type="button"
                     onClick={handleSubmit}
                     disabled={loading || isAiParsing || !isDetailsValid}
-                    className="h-9 px-3.5 border border-stone-900/40 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] hover:border-stone-900 dark:hover:border-amber-400 text-stone-900 dark:text-stone-200 font-mono font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-35"
+                    className="h-9 px-3.5 border border-[var(--chef-border)] bg-[var(--chef-bg)] hover:border-[var(--chef-accent)] text-[var(--chef-ink)] font-mono font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-35"
                     title="Save directly without reviewing"
                   >
                     {loading ? (
                       <Loader2 size={12} className="animate-spin" />
                     ) : (
-                      <Check size={13} strokeWidth={2.5} className="text-amber-700 dark:text-amber-400" />
+                      <Check size={13} strokeWidth={2.5} className="text-[var(--chef-accent-text)]" />
                     )}
                     <span>Quick Save</span>
                   </button>
@@ -442,7 +442,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
                   <button
                     type="button"
                     onClick={handleNextStep}
-                    className="h-9 px-4 border border-stone-900 dark:border-[#f59e0b] bg-stone-900 hover:bg-stone-800 dark:bg-[#f59e0b] dark:hover:bg-amber-400 text-white dark:text-[#140F0A] font-mono font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-9 px-4 border border-[var(--chef-accent)] bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-mono font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Review</span>
                     <ArrowRight size={13} strokeWidth={2.5} />
@@ -453,7 +453,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
                   type="button"
                   onClick={handleSubmit}
                   disabled={loading || isAiParsing || !isDetailsValid}
-                  className="h-9 px-5 border border-stone-900 dark:border-[#f59e0b] bg-stone-900 hover:bg-stone-800 dark:bg-[#f59e0b] dark:hover:bg-amber-400 text-white dark:text-[#140F0A] font-mono font-extrabold text-[11px] uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1.5"
+                  className="h-9 px-5 border border-[var(--chef-accent)] bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-mono font-extrabold text-[11px] uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1.5"
                 >
                   {loading ? (
                     <>

@@ -367,19 +367,19 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
       <div className="absolute inset-0" onClick={onClose} />
 
       <div
-        className="relative z-10 w-full sm:w-[600px] lg:w-[680px] max-h-[94vh] sm:max-h-full h-[90vh] sm:h-full flex flex-col rounded-t-2xl sm:rounded-none sm:rounded-l-2xl bg-white dark:bg-[#120D09] border-t sm:border-t-0 sm:border-l border-stone-200 dark:border-[#2C1F15] text-stone-900 dark:text-stone-100 shadow-2xl transition-all"
+        className="relative z-10 w-full sm:w-[600px] lg:w-[680px] max-h-[94vh] sm:max-h-full h-[90vh] sm:h-full flex flex-col rounded-t-2xl sm:rounded-none sm:rounded-l-2xl bg-[var(--chef-surface)] border-t sm:border-t-0 sm:border-l border-[var(--chef-border)] text-[var(--chef-ink)] shadow-2xl transition-all"
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="px-5 py-4 border-b border-stone-200 dark:border-[#2C1F15] bg-stone-50 dark:bg-[#18110B] flex items-center justify-between gap-3 shrink-0">
+        <header className="px-5 py-4 border-b border-[var(--chef-border)] bg-[var(--chef-surface-alt)] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[var(--chef-accent-glow)] border border-[var(--chef-border)] text-[var(--chef-accent-text)] flex items-center justify-center shrink-0">
               <Edit3 size={16} />
             </div>
             <div className="min-w-0">
               <h2 className="text-base font-bold font-serif tracking-tight truncate">
                 Edit Recipe
               </h2>
-              <p className="text-[11px] text-stone-400 truncate">
+              <p className="text-[11px] text-[var(--chef-ink-muted)] truncate">
                 Modify ingredients, steps, timings, or media
               </p>
             </div>
@@ -388,13 +388,13 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-200 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] hover:bg-[var(--chef-surface-alt)] transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
         </header>
 
-        <nav className="flex items-center px-4 border-b border-stone-200 dark:border-[#2C1F15] bg-stone-50/50 dark:bg-[#150F0A] gap-1 shrink-0 overflow-x-auto no-scrollbar">
+        <nav className="flex items-center px-4 border-b border-[var(--chef-border)] bg-[var(--chef-bg)] gap-1 shrink-0 overflow-x-auto no-scrollbar">
           {[
             { id: "details", label: "General & Diet", icon: FileText },
             {
@@ -417,14 +417,14 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-3 px-3.5 border-b-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
                   isActive
-                    ? "border-amber-500 text-amber-600 dark:text-amber-400 font-bold"
-                    : "border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200"
+                    ? "border-[var(--chef-accent)] text-[var(--chef-accent-text)] font-bold"
+                    : "border-transparent text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)]"
                 }`}
               >
                 <Icon
                   size={13}
                   className={
-                    isActive ? "text-amber-500" : "text-stone-400 dark:text-stone-500"
+                    isActive ? "text-[var(--chef-accent-text)]" : "text-[var(--chef-ink-muted)]"
                   }
                 />
                 <span>{tab.label}</span>
@@ -441,7 +441,7 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
           {activeTab === "details" && (
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="space-y-1">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)]">
                   Recipe Title *
                 </label>
                 <input
@@ -451,12 +451,12 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                   onChange={(e) =>
                     setFormData({ ...formData, title: e.target.value })
                   }
-                  className="w-full bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 shadow-2xs"
+                  className="w-full bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)] shadow-2xs"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)]">
                   Description
                 </label>
                 <textarea
@@ -465,7 +465,7 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  className="w-full bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] rounded-xl p-3 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 shadow-2xs resize-none"
+                  className="w-full bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] rounded-xl p-3 text-xs text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)] shadow-2xs resize-none"
                 />
               </div>
 
@@ -496,8 +496,8 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                   }
                 />
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1">
-                    <Users size={12} className="text-amber-500" />
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] flex items-center gap-1">
+                    <Users size={12} className="text-[var(--chef-accent-text)]" />
                     <span>Base Portions</span>
                   </label>
                   <input
@@ -510,15 +510,15 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                         baseServings: Math.max(1, parseInt(e.target.value) || 1),
                       })
                     }
-                    className="w-full bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] rounded-xl px-3 py-2.5 text-xs text-center font-bold text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono shadow-2xs"
+                    className="w-full bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] rounded-xl px-3 py-2.5 text-xs text-center font-bold text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)] font-mono shadow-2xs"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1">
-                    <Clock size={12} className="text-amber-500" />
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] flex items-center gap-1">
+                    <Clock size={12} className="text-[var(--chef-accent-text)]" />
                     <span>Prep (Mins)</span>
                   </label>
                   <input
@@ -531,13 +531,13 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                         prepTimeMinutes: parseInt(e.target.value) || 0,
                       })
                     }
-                    className="w-full bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] rounded-xl px-3 py-2 text-xs font-mono text-center text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 shadow-2xs"
+                    className="w-full bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] rounded-xl px-3 py-2 text-xs font-mono text-center text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)] shadow-2xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1">
-                    <Timer size={12} className="text-amber-500" />
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] flex items-center gap-1">
+                    <Timer size={12} className="text-[var(--chef-accent-text)]" />
                     <span>Cook (Mins)</span>
                   </label>
                   <input
@@ -550,13 +550,13 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                         cookTimeMinutes: parseInt(e.target.value) || 0,
                       })
                     }
-                    className="w-full bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] rounded-xl px-3 py-2 text-xs font-mono text-center text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 shadow-2xs"
+                    className="w-full bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] rounded-xl px-3 py-2 text-xs font-mono text-center text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)] shadow-2xs"
                   />
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-[#18110B] border border-stone-200 dark:border-[#2C1F15] space-y-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 block">
+              <div className="p-3.5 rounded-xl bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] space-y-2.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] block">
                   Dietary Flags
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -575,16 +575,16 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                         onClick={() => handleToggleDietary(key)}
                         className={`flex items-center justify-between p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                           active
-                            ? "bg-amber-50 dark:bg-amber-500/10 border-amber-400 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 font-semibold"
-                            : "bg-white dark:bg-[#120D09] border-stone-200 dark:border-[#2C1F15] text-stone-600 dark:text-stone-400"
+                            ? "bg-[var(--chef-accent-glow)] border-[var(--chef-accent)] text-[var(--chef-accent-text)] font-semibold"
+                            : "bg-[var(--chef-surface)] border-[var(--chef-border)] text-[var(--chef-ink-muted)]"
                         }`}
                       >
                         <span className="text-[11px]">{label}</span>
                         <div
                           className={`w-3.5 h-3.5 rounded flex items-center justify-center border ${
                             active
-                              ? "bg-amber-500 border-amber-500 text-stone-950"
-                              : "border-stone-300 dark:border-stone-700"
+                              ? "bg-[var(--chef-accent)] border-[var(--chef-accent)] text-[var(--chef-ink-inverse)]"
+                              : "border-[var(--chef-border)]"
                           }`}
                         >
                           {active && <Check size={10} strokeWidth={3} />}
@@ -597,8 +597,8 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
 
               <div className="space-y-3 pt-1">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 flex items-center gap-1">
-                    <Video size={12} className="text-stone-400" />
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] flex items-center gap-1">
+                    <Video size={12} className="text-[var(--chef-ink-muted)]" />
                     <span>Video Link (YouTube / Instagram)</span>
                   </label>
                   <input
@@ -608,13 +608,13 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                       setFormData({ ...formData, videoUrl: e.target.value })
                     }
                     placeholder="https://youtube.com/watch?v=..."
-                    className="w-full bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] rounded-xl px-3 py-2 text-xs font-mono text-stone-800 dark:text-stone-200 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] rounded-xl px-3 py-2 text-xs font-mono text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 flex items-center gap-1">
-                    <Image size={12} className="text-stone-400" />
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] flex items-center gap-1">
+                    <Image size={12} className="text-[var(--chef-ink-muted)]" />
                     <span>Cover Photo URL</span>
                   </label>
                   <input
@@ -624,12 +624,12 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                       setFormData({ ...formData, coverImage: e.target.value })
                     }
                     placeholder="https://..."
-                    className="w-full bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] rounded-xl px-3 py-2 text-xs font-mono text-stone-800 dark:text-stone-200 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] rounded-xl px-3 py-2 text-xs font-mono text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)]">
                     Tags (comma separated)
                   </label>
                   <input
@@ -639,7 +639,7 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                       setFormData({ ...formData, tags: e.target.value })
                     }
                     placeholder="Paneer, Curry, Spicy, Dinner"
-                    className="w-full bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] rounded-xl px-3 py-2 text-xs text-stone-800 dark:text-stone-200 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] rounded-xl px-3 py-2 text-xs text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)]"
                   />
                 </div>
               </div>
@@ -650,17 +650,17 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
             <div className="space-y-3.5 animate-in fade-in duration-150">
               <div className="flex items-center justify-between pb-0.5">
                 <div>
-                  <h4 className="font-bold text-xs text-stone-900 dark:text-stone-100">
+                  <h4 className="font-bold text-xs text-[var(--chef-ink)]">
                     Ingredients Checklist ({formData.ingredients.length})
                   </h4>
-                  <p className="text-[10px] text-stone-400">
+                  <p className="text-[10px] text-[var(--chef-ink-muted)]">
                     Mark staples like salt & oil to omit them from missing-ingredient alerts.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleAddIngredient}
-                  className="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl bg-[var(--chef-accent-glow)] border border-[var(--chef-border)] text-[var(--chef-accent-text)] hover:border-[var(--chef-accent)] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Plus size={12} strokeWidth={2.5} />
                   <span>Add Item</span>
@@ -671,10 +671,10 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                 {formData.ingredients.map((ing, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] flex flex-col gap-2.5 shadow-2xs"
+                    className="p-3 rounded-xl bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] flex flex-col gap-2.5 shadow-2xs"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono font-bold text-stone-400 w-4 text-center">
+                      <span className="text-[11px] font-mono font-bold text-[var(--chef-ink-muted)] w-4 text-center">
                         {idx + 1}
                       </span>
                       <input
@@ -685,12 +685,12 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                         onChange={(e) =>
                           handleIngredientChange(idx, "name", e.target.value)
                         }
-                        className="flex-1 bg-white dark:bg-[#120D09] border border-stone-200 dark:border-[#2C1F15] rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                        className="flex-1 bg-[var(--chef-surface)] border border-[var(--chef-border)] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)]"
                       />
                       <button
                         type="button"
                         onClick={() => handleRemoveIngredient(idx)}
-                        className="p-1.5 text-stone-400 hover:text-rose-500 transition-colors cursor-pointer"
+                        className="p-1.5 text-[var(--chef-ink-muted)] hover:text-rose-500 transition-colors cursor-pointer"
                         title="Remove ingredient"
                       >
                         <Trash2 size={13} />
@@ -708,7 +708,7 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                         onChange={(e) =>
                           handleIngredientChange(idx, "quantity", e.target.value)
                         }
-                        className="col-span-3 bg-white dark:bg-[#120D09] border border-stone-200 dark:border-[#2C1F15] rounded-lg px-2 py-1 text-xs text-center font-mono font-bold text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                        className="col-span-3 bg-[var(--chef-surface)] border border-[var(--chef-border)] rounded-lg px-2 py-1 text-xs text-center font-mono font-bold text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)]"
                       />
 
                       <input
@@ -718,10 +718,10 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                         onChange={(e) =>
                           handleIngredientChange(idx, "unit", e.target.value)
                         }
-                        className="col-span-4 bg-white dark:bg-[#120D09] border border-stone-200 dark:border-[#2C1F15] rounded-lg px-2.5 py-1 text-xs text-stone-800 dark:text-stone-200 focus:outline-none focus:border-amber-500"
+                        className="col-span-4 bg-[var(--chef-surface)] border border-[var(--chef-border)] rounded-lg px-2.5 py-1 text-xs text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)]"
                       />
 
-                      <label className="col-span-5 flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg bg-white dark:bg-[#120D09] border border-stone-200 dark:border-[#2C1F15] cursor-pointer">
+                      <label className="col-span-5 flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg bg-[var(--chef-surface)] border border-[var(--chef-border)] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={ing.isPantryStaple}
@@ -732,9 +732,9 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                               e.target.checked
                             )
                           }
-                          className="accent-amber-500 rounded"
+                          className="accent-[var(--chef-accent)] rounded"
                         />
-                        <span className="text-[10px] text-stone-500 font-medium truncate">
+                        <span className="text-[10px] text-[var(--chef-ink-muted)] font-medium truncate">
                           Pantry Staple
                         </span>
                       </label>
@@ -748,7 +748,7 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                         onChange={(e) =>
                           handleIngredientChange(idx, "notes", e.target.value)
                         }
-                        className="w-full bg-white dark:bg-[#120D09] border border-stone-200 dark:border-[#2C1F15] rounded-lg px-2.5 py-1 text-[11px] text-stone-500 italic focus:outline-none focus:border-amber-500"
+                        className="w-full bg-[var(--chef-surface)] border border-[var(--chef-border)] rounded-lg px-2.5 py-1 text-[11px] text-[var(--chef-ink-muted)] italic focus:outline-none focus:border-[var(--chef-accent)]"
                       />
                     </div>
                   </div>
@@ -760,13 +760,13 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
           {activeTab === "steps" && (
             <div className="space-y-3.5 animate-in fade-in duration-150">
               <div className="flex items-center justify-between pb-0.5">
-                <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                <span className="text-xs font-bold text-[var(--chef-ink)]">
                   Instructions Sequence ({formData.instructions.length})
                 </span>
                 <button
                   type="button"
                   onClick={handleAddStep}
-                  className="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl bg-[var(--chef-accent-glow)] border border-[var(--chef-border)] text-[var(--chef-accent-text)] hover:border-[var(--chef-accent)] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Plus size={12} strokeWidth={2.5} />
                   <span>Add Step</span>
@@ -777,11 +777,11 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                 {formData.instructions.map((step, idx) => (
                   <div
                     key={idx}
-                    className="p-3.5 rounded-xl bg-stone-50 dark:bg-[#1A120B] border border-stone-200 dark:border-[#2C1F15] space-y-2.5 shadow-2xs"
+                    className="p-3.5 rounded-xl bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] space-y-2.5 shadow-2xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-1">
-                        <span className="w-5 h-5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-500 text-[10px] font-mono font-bold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-md bg-[var(--chef-accent-glow)] border border-[var(--chef-border)] text-[var(--chef-accent-text)] text-[10px] font-mono font-bold flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
                         <input
@@ -791,13 +791,13 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                           onChange={(e) =>
                             handleStepChange(idx, "title", e.target.value)
                           }
-                          className="w-full bg-white dark:bg-[#120D09] border border-stone-200 dark:border-[#2C1F15] rounded-lg px-2.5 py-1 text-xs font-bold text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[var(--chef-surface)] border border-[var(--chef-border)] rounded-lg px-2.5 py-1 text-xs font-bold text-[var(--chef-ink)] focus:outline-none focus:border-[var(--chef-accent)]"
                         />
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="flex items-center gap-1 bg-white dark:bg-[#120D09] border border-stone-200 dark:border-[#2C1F15] px-2 py-0.5 rounded-lg">
-                          <Timer size={11} className="text-amber-500" />
+                        <div className="flex items-center gap-1 bg-[var(--chef-surface)] border border-[var(--chef-border)] px-2 py-0.5 rounded-lg">
+                          <Timer size={11} className="text-[var(--chef-accent-text)]" />
                           <input
                             type="number"
                             min="0"
@@ -810,15 +810,15 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                                 parseInt(e.target.value) || 0
                               )
                             }
-                            className="w-11 bg-transparent text-[11px] font-mono text-center font-bold text-amber-600 dark:text-amber-400 focus:outline-none"
+                            className="w-11 bg-transparent text-[11px] font-mono text-center font-bold text-[var(--chef-accent-text)] focus:outline-none"
                           />
-                          <span className="text-[10px] text-stone-400">s</span>
+                          <span className="text-[10px] text-[var(--chef-ink-muted)]">s</span>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => handleRemoveStep(idx)}
-                          className="p-1 text-stone-400 hover:text-rose-500 transition-colors cursor-pointer"
+                          className="p-1 text-[var(--chef-ink-muted)] hover:text-rose-500 transition-colors cursor-pointer"
                         >
                           <Trash2 size={13} />
                         </button>
@@ -833,7 +833,7 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                       onChange={(e) =>
                         handleStepChange(idx, "instruction", e.target.value)
                       }
-                      className="w-full bg-white dark:bg-[#120D09] border border-stone-200 dark:border-[#2C1F15] rounded-lg p-2.5 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-amber-500 resize-none leading-relaxed"
+                      className="w-full bg-[var(--chef-surface)] border border-[var(--chef-border)] rounded-lg p-2.5 text-xs text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:outline-none focus:border-[var(--chef-accent)] resize-none leading-relaxed"
                     />
 
                     <input
@@ -843,7 +843,7 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
                       onChange={(e) =>
                         handleStepChange(idx, "chefTip", e.target.value)
                       }
-                      className="w-full bg-white dark:bg-[#120D09] border border-stone-200/80 dark:border-[#2C1F15]/80 rounded-lg px-2.5 py-1 text-[11px] text-stone-500 italic focus:outline-none focus:border-amber-500"
+                      className="w-full bg-[var(--chef-surface)] border border-[var(--chef-border)] rounded-lg px-2.5 py-1 text-[11px] text-[var(--chef-ink-muted)] italic focus:outline-none focus:border-[var(--chef-accent)]"
                     />
                   </div>
                 ))}
@@ -852,12 +852,12 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
           )}
         </form>
 
-        <footer className="px-5 py-3.5 border-t border-stone-200 dark:border-[#2C1F15] bg-stone-50 dark:bg-[#18110B] flex items-center justify-between gap-2 shrink-0">
+        <footer className="px-5 py-3.5 border-t border-[var(--chef-border)] bg-[var(--chef-surface-alt)] flex items-center justify-between gap-2 shrink-0">
           <button
             type="button"
             disabled={loading}
             onClick={onClose}
-            className="px-3.5 py-2 rounded-xl text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
+            className="px-3.5 py-2 rounded-xl text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
           >
             Cancel
           </button>
@@ -866,11 +866,11 @@ const EditRecipeModal = ({ isOpen, onClose, recipe, onRecipeUpdated }) => {
             type="submit"
             form="edit-recipe-form"
             disabled={loading}
-            className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 flex items-center gap-1.5 shadow-md shadow-amber-500/20 active:scale-95"
+            className="px-5 py-2 rounded-xl bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-bold text-xs uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 flex items-center gap-1.5 shadow-md active:scale-95"
           >
             {loading ? (
               <>
-                <Loader2 size={13} className="animate-spin text-stone-950" />
+                <Loader2 size={13} className="animate-spin" />
                 <span>Updating Vault...</span>
               </>
             ) : (

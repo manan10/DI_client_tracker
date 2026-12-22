@@ -54,7 +54,10 @@ const NAV_LABELS = {
 const Navbar = ({
   lang = "en",
   setLang,
-  showNavLinks = true
+  showNavLinks = true,
+  transparentOnTop = false,
+  customBg,
+  customBorder
 }) => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -97,11 +100,13 @@ const Navbar = ({
   const lastWipeRef = useRef(null);
   const lastScrollYRef = useRef(0);
   const [navHidden, setNavHidden] = useState(false);
+  const [atTop, setAtTop] = useState(true);
 
   // Smart sticky: hide on scroll down, reveal immediately on scroll up
   useEffect(() => {
     const handleScroll = () => {
       const currentY = window.scrollY;
+      setAtTop(currentY < 24);
       if (mobileMenuOpen || currentY < 48) {
         setNavHidden(false);
         lastScrollYRef.current = currentY;
@@ -164,7 +169,9 @@ const Navbar = ({
   };
 
   const focusRingClass =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pub-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--pub-bg)]";
+
+  const onDarkHero = transparentOnTop && atTop && !mobileMenuOpen && isDark;
 
   return (
     <>
@@ -188,9 +195,20 @@ const Navbar = ({
       `}</style>
 
       <header
-        className={`mayfair-navbar sticky top-0 z-40 w-full bg-[#FAF9F6]/95 dark:bg-[#09090B]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 transition-[transform,background-color,border-color] duration-220 ease-out ${
-          navHidden && !mobileMenuOpen ? "-translate-y-full" : "translate-y-0"
-        }`}
+        style={
+          !(transparentOnTop && atTop && !mobileMenuOpen) && customBg
+            ? { backgroundColor: customBg, borderColor: customBorder }
+            : undefined
+        }
+        className={`mayfair-navbar ${
+          transparentOnTop ? "fixed" : "sticky"
+        } top-0 left-0 right-0 z-40 w-full transition-[transform,background-color,border-color] duration-220 ease-out ${
+          transparentOnTop && atTop && !mobileMenuOpen
+            ? "bg-transparent border-b border-transparent"
+            : customBg
+              ? "backdrop-blur-md border-b"
+              : "bg-[var(--pub-bg)]/95 backdrop-blur-md border-b border-[var(--pub-border)]"
+        } ${navHidden && !mobileMenuOpen ? "-translate-y-full" : "translate-y-0"}`}
       >
         <div className="w-full px-4 sm:px-8 lg:px-12 py-3.5 sm:py-4">
           <div className="flex items-center justify-between gap-3">
@@ -208,10 +226,16 @@ const Navbar = ({
               />
 
               <div className="min-w-0">
-                <span className="font-serif text-base sm:text-xl text-slate-950 dark:text-white block leading-none group-hover:text-emerald-800 dark:group-hover:text-emerald-400 transition-colors truncate">
+                <span className={`font-serif text-base sm:text-xl block leading-none transition-colors truncate ${
+                  onDarkHero
+                    ? "text-[var(--pub-ink)] group-hover:text-[var(--pub-accent-text)]"
+                    : "text-[var(--pub-ink)] group-hover:text-[var(--pub-accent-text)]"
+                }`}>
                   Dalal Investments
                 </span>
-                <span className="font-sans text-[10.5px] sm:text-xs text-slate-500 dark:text-zinc-400 mt-1 block truncate">
+                <span className={`font-sans text-[10.5px] sm:text-xs mt-1 block truncate ${
+                  onDarkHero ? "text-[var(--pub-ink-muted)]" : "text-[var(--pub-ink-muted)]"
+                }`}>
                   <span className="sm:hidden">
                     <ScrambleText text={copy.subtitleMobile} lang={lang} />
                   </span>
@@ -231,21 +255,22 @@ const Navbar = ({
                 >
                   {copy.links.map((item) => {
                     const active = isPathActive(item.to);
+
                     return (
                       <Link
                         key={item.to}
                         to={item.to}
                         className={`relative py-1 transition-colors whitespace-nowrap ${
                           active
-                            ? "font-bold text-slate-950 dark:text-white"
-                            : "font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white"
+                            ? "font-bold text-[var(--pub-ink)]"
+                            : "font-medium text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)]"
                         }`}
                       >
                         <span>
                           <ScrambleText text={item.label} lang={lang} />
                         </span>
                         {active && (
-                          <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-emerald-800 dark:bg-emerald-400 rounded-full" />
+                          <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[var(--pub-accent-text)] rounded-full" />
                         )}
                       </Link>
                     );
@@ -254,7 +279,7 @@ const Navbar = ({
               )}
 
               {showNavLinks && (
-                <div className="hidden lg:block h-4 w-px bg-slate-200 dark:bg-white/10" />
+                <div className={`hidden lg:block h-4 w-px ${onDarkHero ? "bg-white/20" : "bg-[var(--pub-border)]"}`} />
               )}
 
               {/* Clean Typographic Language Switcher */}
@@ -266,10 +291,12 @@ const Navbar = ({
                 >
                   {LANGUAGES.map((item, idx) => {
                     const active = lang === item.code;
-                    return (
+                    const onDarkHero = transparentOnTop && atTop && !mobileMenuOpen && isDark;
+
+  return (
                       <React.Fragment key={item.code}>
                         {idx > 0 && (
-                          <span className="text-slate-300 dark:text-zinc-700 select-none">
+                          <span className={`${onDarkHero ? "text-[var(--pub-ink-muted)]/40" : "text-[var(--pub-border-subtle)]"} select-none`}>
                             /
                           </span>
                         )}
@@ -278,8 +305,8 @@ const Navbar = ({
                           onClick={() => setLang(item.code)}
                           className={`py-0.5 transition-colors cursor-pointer ${
                             active
-                              ? "font-bold text-slate-950 dark:text-amber-300 underline underline-offset-4 decoration-emerald-800 dark:decoration-amber-400 decoration-[1.5px]"
-                              : "font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+                              ? "font-bold text-[var(--pub-ink)] underline underline-offset-4 decoration-[var(--pub-accent-text)] decoration-[1.5px]"
+                              : "font-medium text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)]"
                           }`}
                         >
                           <span className="sm:hidden">{item.short}</span>
@@ -291,23 +318,26 @@ const Navbar = ({
                 </div>
               )}
 
-              <div className="h-4 w-px bg-slate-200 dark:bg-white/10" />
+              <div className={`h-4 w-px ${onDarkHero ? "bg-white/20" : "bg-[var(--pub-border)]"}`} />
 
-              {/* Auth-Aware Portal Shortcut */}
+              {/* Quiet Auth-Aware Portal Icon Shortcut */}
               <Link
                 to="/workspace"
                 className={`${
                   showNavLinks ? "hidden sm:inline-flex" : "inline-flex"
-                } items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-sans font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white bg-white/60 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/15 hover:border-slate-300 dark:hover:border-white/25 transition-colors shrink-0`}
-                title={isAuthenticated ? "Open App Picker" : "Staff Login"}
-                aria-label={isAuthenticated ? "Open App Picker" : "Staff Login"}
+                } items-center justify-center p-1.5 rounded-lg transition-colors shrink-0 ${
+                  onDarkHero
+                    ? "text-[var(--pub-ink)]/80 hover:text-[var(--pub-ink)] hover:bg-white/10"
+                    : "text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)] hover:bg-[var(--pub-surface-alt)]"
+                } ${focusRingClass}`}
+                title={isAuthenticated ? "Workspace" : "Staff Login"}
+                aria-label={isAuthenticated ? "Workspace" : "Staff Login"}
               >
                 {isAuthenticated ? (
-                  <LayoutGrid size={13} strokeWidth={1.9} />
+                  <LayoutGrid size={15} strokeWidth={1.9} />
                 ) : (
-                  <Lock size={12.5} strokeWidth={1.9} />
+                  <Lock size={14.5} strokeWidth={1.9} />
                 )}
-                <span>{isAuthenticated ? "Workspace" : "Staff Login"}</span>
               </Link>
 
               {/* Minimal Editorial Theme Toggle (Dark Mode Wipe + Crossfade Icons with Blur) */}
@@ -315,7 +345,11 @@ const Navbar = ({
                 ref={themeBtnRef}
                 type="button"
                 onClick={handleToggleTheme}
-                className={`relative p-1.5 rounded-full text-slate-500 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-amber-300 hover:bg-slate-200/50 dark:hover:bg-white/5 active:scale-95 transition-all cursor-pointer shrink-0 ${focusRingClass}`}
+                className={`relative p-1.5 rounded-full active:scale-95 transition-all cursor-pointer shrink-0 ${
+                  onDarkHero
+                    ? "text-[var(--pub-ink)]/80 hover:text-[var(--pub-ink)] hover:bg-white/10"
+                    : "text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)] hover:bg-[var(--pub-surface-alt)]"
+                } ${focusRingClass}`}
                 aria-label="Toggle Theme"
                 title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
               >
@@ -346,7 +380,11 @@ const Navbar = ({
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen((prev) => !prev)}
-                  className={`lg:hidden p-1.5 rounded-lg text-slate-800 dark:text-zinc-200 hover:bg-slate-200/60 dark:hover:bg-white/5 active:scale-95 transition-all cursor-pointer shrink-0 ${focusRingClass}`}
+                  className={`lg:hidden p-1.5 rounded-lg active:scale-95 transition-all cursor-pointer shrink-0 ${
+                    onDarkHero
+                      ? "text-[var(--pub-ink)] hover:bg-white/10"
+                      : "text-[var(--pub-ink)] hover:bg-[var(--pub-surface-alt)]"
+                  } ${focusRingClass}`}
                   aria-label="Toggle Navigation Menu"
                   aria-expanded={mobileMenuOpen}
                 >
@@ -380,7 +418,7 @@ const Navbar = ({
         {showNavLinks && (
           <div
             aria-hidden={!mobileMenuOpen}
-            className={`lg:hidden absolute left-0 right-0 top-full w-full border-t border-slate-200/80 dark:border-white/10 bg-[#FAF9F6] dark:bg-[#0B0C10] px-4 sm:px-8 py-4 shadow-lg origin-top-right transition-all ease-out ${
+            className={`lg:hidden absolute left-0 right-0 top-full w-full border-t border-[var(--pub-border)] bg-[var(--pub-bg)] px-4 sm:px-8 py-4 shadow-lg origin-top-right transition-all ease-out ${
               mobileMenuOpen
                 ? "opacity-100 scale-100 translate-y-0 duration-220 pointer-events-auto"
                 : "opacity-0 scale-95 -translate-y-1 duration-140 pointer-events-none"
@@ -388,25 +426,26 @@ const Navbar = ({
           >
             <nav
               aria-label="Mobile Navigation"
-              className="flex flex-col divide-y divide-slate-200/70 dark:divide-white/10"
+              className="flex flex-col divide-y divide-[var(--pub-border)]"
             >
               <Link
                 to="/"
                 tabIndex={mobileMenuOpen ? 0 : -1}
                 className={`py-3 flex items-center justify-between font-serif text-base rounded-md ${focusRingClass} ${
                   location.pathname === "/"
-                    ? "text-emerald-800 dark:text-emerald-400"
-                    : "text-slate-900 dark:text-zinc-100"
+                    ? "text-[var(--pub-accent-text)]"
+                    : "text-[var(--pub-ink)]"
                 }`}
               >
                 <span>
                   <ScrambleText text={copy.homeLabel} lang={lang} />
                 </span>
-                <ArrowUpRight size={15} className="text-slate-400" />
+                <ArrowUpRight size={15} className="text-[var(--pub-ink-muted)]" />
               </Link>
 
               {copy.links.map((item) => {
                 const active = isPathActive(item.to);
+
                 return (
                   <Link
                     key={item.to}
@@ -414,8 +453,8 @@ const Navbar = ({
                     tabIndex={mobileMenuOpen ? 0 : -1}
                     className={`py-3 flex items-center justify-between font-serif text-base rounded-md ${focusRingClass} ${
                       active
-                        ? "text-emerald-800 dark:text-emerald-400"
-                        : "text-slate-900 dark:text-zinc-100"
+                        ? "text-[var(--pub-accent-text)]"
+                        : "text-[var(--pub-ink)]"
                     }`}
                   >
                     <span>{item.label}</span>
@@ -423,8 +462,8 @@ const Navbar = ({
                       size={15}
                       className={
                         active
-                          ? "text-emerald-800 dark:text-emerald-400"
-                          : "text-slate-400"
+                          ? "text-[var(--pub-accent-text)]"
+                          : "text-[var(--pub-ink-muted)]"
                       }
                     />
                   </Link>
@@ -434,17 +473,17 @@ const Navbar = ({
               <Link
                 to="/workspace"
                 tabIndex={mobileMenuOpen ? 0 : -1}
-                className={`py-3 flex items-center justify-between font-serif text-base text-slate-700 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white transition-colors rounded-md ${focusRingClass}`}
+                className={`py-3 flex items-center justify-between font-serif text-base text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)] transition-colors rounded-md ${focusRingClass}`}
               >
                 <span className="inline-flex items-center gap-2">
                   {isAuthenticated ? (
-                    <LayoutGrid size={15} strokeWidth={1.9} className="text-slate-500 dark:text-zinc-400" />
+                    <LayoutGrid size={15} strokeWidth={1.9} className="text-[var(--pub-ink-muted)]" />
                   ) : (
-                    <Lock size={15} strokeWidth={1.9} className="text-slate-500 dark:text-zinc-400" />
+                    <Lock size={15} strokeWidth={1.9} className="text-[var(--pub-ink-muted)]" />
                   )}
                   <span>{isAuthenticated ? "Workspace" : "Staff Login"}</span>
                 </span>
-                <ArrowUpRight size={15} className="text-slate-400" />
+                <ArrowUpRight size={15} className="text-[var(--pub-ink-muted)]" />
               </Link>
             </nav>
           </div>

@@ -181,24 +181,24 @@ const UI_TEXT = {
 
 const ACCENT_STYLES = {
   emerald: {
-    pill: "text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30",
-    dot: "bg-emerald-600 dark:bg-emerald-400",
-    borderTop: "border-t-emerald-600 dark:border-t-emerald-500"
+    pill: "text-[var(--pub-accent-text)] bg-[var(--pub-bg)] border-[var(--pub-border)]",
+    dot: "bg-[var(--pub-accent)]",
+    borderTop: "border-t-[var(--pub-accent)]"
   },
   sky: {
-    pill: "text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border-sky-200 dark:border-sky-500/30",
-    dot: "bg-sky-600 dark:bg-sky-400",
-    borderTop: "border-t-sky-600 dark:border-t-sky-500"
+    pill: "text-[var(--pub-accent-text)] bg-[var(--pub-bg)] border-[var(--pub-border)]",
+    dot: "bg-[var(--pub-accent)]",
+    borderTop: "border-t-[var(--pub-accent)]"
   },
   amber: {
-    pill: "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30",
-    dot: "bg-amber-600 dark:bg-amber-400",
-    borderTop: "border-t-amber-600 dark:border-t-amber-500"
+    pill: "text-[var(--pub-accent-text)] bg-[var(--pub-bg)] border-[var(--pub-border)]",
+    dot: "bg-[var(--pub-accent)]",
+    borderTop: "border-t-[var(--pub-accent)]"
   },
   indigo: {
-    pill: "text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30",
-    dot: "bg-indigo-600 dark:bg-indigo-400",
-    borderTop: "border-t-indigo-600 dark:border-t-indigo-500"
+    pill: "text-[var(--pub-accent-text)] bg-[var(--pub-bg)] border-[var(--pub-border)]",
+    dot: "bg-[var(--pub-accent)]",
+    borderTop: "border-t-[var(--pub-accent)]"
   }
 };
 
@@ -216,7 +216,7 @@ const Blogs = () => {
   const t = UI_TEXT[lang] || UI_TEXT.en;
 
   const focusRingClass =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#0B0C10]";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pub-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--pub-bg)]";
 
   // Preserve scroll position only on browser Back/Forward (POP)
   useEffect(() => {
@@ -323,22 +323,23 @@ const Blogs = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-blogs min-h-screen bg-[#FAF9F6] dark:bg-[#0B0C10] text-slate-900 dark:text-slate-100 flex flex-col overflow-x-clip selection:bg-emerald-500/20">
+    <div className="dalal-page min-h-screen bg-[var(--pub-bg)] text-[var(--pub-ink)] flex flex-col overflow-x-clip selection:bg-[#162B4D]/15 dark:selection:bg-[#A9C0E2]/20">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-        .mayfair-blogs {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
-        .mayfair-blogs .font-serif {
-          font-family: 'Lora', Georgia, serif;
-          font-weight: 600;
-          letter-spacing: -0.015em;
+        .dalal-page .font-display,
+        .dalal-page .font-serif {
+          font-family: 'Newsreader', Georgia, serif;
+          font-weight: 500;
+          letter-spacing: -0.02em;
           font-variant-numeric: lining-nums;
         }
-        .mayfair-blogs .font-sans {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page .font-sans {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
       `}</style>
@@ -347,24 +348,23 @@ const Blogs = () => {
       {/* =================================================================== */}
       {/* EDITORIAL PUBLICATION MASTHEAD                                      */}
       {/* =================================================================== */}
-      <header className="border-b border-slate-200/90 dark:border-white/10">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-10 lg:pt-12 pb-0">
+      <header className="border-b border-[var(--pub-border)]">
+        <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-10 lg:pt-12 pb-0">
           {/* Top Dateline Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 lg:pb-4 lg:mb-6 border-b border-slate-200/80 dark:border-white/10 text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 lg:pb-4 lg:mb-6 border-b border-[var(--pub-border)] text-xs font-medium text-[var(--pub-ink-muted)]">
             <div className="flex items-center gap-2.5">
-              <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-              <span className="text-amber-800 dark:text-amber-300 font-semibold">
+              <span className="text-[var(--pub-accent-text)] font-semibold">
                 <ScrambleText text={t.publicationName} lang={lang} />
               </span>
-              <span className="hidden sm:inline text-slate-300 dark:text-zinc-700">
-                •
+              <span className="hidden sm:inline text-[#C7B99E] dark:text-[#524B42]">
+                /
               </span>
-              <span className="hidden sm:inline text-slate-500 dark:text-zinc-400">
+              <span className="hidden sm:inline text-[var(--pub-ink-muted)]">
                 <ScrambleText text={t.editionTag} lang={lang} />
               </span>
             </div>
-            <div className="flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px]">
-              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+            <div className="flex items-center gap-1.5 text-[11px] sm:text-xs">
+              <Calendar className="w-3.5 h-3.5 text-[var(--pub-accent-text)]" />
               <span>{todayFormatted}</span>
             </div>
           </div>
@@ -372,13 +372,11 @@ const Blogs = () => {
           {/* Editorial Headline & Search Expand Row */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-end pb-5 lg:pb-7">
             <div className="lg:col-span-8 space-y-2 lg:space-y-3">
-              <h1 className="font-serif text-[1.9rem] sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12]">
+              <h1 className="font-display text-[2rem] sm:text-5xl lg:text-[3.5rem] text-[var(--pub-ink)] leading-[1.08]">
                 <ScrambleText text={t.headlineStart} lang={lang} />
-                <span>
-                  <ScrambleText text={t.headlineItalic} lang={lang} />
-                </span>
+                <ScrambleText text={t.headlineItalic} lang={lang} />
               </h1>
-              <p className="font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+              <p className="font-sans text-sm sm:text-base lg:text-lg text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
                 <ScrambleText text={t.heroSub} lang={lang} />
               </p>
             </div>
@@ -388,11 +386,11 @@ const Blogs = () => {
               <div
                 className={`relative w-full transition-all duration-250 ease-out origin-right ${
                   searchFocused || searchQuery
-                    ? "lg:w-full scale-[1.01] shadow-sm"
+                    ? "lg:w-full scale-[1.01]"
                     : "lg:w-[88%]"
                 }`}
               >
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[var(--pub-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -400,14 +398,14 @@ const Blogs = () => {
                   onBlur={() => setSearchFocused(false)}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t.searchPlaceholder}
-                  className={`w-full pl-10 pr-9 py-2.5 sm:py-3 rounded-xl bg-white dark:bg-[#111318] border border-slate-300/90 dark:border-white/15 focus:border-slate-900 dark:focus:border-emerald-400 text-xs sm:text-sm text-slate-900 dark:text-zinc-100 outline-none transition-all ${focusRingClass}`}
+                  className={`w-full pl-10 pr-9 py-2.5 sm:py-3 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)] focus:border-[var(--pub-accent-text)] text-xs sm:text-sm text-[var(--pub-ink)] placeholder:text-[#575049]/70 dark:placeholder:text-[#B8AD9E]/60 outline-none transition-all ${focusRingClass}`}
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer rounded-md ${focusRingClass}`}
+                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#575049] hover:text-[#1E1B18] dark:text-[#B8AD9E] dark:hover:text-[#EFE4D4] cursor-pointer rounded-md ${focusRingClass}`}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -419,7 +417,7 @@ const Blogs = () => {
           {/* Newspaper Section Navigation Tabs */}
           <nav
             aria-label="Article categories"
-            className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar border-t border-slate-200/70 dark:border-white/10 pt-1"
+            className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar border-t border-[var(--pub-border)] pt-1"
           >
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat;
@@ -430,8 +428,8 @@ const Blogs = () => {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 py-3 text-xs sm:text-[13px] font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                     isSelected
-                      ? "border-slate-950 dark:border-emerald-400 text-slate-950 dark:text-white"
-                      : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+                      ? "border-[var(--pub-accent-text)] text-[var(--pub-ink)]"
+                      : "border-transparent text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)]"
                   }`}
                 >
                   {cat === "ALL" ? t.allCategories : cat}
@@ -445,16 +443,16 @@ const Blogs = () => {
       {/* =================================================================== */}
       {/* MAIN BROADSHEET CONTENT WORKSPACE                                   */}
       {/* =================================================================== */}
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 lg:py-12 space-y-8 lg:space-y-12">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 lg:py-12 space-y-8 lg:space-y-12">
         {loading ? (
           <BlogsSkeleton />
         ) : filteredBlogs.length === 0 ? (
-          <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/[0.09] rounded-lg p-10 sm:p-16 text-center space-y-3">
-            <BookOpen className="w-8 h-8 text-slate-400 mx-auto" />
-            <h3 className="font-serif text-xl font-bold text-slate-900 dark:text-white">
+          <div className="bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-10 sm:p-16 text-center space-y-3">
+            <BookOpen className="w-8 h-8 text-[var(--pub-accent-text)] mx-auto" />
+            <h3 className="font-display text-xl text-[var(--pub-ink)]">
               {t.emptyTitle}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
+            <p className="text-xs sm:text-sm text-[var(--pub-ink-muted)] max-w-md mx-auto">
               {t.emptySub}
             </p>
             {(selectedCategory !== "ALL" || searchQuery) && (
@@ -465,7 +463,7 @@ const Blogs = () => {
                     setSelectedCategory("ALL");
                     setSearchQuery("");
                   }}
-                  className="px-4 py-2 rounded-md bg-slate-900 dark:bg-sky-500 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] text-xs font-semibold cursor-pointer"
                 >
                   {t.clearFilters}
                 </button>
@@ -490,21 +488,21 @@ const Blogs = () => {
                   : [];
 
                 return (
-                  <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 pb-8 lg:pb-10 border-b border-slate-200 dark:border-white/[0.08]">
+                  <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 pb-8 lg:pb-10 border-b border-[var(--pub-border)]">
                     {/* Left 8 Columns: Lead Story Editorial */}
-                    <article className="lg:col-span-8 flex flex-col justify-between bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-2xl lg:rounded-xl p-5 sm:p-8 lg:p-10">
+                    <article className="lg:col-span-8 flex flex-col justify-between bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-5 sm:p-8 lg:p-10">
                       <div className="space-y-3.5 lg:space-y-5">
                         {/* Metadata Kicker */}
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-widest bg-slate-950 dark:bg-sky-500 text-white">
+                          <span className="px-2.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-widest bg-[var(--pub-accent)] text-[var(--pub-ink-inverse)]">
                             {t.featuredBadge}
                           </span>
                           <span
-                            className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${accent.pill}`}
+                            className={`px-2.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${accent.pill}`}
                           >
                             {featuredBlog.category}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-zinc-400">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--pub-ink-muted)]">
                             <Clock className="w-3.5 h-3.5" />
                             <span>{loc.readTime || "4 min read"}</span>
                           </span>
@@ -515,25 +513,25 @@ const Blogs = () => {
                           to={`/blogs/${featuredBlog.slug}`}
                           className="block group"
                         >
-                          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-950 dark:text-white group-hover:text-sky-700 dark:group-hover:text-sky-300 transition-colors leading-[1.2]">
+                          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-[var(--pub-ink)] group-hover:text-[var(--pub-accent-text)] transition-colors leading-[1.15]">
                             {loc.title || featuredBlog.content?.en?.title}
                           </h2>
                         </Link>
 
                         {/* Lead Excerpt */}
                         {loc.subtitle && (
-                          <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed">
+                          <p className="text-sm sm:text-base text-[var(--pub-ink-muted)] leading-relaxed">
                             {loc.subtitle}
                           </p>
                         )}
 
-                        {/* Key Takeaways Preview (Desktop / Tablet only to keep mobile compact) */}
+                        {/* Key Takeaways Preview */}
                         {keyPoints.length > 0 && (
-                          <ul className="hidden sm:block space-y-2 pt-1 border-l-2 border-slate-300 dark:border-white/15 pl-4">
+                          <ul className="hidden sm:block space-y-2 pt-1 border-l-2 border-[var(--pub-accent-text)] pl-4">
                             {keyPoints.map((point, idx) => (
                               <li
                                 key={idx}
-                                className="text-xs sm:text-sm text-slate-700 dark:text-zinc-300 leading-snug"
+                                className="text-xs sm:text-sm text-[var(--pub-ink)] leading-snug"
                               >
                                 {point}
                               </li>
@@ -541,41 +539,41 @@ const Blogs = () => {
                           </ul>
                         )}
 
-                        {/* Inline Comparison Data Strip (When Available) */}
+                        {/* Inline Comparison Data Strip */}
                         {callout?.heading && (
-                          <div className="mt-4 bg-[#FAF9F6] dark:bg-[#09090B] border border-slate-200 dark:border-white/[0.08] rounded-lg p-4 sm:p-5 space-y-3">
+                          <div className="mt-4 bg-[var(--pub-bg)] border border-[var(--pub-border)] rounded-lg p-4 sm:p-5 space-y-3">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+                              <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)]">
                                 {callout.heading}
                               </span>
                               {callout.highlightNote && (
-                                <span className="hidden sm:inline-block text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                                <span className="hidden sm:inline-block text-[11px] font-semibold text-[var(--pub-accent-text)]">
                                   {callout.highlightNote}
                                 </span>
                               )}
                             </div>
 
                             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                              <div className="p-3.5 rounded-md bg-white dark:bg-[#14171F] border border-slate-200 dark:border-white/[0.08]">
-                                <span className="text-[11px] text-slate-500 dark:text-zinc-400 block">
+                              <div className="p-3.5 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)]">
+                                <span className="text-[11px] text-[var(--pub-ink-muted)] block">
                                   {callout.leftLabel}
                                 </span>
-                                <span className="text-lg sm:text-xl font-extrabold font-mono text-slate-800 dark:text-zinc-100 mt-0.5 block">
+                                <span className="text-lg sm:text-xl font-bold font-mono text-[var(--pub-ink)] mt-0.5 block">
                                   {callout.leftValue}
                                 </span>
                               </div>
-                              <div className="p-3.5 rounded-md bg-white dark:bg-[#14171F] border border-emerald-300 dark:border-emerald-500/40">
-                                <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold block">
+                              <div className="p-3.5 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-accent)]/40">
+                                <span className="text-[11px] text-[var(--pub-accent-text)] font-semibold block">
                                   {callout.rightLabel}
                                 </span>
-                                <span className="text-lg sm:text-xl font-extrabold font-mono text-emerald-700 dark:text-emerald-300 mt-0.5 block">
+                                <span className="text-lg sm:text-xl font-bold font-mono text-[var(--pub-accent-text)] mt-0.5 block">
                                   {callout.rightValue}
                                 </span>
                               </div>
                             </div>
 
                             {callout.highlightNote && (
-                              <p className="sm:hidden text-xs font-bold text-emerald-700 dark:text-emerald-300 pt-1">
+                              <p className="sm:hidden text-xs font-semibold text-[var(--pub-accent-text)] pt-1">
                                 {callout.highlightNote}
                               </p>
                             )}
@@ -584,12 +582,12 @@ const Blogs = () => {
                       </div>
 
                       {/* Article Footer Row */}
-                      <div className="pt-6 mt-6 border-t border-slate-100 dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-4">
-                        <div className="text-xs text-slate-500 dark:text-zinc-400">
-                          <span className="font-semibold text-slate-800 dark:text-zinc-200">
+                      <div className="pt-6 mt-6 border-t border-[var(--pub-border)] flex flex-wrap items-center justify-between gap-4">
+                        <div className="text-xs text-[var(--pub-ink-muted)]">
+                          <span className="font-semibold text-[var(--pub-ink)]">
                             By Uday Ashokbhai Dalal
                           </span>
-                          <span className="mx-2 text-slate-300 dark:text-zinc-700">
+                          <span className="mx-2 text-[#C7B99E] dark:text-[#524B42]">
                             •
                           </span>
                           <span>
@@ -601,7 +599,7 @@ const Blogs = () => {
 
                         <Link
                           to={`/blogs/${featuredBlog.slug}`}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 text-xs font-semibold transition-colors"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] text-xs font-semibold transition-colors"
                         >
                           <span>{t.readArticle}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -609,20 +607,20 @@ const Blogs = () => {
                       </div>
                     </article>
 
-                    {/* Right 4 Columns: Editorial Quick-Index Rail (Desktop only; mobile uses top category tabs + directory) */}
-                    <aside className="hidden lg:flex lg:col-span-4 flex-col justify-between bg-white dark:bg-[#111318] border border-slate-200/90 dark:border-white/10 rounded-xl p-6 sm:p-7">
+                    {/* Right 4 Columns: Editorial Quick-Index Rail */}
+                    <aside className="hidden lg:flex lg:col-span-4 flex-col justify-between bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-6 sm:p-7">
                       <div>
-                        <div className="flex items-center justify-between pb-3.5 mb-4 border-b-2 border-slate-900 dark:border-white/20">
-                          <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">
+                        <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[var(--pub-border)]">
+                          <h3 className="text-xs font-semibold uppercase tracking-widest text-[var(--pub-ink)]">
                             {t.latestRailTitle}
                           </h3>
-                          <span className="text-[11px] font-mono font-bold text-slate-400">
+                          <span className="text-[11px] font-mono font-semibold text-[var(--pub-ink-muted)]">
                             {blogs.length}{" "}
                             {blogs.length === 1 ? "Guide" : "Guides"}
                           </span>
                         </div>
 
-                        <div className="divide-y divide-slate-100 dark:divide-white/[0.07]">
+                        <div className="divide-y divide-[var(--pub-border)]">
                           {blogs.slice(0, 5).map((item, idx) => {
                             const itemLoc =
                               item.content?.[lang] || item.content?.en || {};
@@ -632,17 +630,17 @@ const Blogs = () => {
                                 to={`/blogs/${item.slug}`}
                                 className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3.5 group"
                               >
-                                <span className="font-serif text-lg font-bold text-slate-300 dark:text-zinc-600 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors leading-none pt-0.5">
+                                <span className="font-display text-base text-[var(--pub-accent-text)] leading-none pt-0.5">
                                   0{idx + 1}
                                 </span>
                                 <div className="min-w-0 flex-1 space-y-1">
-                                  <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 block">
+                                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--pub-accent-text)] block">
                                     {item.category}
                                   </span>
-                                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 group-hover:text-sky-700 dark:group-hover:text-sky-300 transition-colors leading-snug line-clamp-2">
+                                  <h4 className="text-xs sm:text-sm font-semibold text-[var(--pub-ink)] group-hover:text-[var(--pub-accent-text)] transition-colors leading-snug line-clamp-2">
                                     {itemLoc.title || item.content?.en?.title}
                                   </h4>
-                                  <span className="text-[11px] text-slate-400 block">
+                                  <span className="text-[11px] text-[var(--pub-ink-muted)] block">
                                     {itemLoc.readTime || "4 min read"}
                                   </span>
                                 </div>
@@ -654,8 +652,8 @@ const Blogs = () => {
 
                       {/* Topic Pills Cloud */}
                       {categories.length > 2 && (
-                        <div className="pt-6 mt-6 border-t border-slate-100 dark:border-white/[0.07] space-y-2.5">
-                          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                        <div className="pt-6 mt-6 border-t border-[var(--pub-border)] space-y-2.5">
+                          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)]">
                             <Tag className="w-3 h-3" />
                             <span>Topics Covered</span>
                           </div>
@@ -667,7 +665,7 @@ const Blogs = () => {
                                   key={cat}
                                   type="button"
                                   onClick={() => setSelectedCategory(cat)}
-                                  className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] text-[11px] font-semibold text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                                  className="px-2.5 py-1 rounded bg-[var(--pub-bg)] hover:bg-[var(--pub-surface-alt)] text-[11px] font-medium text-[var(--pub-ink)] border border-[var(--pub-border)] transition-colors cursor-pointer"
                                 >
                                   {cat}
                                 </button>
@@ -685,15 +683,15 @@ const Blogs = () => {
             {/* =============================================================== */}
             {remainingBlogs.length > 0 && (
               <section className="space-y-6">
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3">
-                  <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-slate-800 dark:text-zinc-200">
+                <div className="flex items-center justify-between border-b border-[var(--pub-border)] pb-3">
+                  <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[var(--pub-ink)]">
                     {featuredBlog
                       ? t.moreStories
                       : selectedCategory === "ALL"
                         ? t.allCategories
                         : selectedCategory}
                   </h2>
-                  <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">
+                  <span className="text-xs font-mono text-[var(--pub-ink-muted)]">
                     {remainingBlogs.length}{" "}
                     {remainingBlogs.length === 1 ? "Article" : "Articles"}
                   </span>
@@ -711,37 +709,37 @@ const Blogs = () => {
                         key={blog._id}
                         to={`/blogs/${blog.slug}`}
                         style={{ animationDelay: `${Math.min(idx * 35, 180)}ms` }}
-                        className={`bg-white dark:bg-[#12151C] border border-slate-200/90 dark:border-white/[0.08] border-t-4 ${accent.borderTop} hover:border-slate-400 dark:hover:border-white/25 rounded-lg p-6 flex flex-col justify-between transition-all group shadow-2xs active:scale-[0.99] ${focusRingClass}`}
+                        className={`bg-[var(--pub-surface)] border border-[var(--pub-border)] border-t-4 ${accent.borderTop} hover:border-[var(--pub-accent-text)] rounded-xl p-6 flex flex-col justify-between transition-all group ${focusRingClass}`}
                       >
                         <div className="space-y-3">
                           <div className="flex items-center justify-between gap-2">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${accent.pill}`}
+                              className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${accent.pill}`}
                             >
                               {blog.category}
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                            <span className="inline-flex items-center gap-1 text-[11px] text-[var(--pub-ink-muted)]">
                               <Clock className="w-3 h-3" />
                               <span>{loc.readTime || "4 min read"}</span>
                             </span>
                           </div>
 
-                          <h3 className="font-serif text-lg sm:text-xl font-bold text-slate-950 dark:text-white group-hover:text-sky-700 dark:group-hover:text-sky-300 transition-colors leading-snug">
+                          <h3 className="font-display text-xl text-[var(--pub-ink)] group-hover:text-[var(--pub-accent-text)] transition-colors leading-snug">
                             {loc.title || blog.content?.en?.title}
                           </h3>
 
                           {loc.subtitle && (
-                            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed line-clamp-3">
+                            <p className="text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed line-clamp-3">
                               {loc.subtitle}
                             </p>
                           )}
                         </div>
 
-                        <div className="pt-5 mt-5 border-t border-slate-100 dark:border-white/[0.07] flex items-center justify-between">
-                          <span className="text-[11px] font-medium text-slate-400">
+                        <div className="pt-5 mt-5 border-t border-[var(--pub-border)] flex items-center justify-between">
+                          <span className="text-[11px] font-medium text-[var(--pub-ink-muted)]">
                             {formatDate(blog.publishedAt || blog.createdAt)}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900 dark:text-sky-400 group-hover:text-sky-700 dark:group-hover:text-sky-300">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--pub-accent-text)]">
                             <span>{t.readArticle}</span>
                             <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           </span>
@@ -758,23 +756,23 @@ const Blogs = () => {
         {/* =================================================================== */}
         {/* INVESTOR PORTFOLIO REVIEW BANNER                                    */}
         {/* =================================================================== */}
-        <section className="bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 text-white rounded-2xl lg:rounded-xl p-5 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-6">
+        <section className="bg-[var(--pub-band-bg)] border border-[var(--pub-band-border)] text-[var(--pub-band-ink)] rounded-xl p-5 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-6">
           <div className="space-y-1.5 lg:space-y-2 max-w-2xl">
-            <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-widest text-amber-400 block">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block">
               {t.ctaKicker}
             </span>
-            <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl text-white leading-snug">
+            <h3 className="font-display text-xl sm:text-2xl lg:text-3xl leading-snug">
               {t.ctaTitle}
             </h3>
-            <p className="font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="font-sans text-xs sm:text-sm text-[var(--pub-band-ink-muted)] leading-relaxed">
               {t.ctaSub}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 lg:gap-3 shrink-0">
+          <div className="flex flex-row flex-wrap items-center gap-2.5 lg:gap-3 shrink-0">
             <Link
               to="/contact"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
             >
               <span>{t.ctaReviewBtn}</span>
               <ArrowRight className="w-4 h-4" />
@@ -785,7 +783,7 @@ const Blogs = () => {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-6 lg:py-3.5 rounded-lg border border-[var(--pub-band-btn-outline)] hover:border-[var(--pub-band-ink)] text-[var(--pub-band-ink)] font-sans text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
             >
               <PhoneCall className="w-4 h-4" />
               <span>{t.ctaBtn}</span>
@@ -797,7 +795,7 @@ const Blogs = () => {
       {/* =================================================================== */}
       {/* SEBI COMPLIANCE & DISTRIBUTOR FOOTER                                */}
       {/* =================================================================== */}
-      <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+      <Footer disclaimer={t.disclaimer} maxWidthClass="w-full" />
 
       <SeoHead
         title="The Investor Journal | Mutual Fund & SIP Guides • Dalal Investments"

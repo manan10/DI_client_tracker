@@ -188,10 +188,10 @@ const ShowRaterHome = () => {
         '--font-mono': "'Space Mono', monospace",
         fontFamily: "'Space Grotesk', sans-serif",
       }}
-      className="min-h-screen bg-[#F8FAFC] dark:bg-[#1B2230] text-slate-950 dark:text-stone-100 font-sans selection:bg-pink-500/20 selection:text-slate-950 dark:selection:bg-pink-500/30 dark:selection:text-white transition-colors duration-300 pb-28 lg:pb-16 relative overflow-x-hidden"
+      className="min-h-screen bg-[var(--tv-bg)] text-[var(--tv-ink)] font-sans selection:bg-[var(--tv-accent-glow)] selection:text-[var(--tv-ink)] transition-colors duration-300 pb-28 lg:pb-16 relative overflow-x-hidden"
     >      
       {/* Background Atmosphere */}
-      <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-pink-500/10 dark:from-pink-500/5 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-[var(--tv-accent-glow)] via-transparent to-transparent pointer-events-none" />
 
       <main className="relative z-10 w-full max-w-[1700px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-3 sm:pt-6 flex flex-col gap-4 sm:gap-6">
         

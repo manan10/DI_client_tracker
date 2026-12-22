@@ -22,6 +22,7 @@ import MiseEnPlaceList from "../components/CookMode/MiseEnPlaceList";
 import CookModeStepStage from "../components/CookMode/CookModeStepStage";
 import CookModeBottomDock from "../components/CookMode/CookModeBottomDock";
 import CookModeSheets from "../components/CookMode/CookModeSheets";
+import "../styles/theme.css";
 
 const SESSION_TTL_MS = 4 * 60 * 60 * 1000; // 4 hours
 const getSessionKey = (id) => `shahi_cook_session_${id}`;
@@ -696,9 +697,9 @@ const CookMode = () => {
 
   if (loading) {
     return (
-      <div className="h-[100dvh] w-screen bg-[#FAF9F6] dark:bg-[#0E0C0A] flex flex-col items-center justify-center text-amber-500 gap-3 font-mono">
-        <div className="w-9 h-9 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs uppercase tracking-widest text-stone-500 dark:text-stone-400">
+      <div className="h-[100dvh] w-screen bg-[var(--chef-bg)] flex flex-col items-center justify-center text-[var(--chef-accent-text)] gap-3 font-mono">
+        <div className="w-9 h-9 border-2 border-[var(--chef-accent)] border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs uppercase tracking-widest text-[var(--chef-ink-muted)]">
           Loading Kitchen Cockpit...
         </p>
       </div>
@@ -707,13 +708,13 @@ const CookMode = () => {
 
   if (!recipe || !currentStep) {
     return (
-      <div className="h-[100dvh] w-screen bg-[#FAF9F6] dark:bg-[#0E0C0A] flex flex-col items-center justify-center text-stone-800 dark:text-stone-200 p-6 text-center space-y-5 font-mono select-none">
-        <ChefHat size={44} className="text-amber-500 mx-auto" />
+      <div className="h-[100dvh] w-screen bg-[var(--chef-bg)] flex flex-col items-center justify-center text-[var(--chef-ink)] p-6 text-center space-y-5 font-mono select-none">
+        <ChefHat size={44} className="text-[var(--chef-accent-text)] mx-auto" />
         <div className="space-y-1">
-          <h2 className="text-2xl font-sans font-[1000] uppercase tracking-tighter text-stone-900 dark:text-white">
+          <h2 className="text-2xl font-sans font-[1000] uppercase tracking-tighter text-[var(--chef-ink)]">
             Select a Dish to Cook
           </h2>
-          <p className="text-xs text-stone-500 dark:text-stone-400 max-w-xs mx-auto">
+          <p className="text-xs text-[var(--chef-ink-muted)] max-w-xs mx-auto">
             Choose a recipe from your collection to enter Cook Mode.
           </p>
         </div>
@@ -725,12 +726,12 @@ const CookMode = () => {
                 key={r._id}
                 type="button"
                 onClick={() => handleSelectRecipe(r._id)}
-                className="w-full p-3 rounded-xl bg-white dark:bg-[#171310] border border-stone-300 dark:border-stone-800 hover:border-amber-500 text-left transition-colors cursor-pointer flex items-center justify-between gap-3"
+                className="w-full p-3 rounded-xl bg-[var(--chef-surface)] border border-[var(--chef-border)] hover:border-[var(--chef-accent)] text-left transition-colors cursor-pointer flex items-center justify-between gap-3"
               >
-                <span className="font-sans font-bold text-sm text-stone-900 dark:text-white truncate">
+                <span className="font-sans font-bold text-sm text-[var(--chef-ink)] truncate">
                   {r.title}
                 </span>
-                <span className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase shrink-0">
+                <span className="text-[10px] font-mono font-bold text-[var(--chef-accent-text)] uppercase shrink-0">
                   {r.cuisine}
                 </span>
               </button>
@@ -741,7 +742,7 @@ const CookMode = () => {
         <button
           type="button"
           onClick={() => navigate("/sous-chef/recipes")}
-          className="px-5 py-2.5 rounded-xl bg-amber-500 text-stone-950 font-mono font-extrabold text-xs uppercase tracking-wider cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-mono font-extrabold text-xs uppercase tracking-wider cursor-pointer"
         >
           Back to Recipes
         </button>
@@ -767,7 +768,7 @@ const CookMode = () => {
     Object.values(completedSteps).filter(Boolean).length;
 
   return (
-    <div className="h-[100dvh] w-screen bg-[#FAF9F6] dark:bg-[#0E0C0A] text-stone-900 dark:text-stone-100 flex flex-col font-mono select-none overflow-hidden relative">
+    <div className="h-[100dvh] w-screen bg-[var(--chef-bg)] text-[var(--chef-ink)] flex flex-col font-mono select-none overflow-hidden relative">
       {/* 1. UNIFIED TOP KITCHEN HUD */}
       <CookModeHeader
         recipeTitle={recipe.title}
@@ -786,7 +787,7 @@ const CookMode = () => {
 
       {/* 2. MOBILE COLLAPSIBLE VIDEO DRAWER */}
       {hasVideo && showMobileVideo && (
-        <div className="lg:hidden bg-black border-b border-stone-800 shrink-0 z-20">
+        <div className="lg:hidden bg-black border-b border-[var(--chef-border)] shrink-0 z-20">
           <div className="max-w-lg mx-auto aspect-video w-full">
             <iframe
               src={recipe.video.embedUrl}
@@ -801,14 +802,14 @@ const CookMode = () => {
 
       {/* 3. BACKGROUND RUNNING TIMERS BAR */}
       {backgroundTimers.length > 0 && (
-        <div className="px-3 sm:px-6 py-1.5 bg-amber-500/10 border-b border-amber-500/30 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+        <div className="px-3 sm:px-6 py-1.5 bg-[var(--chef-accent-glow)] border-b border-[var(--chef-border)] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
           {backgroundTimers.map((t) => (
             <div
               key={t.id}
               className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs font-mono shrink-0 ${
                 t.remainingSeconds === 0
                   ? "bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300 animate-pulse"
-                  : "bg-white dark:bg-[#1B1714] border-amber-500/40 text-stone-900 dark:text-amber-300"
+                  : "bg-[var(--chef-surface)] border-[var(--chef-border)] text-[var(--chef-accent-text)]"
               }`}
             >
               <button
@@ -824,14 +825,14 @@ const CookMode = () => {
               <button
                 type="button"
                 onClick={() => toggleTimerById(t.id)}
-                className="p-0.5 text-amber-600 dark:text-amber-400 cursor-pointer"
+                className="p-0.5 text-[var(--chef-accent-text)] cursor-pointer"
               >
                 {t.isRunning ? <Pause size={12} /> : <Play size={12} />}
               </button>
               <button
                 type="button"
                 onClick={() => removeTimerById(t.id)}
-                className="p-0.5 text-stone-400 hover:text-rose-500 cursor-pointer"
+                className="p-0.5 text-[var(--chef-ink-muted)] hover:text-rose-500 cursor-pointer"
               >
                 <X size={12} />
               </button>
@@ -843,10 +844,10 @@ const CookMode = () => {
       {/* 4. MAIN WORKSPACE */}
       <div className="flex-1 flex overflow-hidden">
         {/* DESKTOP LEFT RAIL: PINNED VIDEO + MISE-EN-PLACE CHECKLIST (lg+) */}
-        <aside className="hidden lg:flex lg:w-[390px] xl:w-[430px] flex-col border-r border-stone-200 dark:border-stone-800 bg-[#FAF9F6] dark:bg-[#120F0C] shrink-0 overflow-hidden">
+        <aside className="hidden lg:flex lg:w-[390px] xl:w-[430px] flex-col border-r border-[var(--chef-border)] bg-[var(--chef-bg)] shrink-0 overflow-hidden">
           {hasVideo && (
             <div className="p-4 pb-2 shrink-0">
-              <div className="p-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#1B1714] shadow-xs">
+              <div className="p-1.5 rounded-xl border border-[var(--chef-border)] bg-[var(--chef-surface)] shadow-xs">
                 <div className="w-full aspect-video rounded-lg overflow-hidden bg-black">
                   <iframe
                     src={recipe.video.embedUrl}
@@ -860,31 +861,31 @@ const CookMode = () => {
             </div>
           )}
 
-          <div className="px-4 py-3 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 py-3 border-b border-[var(--chef-border)] flex items-center justify-between gap-2 shrink-0">
             <div>
-              <h2 className="font-sans font-[1000] uppercase tracking-tight text-sm text-stone-900 dark:text-white leading-none">
+              <h2 className="font-sans font-[1000] uppercase tracking-tight text-sm text-[var(--chef-ink)] leading-none">
                 Mise-en-Place
               </h2>
-              <span className="text-[10px] font-mono text-stone-500 dark:text-stone-400">
+              <span className="text-[10px] font-mono text-[var(--chef-ink-muted)]">
                 {checkedIngredientsCount} of {totalIngredientsCount} prepped
               </span>
             </div>
 
-            <div className="inline-flex items-center rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#1B1714]">
+            <div className="inline-flex items-center rounded-lg border border-[var(--chef-border)] bg-[var(--chef-surface)]">
               <button
                 type="button"
                 onClick={() => setServings((s) => Math.max(1, s - 1))}
-                className="w-7 h-7 flex items-center justify-center hover:bg-amber-500 hover:text-stone-950 rounded-l-lg cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center hover:bg-[var(--chef-accent)] hover:text-[var(--chef-ink-inverse)] rounded-l-lg cursor-pointer"
               >
                 <Minus size={11} strokeWidth={3} />
               </button>
-              <span className="px-2 text-xs font-mono font-extrabold text-amber-600 dark:text-amber-300 tabular-nums">
+              <span className="px-2 text-xs font-mono font-extrabold text-[var(--chef-accent-text)] tabular-nums">
                 {servings}p
               </span>
               <button
                 type="button"
                 onClick={() => setServings((s) => s + 1)}
-                className="w-7 h-7 flex items-center justify-center hover:bg-amber-500 hover:text-stone-950 rounded-r-lg cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center hover:bg-[var(--chef-accent)] hover:text-[var(--chef-ink-inverse)] rounded-r-lg cursor-pointer"
               >
                 <Plus size={11} strokeWidth={3} />
               </button>
@@ -904,7 +905,7 @@ const CookMode = () => {
         {/* RIGHT / PRIMARY STAGE */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* Mobile Story Progress Bar */}
-          <div className="lg:hidden px-3.5 py-2 bg-[#FAF9F6] dark:bg-[#120F0C] border-b border-stone-200 dark:border-stone-800/80 shrink-0 space-y-1.5">
+          <div className="lg:hidden px-3.5 py-2 bg-[var(--chef-bg)] border-b border-[var(--chef-border)] shrink-0 space-y-1.5">
             <div className="flex items-center gap-1 w-full">
               {recipe.instructions.map((_, idx) => {
                 const isCurrent = idx === currentStepIndex;
@@ -914,10 +915,10 @@ const CookMode = () => {
                     key={idx}
                     className={`h-1.5 flex-1 rounded-full transition-all duration-200 ${
                       isCurrent
-                        ? "bg-amber-500 scale-y-125"
+                        ? "bg-[var(--chef-accent)] scale-y-125"
                         : isDone
                         ? "bg-emerald-500"
-                        : "bg-stone-300 dark:bg-stone-800"
+                        : "bg-[var(--chef-surface-alt)]"
                     }`}
                   />
                 );
@@ -925,7 +926,7 @@ const CookMode = () => {
             </div>
 
             <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider">
-              <span className="text-amber-700 dark:text-amber-400 tabular-nums">
+              <span className="text-[var(--chef-accent-text)] tabular-nums">
                 Step {String(currentStepIndex + 1).padStart(2, "0")} of{" "}
                 {String(totalSteps).padStart(2, "0")}
                 {completedStepsCount > 0 && ` • ${completedStepsCount} Done`}
@@ -934,7 +935,7 @@ const CookMode = () => {
               <button
                 type="button"
                 onClick={() => setActiveSheet("steps")}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-stone-200/80 dark:bg-[#1E1915] text-stone-700 dark:text-stone-300 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--chef-surface-alt)] text-[var(--chef-ink)] cursor-pointer"
               >
                 <ListOrdered size={11} />
                 <span>All Steps</span>
@@ -943,7 +944,7 @@ const CookMode = () => {
           </div>
 
           {/* Desktop Horizontal Step Ribbon */}
-          <div className="hidden lg:flex items-center justify-between gap-4 px-6 py-2.5 bg-[#FAF9F6] dark:bg-[#120F0C] border-b border-stone-200 dark:border-stone-800 shrink-0">
+          <div className="hidden lg:flex items-center justify-between gap-4 px-6 py-2.5 bg-[var(--chef-bg)] border-b border-[var(--chef-border)] shrink-0">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1">
               {recipe.instructions.map((step, idx) => {
                 const isCurrent = idx === currentStepIndex;
@@ -955,10 +956,10 @@ const CookMode = () => {
                     onClick={() => setCurrentStepIndex(idx)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors cursor-pointer shrink-0 ${
                       isCurrent
-                        ? "bg-amber-500 text-stone-950 border-amber-400 font-extrabold"
+                        ? "bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] border-[var(--chef-accent)] font-extrabold"
                         : isDone
                         ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold"
-                        : "bg-white dark:bg-[#1B1714] text-stone-500 dark:text-stone-400 border-stone-200 dark:border-stone-800 hover:text-stone-900 dark:hover:text-white"
+                        : "bg-[var(--chef-surface)] text-[var(--chef-ink-muted)] border-[var(--chef-border)] hover:text-[var(--chef-ink)]"
                     }`}
                   >
                     <span>
@@ -974,7 +975,7 @@ const CookMode = () => {
               })}
             </div>
 
-            <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 shrink-0 tabular-nums">
+            <span className="text-xs font-mono font-bold text-[var(--chef-accent-text)] shrink-0 tabular-nums">
               {completedStepsCount}/{totalSteps} Done
             </span>
           </div>

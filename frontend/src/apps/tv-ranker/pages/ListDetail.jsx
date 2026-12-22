@@ -175,7 +175,7 @@ const ListDetail = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#F8FAFC] dark:bg-[#1B2230] text-slate-950 dark:text-stone-100 font-sans selection:bg-pink-500/20 selection:text-slate-950 dark:selection:bg-pink-500/30 dark:selection:text-white transition-colors duration-300 pb-20 relative overflow-x-hidden"
+      className="min-h-screen bg-[var(--tv-bg)] text-[var(--tv-ink)] font-sans selection:bg-[var(--tv-accent-glow)] selection:text-[var(--tv-ink)] transition-colors duration-300 pb-20 relative overflow-x-hidden"
       style={{
         '--font-sans': "'Space Grotesk', sans-serif",
         '--font-mono': "'Space Mono', monospace",
@@ -184,7 +184,7 @@ const ListDetail = () => {
     >
       
       {/* Precision Ambient Background */}
-      <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-pink-500/10 dark:from-pink-500/5 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-[var(--tv-accent-glow)] via-transparent to-transparent pointer-events-none" />
 
       <main className="relative z-10 w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex flex-col gap-5">
 
@@ -197,10 +197,10 @@ const ListDetail = () => {
             <button
               type="button"
               onClick={() => navigate('/tv-rater/lists')}
-              className="group inline-flex items-center gap-2.5 px-3.5 py-2 bg-white dark:bg-[#12171F] hover:bg-slate-100 dark:hover:bg-[#161B22] text-slate-800 dark:text-stone-200 border border-slate-300 dark:border-[#2C3545] border-b-[3px] border-b-slate-400 dark:border-b-black active:border-b active:translate-y-[2px] transition-all cursor-pointer rounded-xs shadow-xs select-none"
+              className="group inline-flex items-center gap-2.5 px-3.5 py-2 bg-[var(--tv-surface)] hover:bg-[var(--tv-surface-alt)] text-[var(--tv-ink)] border border-[var(--tv-border)] border-b-[3px] active:border-b active:translate-y-[2px] transition-all cursor-pointer rounded-xs shadow-xs select-none"
               title="Back to Show Lists"
             >
-              <div className="w-5 h-5 flex items-center justify-center bg-slate-100 dark:bg-[#161B22] text-slate-700 dark:text-stone-300 group-hover:text-pink-500 transition-colors pointer-events-none rounded-2xs">
+              <div className="w-5 h-5 flex items-center justify-center bg-[var(--tv-surface-alt)] text-[var(--tv-ink-muted)] group-hover:text-[var(--tv-accent)] transition-colors pointer-events-none rounded-2xs">
                 <ArrowLeft size={13} strokeWidth={2.5} className="group-hover:-translate-x-0.5 transition-transform" />
               </div>
               <span className="text-xs font-mono font-bold uppercase tracking-wider">
@@ -212,21 +212,21 @@ const ListDetail = () => {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 sm:pb-5">
             
             <div className="space-y-2 max-w-3xl min-w-0">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-2xs bg-slate-200/60 dark:bg-white/5 border border-slate-300 dark:border-[#2C3545] shadow-2xs">
-                <Sparkles size={10} className="text-pink-500 animate-pulse" />
-                <span className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-slate-700 dark:text-stone-300">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-2xs bg-[var(--tv-surface-alt)] border border-[var(--tv-border)] shadow-2xs">
+                <Sparkles size={10} className="text-[var(--tv-accent)] animate-pulse" />
+                <span className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-[var(--tv-ink)]">
                   {isSystem ? 'System Default Vault' : 'Curated Custom Dossier'}
                 </span>
               </div>
 
               <h1
-                className="text-3xl sm:text-4xl lg:text-5xl font-normal uppercase tracking-[0.02em] text-slate-950 dark:text-white leading-[1.04]"
+                className="text-3xl sm:text-4xl lg:text-5xl font-normal uppercase tracking-[0.02em] text-[var(--tv-ink)] leading-[1.04]"
                 style={{ fontFamily: "'Bungee', sans-serif" }}
               >
                 {list?.title ? (
                   <>
                     {list.title.split(' ').slice(0, -1).join(' ')}{' '}
-                    <span className="text-pink-600 dark:text-pink-400">
+                    <span className="text-[var(--tv-accent-text)]">
                       {list.title.split(' ').slice(-1)}
                     </span>
                   </>
@@ -235,7 +235,7 @@ const ListDetail = () => {
                 )}
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-stone-400 font-medium leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-sm text-[var(--tv-ink-muted)] font-medium leading-relaxed max-w-2xl">
                 {list?.description || 'Curated series collection.'}
               </p>
             </div>
@@ -246,7 +246,7 @@ const ListDetail = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddShowsOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-pink-500 hover:bg-pink-600 text-white text-xs font-mono font-bold uppercase tracking-wider border border-pink-600 border-b-[3px] border-b-pink-700 active:border-b active:translate-y-[2px] transition-all cursor-pointer shadow-[0_4px_12px_rgba(236,72,153,0.3)] rounded-xs"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--tv-accent)] hover:bg-[var(--tv-accent-hover)] text-[var(--tv-ink-inverse)] text-xs font-mono font-bold uppercase tracking-wider border border-[var(--tv-accent)] border-b-[3px] border-b-[var(--tv-accent-hover)] active:border-b active:translate-y-[2px] transition-all cursor-pointer shadow-[0_4px_12px_var(--tv-accent-glow)] rounded-xs"
                 >
                   <Plus size={15} strokeWidth={3} />
                   <span>Add Shows</span>
@@ -255,10 +255,10 @@ const ListDetail = () => {
                 <button
                   type="button"
                   onClick={() => setIsEditDrawerOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#12171F] hover:bg-slate-100 dark:hover:bg-[#161B22] text-slate-800 dark:text-stone-200 text-xs font-mono font-bold uppercase tracking-wider border border-slate-300 dark:border-[#2C3545] border-b-[3px] border-b-slate-400 dark:border-b-black active:border-b active:translate-y-[2px] transition-all cursor-pointer rounded-xs shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[var(--tv-surface)] hover:bg-[var(--tv-surface-alt)] text-[var(--tv-ink)] text-xs font-mono font-bold uppercase tracking-wider border border-[var(--tv-border)] border-b-[3px] active:border-b active:translate-y-[2px] transition-all cursor-pointer rounded-xs shadow-xs"
                   title="Edit List Metadata"
                 >
-                  <Edit3 size={13} strokeWidth={2.5} className="text-pink-500" />
+                  <Edit3 size={13} strokeWidth={2.5} className="text-[var(--tv-accent)]" />
                   <span>Edit</span>
                 </button>
 
@@ -284,14 +284,14 @@ const ListDetail = () => {
           </div>
 
           {/* Status strip */}
-          <div className="w-full border-b border-slate-200/90 dark:border-[#262E3B] pt-1 pb-3 flex items-center justify-between flex-wrap gap-2 text-xs font-mono">
+          <div className="w-full border-b border-[var(--tv-border-subtle)] pt-1 pb-3 flex items-center justify-between flex-wrap gap-2 text-xs font-mono">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-pink-500/15 dark:bg-pink-500/15 text-pink-600 dark:text-pink-400 border border-pink-500/30 rounded-2xs shrink-0">
+              <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[var(--tv-accent-glow)] text-[var(--tv-accent-text)] border border-[var(--tv-accent)]/30 rounded-2xs shrink-0">
                 {totalItemsCount} {totalItemsCount === 1 ? 'SHOW' : 'SHOWS'}
               </span>
 
               {list?.isRanked && (
-                <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-pink-500 text-white border border-pink-600 rounded-2xs shrink-0 flex items-center gap-1">
+                <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[var(--tv-accent)] text-[var(--tv-ink-inverse)] border border-[var(--tv-accent)] rounded-2xs shrink-0 flex items-center gap-1">
                   <ArrowUpDown size={10} strokeWidth={3} />
                   RANKED
                 </span>
@@ -302,21 +302,21 @@ const ListDetail = () => {
                   SYSTEM DEFAULT
                 </span>
               ) : (
-                <span className="px-2 py-0.5 text-[9px] font-medium uppercase tracking-wider text-slate-500 dark:text-stone-400 border border-slate-300 dark:border-[#2C3545] bg-transparent rounded-2xs shrink-0 flex items-center gap-1">
+                <span className="px-2 py-0.5 text-[9px] font-medium uppercase tracking-wider text-[var(--tv-ink-muted)] border border-[var(--tv-border)] bg-transparent rounded-2xs shrink-0 flex items-center gap-1">
                   {list?.isPublic ? <Globe size={10} /> : <Lock size={10} />}
                   {list?.isPublic ? 'PUBLIC' : 'PRIVATE'}
                 </span>
               )}
 
               {Array.isArray(list?.tags) && list.tags.filter(t => t !== 'system').map((t) => (
-                <span key={t} className="text-slate-400 dark:text-stone-400 font-bold ml-1">
+                <span key={t} className="text-[var(--tv-ink-muted)] font-bold ml-1">
                   #{t}
                 </span>
               ))}
             </div>
 
             {list?.updatedAt && (
-              <span className="text-[10px] text-slate-400 dark:text-stone-400">
+              <span className="text-[10px] text-[var(--tv-ink-muted)]">
                 Updated {new Date(list.updatedAt).toLocaleDateString()}
               </span>
             )}
@@ -328,27 +328,27 @@ const ListDetail = () => {
         {/* ========================================================================= */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs select-none">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-pink-500" />
-            <span className="font-mono text-xs text-slate-600 dark:text-stone-400">
-              Showing <span className="font-bold text-pink-600 dark:text-pink-400 underline">{filteredListItems.length}</span> of {totalItemsCount} titles
+            <span className="w-2 h-2 rounded-full bg-[var(--tv-accent)]" />
+            <span className="font-mono text-xs text-[var(--tv-ink-muted)]">
+              Showing <span className="font-bold text-[var(--tv-accent-text)] underline">{filteredListItems.length}</span> of {totalItemsCount} titles
             </span>
           </div>
 
           <div className="flex items-center gap-2.5">
             <div className="relative flex items-center">
-              <Search size={13} className="absolute left-2.5 text-slate-400 pointer-events-none" />
+              <Search size={13} className="absolute left-2.5 text-[var(--tv-ink-muted)] pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search in this list..."
-                className="w-56 sm:w-64 h-8 pl-8 pr-7 bg-white dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] text-xs font-mono font-medium text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-pink-500 rounded-xs transition-colors"
+                className="w-56 sm:w-64 h-8 pl-8 pr-7 bg-[var(--tv-surface)] border border-[var(--tv-border)] text-xs font-mono font-medium text-[var(--tv-ink)] placeholder:text-[var(--tv-ink-muted)] outline-none focus:border-[var(--tv-accent)] rounded-xs transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                  className="absolute right-2 text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)]"
                 >
                   <X size={12} />
                 </button>
@@ -360,9 +360,9 @@ const ListDetail = () => {
               onClick={fetchListDetails}
               disabled={isLoading}
               title="Refresh List"
-              className="h-8 px-2.5 bg-white dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] text-slate-600 dark:text-stone-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center rounded-xs font-mono"
+              className="h-8 px-2.5 bg-[var(--tv-surface)] border border-[var(--tv-border)] text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center rounded-xs font-mono"
             >
-              <RefreshCw size={13} className={isLoading ? 'animate-spin text-pink-500' : ''} />
+              <RefreshCw size={13} className={isLoading ? 'animate-spin text-[var(--tv-accent)]' : ''} />
             </button>
           </div>
         </div>
@@ -370,25 +370,25 @@ const ListDetail = () => {
         {/* ========================================================================= */}
         {/* 3. SHOWS INTERACTIVE LEDGER TABLE                                         */}
         {/* ========================================================================= */}
-        <div className="w-full border border-slate-300 dark:border-[#2C3545] bg-white dark:bg-[#12171F] shadow-sm rounded-xs overflow-hidden">
+        <div className="w-full border border-[var(--tv-border)] bg-[var(--tv-surface)] shadow-sm rounded-xs overflow-hidden">
           
           {isLoading ? (
             <div className="h-80 flex flex-col items-center justify-center gap-2">
-              <Loader2 size={28} className="animate-spin text-pink-500" />
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-stone-400">
+              <Loader2 size={28} className="animate-spin text-[var(--tv-accent)]" />
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink-muted)]">
                 Loading List Entries...
               </span>
             </div>
           ) : filteredListItems.length === 0 ? (
             <div className="py-20 px-4 text-center space-y-2">
-              <Film size={34} className="mx-auto text-slate-400 dark:text-stone-500 stroke-1" />
+              <Film size={34} className="mx-auto text-[var(--tv-ink-muted)] stroke-1" />
               <h3
-                className="text-sm font-normal uppercase tracking-[0.02em] text-slate-900 dark:text-white"
+                className="text-sm font-normal uppercase tracking-[0.02em] text-[var(--tv-ink)]"
                 style={{ fontFamily: "'Bungee', sans-serif" }}
               >
                 {searchQuery ? `No shows match "${searchQuery}" in this list` : 'No titles currently in this collection'}
               </h3>
-              <p className="text-[11px] font-mono text-slate-500 dark:text-stone-400 max-w-xs mx-auto mb-2">
+              <p className="text-[11px] font-mono text-[var(--tv-ink-muted)] max-w-xs mx-auto mb-2">
                 {isSystem 
                   ? 'Add or update shows from the Home dashboard to populate this system list automatically.'
                   : 'Use the Add Shows button above to append titles from the catalog.'}
@@ -397,7 +397,7 @@ const ListDetail = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddShowsOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-pink-500 hover:bg-pink-600 text-white text-xs font-mono font-bold uppercase tracking-wider rounded-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--tv-accent)] hover:bg-[var(--tv-accent-hover)] text-[var(--tv-ink-inverse)] text-xs font-mono font-bold uppercase tracking-wider rounded-xs cursor-pointer"
                 >
                   <Plus size={13} strokeWidth={3} />
                   <span>Add Shows</span>
@@ -405,7 +405,7 @@ const ListDetail = () => {
               )}
             </div>
           ) : (
-            <div className="divide-y divide-slate-200/90 dark:divide-[#262E3B]">
+            <div className="divide-y divide-[var(--tv-border-subtle)]">
               {filteredListItems.map((item, index) => {
                 const show = item.show || {};
                 const showId = show._id;
@@ -415,7 +415,7 @@ const ListDetail = () => {
                 return (
                   <div
                     key={showId || index}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-4 py-2 hover:bg-slate-50 dark:hover:bg-[#161B22] transition-colors gap-3 group"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-4 py-2 hover:bg-[var(--tv-surface-alt)] transition-colors gap-3 group"
                   >
                     
                     {/* Left: Reorder Steppers + #Rank + Poster + Title + Tags + Note */}
@@ -428,7 +428,7 @@ const ListDetail = () => {
                             type="button"
                             onClick={() => handleMoveOrder(index, 'UP')}
                             disabled={index === 0}
-                            className="p-0.5 text-slate-400 hover:text-pink-500 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer"
+                            className="p-0.5 text-[var(--tv-ink-muted)] hover:text-[var(--tv-accent)] disabled:opacity-20 disabled:hover:text-[var(--tv-ink-muted)] transition-colors cursor-pointer"
                             title="Move up"
                           >
                             <ChevronUp size={14} strokeWidth={3} />
@@ -437,7 +437,7 @@ const ListDetail = () => {
                             type="button"
                             onClick={() => handleMoveOrder(index, 'DOWN')}
                             disabled={index === filteredListItems.length - 1}
-                            className="p-0.5 text-slate-400 hover:text-pink-500 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer"
+                            className="p-0.5 text-[var(--tv-ink-muted)] hover:text-[var(--tv-accent)] disabled:opacity-20 disabled:hover:text-[var(--tv-ink-muted)] transition-colors cursor-pointer"
                             title="Move down"
                           >
                             <ChevronDown size={14} strokeWidth={3} />
@@ -446,12 +446,12 @@ const ListDetail = () => {
                       ) : null}
 
                       {/* Rank # */}
-                      <span className="w-6 text-center font-mono text-xs font-bold text-slate-800 dark:text-stone-300 shrink-0">
+                      <span className="w-6 text-center font-mono text-xs font-bold text-[var(--tv-ink)] shrink-0">
                         #{displayRank}
                       </span>
 
                       {/* Thumbnail Poster */}
-                      <div className="w-8 h-11 sm:w-9 sm:h-12 bg-black shrink-0 overflow-hidden border border-slate-300 dark:border-[#2C3545] rounded-2xs relative">
+                      <div className="w-8 h-11 sm:w-9 sm:h-12 bg-black shrink-0 overflow-hidden border border-[var(--tv-border)] rounded-2xs relative">
                         {show.posterUrl ? (
                           <img 
                             src={show.posterUrl} 
@@ -460,7 +460,7 @@ const ListDetail = () => {
                             onError={(e) => { e.target.style.display = 'none'; }}
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-slate-500">
+                          <div className="w-full h-full flex items-center justify-center text-[var(--tv-ink-muted)]">
                             <Tv size={14} />
                           </div>
                         )}
@@ -469,18 +469,18 @@ const ListDetail = () => {
                       {/* Show Details */}
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                          <span className="font-bold text-xs sm:text-sm uppercase tracking-tight text-slate-950 dark:text-white truncate">
+                          <span className="font-bold text-xs sm:text-sm uppercase tracking-tight text-[var(--tv-ink)] truncate">
                             {show.title || 'Untitled Show'}
                           </span>
 
                           {show.type && (
-                            <span className="px-1.5 py-0.2 text-[9px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-stone-400 border border-slate-300 dark:border-[#2C3545] bg-transparent rounded-2xs shrink-0">
+                            <span className="px-1.5 py-0.2 text-[9px] font-mono font-medium uppercase tracking-wider text-[var(--tv-ink-muted)] border border-[var(--tv-border)] bg-transparent rounded-2xs shrink-0">
                               {show.type.replace('_', ' ')}
                             </span>
                           )}
 
                           {show.releaseYear && (
-                            <span className="text-[10px] font-mono text-slate-400 dark:text-stone-400 font-bold">
+                            <span className="text-[10px] font-mono text-[var(--tv-ink-muted)] font-bold">
                               {show.releaseYear}
                             </span>
                           )}
@@ -494,27 +494,27 @@ const ListDetail = () => {
                               value={noteInputText}
                               onChange={(e) => setNoteInputText(e.target.value)}
                               placeholder="Add an annotation for this pick..."
-                              className="w-full h-7 px-2 bg-slate-50 dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] text-xs font-mono text-slate-900 dark:text-white outline-none focus:border-pink-500 rounded-xs"
+                              className="w-full h-7 px-2 bg-[var(--tv-surface)] border border-[var(--tv-border)] text-xs font-mono text-[var(--tv-ink)] outline-none focus:border-[var(--tv-accent)] rounded-xs"
                             />
                             <button
                               type="button"
                               onClick={() => handleSaveShowNote(showId)}
-                              className="px-2 py-1 bg-pink-500 hover:bg-pink-600 text-white text-[10px] font-mono font-bold uppercase rounded-2xs cursor-pointer shrink-0"
+                              className="px-2 py-1 bg-[var(--tv-accent)] hover:bg-[var(--tv-accent-hover)] text-[var(--tv-ink-inverse)] text-[10px] font-mono font-bold uppercase rounded-2xs cursor-pointer shrink-0"
                             >
                               Save
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingNoteShowId(null)}
-                              className="px-2 py-1 bg-slate-200 dark:bg-[#161B22] text-slate-600 dark:text-stone-300 text-[10px] font-mono font-bold uppercase rounded-2xs cursor-pointer shrink-0"
+                              className="px-2 py-1 bg-[var(--tv-surface-alt)] text-[var(--tv-ink-muted)] text-[10px] font-mono font-bold uppercase rounded-2xs cursor-pointer shrink-0"
                             >
                               Cancel
                             </button>
                           </div>
                         ) : (
                           item.note ? (
-                            <p className="text-[11px] text-slate-500 dark:text-stone-400 font-mono italic flex items-center gap-1.5 line-clamp-1">
-                              <MessageSquare size={10} className="text-pink-500 shrink-0" />
+                            <p className="text-[11px] text-[var(--tv-ink-muted)] font-mono italic flex items-center gap-1.5 line-clamp-1">
+                              <MessageSquare size={10} className="text-[var(--tv-accent)] shrink-0" />
                               "{item.note}"
                             </p>
                           ) : null
@@ -532,7 +532,7 @@ const ListDetail = () => {
                             setEditingNoteShowId(showId);
                             setNoteInputText(item.note || '');
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 hover:bg-pink-500 dark:bg-[#161B22] dark:hover:bg-pink-500 text-slate-700 hover:text-white dark:text-stone-300 dark:hover:text-white border border-slate-300 dark:border-[#2C3545] hover:border-pink-500 text-[10px] font-mono font-bold uppercase transition-colors cursor-pointer rounded-2xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--tv-surface-alt)] hover:bg-[var(--tv-accent)] text-[var(--tv-ink)] hover:text-[var(--tv-ink-inverse)] border border-[var(--tv-border)] hover:border-[var(--tv-accent)] text-[10px] font-mono font-bold uppercase transition-colors cursor-pointer rounded-2xs"
                           title={item.note ? 'Edit Note' : 'Add Note'}
                         >
                           <MessageSquare size={11} strokeWidth={2.5} />
@@ -589,7 +589,7 @@ const ListDetail = () => {
           onClick={() => setIsDeleteModalOpen(false)}
         >
           <div 
-            className="w-full max-w-md bg-white dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] rounded-xs p-5 space-y-3.5 shadow-2xl text-left"
+            className="w-full max-w-md bg-[var(--tv-surface)] border border-[var(--tv-border)] rounded-xs p-5 space-y-3.5 shadow-2xl text-left"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2.5">
@@ -597,24 +597,24 @@ const ListDetail = () => {
                 <AlertTriangle size={17} />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold uppercase text-slate-900 dark:text-white leading-tight">
+                <h3 className="text-sm font-extrabold uppercase text-[var(--tv-ink)] leading-tight">
                   Delete Custom List
                 </h3>
-                <p className="text-[10px] text-slate-500 dark:text-stone-400 font-mono">
+                <p className="text-[10px] text-[var(--tv-ink-muted)] font-mono">
                   Permanent removal
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-stone-300 leading-relaxed">
-              Are you sure you want to delete <span className="font-bold text-slate-900 dark:text-white">"{list?.title}"</span>? The shows will remain in the master catalog, but this grouping will be removed.
+            <p className="text-xs text-[var(--tv-ink-muted)] leading-relaxed">
+              Are you sure you want to delete <span className="font-bold text-[var(--tv-ink)]">"{list?.title}"</span>? The shows will remain in the master catalog, but this grouping will be removed.
             </p>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/90 dark:border-[#262E3B]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--tv-border-subtle)]">
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="px-3.5 py-1.5 text-xs font-mono font-bold text-slate-600 dark:text-stone-400 hover:text-slate-900 dark:hover:text-white cursor-pointer rounded-xs"
+                className="px-3.5 py-1.5 text-xs font-mono font-bold text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)] cursor-pointer rounded-xs"
               >
                 Cancel
               </button>

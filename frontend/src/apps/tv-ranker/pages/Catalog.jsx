@@ -190,7 +190,7 @@ const Catalog = () => {
       return (
         <span 
           key={idx}
-          className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-pink-500 text-white border border-pink-600 rounded-2xs shrink-0"
+          className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-[var(--tv-accent)] text-[var(--tv-ink-inverse)] border border-[var(--tv-accent)] rounded-2xs shrink-0"
         >
           {tag.label}
         </span>
@@ -200,7 +200,7 @@ const Catalog = () => {
       return (
         <span 
           key={idx}
-          className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-pink-500/15 dark:bg-pink-500/15 text-pink-600 dark:text-pink-400 border border-pink-500/30 rounded-2xs shrink-0"
+          className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-[var(--tv-accent-glow)] text-[var(--tv-accent-text)] border border-[var(--tv-accent)]/30 rounded-2xs shrink-0"
         >
           {tag.label}
         </span>
@@ -209,7 +209,7 @@ const Catalog = () => {
     return (
       <span 
         key={idx}
-        className="px-1.5 py-0.5 text-[9px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-stone-400 border border-slate-300 dark:border-[#2C3545] bg-transparent rounded-2xs shrink-0"
+        className="px-1.5 py-0.5 text-[9px] font-mono font-medium uppercase tracking-wider text-[var(--tv-ink-muted)] border border-[var(--tv-border)] bg-transparent rounded-2xs shrink-0"
       >
         {tag.label}
       </span>
@@ -226,7 +226,7 @@ const Catalog = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#F8FAFC] dark:bg-[#1B2230] text-slate-950 dark:text-stone-100 font-sans selection:bg-pink-500/20 selection:text-slate-950 dark:selection:bg-pink-500/30 dark:selection:text-white transition-colors duration-300 pb-20 relative overflow-x-hidden"
+      className="min-h-screen bg-[var(--tv-bg)] text-[var(--tv-ink)] font-sans selection:bg-[var(--tv-accent-glow)] selection:text-[var(--tv-ink)] transition-colors duration-300 pb-20 relative overflow-x-hidden"
       style={{
         '--font-sans': "'Space Grotesk', sans-serif",
         '--font-mono': "'Space Mono', monospace",
@@ -235,7 +235,7 @@ const Catalog = () => {
     >
       
       {/* Precision Ambient Background */}
-      <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-pink-500/10 dark:from-pink-500/5 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-[var(--tv-accent-glow)] via-transparent to-transparent pointer-events-none" />
 
       <main className="relative z-10 w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex flex-col gap-5">
         
@@ -247,21 +247,21 @@ const Catalog = () => {
             
             {/* Title, Badge & Subtitle */}
             <div className="space-y-2 max-w-2xl min-w-0">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-2xs bg-slate-200/60 dark:bg-white/5 border border-slate-300 dark:border-[#2C3545] shadow-2xs">
-                <Sparkles size={10} className="text-pink-500 animate-pulse" />
-                <span className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-slate-700 dark:text-stone-300">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-2xs bg-[var(--tv-surface-alt)] border border-[var(--tv-border)] shadow-2xs">
+                <Sparkles size={10} className="text-[var(--tv-accent)] animate-pulse" />
+                <span className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-[var(--tv-ink)]">
                   Master Title Directory
                 </span>
               </div>
 
               <h1
-                className="text-3xl sm:text-4xl lg:text-5xl font-normal uppercase tracking-[0.02em] text-slate-950 dark:text-white leading-[1.04]"
+                className="text-3xl sm:text-4xl lg:text-5xl font-normal uppercase tracking-[0.02em] text-[var(--tv-ink)] leading-[1.04]"
                 style={{ fontFamily: "'Bungee', sans-serif" }}
               >
-                Show <span className="text-pink-600 dark:text-pink-400">Catalog</span>
+                Show <span className="text-[var(--tv-accent-text)]">Catalog</span>
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-stone-400 font-medium leading-relaxed max-w-xl">
+              <p className="text-xs sm:text-sm text-[var(--tv-ink-muted)] font-medium leading-relaxed max-w-xl">
                 Canonical inventory of all series and anime sorted alphabetically. Add new entries, import note archives, or adjust formats.
               </p>
             </div>
@@ -271,17 +271,17 @@ const Catalog = () => {
               <button
                 type="button"
                 onClick={() => setIsImportOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#12171F] hover:bg-slate-100 dark:hover:bg-[#161B22] text-slate-800 dark:text-stone-200 text-xs font-mono font-bold uppercase tracking-wider border border-slate-300 dark:border-[#2C3545] border-b-[3px] border-b-slate-400 dark:border-b-black active:border-b active:translate-y-[2px] transition-all cursor-pointer rounded-xs shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[var(--tv-surface)] hover:bg-[var(--tv-surface-alt)] text-[var(--tv-ink)] text-xs font-mono font-bold uppercase tracking-wider border border-[var(--tv-border)] border-b-[3px] active:border-b active:translate-y-[2px] transition-all cursor-pointer rounded-xs shadow-xs"
                 title="Bulk Import Notes Archive"
               >
-                <UploadCloud size={14} className="text-pink-500" />
+                <UploadCloud size={14} className="text-[var(--tv-accent)]" />
                 <span>Bulk Import</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setIsAddShowOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-pink-500 hover:bg-pink-600 text-white text-xs font-mono font-bold uppercase tracking-wider border border-pink-600 border-b-[3px] border-b-pink-700 active:border-b active:translate-y-[2px] transition-all cursor-pointer shadow-[0_4px_12px_rgba(236,72,153,0.3)] rounded-xs"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--tv-accent)] hover:bg-[var(--tv-accent-hover)] text-[var(--tv-ink-inverse)] text-xs font-mono font-bold uppercase tracking-wider border border-[var(--tv-accent)] border-b-[3px] border-b-[var(--tv-accent-hover)] active:border-b active:translate-y-[2px] transition-all cursor-pointer shadow-[0_4px_12px_var(--tv-accent-glow)] rounded-xs"
               >
                 <Plus size={15} strokeWidth={3} />
                 <span>Add Show</span>
@@ -291,7 +291,7 @@ const Catalog = () => {
           </div>
 
           {/* Docked Baseline Tabs */}
-          <div className="w-full border-b border-slate-200/90 dark:border-[#262E3B] pt-1">
+          <div className="w-full border-b border-[var(--tv-border-subtle)] pt-1">
             <div className="grid grid-cols-4 sm:flex items-center gap-1 sm:gap-2 w-full sm:w-auto -mb-px">
               {CATEGORIES.map((cat) => {
                 const isActive = activeCategory === cat.id;
@@ -308,14 +308,14 @@ const Catalog = () => {
                     }}
                     className={`group relative flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-2 sm:px-4 py-2.5 text-xs font-mono font-bold transition-all duration-150 cursor-pointer text-center border-b-2 ${
                       isActive
-                        ? 'border-pink-500 text-slate-950 dark:text-pink-400'
-                        : 'border-transparent text-slate-500 dark:text-stone-400 hover:text-slate-900 dark:hover:text-stone-200 hover:border-slate-300 dark:hover:border-[#2C3545]'
+                        ? 'border-[var(--tv-accent)] text-[var(--tv-accent-text)]'
+                        : 'border-transparent text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)] hover:border-[var(--tv-border)]'
                     }`}
                   >
                     <Icon 
                       size={13} 
                       className={`hidden sm:inline shrink-0 transition-colors ${
-                        isActive ? 'text-pink-500' : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-stone-300'
+                        isActive ? 'text-[var(--tv-accent)]' : 'text-[var(--tv-ink-muted)] group-hover:text-[var(--tv-ink)]'
                       }`} 
                     />
 
@@ -325,8 +325,8 @@ const Catalog = () => {
                     <span
                       className={`text-[9px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded-2xs font-bold shrink-0 transition-colors ${
                         isActive
-                          ? 'bg-pink-500/15 text-pink-600 dark:text-pink-400'
-                          : 'bg-slate-200/80 dark:bg-white/10 text-slate-500 dark:text-stone-400'
+                          ? 'bg-[var(--tv-accent-glow)] text-[var(--tv-accent-text)]'
+                          : 'bg-[var(--tv-surface-alt)] text-[var(--tv-ink-muted)]'
                       }`}
                     >
                       {count}
@@ -344,15 +344,15 @@ const Catalog = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs select-none">
           
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-pink-500" />
-            <span className="font-mono text-xs text-slate-600 dark:text-stone-400">
-              Showing <span className="font-bold text-pink-600 dark:text-pink-400 underline">{currentDisplayStart}–{currentDisplayEnd}</span> of {totalCount} titles
+            <span className="w-2 h-2 rounded-full bg-[var(--tv-accent)]" />
+            <span className="font-mono text-xs text-[var(--tv-ink-muted)]">
+              Showing <span className="font-bold text-[var(--tv-accent-text)] underline">{currentDisplayStart}–{currentDisplayEnd}</span> of {totalCount} titles
             </span>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
             <div className="relative flex items-center">
-              <Search size={13} className="absolute left-2.5 text-slate-400 pointer-events-none" />
+              <Search size={13} className="absolute left-2.5 text-[var(--tv-ink-muted)] pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
@@ -361,13 +361,13 @@ const Catalog = () => {
                   setCurrentPage(1);
                 }}
                 placeholder="Search catalog..."
-                className="w-48 sm:w-60 h-8 pl-8 pr-7 bg-white dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] text-xs font-mono font-medium text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-pink-500 rounded-xs transition-colors"
+                className="w-48 sm:w-60 h-8 pl-8 pr-7 bg-[var(--tv-surface)] border border-[var(--tv-border)] text-xs font-mono font-medium text-[var(--tv-ink)] placeholder:text-[var(--tv-ink-muted)] outline-none focus:border-[var(--tv-accent)] rounded-xs transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                  className="absolute right-2 text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)]"
                 >
                   <X size={12} />
                 </button>
@@ -379,9 +379,9 @@ const Catalog = () => {
               onClick={fetchShows}
               disabled={isLoading}
               title="Refresh Show Directory"
-              className="h-8 px-2.5 bg-white dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] text-slate-600 dark:text-stone-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center rounded-xs font-mono"
+              className="h-8 px-2.5 bg-[var(--tv-surface)] border border-[var(--tv-border)] text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center rounded-xs font-mono"
             >
-              <RefreshCw size={13} className={isLoading ? 'animate-spin text-pink-500' : ''} />
+              <RefreshCw size={13} className={isLoading ? 'animate-spin text-[var(--tv-accent)]' : ''} />
             </button>
 
             <select
@@ -390,7 +390,7 @@ const Catalog = () => {
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="h-8 px-2 bg-white dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] text-xs font-mono font-medium text-slate-700 dark:text-stone-300 outline-none cursor-pointer rounded-xs"
+              className="h-8 px-2 bg-[var(--tv-surface)] border border-[var(--tv-border)] text-xs font-mono font-medium text-[var(--tv-ink)] outline-none cursor-pointer rounded-xs"
             >
               <option value={20}>20 / view</option>
               <option value={50}>50 / view</option>
@@ -403,30 +403,30 @@ const Catalog = () => {
         {/* ========================================================================= */}
         {/* 3. COMPACT FLAT LEDGER TABLE                                              */}
         {/* ========================================================================= */}
-        <div className="w-full border border-slate-300 dark:border-[#2C3545] bg-white dark:bg-[#12171F] shadow-sm rounded-xs overflow-hidden">
+        <div className="w-full border border-[var(--tv-border)] bg-[var(--tv-surface)] shadow-sm rounded-xs overflow-hidden">
           
           {isLoading ? (
             <div className="h-80 flex flex-col items-center justify-center gap-2">
-              <Loader2 size={28} className="animate-spin text-pink-500" />
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-stone-400">
+              <Loader2 size={28} className="animate-spin text-[var(--tv-accent)]" />
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink-muted)]">
                 Loading Master Catalog...
               </span>
             </div>
           ) : paginatedShows.length === 0 ? (
             <div className="py-20 px-4 text-center space-y-2">
-              <Film size={34} className="mx-auto text-slate-400 dark:text-stone-500 stroke-1" />
+              <Film size={34} className="mx-auto text-[var(--tv-ink-muted)] stroke-1" />
               <h3
-                className="text-sm font-normal uppercase tracking-[0.02em] text-slate-900 dark:text-white"
+                className="text-sm font-normal uppercase tracking-[0.02em] text-[var(--tv-ink)]"
                 style={{ fontFamily: "'Bungee', sans-serif" }}
               >
                 {searchQuery ? `No shows match "${searchQuery}"` : 'No titles currently registered'}
               </h3>
-              <p className="text-[11px] font-mono text-slate-500 dark:text-stone-400 max-w-xs mx-auto">
+              <p className="text-[11px] font-mono text-[var(--tv-ink-muted)] max-w-xs mx-auto">
                 Use the Add Show button above to register a new entry.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-200/90 dark:divide-[#262E3B]">
+            <div className="divide-y divide-[var(--tv-border-subtle)]">
               {paginatedShows.map((show, index) => {
                 const globalIndex = startIndex + index + 1;
                 const formatTags = getFormatTags(show);
@@ -435,17 +435,17 @@ const Catalog = () => {
                 return (
                   <div
                     key={show._id || index}
-                    className="flex items-center justify-between px-3 sm:px-4 py-2 hover:bg-slate-50 dark:hover:bg-[#161B22] transition-colors gap-3 group"
+                    className="flex items-center justify-between px-3 sm:px-4 py-2 hover:bg-[var(--tv-surface-alt)] transition-colors gap-3 group"
                   >
                     
                     {/* Left: #Rank + Thumbnail + Title + Tags */}
                     <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
                       
-                      <span className="w-7 text-center font-mono text-xs font-bold text-slate-800 dark:text-stone-300 shrink-0">
+                      <span className="w-7 text-center font-mono text-xs font-bold text-[var(--tv-ink)] shrink-0">
                         #{globalIndex}
                       </span>
 
-                      <div className="w-8 h-11 sm:w-9 sm:h-12 bg-black shrink-0 overflow-hidden border border-slate-300 dark:border-[#2C3545] rounded-2xs relative">
+                      <div className="w-8 h-11 sm:w-9 sm:h-12 bg-black shrink-0 overflow-hidden border border-[var(--tv-border)] rounded-2xs relative">
                         {show.posterUrl ? (
                           <img 
                             src={show.posterUrl} 
@@ -454,14 +454,14 @@ const Catalog = () => {
                             onError={(e) => { e.target.style.display = 'none'; }}
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-slate-500">
+                          <div className="w-full h-full flex items-center justify-center text-[var(--tv-ink-muted)]">
                             <Film size={14} />
                           </div>
                         )}
                       </div>
 
                       <div className="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
-                        <span className="font-bold text-xs sm:text-sm uppercase tracking-tight text-slate-950 dark:text-white truncate">
+                        <span className="font-bold text-xs sm:text-sm uppercase tracking-tight text-[var(--tv-ink)] truncate">
                           {show.title}
                         </span>
 
@@ -469,7 +469,7 @@ const Catalog = () => {
                           {formatTags.map((tag, tIdx) => renderBadge(tag, tIdx))}
 
                           {year && (
-                            <span className="text-[10px] font-mono text-slate-400 dark:text-stone-400 font-bold ml-0.5">
+                            <span className="text-[10px] font-mono text-[var(--tv-ink-muted)] font-bold ml-0.5">
                               {year}
                             </span>
                           )}
@@ -483,7 +483,7 @@ const Catalog = () => {
                       <button
                         type="button"
                         onClick={() => setEditingShow(show)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 hover:bg-pink-500 dark:bg-[#161B22] dark:hover:bg-pink-500 text-slate-700 hover:text-white dark:text-stone-300 dark:hover:text-white border border-slate-300 dark:border-[#2C3545] hover:border-pink-500 text-[10px] font-mono font-bold uppercase transition-colors cursor-pointer rounded-2xs"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--tv-surface-alt)] hover:bg-[var(--tv-accent)] text-[var(--tv-ink)] hover:text-[var(--tv-ink-inverse)] border border-[var(--tv-border)] hover:border-[var(--tv-accent)] text-[10px] font-mono font-bold uppercase transition-colors cursor-pointer rounded-2xs"
                         title="Edit show details"
                       >
                         <Edit3 size={11} strokeWidth={2.5} />
@@ -514,8 +514,8 @@ const Catalog = () => {
         {/* ========================================================================= */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between pt-1 select-none text-xs font-mono">
-            <span className="text-slate-500 dark:text-stone-400">
-              Page <span className="font-bold text-slate-900 dark:text-white">{currentPage}</span> of {totalPages}
+            <span className="text-[var(--tv-ink-muted)]">
+              Page <span className="font-bold text-[var(--tv-ink)]">{currentPage}</span> of {totalPages}
             </span>
 
             <div className="flex items-center gap-1">
@@ -523,7 +523,7 @@ const Catalog = () => {
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1 bg-white dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] text-slate-700 dark:text-stone-300 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-bold rounded-xs"
+                className="px-3 py-1 bg-[var(--tv-surface)] border border-[var(--tv-border)] text-[var(--tv-ink)] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-bold rounded-xs"
               >
                 Prev
               </button>
@@ -532,7 +532,7 @@ const Catalog = () => {
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1 bg-white dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] text-slate-700 dark:text-stone-300 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-bold rounded-xs"
+                className="px-3 py-1 bg-[var(--tv-surface)] border border-[var(--tv-border)] text-[var(--tv-ink)] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-bold rounded-xs"
               >
                 Next
               </button>
@@ -549,7 +549,7 @@ const Catalog = () => {
           onClick={() => setDeletingShow(null)}
         >
           <div 
-            className="w-full max-w-md bg-white dark:bg-[#12171F] border border-slate-300 dark:border-[#2C3545] rounded-xs p-5 space-y-3.5 shadow-2xl text-left"
+            className="w-full max-w-md bg-[var(--tv-surface)] border border-[var(--tv-border)] rounded-xs p-5 space-y-3.5 shadow-2xl text-left"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2.5">
@@ -557,24 +557,24 @@ const Catalog = () => {
                 <AlertTriangle size={17} />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold uppercase text-slate-900 dark:text-white leading-tight">
+                <h3 className="text-sm font-extrabold uppercase text-[var(--tv-ink)] leading-tight">
                   Delete Catalog Entry
                 </h3>
-                <p className="text-[10px] text-slate-500 dark:text-stone-400 font-mono">
+                <p className="text-[10px] text-[var(--tv-ink-muted)] font-mono">
                   Permanent removal
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-stone-300 leading-relaxed">
-              Are you sure you want to delete <span className="font-bold text-slate-900 dark:text-white">"{deletingShow.title}"</span>? This will permanently remove this record from the database.
+            <p className="text-xs text-[var(--tv-ink-muted)] leading-relaxed">
+              Are you sure you want to delete <span className="font-bold text-[var(--tv-ink)]">"{deletingShow.title}"</span>? This will permanently remove this record from the database.
             </p>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/90 dark:border-[#262E3B]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--tv-border-subtle)]">
               <button
                 type="button"
                 onClick={() => setDeletingShow(null)}
-                className="px-3.5 py-1.5 text-xs font-mono font-bold text-slate-600 dark:text-stone-400 hover:text-slate-900 dark:hover:text-white cursor-pointer rounded-xs"
+                className="px-3.5 py-1.5 text-xs font-mono font-bold text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)] cursor-pointer rounded-xs"
               >
                 Cancel
               </button>

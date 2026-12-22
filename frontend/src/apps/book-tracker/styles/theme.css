@@ -1,0 +1,48 @@
+/*
+ * Book Tracker Color Palette (Single Source of Truth)
+ * ---------------------------------------------------------------------------
+ * Light Mode: Warm Parchment & Oxblood
+ * Dark Mode:  Obsidian Library & Rose
+ */
+
+:root {
+  --book-bg: #F3EFE6;
+  --book-surface: #FAF6EC;
+  --book-surface-alt: #EAE3D3;
+
+  --book-ink: #1E1915;
+  --book-ink-muted: #6E6254;
+  --book-ink-inverse: #FAF9F6;
+
+  --book-accent: #7C2D36;
+  --book-accent-hover: #63232A;
+  --book-accent-text: #7C2D36;
+  --book-accent-glow: rgba(124, 45, 54, 0.12);
+
+  --book-secondary: #4D2C44;
+  --book-secondary-glow: rgba(77, 44, 68, 0.1);
+
+  --book-border: #CBBFA8;
+  --book-border-subtle: #DDD4C2;
+}
+
+.dark {
+  --book-bg: #11100F;
+  --book-surface: #191715;
+  --book-surface-alt: #24201C;
+
+  --book-ink: #F4EFE6;
+  --book-ink-muted: #A89E91;
+  --book-ink-inverse: #11100F;
+
+  --book-accent: #D97782;
+  --book-accent-hover: #E88B95;
+  --book-accent-text: #D97782;
+  --book-accent-glow: rgba(217, 119, 130, 0.15);
+
+  --book-secondary: #C08CB2;
+  --book-secondary-glow: rgba(192, 140, 178, 0.15);
+
+  --book-border: #3A332C;
+  --book-border-subtle: #2B2520;
+}

@@ -79,7 +79,7 @@ const PublicRouteTransition = () => {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-[48] pointer-events-none flex items-center justify-center bg-[#FAF9F6]/95 dark:bg-[#0B0C10]/95 backdrop-blur-md"
+      className="fixed inset-0 z-[48] pointer-events-none flex items-center justify-center bg-[var(--pub-bg)]/95 backdrop-blur-md"
       style={{
         opacity: isEntering ? 0 : isExiting ? 0 : 1,
         transition: isExiting
@@ -105,14 +105,14 @@ const PublicRouteTransition = () => {
           className="w-12 h-12 sm:w-14 sm:h-14 object-contain"
         />
 
-        <span className="mt-3 font-mono text-[10px] font-medium uppercase tracking-[0.26em] text-slate-400 dark:text-slate-500">
+        <span className="mt-3 font-mono text-[10px] font-medium uppercase tracking-[0.26em] text-[var(--pub-ink-muted)]">
           {routeLabel}
         </span>
 
-        {/* Simple Monochrome Loading Bar */}
-        <div className="mt-3 w-28 h-[2px] rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        {/* Simple Theme-Aligned Loading Bar */}
+        <div className="mt-3 w-28 h-[2px] rounded-full bg-[var(--pub-border)] overflow-hidden">
           <div
-            className="h-full bg-slate-900 dark:bg-slate-100"
+            className="h-full bg-[var(--pub-accent-text)]"
             style={{
               transform: isEntering ? "translateX(-100%)" : "translateX(0%)",
               transition: "transform 300ms cubic-bezier(0.22, 1, 0.36, 1)"

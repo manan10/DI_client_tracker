@@ -52,52 +52,52 @@ const Footer = ({
   });
 
   return (
-    <footer className="w-full border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0C10] mt-auto">
+    <footer className="w-full border-t border-[var(--pub-border)] bg-[var(--pub-bg)] mt-auto">
       <div
-        className={`${maxWidthClass} mx-auto px-4 sm:px-8 lg:px-14 xl:px-20 py-5 sm:py-9`}
+        className={`${maxWidthClass} mx-auto px-4 sm:px-8 lg:px-12 py-5 sm:py-9`}
       >
         {/* Top Row: Firm Identity & Primary Navigation */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b border-slate-100 dark:border-white/5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b border-[var(--pub-border)]">
           <div>
-            <p className="font-serif text-base sm:text-lg text-slate-950 dark:text-white">
+            <p className="font-serif text-base sm:text-lg text-[var(--pub-ink)]">
               Dalal Investments
             </p>
-            <p className="font-sans text-[11.5px] sm:text-[13px] text-slate-600 dark:text-zinc-300 mt-0.5 leading-snug">
+            <p className="font-sans text-[11.5px] sm:text-[13px] text-[var(--pub-ink-muted)] mt-0.5 leading-snug">
               Uday Ashokbhai Dalal • AMFI-Registered Mutual Fund Distributor •{" "}
-              <span className="font-semibold text-slate-800 dark:text-zinc-100">
+              <span className="font-semibold text-[var(--pub-ink)]">
                 ARN-6217
               </span>
             </p>
-            <p className="font-sans text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 mt-0.5 sm:mt-1">
+            <p className="font-sans text-[11px] sm:text-xs text-[var(--pub-ink-muted)] mt-0.5 sm:mt-1">
               {arnInitialRegistration && (
                 <>
                   Date of Initial Registration:{" "}
-                  <span className="font-medium text-slate-700 dark:text-zinc-300">
+                  <span className="font-medium text-[var(--pub-ink)]">
                     {arnInitialRegistration}
                   </span>{" "}
                   •{" "}
                 </>
               )}
               Current Validity:{" "}
-              <span className="font-medium text-slate-700 dark:text-zinc-300">
+              <span className="font-medium text-[var(--pub-ink)]">
                 {arnValidUntil}
               </span>
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-6 sm:gap-y-2 font-sans text-xs font-semibold text-slate-600 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-6 sm:gap-y-2 font-sans text-xs font-semibold text-[var(--pub-ink-muted)]">
             {visibleLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="hover:text-slate-950 dark:hover:text-white transition-colors"
+                className="hover:text-[var(--pub-accent-text)] transition-colors"
               >
                 {link.label}
               </Link>
             ))}
             <Link
               to="/workspace"
-              className="text-slate-400 dark:text-zinc-500 hover:text-slate-950 dark:hover:text-white transition-colors"
+              className="text-[var(--pub-ink-muted)] hover:text-[var(--pub-accent-text)] transition-colors"
             >
               {isAuthenticated ? "Team Portal" : "Staff Login"}
             </Link>
@@ -105,13 +105,13 @@ const Footer = ({
         </div>
 
         {/* Middle Row: Privacy, Regulatory & Investor Grievance Links */}
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 sm:gap-x-5 sm:gap-y-2 py-2.5 sm:py-3.5 border-b border-slate-100 dark:border-white/5 font-sans text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400">
-          <span className="uppercase tracking-wider text-[10px] sm:text-[11px] font-semibold text-slate-400 dark:text-zinc-500">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 sm:gap-x-5 sm:gap-y-2 py-2.5 sm:py-3.5 border-b border-[var(--pub-border)] font-sans text-[11px] sm:text-xs font-medium text-[var(--pub-ink-muted)]">
+          <span className="uppercase tracking-wider text-[10px] sm:text-[11px] font-semibold text-[var(--pub-accent-text)]">
             Disclosures &amp; Redressal:
           </span>
           <Link
             to="/privacy-policy"
-            className="hover:text-slate-950 dark:hover:text-white underline decoration-slate-300 dark:decoration-white/20 underline-offset-2 transition-colors"
+            className="hover:text-[var(--pub-ink)] underline decoration-[var(--pub-border-subtle)] underline-offset-2 transition-colors"
           >
             Privacy Policy
           </Link>
@@ -121,7 +121,7 @@ const Footer = ({
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-slate-950 dark:hover:text-white underline decoration-slate-300 dark:decoration-white/20 underline-offset-2 transition-colors"
+              className="hover:text-[var(--pub-ink)] underline decoration-[var(--pub-border-subtle)] underline-offset-2 transition-colors"
             >
               {item.label}
             </a>
@@ -131,7 +131,7 @@ const Footer = ({
         {/* Bottom Row: Statutory Disclaimer & Copyright */}
         <div className="mt-3 sm:mt-5">
           <p
-            className={`font-sans text-[11.5px] sm:text-[13px] text-slate-600 dark:text-zinc-400 leading-relaxed ${
+            className={`font-sans text-[11.5px] sm:text-[13px] text-[var(--pub-ink-muted)] leading-relaxed ${
               disclosureExpanded ? "" : "line-clamp-2 sm:line-clamp-none"
             }`}
           >
@@ -140,7 +140,7 @@ const Footer = ({
           <button
             type="button"
             onClick={() => setDisclosureExpanded((prev) => !prev)}
-            className="sm:hidden mt-1.5 inline-flex items-center gap-1 font-sans text-[11px] font-semibold text-emerald-800 dark:text-emerald-400 cursor-pointer"
+            className="sm:hidden mt-1.5 inline-flex items-center gap-1 font-sans text-[11px] font-semibold text-[var(--pub-accent-text)] cursor-pointer"
           >
             <span>
               {disclosureExpanded
@@ -156,7 +156,7 @@ const Footer = ({
           </button>
         </div>
 
-        <p className="mt-2.5 sm:mt-3 font-sans text-[11px] sm:text-xs text-slate-400 dark:text-zinc-500">
+        <p className="mt-2.5 sm:mt-3 font-sans text-[11px] sm:text-xs text-[var(--pub-ink-muted)]">
           © {new Date().getFullYear()} Dalal Investments. All rights reserved.
         </p>
       </div>

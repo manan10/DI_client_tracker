@@ -91,11 +91,11 @@ const INGREDIENT_CATEGORIES = [
     title: "Seasoning & Pantry Essentials",
     subtitle: "Salt, sweeteners & staples",
     Icon: Package,
-    iconColor: "text-stone-600 dark:text-stone-300",
+    iconColor: "text-[var(--chef-ink-muted)]",
     headerBg:
-      "bg-stone-200/80 dark:bg-[#2A2520] border-stone-300 dark:border-stone-600 text-stone-800 dark:text-stone-200",
+      "bg-[var(--chef-surface-alt)] border-[var(--chef-border)] text-[var(--chef-ink)]",
     qtyBadge:
-      "bg-stone-200 dark:bg-[#2A2520] text-stone-800 dark:text-stone-200 border-stone-300 dark:border-stone-600",
+      "bg-[var(--chef-surface-alt)] text-[var(--chef-ink)] border-[var(--chef-border)]",
   },
 ];
 
@@ -328,10 +328,10 @@ const RecipeDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen w-full bg-[#FAF9F6] dark:bg-[#181512] text-stone-900 dark:text-stone-100 font-mono flex flex-col">
+      <div className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] font-mono flex flex-col">
         <div className="flex-1 flex flex-col items-center justify-center gap-3">
-          <Loader2 size={30} className="animate-spin text-amber-500" />
-          <p className="text-xs uppercase tracking-widest text-stone-500 dark:text-stone-300">
+          <Loader2 size={30} className="animate-spin text-[var(--chef-accent-text)]" />
+          <p className="text-xs uppercase tracking-widest text-[var(--chef-ink-muted)]">
             Loading Recipe...
           </p>
         </div>
@@ -341,15 +341,15 @@ const RecipeDetail = () => {
 
   if (!recipe) {
     return (
-      <div className="min-h-screen w-full bg-[#FAF9F6] dark:bg-[#181512] text-stone-900 dark:text-stone-100 font-mono flex flex-col">
+      <div className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] font-mono flex flex-col">
         <div className="max-w-md mx-auto px-4 py-28 text-center space-y-4">
-          <ChefHat size={40} className="mx-auto text-stone-400" />
+          <ChefHat size={40} className="mx-auto text-[var(--chef-ink-muted)]" />
           <h2 className="text-lg font-sans font-[1000] uppercase tracking-tighter">
             Recipe Not Found
           </h2>
           <button
             onClick={() => navigate("/sous-chef/recipes")}
-            className="px-4 py-2 rounded-lg bg-amber-500 text-stone-950 font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
           >
             Back to All Recipes
           </button>
@@ -371,8 +371,8 @@ const RecipeDetail = () => {
   const renderVideoBlock = () => {
     if (recipe.video?.embedUrl) {
       return (
-        <div className="p-1.5 rounded-xl border border-stone-300 dark:border-stone-600 bg-white dark:bg-[#24201C] shadow-sm space-y-1.5 shrink-0">
-          <div className="w-full aspect-video rounded-lg overflow-hidden bg-black border border-stone-200 dark:border-stone-700">
+        <div className="p-1.5 rounded-xl border border-[var(--chef-border)] bg-[var(--chef-surface)] shadow-sm space-y-1.5 shrink-0">
+          <div className="w-full aspect-video rounded-lg overflow-hidden bg-black border border-[var(--chef-border)]">
             <iframe
               src={recipe.video.embedUrl}
               title={recipe.title}
@@ -385,7 +385,7 @@ const RecipeDetail = () => {
             <button
               type="button"
               onClick={() => openEditDrawer("video")}
-              className="inline-flex items-center gap-1 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-300 cursor-pointer"
+              className="inline-flex items-center gap-1 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] hover:text-[var(--chef-accent-text)] cursor-pointer"
             >
               <Pencil size={10} />
               <span>Change Video Link</span>
@@ -399,7 +399,7 @@ const RecipeDetail = () => {
       <button
         type="button"
         onClick={() => openEditDrawer("video")}
-        className="w-full py-2.5 px-3 rounded-lg border border-dashed border-stone-300 dark:border-stone-600 text-[11px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-300 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+        className="w-full py-2.5 px-3 rounded-lg border border-dashed border-[var(--chef-border)] text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] hover:border-[var(--chef-accent)] hover:text-[var(--chef-accent-text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
       >
         <Video size={13} />
         <span>Add Video Link</span>
@@ -408,7 +408,7 @@ const RecipeDetail = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF9F6] dark:bg-[#181512] text-stone-900 dark:text-stone-100 transition-colors duration-200 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-24 relative font-mono overflow-x-hidden">
+    <div className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] transition-colors duration-200 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-24 relative font-mono overflow-x-hidden">
       {/* SUBTLE WARM AMBIENT ATMOSPHERE */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute -top-36 left-1/3 w-[550px] h-[350px] bg-amber-500/[0.05] dark:bg-amber-500/[0.06] blur-[130px] rounded-full" />
@@ -438,7 +438,7 @@ const RecipeDetail = () => {
         {/* ========================================================================= */}
         <section>
           {/* CLEAN ARCHITECTURAL UNDERLINE TABS (Mobile Only) */}
-          <div className="sticky top-0 z-30 lg:hidden bg-[#FAF9F6]/95 dark:bg-[#181512]/95 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 mb-4 -mx-3.5 px-3.5">
+          <div className="sticky top-0 z-30 lg:hidden bg-[var(--chef-bg)]/95 backdrop-blur-md border-b border-[var(--chef-border)] mb-4 -mx-3.5 px-3.5">
             <div className="grid grid-cols-2">
               {[
                 {
@@ -460,16 +460,16 @@ const RecipeDetail = () => {
                     onClick={() => setMobileSection(tab.id)}
                     className={`relative py-3 flex items-center justify-center gap-1.5 text-xs font-sans font-[1000] uppercase tracking-wider transition-colors cursor-pointer ${
                       isActive
-                        ? "text-stone-950 dark:text-white"
-                        : "text-stone-400 dark:text-stone-500 hover:text-stone-700 dark:hover:text-stone-300"
+                        ? "text-[var(--chef-ink)]"
+                        : "text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)]"
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
                       className={`font-mono text-[11px] font-extrabold tabular-nums ${
                         isActive
-                          ? "text-amber-600 dark:text-amber-400"
-                          : "text-stone-400 dark:text-stone-600"
+                          ? "text-[var(--chef-accent-text)]"
+                          : "text-[var(--chef-ink-muted)]"
                       }`}
                     >
                       ({tab.count})
@@ -479,7 +479,7 @@ const RecipeDetail = () => {
                     <span
                       className={`absolute inset-x-4 bottom-0 h-[2.5px] rounded-t-full transition-all duration-200 ${
                         isActive
-                          ? "bg-amber-500 opacity-100 scale-x-100"
+                          ? "bg-[var(--chef-accent)] opacity-100 scale-x-100"
                           : "bg-transparent opacity-0 scale-x-50"
                       }`}
                     />
@@ -494,7 +494,7 @@ const RecipeDetail = () => {
             {/* LEFT RAIL: PINNED VIDEO + INDEPENDENTLY SCROLLABLE INGREDIENTS    */}
             {/* ================================================================= */}
             <aside
-              className={`lg:col-span-4 space-y-5 lg:pr-8 lg:border-r border-stone-200 dark:border-stone-700/80 lg:sticky lg:top-4 ${
+              className={`lg:col-span-4 space-y-5 lg:pr-8 lg:border-r border-[var(--chef-border)] lg:sticky lg:top-4 ${
                 mobileSection === "steps" ? "hidden lg:block" : "block"
               }`}
             >
@@ -504,44 +504,44 @@ const RecipeDetail = () => {
               {/* INGREDIENTS EDITORIAL LEDGER */}
               <div className="space-y-3.5">
                 {/* Header Row */}
-                <div className="pb-2.5 border-b border-stone-200 dark:border-stone-700/80 lg:border-b-2 lg:border-stone-900 dark:lg:border-stone-200 flex items-center justify-between gap-2">
+                <div className="pb-2.5 border-b border-[var(--chef-border)] lg:border-b-2 lg:border-[var(--chef-border-strong)] flex items-center justify-between gap-2">
                   {/* Desktop Title */}
                   <div className="hidden lg:flex items-center gap-2">
                     <Scale
                       size={16}
-                      className="text-amber-500 dark:text-amber-400 shrink-0"
+                      className="text-[var(--chef-accent-text)] shrink-0"
                     />
-                    <h2 className="text-lg font-sans font-[1000] uppercase tracking-tighter text-stone-900 dark:text-white leading-none">
+                    <h2 className="text-lg font-sans font-[1000] uppercase tracking-tighter text-[var(--chef-ink)] leading-none">
                       Ingredients
                     </h2>
-                    <span className="text-xs font-mono font-bold text-stone-500 dark:text-stone-300">
+                    <span className="text-xs font-mono font-bold text-[var(--chef-ink-muted)]">
                       ({allIngredients.length})
                     </span>
                   </div>
 
                   {/* Mobile Yield Label */}
-                  <span className="lg:hidden text-[11px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                  <span className="lg:hidden text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)]">
                     Portion Yield
                   </span>
 
                   {/* Thumb-Friendly Scaler & Edit Controls */}
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex items-center rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-[#24201C] shadow-2xs text-xs">
+                    <div className="inline-flex items-center rounded-lg border border-[var(--chef-border)] bg-[var(--chef-surface)] shadow-2xs text-xs">
                       <button
                         type="button"
                         onClick={() => setServings((s) => Math.max(1, s - 1))}
-                        className="h-8 w-8 lg:h-7 lg:w-6 flex items-center justify-center text-stone-700 dark:text-stone-200 hover:bg-amber-500 hover:text-stone-950 rounded-l-lg transition-colors cursor-pointer"
+                        className="h-8 w-8 lg:h-7 lg:w-6 flex items-center justify-center text-[var(--chef-ink)] hover:bg-[var(--chef-accent)] hover:text-[var(--chef-ink-inverse)] rounded-l-lg transition-colors cursor-pointer"
                         title="Decrease Servings"
                       >
                         <Minus size={11} strokeWidth={3} />
                       </button>
-                      <span className="px-2.5 lg:px-2 font-mono font-extrabold text-amber-700 dark:text-amber-300 tabular-nums border-x border-stone-200 dark:border-stone-600">
+                      <span className="px-2.5 lg:px-2 font-mono font-extrabold text-[var(--chef-accent-text)] tabular-nums border-x border-[var(--chef-border)]">
                         {servings}p
                       </span>
                       <button
                         type="button"
                         onClick={() => setServings((s) => s + 1)}
-                        className="h-8 w-8 lg:h-7 lg:w-6 flex items-center justify-center text-stone-700 dark:text-stone-200 hover:bg-amber-500 hover:text-stone-950 rounded-r-lg transition-colors cursor-pointer"
+                        className="h-8 w-8 lg:h-7 lg:w-6 flex items-center justify-center text-[var(--chef-ink)] hover:bg-[var(--chef-accent)] hover:text-[var(--chef-ink-inverse)] rounded-r-lg transition-colors cursor-pointer"
                         title="Increase Servings"
                       >
                         <Plus size={11} strokeWidth={3} />
@@ -551,7 +551,7 @@ const RecipeDetail = () => {
                     <button
                       type="button"
                       onClick={() => openEditDrawer("ingredients")}
-                      className="inline-flex items-center gap-1.5 h-8 lg:h-7 px-3 lg:px-2.5 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-[#24201C] text-[11px] lg:text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 dark:text-stone-200 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-8 lg:h-7 px-3 lg:px-2.5 rounded-lg border border-[var(--chef-border)] bg-[var(--chef-surface)] text-[11px] lg:text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink)] hover:border-[var(--chef-accent)] hover:text-[var(--chef-accent-text)] transition-colors cursor-pointer"
                     >
                       <Pencil size={11} />
                       <span>Edit</span>
@@ -562,13 +562,13 @@ const RecipeDetail = () => {
                 {/* Scale Indicator */}
                 {scaleRatio !== 1 && (
                   <div className="flex items-center justify-between text-[11px] font-mono py-0.5">
-                    <span className="px-2 py-0.5 rounded bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 dark:border-amber-400/40 font-bold text-[10px] uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border border-[var(--chef-border)] font-bold text-[10px] uppercase tracking-wider">
                       Scaled {scaleRatio.toFixed(1)}x
                     </span>
                     <button
                       type="button"
                       onClick={() => setServings(recipe.baseServings || 4)}
-                      className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white underline cursor-pointer"
+                      className="text-[10px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] underline cursor-pointer"
                     >
                       Reset ({recipe.baseServings}p)
                     </button>
@@ -605,14 +605,14 @@ const RecipeDetail = () => {
                           </span>
                         </div>
 
-                        <div className="divide-y divide-stone-200/80 dark:divide-stone-700/70 border-b border-stone-200 dark:border-stone-700/80">
+                        <div className="divide-y divide-[var(--chef-border)] border-b border-[var(--chef-border)]">
                           {group.items.map((ing) => {
                             const qty = formatScaledQty(ing.quantity);
 
                             return (
                               <div
                                 key={ing.originalIdx}
-                                className="flex items-center justify-between gap-3 py-2 px-2 rounded-md text-xs font-mono even:bg-stone-200/30 dark:even:bg-white/[0.03]"
+                                className="flex items-center justify-between gap-3 py-2 px-2 rounded-md text-xs font-mono even:bg-[var(--chef-surface-alt)]/50"
                               >
                                 <div className="flex items-center gap-2 min-w-0">
                                   <span
@@ -622,11 +622,11 @@ const RecipeDetail = () => {
                                     )}`}
                                   />
                                   <div className="truncate">
-                                    <span className="font-bold text-stone-900 dark:text-stone-100">
+                                    <span className="font-bold text-[var(--chef-ink)]">
                                       {ing.name}
                                     </span>
                                     {ing.notes && (
-                                      <span className="text-[11px] text-stone-500 dark:text-stone-300 ml-1.5">
+                                      <span className="text-[11px] text-[var(--chef-ink-muted)] ml-1.5">
                                         ({ing.notes})
                                       </span>
                                     )}
@@ -660,31 +660,31 @@ const RecipeDetail = () => {
               }`}
             >
               {/* Preparation Section Header (Compact on mobile, full title on desktop) */}
-              <div className="pb-2.5 border-b border-stone-200 dark:border-stone-700/80 lg:border-b-2 lg:border-stone-900 dark:lg:border-stone-200 flex items-center justify-between gap-4">
+              <div className="pb-2.5 border-b border-[var(--chef-border)] lg:border-b-2 lg:border-[var(--chef-border-strong)] flex items-center justify-between gap-4">
                 <div className="hidden lg:flex items-center gap-2">
                   <ListOrdered
                     size={17}
-                    className="text-amber-500 dark:text-amber-400 shrink-0"
+                    className="text-[var(--chef-accent-text)] shrink-0"
                   />
-                  <h2 className="text-lg font-sans font-[1000] uppercase tracking-tighter text-stone-900 dark:text-white leading-none">
+                  <h2 className="text-lg font-sans font-[1000] uppercase tracking-tighter text-[var(--chef-ink)] leading-none">
                     Preparation
                   </h2>
                 </div>
 
                 {/* Mobile Step Count Label */}
-                <span className="lg:hidden text-[11px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                <span className="lg:hidden text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)]">
                   {totalSteps} {totalSteps === 1 ? "Step" : "Steps"} Total
                 </span>
 
                 <div className="flex items-center gap-2">
-                  <span className="hidden lg:inline-block px-2.5 py-0.5 rounded bg-stone-200 dark:bg-[#2A2520] text-stone-800 dark:text-stone-100 border border-stone-300 dark:border-stone-600 text-[10px] font-mono font-bold uppercase tracking-wider">
+                  <span className="hidden lg:inline-block px-2.5 py-0.5 rounded bg-[var(--chef-surface-alt)] text-[var(--chef-ink)] border border-[var(--chef-border)] text-[10px] font-mono font-bold uppercase tracking-wider">
                     {totalSteps} {totalSteps === 1 ? "Step" : "Steps"}
                   </span>
 
                   <button
                     type="button"
                     onClick={() => openEditDrawer("steps")}
-                    className="inline-flex items-center gap-1.5 h-8 lg:h-7 px-3 lg:px-2.5 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-[#24201C] text-[11px] lg:text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700 dark:text-stone-200 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-8 lg:h-7 px-3 lg:px-2.5 rounded-lg border border-[var(--chef-border)] bg-[var(--chef-surface)] text-[11px] lg:text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink)] hover:border-[var(--chef-accent)] hover:text-[var(--chef-accent-text)] transition-colors cursor-pointer"
                   >
                     <Pencil size={11} />
                     <span>Edit Steps</span>
@@ -693,7 +693,7 @@ const RecipeDetail = () => {
               </div>
 
               {/* Read-Only Editorial Steps Stream */}
-              <div className="divide-y divide-stone-200 dark:divide-stone-700/80">
+              <div className="divide-y divide-[var(--chef-border)]">
                 {recipe.instructions?.map((step, idx) => {
                   const {
                     Icon: StepIcon,
@@ -715,7 +715,7 @@ const RecipeDetail = () => {
                       {/* Left Step Meta Column */}
                       <div className="sm:w-36 shrink-0 flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 rounded flex items-center justify-center text-[11px] font-mono font-extrabold bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 shadow-2xs">
+                          <span className="w-6 h-6 rounded flex items-center justify-center text-[11px] font-mono font-extrabold bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] shadow-2xs">
                             {String(step.stepNumber || idx + 1).padStart(2, "0")}
                           </span>
 
@@ -728,10 +728,10 @@ const RecipeDetail = () => {
                         </div>
 
                         {durationLabel && (
-                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-stone-200 dark:bg-[#26211D] border border-stone-300 dark:border-stone-600 text-[11px] font-mono font-bold text-stone-800 dark:text-stone-100">
+                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] text-[11px] font-mono font-bold text-[var(--chef-ink)]">
                             <Clock
                               size={11}
-                              className="text-amber-600 dark:text-amber-400"
+                              className="text-[var(--chef-accent-text)]"
                             />
                             <span className="tabular-nums">{durationLabel}</span>
                           </div>
@@ -741,18 +741,18 @@ const RecipeDetail = () => {
                       {/* Right Step Narrative Column */}
                       <div className="flex-1 space-y-2.5 min-w-0">
                         {step.title && (
-                          <h3 className="text-base sm:text-lg font-sans font-[1000] uppercase tracking-tighter text-stone-900 dark:text-white leading-tight">
+                          <h3 className="text-base sm:text-lg font-sans font-[1000] uppercase tracking-tighter text-[var(--chef-ink)] leading-tight">
                             {step.title}
                           </h3>
                         )}
 
-                        <p className="text-xs sm:text-sm font-mono text-stone-700 dark:text-stone-200 leading-relaxed">
+                        <p className="text-xs sm:text-sm font-mono text-[var(--chef-ink)] leading-relaxed">
                           {step.instruction}
                         </p>
 
                         {stepIngredients.length > 0 && (
                           <div className="pt-1 flex flex-wrap items-center gap-1.5">
-                            <span className="text-[10px] font-mono uppercase font-bold text-stone-500 dark:text-stone-300 mr-0.5">
+                            <span className="text-[10px] font-mono uppercase font-bold text-[var(--chef-ink-muted)] mr-0.5">
                               Uses:
                             </span>
                             {stepIngredients.map((item, i) => {
@@ -763,12 +763,12 @@ const RecipeDetail = () => {
                               return (
                                 <span
                                   key={i}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-mono font-bold bg-white dark:bg-[#26211D] border border-stone-300 dark:border-stone-600 text-stone-800 dark:text-stone-100 shadow-2xs"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-mono font-bold bg-[var(--chef-surface)] border border-[var(--chef-border)] text-[var(--chef-ink)] shadow-2xs"
                                 >
                                   <ItemIcon size={10} className={iconColor} />
                                   <span>{item.name}</span>
                                   {qty !== "" && (
-                                    <span className="text-amber-700 dark:text-amber-300 font-extrabold tabular-nums">
+                                    <span className="text-[var(--chef-accent-text)] font-extrabold tabular-nums">
                                       ({qty} {item.unit})
                                     </span>
                                   )}
@@ -779,13 +779,13 @@ const RecipeDetail = () => {
                         )}
 
                         {step.chefTip && (
-                          <div className="mt-2.5 p-3 rounded-lg bg-amber-500/10 dark:bg-[#282118] border border-amber-500/25 dark:border-amber-500/35 border-l-4 border-l-amber-500 flex items-start gap-2.5 text-xs font-mono text-stone-800 dark:text-stone-100">
+                          <div className="mt-2.5 p-3 rounded-lg bg-[var(--chef-accent-glow)] border border-[var(--chef-border)] border-l-4 border-l-[var(--chef-accent)] flex items-start gap-2.5 text-xs font-mono text-[var(--chef-ink)]">
                             <Lightbulb
                               size={14}
-                              className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                              className="text-[var(--chef-accent-text)] shrink-0 mt-0.5"
                             />
                             <div className="leading-relaxed">
-                              <strong className="font-mono font-extrabold uppercase text-[10px] tracking-wider text-amber-800 dark:text-amber-300 mr-1.5">
+                              <strong className="font-mono font-extrabold uppercase text-[10px] tracking-wider text-[var(--chef-accent-text)] mr-1.5">
                                 Chef's Note:
                               </strong>
                               <span>{step.chefTip}</span>
@@ -800,14 +800,14 @@ const RecipeDetail = () => {
 
               {/* Tags Strip */}
               {recipe.tags && recipe.tags.length > 0 && (
-                <div className="pt-4 border-t border-stone-200 dark:border-stone-700/80 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-300 mr-1">
+                <div className="pt-4 border-t border-[var(--chef-border)] flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] mr-1">
                     Tags:
                   </span>
                   {recipe.tags.map((tag, i) => (
                     <span
                       key={i}
-                      className="px-2 py-0.5 rounded text-[11px] font-mono bg-stone-200/70 dark:bg-[#24201C] text-stone-700 dark:text-stone-300 border border-stone-300 dark:border-stone-600"
+                      className="px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--chef-surface-alt)] text-[var(--chef-ink-muted)] border border-[var(--chef-border)]"
                     >
                       #{tag}
                     </span>
@@ -823,7 +823,7 @@ const RecipeDetail = () => {
       <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-30 lg:hidden">
         <Link
           to={cookModeUrl}
-          className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-stone-950 font-mono font-extrabold text-xs uppercase tracking-wider shadow-xl shadow-stone-950/25 border border-amber-400 active:scale-95 transition-transform"
+          className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-mono font-extrabold text-xs uppercase tracking-wider shadow-xl shadow-stone-950/25 border border-[var(--chef-accent)] active:scale-95 transition-transform"
         >
           <Flame size={15} fill="currentColor" />
           <span>Cook Mode</span>

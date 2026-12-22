@@ -129,7 +129,7 @@ const Stats = () => {
       const typeFavs = typeShows.filter((r) => r.isFavorite).length;
 
       const metaMap = {
-        HOLLYWOOD: { label: 'Hollywood', dot: 'bg-pink-400', color: 'text-pink-400' },
+        HOLLYWOOD: { label: 'Hollywood', dot: 'bg-[var(--tv-accent)]', color: 'text-[var(--tv-accent-text)]' },
         INDIAN: { label: 'Indian', dot: 'bg-amber-400', color: 'text-amber-400' },
         ANIME: { label: 'Anime', dot: 'bg-rose-400', color: 'text-rose-400' }
       };
@@ -292,7 +292,7 @@ const Stats = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#F8FAFC] dark:bg-[#1B2230] text-slate-950 dark:text-stone-100 font-sans selection:bg-pink-500/20 selection:text-slate-950 dark:selection:bg-pink-500/30 dark:selection:text-white transition-colors duration-300 pb-28 lg:pb-16 relative overflow-x-hidden"
+      className="min-h-screen bg-[var(--tv-bg)] text-[var(--tv-ink)] font-sans selection:bg-[var(--tv-accent-glow)] selection:text-[var(--tv-ink)] transition-colors duration-300 pb-28 lg:pb-16 relative overflow-x-hidden"
       style={{
         '--font-sans': "'Space Grotesk', sans-serif",
         '--font-mono': "'Space Mono', monospace",
@@ -301,7 +301,7 @@ const Stats = () => {
     >
       
       {/* Precision Ambient Atmosphere */}
-      <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-pink-500/10 dark:from-pink-500/5 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-[var(--tv-accent-glow)] via-transparent to-transparent pointer-events-none" />
 
       <main className="relative z-10 w-full max-w-[1700px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-3 sm:pt-6 flex flex-col gap-6">
         
@@ -313,9 +313,9 @@ const Stats = () => {
         />
 
         {isLoading ? (
-          <div className="h-96 flex flex-col items-center justify-center gap-4 bg-white dark:bg-[#12171F] rounded-xs border border-slate-300 dark:border-[#2C3545] shadow-sm">
-            <Loader2 size={36} className="text-pink-500 animate-spin" />
-            <span className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-stone-400 font-mono">
+          <div className="h-96 flex flex-col items-center justify-center gap-4 bg-[var(--tv-surface)] rounded-xs border border-[var(--tv-border)] shadow-sm">
+            <Loader2 size={36} className="text-[var(--tv-accent)] animate-spin" />
+            <span className="text-xs font-bold uppercase tracking-widest text-[var(--tv-ink-muted)] font-mono">
               Loading Report Card Telemetry...
             </span>
           </div>

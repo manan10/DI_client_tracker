@@ -60,7 +60,8 @@ const OpenBookSpread = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0C0907]/75 backdrop-blur-sm animate-in fade-in duration-200"
+      style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0C0907]/75 backdrop-blur-sm animate-in fade-in duration-200 lining-nums tabular-nums"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -125,14 +126,14 @@ const OpenBookSpread = ({
 
             {/* Left Parchment Page (Gull-wing curve into center spine) */}
             <div
-              className="relative flex-1 bg-gradient-to-l from-[#ECE3CE] via-[#FBF7EE] to-[#F7F1E3] dark:from-[#151311] dark:via-[#1C1A17] dark:to-[#181613] text-[#1E1915] dark:text-[#F4EFE6] p-5 sm:p-7 md:pr-8 flex flex-col justify-between gap-5 rounded-t-[16px] md:rounded-t-none md:rounded-tl-[10px] md:rounded-bl-[10px] md:rounded-tr-[26px] md:rounded-br-[18px] border border-[#C9BC9F] dark:border-[#36302A] shadow-[inset_-14px_0_24px_-12px_rgba(30,20,10,0.22)] dark:shadow-[inset_-16px_0_26px_-10px_rgba(0,0,0,0.65)]"
+              className="relative flex-1 bg-gradient-to-l from-[#ECE3CE] via-[#FBF7EE] to-[#F7F1E3] dark:from-[#151311] dark:via-[#1C1A17] dark:to-[#181613] text-[var(--book-ink)] p-5 sm:p-7 md:pr-8 flex flex-col justify-between gap-5 rounded-t-[16px] md:rounded-t-none md:rounded-tl-[10px] md:rounded-bl-[10px] md:rounded-tr-[26px] md:rounded-br-[18px] border border-[var(--book-border)] shadow-[inset_-14px_0_24px_-12px_rgba(30,20,10,0.22)] dark:shadow-[inset_-16px_0_26px_-10px_rgba(0,0,0,0.65)]"
             >
               <div className="space-y-3">
                 {/* Top Folio Header */}
                 <div className="flex items-center justify-between gap-2">
                   <span
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7C2D36] dark:text-[#D97782]"
+                    className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--book-accent-text)]"
                   >
                     {b.genre || 'Library Volume'}
                   </span>
@@ -140,7 +141,7 @@ const OpenBookSpread = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="md:hidden h-7 w-7 rounded flex items-center justify-center text-[#7A6F62] hover:text-[#1E1915] dark:hover:text-white cursor-pointer"
+                    className="md:hidden h-7 w-7 rounded flex items-center justify-center text-[#7A6F62] hover:text-[var(--book-ink)] cursor-pointer"
                     title="Close book"
                   >
                     <X size={16} />
@@ -155,8 +156,8 @@ const OpenBookSpread = ({
                 </div>
 
                 {seriesName && (
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6B6054] dark:text-[#A3988A]">
-                    <Library size={12} className="text-[#7C2D36] dark:text-[#D97782]" />
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--book-ink-muted)]">
+                    <Library size={12} className="text-[var(--book-accent-text)]" />
                     <span style={{ fontFamily: "'Fira Code', monospace" }}>
                       {seriesName}
                       {b.seriesOrder ? ` · Volume ${b.seriesOrder}` : ''}
@@ -168,14 +169,14 @@ const OpenBookSpread = ({
                 <div className="space-y-1.5 pt-1">
                   <h2
                     style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                    className="text-3xl sm:text-[34px] font-bold leading-[1.08] tracking-[-0.01em] text-[#1E1915] dark:text-[#F4EFE6]"
+                    className="text-3xl sm:text-[34px] font-bold leading-[1.08] tracking-[-0.01em] text-[var(--book-ink)]"
                   >
                     {b.title}
                   </h2>
                   {b.author && (
                     <p
                       style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                      className="text-lg italic text-[#6B6054] dark:text-[#A3988A]"
+                      className="text-lg italic text-[var(--book-ink-muted)]"
                     >
                       by {b.author}
                     </p>
@@ -187,7 +188,7 @@ const OpenBookSpread = ({
                   <div className="pt-2 space-y-1.5">
                     <div
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="flex items-center justify-between text-[10px] font-semibold text-[#7C2D36] dark:text-[#D97782]"
+                      className="flex items-center justify-between text-[10px] font-semibold text-[var(--book-accent-text)]"
                     >
                       <span>
                         {entry.currentPage > 0
@@ -199,9 +200,9 @@ const OpenBookSpread = ({
                       {progressPct !== null && <span>{progressPct}%</span>}
                     </div>
                     {progressPct !== null && (
-                      <div className="h-1.5 w-full rounded-full bg-[#E5DEC9] dark:bg-[#2A2520] overflow-hidden">
+                      <div className="h-1.5 w-full rounded-full bg-[var(--book-border-subtle)] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#7C2D36] dark:bg-[#D97782] transition-all duration-300"
+                          className="h-full rounded-full bg-[var(--book-accent)] transition-all duration-300"
                           style={{ width: `${progressPct}%` }}
                         />
                       </div>
@@ -209,11 +210,21 @@ const OpenBookSpread = ({
                   </div>
                 )}
 
+                {/* Book Summary / Overview */}
+                {b.overview && (
+                  <p
+                    style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                    className="pt-1 text-[15px] sm:text-base italic text-[var(--book-ink-muted)] leading-relaxed"
+                  >
+                    {b.overview}
+                  </p>
+                )}
+
                 {/* Margin Notes */}
                 {entry.notes && (
                   <blockquote
                     style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                    className="mt-2 text-base italic text-[#5C5146] dark:text-[#B5AA9C] border-l-2 border-[#7C2D36]/40 dark:border-[#D97782]/40 pl-3 py-0.5 leading-snug"
+                    className="mt-2 text-base italic text-[var(--book-ink-muted)] border-l-2 border-[var(--book-accent)]/40 pl-3 py-0.5 leading-snug"
                   >
                     “{entry.notes}”
                   </blockquote>
@@ -221,10 +232,10 @@ const OpenBookSpread = ({
               </div>
 
               {/* Bottom Colophon & Verso Page Number */}
-              <div className="pt-3 border-t border-[#E5DEC9] dark:border-[#2C2722] flex items-center justify-between gap-2">
+              <div className="pt-3 border-t border-[var(--book-border-subtle)] flex items-center justify-between gap-2">
                 <div
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="flex items-center gap-2 flex-wrap text-[10px] text-[#7A6F62] dark:text-[#968B7D]"
+                  className="flex items-center gap-2 flex-wrap text-[10px] text-[var(--book-ink-muted)]"
                 >
                   {b.totalPages ? (
                     <span className="inline-flex items-center gap-1">
@@ -243,7 +254,7 @@ const OpenBookSpread = ({
                     <span>· GR {b.goodreadsRating}/5</span>
                   )}
                   {entry.rating !== null && entry.rating !== undefined && (
-                    <span className="font-bold text-[#7C2D36] dark:text-[#D97782]">
+                    <span className="font-bold text-[var(--book-accent-text)]">
                       · ★ {Number(entry.rating).toFixed(1)}/10
                     </span>
                   )}
@@ -267,7 +278,7 @@ const OpenBookSpread = ({
           >
             <path
               d="M2 0H16V52L9 44L2 52V0Z"
-              className="fill-[#7C2D36] dark:fill-[#D97782]"
+              className="fill-[var(--book-accent)]"
             />
             <path
               d="M4.5 0V43"
@@ -283,7 +294,7 @@ const OpenBookSpread = ({
           <div className="relative flex items-stretch">
             {/* Right Parchment Page (Gull-wing curve out from center spine) */}
             <div
-              className="relative flex-1 bg-gradient-to-r from-[#ECE3CE] via-[#FBF7EE] to-[#F7F1E3] dark:from-[#141210] dark:via-[#1C1A17] dark:to-[#181613] text-[#1E1915] dark:text-[#F4EFE6] p-5 sm:p-7 md:pl-8 flex flex-col justify-between gap-5 rounded-b-[16px] md:rounded-b-none md:rounded-tr-[10px] md:rounded-br-[10px] md:rounded-tl-[26px] md:rounded-bl-[18px] border border-[#C9BC9F] dark:border-[#36302A] shadow-[inset_14px_0_24px_-12px_rgba(30,20,10,0.2)] dark:shadow-[inset_16px_0_26px_-10px_rgba(0,0,0,0.65)]"
+              className="relative flex-1 bg-gradient-to-r from-[#ECE3CE] via-[#FBF7EE] to-[#F7F1E3] dark:from-[#141210] dark:via-[#1C1A17] dark:to-[#181613] text-[var(--book-ink)] p-5 sm:p-7 md:pl-8 flex flex-col justify-between gap-5 rounded-b-[16px] md:rounded-b-none md:rounded-tr-[10px] md:rounded-br-[10px] md:rounded-tl-[26px] md:rounded-bl-[18px] border border-[var(--book-border)] shadow-[inset_14px_0_24px_-12px_rgba(30,20,10,0.2)] dark:shadow-[inset_16px_0_26px_-10px_rgba(0,0,0,0.65)]"
             >
               {/* Top Navigation: Prev / Next Volume + Desktop Close */}
               <div className="flex items-center justify-between gap-2">
@@ -293,14 +304,14 @@ const OpenBookSpread = ({
                     onClick={() => onStep(-1)}
                     disabled={totalInShelf <= 1}
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="h-7 px-2 rounded border border-[#D4CBB8] dark:border-[#2E2924] bg-[#FBF7EE] dark:bg-[#1C1A17] hover:border-[#7C2D36] dark:hover:border-[#D97782] disabled:opacity-35 flex items-center gap-1 text-[10px] font-semibold text-[#2C241E] dark:text-[#E8E0D4] cursor-pointer transition-colors"
+                    className="h-7 px-2 rounded border border-[var(--book-border)] bg-[var(--book-surface)] hover:border-[var(--book-accent)] disabled:opacity-35 flex items-center gap-1 text-[10px] font-semibold text-[var(--book-ink)] cursor-pointer transition-colors"
                   >
                     <ChevronLeft size={12} />
                     <span>Prev</span>
                   </button>
                   <span
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[10px] font-bold text-[#7A6F62] dark:text-[#968B7D] px-1 tabular-nums"
+                    className="text-[10px] font-bold text-[var(--book-ink-muted)] px-1 tabular-nums"
                   >
                     {currentIndex + 1} / {totalInShelf}
                   </span>
@@ -309,7 +320,7 @@ const OpenBookSpread = ({
                     onClick={() => onStep(1)}
                     disabled={totalInShelf <= 1}
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="h-7 px-2 rounded border border-[#D4CBB8] dark:border-[#2E2924] bg-[#FBF7EE] dark:bg-[#1C1A17] hover:border-[#7C2D36] dark:hover:border-[#D97782] disabled:opacity-35 flex items-center gap-1 text-[10px] font-semibold text-[#2C241E] dark:text-[#E8E0D4] cursor-pointer transition-colors"
+                    className="h-7 px-2 rounded border border-[var(--book-border)] bg-[var(--book-surface)] hover:border-[var(--book-accent)] disabled:opacity-35 flex items-center gap-1 text-[10px] font-semibold text-[var(--book-ink)] cursor-pointer transition-colors"
                   >
                     <span>Next</span>
                     <ChevronRight size={12} />
@@ -319,7 +330,7 @@ const OpenBookSpread = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="hidden md:flex h-7 w-7 rounded items-center justify-center text-[#7A6F62] hover:text-[#1E1915] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
+                  className="hidden md:flex h-7 w-7 rounded items-center justify-center text-[#7A6F62] hover:text-[var(--book-ink)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
                   title="Return book to shelf (Esc)"
                 >
                   <X size={15} />
@@ -330,15 +341,15 @@ const OpenBookSpread = ({
               <div className="space-y-2.5">
                 <div
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A6F62] dark:text-[#968B7D]"
+                  className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--book-ink-muted)]"
                 >
                   Volume Actions
                 </div>
 
-                <div className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[#FBF7EE] dark:bg-[#1C1A17] border border-[#DFD7C5] dark:border-[#2E2924]">
+                <div className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[var(--book-surface)] border border-[var(--book-border-subtle)]">
                   <span
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[11px] font-semibold text-[#5C5146] dark:text-[#A3988A]"
+                    className="text-[11px] font-semibold text-[var(--book-ink-muted)]"
                   >
                     Shelf Status
                   </span>
@@ -365,7 +376,7 @@ const OpenBookSpread = ({
                         type="button"
                         onClick={() => onOpenQuickLog(entry._id, todayKey)}
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="h-9 px-3 rounded-lg bg-[#7C2D36] hover:bg-[#66232B] dark:bg-[#D97782] dark:hover:bg-[#E28A94] text-[#FAF9F6] dark:text-zinc-950 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                        className="h-9 px-3 rounded-lg bg-[var(--book-accent)] hover:bg-[var(--book-accent-hover)] text-[var(--book-ink-inverse)] text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                       >
                         <Flame size={13} />
                         <span>Log Read</span>
@@ -381,8 +392,8 @@ const OpenBookSpread = ({
                       entry.status === 'READ' ? 'col-span-2' : ''
                     } ${
                       entry.isFavorite
-                        ? 'bg-[#7C2D36]/12 border-[#7C2D36] text-[#7C2D36] dark:bg-[#D97782]/15 dark:border-[#D97782] dark:text-[#D97782]'
-                        : 'bg-[#FBF7EE] dark:bg-[#1C1A17] border-[#D4CBB8] dark:border-[#2E2924] text-[#2C241E] dark:text-[#E8E0D4] hover:border-[#7C2D36]'
+                        ? 'bg-[var(--book-accent-glow)] border-[var(--book-accent)] text-[var(--book-accent-text)]'
+                        : 'bg-[var(--book-surface)] border-[#D4CBB8] dark:border-[#2E2924] text-[var(--book-ink)] hover:border-[var(--book-accent)]'
                     }`}
                   >
                     <svg viewBox="0 0 16 24" className="w-3 h-4 overflow-visible" fill="none">
@@ -404,7 +415,7 @@ const OpenBookSpread = ({
                       onOpenEdit(entry, e);
                     }}
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="h-9 px-3 rounded-lg bg-[#1E1915] dark:bg-[#F4EFE6] text-[#FBF7EE] dark:text-[#1E1915] hover:bg-[#7C2D36] hover:text-[#FAF9F6] dark:hover:bg-[#D97782] text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="h-9 px-3 rounded-lg bg-[var(--book-ink)] text-[var(--book-bg)] hover:bg-[var(--book-accent)] hover:text-[var(--book-ink-inverse)] text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <Edit3 size={12} />
                     <span>Edit Details</span>
@@ -426,7 +437,7 @@ const OpenBookSpread = ({
               </div>
 
               {/* Bottom Recto Page Number & Shortcut Hint */}
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5DEC9] dark:border-[#2C2722]">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--book-border-subtle)]">
                 <span
                   style={{ fontFamily: "'Fira Code', monospace" }}
                   className="text-[9px] text-[#9A8E7E] dark:text-[#6E655A]"

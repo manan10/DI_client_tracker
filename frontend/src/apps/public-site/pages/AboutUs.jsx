@@ -80,7 +80,7 @@ const COPY = {
       phone: "+91 98980 65499",
       email: "udaydalal24@gmail.com",
       hours: "Monday – Saturday • 10:00 AM – 5:00 PM IST",
-      mapsLabel: "Open in Google Maps",
+      mapsLabel: "Google Maps",
       whatsappLabel: "WhatsApp Desk"
     },
     founderSectionEyebrow: "From the Founder",
@@ -181,7 +181,7 @@ const COPY = {
       phone: "+91 98980 65499",
       email: "udaydalal24@gmail.com",
       hours: "सोमवार – शनिवार • सुबह 10:00 – शाम 5:00 IST",
-      mapsLabel: "Google Maps में देखें",
+      mapsLabel: "Google Maps",
       whatsappLabel: "WhatsApp डेस्क"
     },
     founderSectionEyebrow: "संस्थापक का संदेश",
@@ -282,7 +282,7 @@ const COPY = {
       phone: "+91 98980 65499",
       email: "udaydalal24@gmail.com",
       hours: "સોમવાર – શનિવાર • સવારે 10:00 – સાંજે 5:00 IST",
-      mapsLabel: "Google Maps માં જુઓ",
+      mapsLabel: "Google Maps",
       whatsappLabel: "WhatsApp ડેસ્ક"
     },
     founderSectionEyebrow: "સ્થાપકનો સંદેશ",
@@ -397,7 +397,7 @@ const AboutUs = () => {
   const t = COPY[lang] || COPY.en;
 
   const focusRingClass =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1D2F] dark:focus-visible:ring-[#E5A9A2] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6EE] dark:focus-visible:ring-offset-[#1D1B18]";
 
   const whatsappUrl = `https://wa.me/919898065499?text=${encodeURIComponent(
     "Hello Udaybhai, I visited the Dalal Investments website and would like to connect."
@@ -420,22 +420,23 @@ const AboutUs = () => {
       : "https://dalal-investment.vercel.app";
 
   return (
-    <div className="mayfair-about min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-clip transition-colors duration-300">
+    <div className="dalal-page min-h-screen bg-[var(--pub-bg)] text-[var(--pub-ink)] flex flex-col overflow-x-clip transition-colors duration-300">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-        .mayfair-about {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
-        .mayfair-about .font-serif {
-          font-family: 'Lora', Georgia, serif;
-          font-weight: 600;
-          letter-spacing: -0.015em;
+        .dalal-page .font-display,
+        .dalal-page .font-serif {
+          font-family: 'Newsreader', Georgia, serif;
+          font-weight: 500;
+          letter-spacing: -0.02em;
           font-variant-numeric: lining-nums;
         }
-        .mayfair-about .font-sans {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page .font-sans {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
       `}</style>
@@ -447,33 +448,28 @@ const AboutUs = () => {
       {/* ================================================================= */}
       <main className="lg:hidden flex-1 w-full">
         {/* 1. COMPACT EDITORIAL HEADER & 2x2 STATS */}
-        <section className="px-4 sm:px-8 pt-7 pb-7 border-b border-slate-200/90 dark:border-white/10">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="h-[1.5px] w-5 bg-amber-600 dark:bg-amber-400 shrink-0" />
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 leading-snug">
-              <ScrambleText text={t.eyebrow} lang={lang} />
-            </span>
-          </div>
+        <section className="px-4 sm:px-8 pt-7 pb-7 border-b border-[var(--pub-border)]">
+          <p className="font-sans text-xs font-medium text-[var(--pub-accent-text)] mb-2.5">
+            <ScrambleText text={t.eyebrow} lang={lang} />
+          </p>
 
-          <h1 className="font-serif text-[1.9rem] sm:text-4xl text-slate-950 dark:text-slate-100 leading-[1.12]">
+          <h1 className="font-display text-[2rem] sm:text-4xl text-[var(--pub-ink)] leading-[1.08]">
             <ScrambleText text={t.headlineStart} lang={lang} />
-            <span>
-              <ScrambleText text={t.headlineItalic} lang={lang} />
-            </span>
+            <ScrambleText text={t.headlineItalic} lang={lang} />
           </h1>
 
-          <p className="mt-3 font-sans text-[13.5px] sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed max-w-prose">
+          <p className="mt-3 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
             <ScrambleText text={t.subheadline} lang={lang} />
           </p>
 
-          {/* One-Tap ARN Credential Strip (Blur-Crossfade + Pulse to Confirm) */}
-          <div className="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center gap-x-2 gap-y-1.5 font-sans text-[11.5px] font-medium text-slate-500 dark:text-zinc-400">
+          {/* One-Tap ARN Credential Strip */}
+          <div className="mt-4 pt-3.5 border-t border-[var(--pub-border)] flex flex-wrap items-center gap-x-2 gap-y-1.5 font-sans text-xs font-medium text-[var(--pub-ink-muted)]">
             <span>{t.credentialPrefix}</span>
             <button
               type="button"
               onClick={handleCopyArn}
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-600/25 dark:border-amber-400/25 text-amber-900 dark:text-amber-300 font-semibold text-[11px] active:scale-95 transition-all cursor-pointer ${
-                arnCopied ? "animate-pulse-confirm border-emerald-500/50 text-emerald-700 dark:text-emerald-400" : ""
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--pub-surface)] border border-[var(--pub-border)] text-[var(--pub-accent-text)] font-semibold text-[11px] active:scale-95 transition-all cursor-pointer ${
+                arnCopied ? "border-[var(--pub-accent-text)]" : ""
               } ${focusRingClass}`}
             >
               <span>ARN-6217</span>
@@ -486,7 +482,7 @@ const AboutUs = () => {
                 />
                 <Check
                   size={11}
-                  className={`absolute inset-0 m-auto text-emerald-600 dark:text-emerald-400 transition-all duration-200 ${
+                  className={`absolute inset-0 m-auto text-[var(--pub-accent-text)] transition-all duration-200 ${
                     arnCopied ? "opacity-100 scale-100 blur-0" : "opacity-0 scale-75 blur-[3px]"
                   }`}
                 />
@@ -496,13 +492,13 @@ const AboutUs = () => {
           </div>
 
           {/* 2x2 Stats Grid */}
-          <div className="mt-5 grid grid-cols-2 border border-slate-200 dark:border-white/10 rounded-2xl bg-white dark:bg-[#111318] divide-y divide-x divide-slate-200 dark:divide-white/10 overflow-hidden shadow-2xs">
+          <div className="mt-5 grid grid-cols-2 border border-[var(--pub-border)] rounded-xl bg-[var(--pub-surface)] divide-y divide-x divide-[var(--pub-border)] overflow-hidden">
             {t.stats.map((stat, idx) => (
               <div key={`mob-stat-${idx}`} className="p-3.5">
-                <p className="font-serif text-xl text-slate-950 dark:text-white leading-tight">
+                <p className="font-display text-xl text-[var(--pub-ink)] leading-tight">
                   {stat.value}
                 </p>
-                <p className="font-sans text-[11px] font-medium text-slate-500 dark:text-zinc-400 mt-0.5">
+                <p className="font-sans text-[11px] font-medium text-[var(--pub-ink-muted)] mt-0.5">
                   {stat.label}
                 </p>
               </div>
@@ -510,19 +506,19 @@ const AboutUs = () => {
           </div>
         </section>
 
-        {/* 2. TEAM ROSTER (TAP-TO-EXPAND BIOS) & OFFICE QUICK CARD */}
-        <section className="px-4 sm:px-8 py-8 border-b border-slate-200/90 dark:border-white/10 space-y-6">
+        {/* 2. TEAM ROSTER & OFFICE QUICK CARD */}
+        <section className="px-4 sm:px-8 py-8 border-b border-[var(--pub-border)] bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)] space-y-6">
           <div>
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-1">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-1">
               {t.teamEyebrow}
             </span>
-            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+            <h2 className="font-display text-2xl text-[var(--pub-ink)]">
               {t.teamHeadingStart}
               {t.teamHeadingItalic}
             </h2>
           </div>
 
-          <div className="rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 divide-y divide-slate-200/80 dark:divide-white/10 overflow-hidden shadow-2xs">
+          <div className="rounded-xl bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] border border-[var(--pub-border)] divide-y divide-[var(--pub-border)] overflow-hidden">
             {t.teamMembers.map((member, idx) => {
               const isOpen = openMobileMember === idx;
               return (
@@ -536,33 +532,33 @@ const AboutUs = () => {
                       <img
                         src={member.photo}
                         alt={member.name}
-                        className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-white/15 shrink-0"
+                        className="w-10 h-10 rounded-full object-cover border border-[var(--pub-border)] shrink-0"
                       />
                     ) : (
                       <div
                         aria-hidden="true"
-                        className={`w-10 h-10 rounded-full flex items-center justify-center font-serif text-sm shrink-0 border ${
+                        className={`w-10 h-10 rounded-full flex items-center justify-center font-display text-sm shrink-0 border ${
                           idx === 0
-                            ? "bg-amber-500/10 border-amber-600/30 text-amber-900 dark:text-amber-300"
-                            : "bg-[#FAF9F6] dark:bg-white/[0.04] border-slate-200 dark:border-white/15 text-slate-700 dark:text-zinc-300"
+                            ? "bg-[#6B1D2F] border-[#6B1D2F] text-[#FAF6EE] dark:bg-[#8C1D1A] dark:border-[#8C1D1A] dark:text-[#EFE4D4]"
+                            : "bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)] border-[var(--pub-border)] text-[var(--pub-ink)]"
                         }`}
                       >
                         {member.initials}
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug truncate">
+                      <h3 className="font-display text-base text-[var(--pub-ink)] leading-snug truncate">
                         {member.name}
                       </h3>
-                      <p className="font-sans text-[11px] font-semibold text-[#0F5288] dark:text-sky-400 truncate">
+                      <p className="font-sans text-[11px] font-semibold text-[var(--pub-accent-text)] truncate">
                         {member.role}
                       </p>
                     </div>
                     <ChevronDown
                       size={16}
-                      className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                      className={`text-[var(--pub-ink-muted)] shrink-0 transition-transform duration-200 ${
                         isOpen
-                          ? "rotate-180 text-emerald-700 dark:text-emerald-400"
+                          ? "rotate-180 text-[var(--pub-accent-text)]"
                           : ""
                       }`}
                     />
@@ -576,10 +572,10 @@ const AboutUs = () => {
                   >
                     <div className="overflow-hidden">
                       <div className="mt-3 pl-13 space-y-1.5">
-                        <p className="font-sans text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                        <p className="font-sans text-[11px] font-medium text-[var(--pub-ink-muted)]">
                           {member.credentials}
                         </p>
-                        <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
+                        <p className="font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
                           {member.bio}
                         </p>
                       </div>
@@ -591,39 +587,39 @@ const AboutUs = () => {
           </div>
 
           {/* Compact Office Ledger Card */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-3 shadow-2xs">
+          <div className="p-4 rounded-xl bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] border border-[var(--pub-border)] space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block">
+                <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)] block">
                   {t.officeDetails.heading}
                 </span>
-                <p className="font-serif text-base text-slate-950 dark:text-white">
+                <p className="font-display text-base text-[var(--pub-ink)]">
                   Dalal Investments • {t.officeDetails.proprietor}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-2 font-sans text-xs text-slate-600 dark:text-zinc-300">
+            <div className="flex items-start gap-2 font-sans text-xs text-[var(--pub-ink-muted)]">
               <MapPin
                 size={14}
-                className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+                className="text-[var(--pub-accent-text)] shrink-0 mt-0.5"
               />
               <span className="leading-relaxed">{t.officeDetails.address}</span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-white/10">
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--pub-border)]">
               <a
                 href="tel:+919898065499"
-                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.06] font-sans text-[11px] font-semibold text-slate-800 dark:text-zinc-200"
+                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)] border border-[var(--pub-border)] font-sans text-[11px] font-semibold text-[var(--pub-ink)]"
               >
-                <PhoneCall size={13} className="text-emerald-700 dark:text-emerald-400" />
+                <PhoneCall size={13} className="text-[var(--pub-accent-text)]" />
                 <span>Call</span>
               </a>
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-700/10 dark:bg-emerald-500/15 font-sans text-[11px] font-semibold text-emerald-800 dark:text-emerald-300"
+                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[var(--pub-accent)] font-sans text-[11px] font-semibold text-[var(--pub-ink-inverse)]"
               >
                 <MessageCircle size={13} />
                 <span>WhatsApp</span>
@@ -632,7 +628,7 @@ const AboutUs = () => {
                 href={googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 dark:bg-white/[0.06] font-sans text-[11px] font-semibold text-[#0F5288] dark:text-sky-400"
+                className="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)] border border-[var(--pub-border)] font-sans text-[11px] font-semibold text-[var(--pub-accent-text)]"
               >
                 <MapPin size={13} />
                 <span>Map</span>
@@ -642,7 +638,7 @@ const AboutUs = () => {
         </section>
 
         {/* 3. FOUNDER'S LETTER (COLLAPSIBLE ON MOBILE) */}
-        <section className="px-4 sm:px-8 py-8 border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015] space-y-5">
+        <section className="px-4 sm:px-8 py-8 border-b border-[var(--pub-border)] bg-[var(--pub-bg)] space-y-5">
           <div className="flex items-center gap-3.5">
             <img
               src={Logo}
@@ -650,19 +646,19 @@ const AboutUs = () => {
               className="h-12 w-auto object-contain shrink-0"
             />
             <div>
-              <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400 block">
+              <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)] block">
                 {t.founderSectionEyebrow}
               </span>
-              <h2 className="font-serif text-lg text-slate-950 dark:text-white leading-snug">
+              <h2 className="font-display text-lg text-[var(--pub-ink)] leading-snug">
                 {t.founderName}
               </h2>
-              <p className="font-sans text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+              <p className="font-sans text-[11px] font-semibold text-[var(--pub-accent-text)]">
                 {t.founderCredentials}
               </p>
             </div>
           </div>
 
-          <blockquote className="font-serif italic font-normal text-lg text-slate-900 dark:text-slate-100 leading-relaxed pb-4 border-b border-slate-300/80 dark:border-white/10">
+          <blockquote className="font-display italic font-normal text-lg text-[var(--pub-ink)] leading-relaxed pb-4 border-b border-[var(--pub-border)]">
             {t.founderQuote}
           </blockquote>
 
@@ -673,7 +669,7 @@ const AboutUs = () => {
             ).map((para, i) => (
               <p
                 key={`mob-story-${i}`}
-                className="font-sans text-xs sm:text-sm text-slate-700 dark:text-zinc-300 leading-relaxed"
+                className="font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed"
               >
                 {para}
               </p>
@@ -683,7 +679,7 @@ const AboutUs = () => {
               <button
                 type="button"
                 onClick={() => setStoryExpanded((prev) => !prev)}
-                className="inline-flex items-center gap-1 font-sans text-xs font-semibold text-emerald-800 dark:text-emerald-400 cursor-pointer"
+                className="inline-flex items-center gap-1 font-sans text-xs font-semibold text-[var(--pub-accent-text)] cursor-pointer"
               >
                 <span>
                   {storyExpanded ? "Show less" : "Read founder's full note"}
@@ -700,12 +696,12 @@ const AboutUs = () => {
         </section>
 
         {/* 4. GUIDING PRINCIPLES & CLOSING CTA */}
-        <section className="px-4 sm:px-8 py-8 space-y-6">
+        <section className="px-4 sm:px-8 py-8 space-y-6 bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)]">
           <div>
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-1">
+            <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-1">
               {t.principlesEyebrow}
             </span>
-            <h2 className="font-serif text-2xl text-slate-950 dark:text-slate-100">
+            <h2 className="font-display text-2xl text-[var(--pub-ink)]">
               {t.principlesHeadingStart}
               {t.principlesHeadingItalic}
             </h2>
@@ -715,44 +711,44 @@ const AboutUs = () => {
             {t.principles.map((item) => (
               <div
                 key={`mob-prin-${item.num}`}
-                className="p-4 rounded-2xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 shadow-2xs"
+                className="p-4 rounded-xl bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] border border-[var(--pub-border)]"
               >
                 <div className="flex items-baseline gap-2 mb-1">
-                  <span className="font-serif italic text-sm text-amber-700 dark:text-amber-400">
+                  <span className="font-display text-sm text-[var(--pub-accent-text)]">
                     {item.num}.
                   </span>
-                  <h3 className="font-serif text-base text-slate-950 dark:text-white leading-snug">
+                  <h3 className="font-display text-base text-[var(--pub-ink)] leading-snug">
                     {item.title}
                   </h3>
                 </div>
-                <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                <p className="font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed">
                   {item.desc}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="rounded-2xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 p-5 text-white space-y-4">
+          <div className="rounded-xl bg-[var(--pub-band-bg)] border border-[var(--pub-band-border)] p-5 text-[var(--pub-band-ink)] space-y-4">
             <div>
-              <h3 className="font-serif text-xl text-white leading-snug">
+              <h3 className="font-display text-xl leading-snug">
                 {t.ctaTitleStart}
                 {t.ctaTitleItalic}
               </h3>
-              <p className="mt-1.5 font-sans text-xs text-slate-300 leading-relaxed">
+              <p className="mt-1.5 font-sans text-xs text-[var(--pub-band-ink-muted)] leading-relaxed">
                 {t.ctaSub}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-row flex-wrap items-center gap-2.5">
               <Link
                 to="/services"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs font-semibold whitespace-nowrap transition-colors"
               >
                 <Briefcase size={14} />
                 <span>{t.ctaPrimary}</span>
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-sans text-xs font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--pub-band-btn-outline)] hover:border-[var(--pub-band-ink)] text-[var(--pub-band-ink)] font-sans text-xs font-semibold whitespace-nowrap transition-colors"
               >
                 <CalendarCheck size={14} />
                 <span>{t.ctaSecondary}</span>
@@ -763,42 +759,37 @@ const AboutUs = () => {
       </main>
 
       {/* ================================================================= */}
-      {/* DESKTOP VIEW (>= lg) — UNCHANGED                                  */}
+      {/* DESKTOP VIEW (>= lg)                                              */}
       {/* ================================================================= */}
       <main className="hidden lg:block flex-1 w-full">
-        {/* ================================================================= */}
-        {/* 1. CLEAN EDITORIAL HEADER & PRACTICE STATS                        */}
-        {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-16">
-            <div className="flex items-center gap-2.5 mb-4">
-              <span className="h-[1.5px] w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
-                {t.eyebrow}
-              </span>
-            </div>
+        {/* 1. CLEAN EDITORIAL HEADER & PRACTICE STATS */}
+        <section className="border-b border-[var(--pub-border)]">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 pt-16 pb-14 lg:pt-20 lg:pb-16">
+            <p className="font-sans text-xs font-medium text-[var(--pub-accent-text)] mb-4">
+              {t.eyebrow}
+            </p>
 
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
+            <h1 className="font-display text-5xl lg:text-[3.75rem] text-[var(--pub-ink)] leading-[1.06] max-w-4xl">
               {t.headlineStart}
-              <span>{t.headlineItalic}</span>
+              {t.headlineItalic}
             </h1>
 
-            <p className="mt-5 font-sans text-sm sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
+            <p className="mt-5 font-sans text-base lg:text-lg text-[var(--pub-ink-muted)] max-w-2xl leading-relaxed">
               {t.subheadline}
             </p>
 
             {/* Quiet Credential Byline with One-Tap ARN Copy */}
-            <div className="mt-8 pt-5 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center gap-x-2.5 gap-y-2 font-sans text-xs sm:text-[13px] font-medium text-slate-500 dark:text-zinc-400 tracking-wide">
+            <div className="mt-8 pt-5 border-t border-[var(--pub-border)] flex flex-wrap items-center gap-x-2.5 gap-y-2 font-sans text-[13px] font-medium text-[var(--pub-ink-muted)] tracking-wide">
               <span>{t.credentialPrefix}</span>
               <button
                 type="button"
                 onClick={handleCopyArn}
                 title={t.copyArnTitle}
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/15 border border-amber-600/25 dark:border-amber-400/25 text-amber-900 dark:text-amber-300 font-semibold text-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white hover:bg-[#EFE6D5] dark:bg-[#25221E] dark:hover:bg-[#2F2B26] border border-[var(--pub-border)] text-[var(--pub-accent-text)] font-semibold text-xs transition-colors cursor-pointer"
               >
                 <span>ARN-6217</span>
                 {arnCopied ? (
-                  <span className="inline-flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400 text-[11px]">
+                  <span className="inline-flex items-center gap-0.5 text-[var(--pub-accent-text)] text-[11px]">
                     <Check size={12} />
                     {t.copiedLabel}
                   </span>
@@ -806,20 +797,20 @@ const AboutUs = () => {
                   <Copy size={11} className="opacity-70" />
                 )}
               </button>
-              <span className="hidden sm:inline text-slate-300 dark:text-zinc-700">
+              <span className="hidden sm:inline text-[#C7B99E] dark:text-[#524B42]">
                 •
               </span>
               <span>{t.credentialSuffix}</span>
             </div>
 
             {/* 4-Column Practice Stats Strip */}
-            <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 border border-slate-200 dark:border-white/10 rounded-xl bg-white dark:bg-[#111318] divide-y lg:divide-y-0 divide-x divide-slate-200 dark:divide-white/10 overflow-hidden shadow-2xs">
+            <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 border border-[var(--pub-border)] rounded-xl bg-[var(--pub-surface)] divide-y lg:divide-y-0 divide-x divide-[var(--pub-border)] overflow-hidden">
               {t.stats.map((stat, idx) => (
-                <div key={idx} className="p-4 sm:p-6">
-                  <p className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-white leading-tight">
+                <div key={idx} className="p-6">
+                  <p className="font-display text-3xl text-[var(--pub-ink)] leading-tight">
                     {stat.value}
                   </p>
-                  <p className="font-sans text-xs font-medium text-slate-500 dark:text-zinc-400 mt-1">
+                  <p className="font-sans text-xs font-medium text-[var(--pub-ink-muted)] mt-1">
                     {stat.label}
                   </p>
                 </div>
@@ -828,42 +819,40 @@ const AboutUs = () => {
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* 2. TEAM & SURAT OFFICE LOCATION                                   */}
-        {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-            <div className="mb-8 sm:mb-10">
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-2">
+        {/* 2. TEAM & SURAT OFFICE LOCATION */}
+        <section className="border-b border-[var(--pub-border)] bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)]">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-16 lg:py-20">
+            <div className="mb-10">
+              <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-2">
                 {t.teamEyebrow}
               </span>
-              <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
+              <h2 className="font-display text-4xl text-[var(--pub-ink)]">
                 {t.teamHeadingStart}
                 {t.teamHeadingItalic}
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              {/* Left 8 Cols: Team Roster with Editorial Monograms */}
-              <div className="lg:col-span-8 divide-y divide-slate-200 dark:divide-white/10 border-t border-b border-slate-200 dark:border-white/10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+              {/* Left 8 Cols: Team Roster */}
+              <div className="lg:col-span-8 divide-y divide-[var(--pub-border)] border-t border-b border-[var(--pub-border)]">
                 {t.teamMembers.map((member, idx) => (
                   <div
                     key={idx}
-                    className="py-5 sm:py-6 flex items-start gap-4 sm:gap-5"
+                    className="py-6 flex items-start gap-5"
                   >
                     {member.photo ? (
                       <img
                         src={member.photo}
                         alt={member.name}
-                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-slate-200 dark:border-white/15 shrink-0 mt-0.5"
+                        className="w-12 h-12 rounded-full object-cover border border-[var(--pub-border)] shrink-0 mt-0.5"
                       />
                     ) : (
                       <div
                         aria-hidden="true"
-                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-serif text-sm sm:text-base shrink-0 mt-0.5 border ${
+                        className={`w-12 h-12 rounded-full flex items-center justify-center font-display text-base shrink-0 mt-0.5 border ${
                           idx === 0
-                            ? "bg-amber-500/10 border-amber-600/30 text-amber-900 dark:text-amber-300"
-                            : "bg-white dark:bg-[#111318] border-slate-200 dark:border-white/15 text-slate-700 dark:text-zinc-300"
+                            ? "bg-[#6B1D2F] border-[#6B1D2F] text-[#FAF6EE] dark:bg-[#8C1D1A] dark:border-[#8C1D1A] dark:text-[#EFE4D4]"
+                            : "bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] border-[var(--pub-border)] text-[var(--pub-ink)]"
                         }`}
                       >
                         {member.initials}
@@ -873,18 +862,18 @@ const AboutUs = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                         <div>
-                          <h3 className="font-serif text-lg sm:text-xl text-slate-950 dark:text-white">
+                          <h3 className="font-display text-xl text-[var(--pub-ink)]">
                             {member.name}
                           </h3>
-                          <p className="font-sans text-xs font-semibold text-[#0F5288] dark:text-sky-400 mt-0.5">
+                          <p className="font-sans text-xs font-semibold text-[var(--pub-accent-text)] mt-0.5">
                             {member.role}
                           </p>
                         </div>
-                        <span className="font-sans text-[11px] font-medium text-slate-500 dark:text-zinc-400 shrink-0">
+                        <span className="font-sans text-[11px] font-medium text-[var(--pub-ink-muted)] shrink-0">
                           {member.credentials}
                         </span>
                       </div>
-                      <p className="mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                      <p className="mt-2.5 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed">
                         {member.bio}
                       </p>
                     </div>
@@ -892,26 +881,24 @@ const AboutUs = () => {
                 ))}
               </div>
 
-              {/* Right 4 Cols: Interactive Surat Office Ledger */}
-              <div className="lg:col-span-4 p-6 rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-4 shadow-2xs">
+              {/* Right 4 Cols: Surat Office Ledger */}
+              <div className="lg:col-span-4 p-6 rounded-xl bg-[var(--pub-bg)] dark:bg-[var(--pub-surface)] border border-[var(--pub-border)] space-y-4">
                 <div>
-                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block mb-1">
+                  <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)] block mb-1">
                     {t.officeDetails.heading}
                   </span>
-                  <p className="font-serif text-xl text-slate-950 dark:text-white">
+                  <p className="font-display text-xl text-[var(--pub-ink)]">
                     Dalal Investments
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <span className="font-sans text-xs font-medium text-slate-600 dark:text-zinc-400">
+                    <span className="font-sans text-xs font-medium text-[var(--pub-ink-muted)]">
                       {t.officeDetails.proprietor}
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyArn}
                       title={t.copyArnTitle}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/10 text-[11px] font-semibold text-slate-700 dark:text-zinc-300 active:scale-95 transition-all cursor-pointer ${
-                        arnCopied ? "animate-pulse-confirm text-emerald-700 dark:text-emerald-400" : ""
-                      } ${focusRingClass}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white hover:bg-[#EFE6D5] dark:bg-[#1D1B18] dark:hover:bg-[#2F2B26] border border-[var(--pub-border)] text-[11px] font-semibold text-[var(--pub-accent-text)] active:scale-95 transition-all cursor-pointer ${focusRingClass}`}
                     >
                       <span>ARN-6217</span>
                       <span className="relative inline-block w-3 h-3 shrink-0">
@@ -923,7 +910,7 @@ const AboutUs = () => {
                         />
                         <Check
                           size={11}
-                          className={`absolute inset-0 m-auto text-emerald-600 dark:text-emerald-400 transition-all duration-200 ${
+                          className={`absolute inset-0 m-auto text-[var(--pub-accent-text)] transition-all duration-200 ${
                             arnCopied ? "opacity-100 scale-100 blur-0" : "opacity-0 scale-75 blur-[3px]"
                           }`}
                         />
@@ -932,11 +919,11 @@ const AboutUs = () => {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 dark:border-white/10 space-y-3 font-sans text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
+                <div className="pt-3 border-t border-[var(--pub-border)] space-y-3 font-sans text-sm text-[var(--pub-ink)]">
                   <div className="flex items-start gap-2.5">
                     <MapPin
                       size={16}
-                      className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+                      className="text-[var(--pub-accent-text)] shrink-0 mt-0.5"
                     />
                     <span className="leading-relaxed">
                       {t.officeDetails.address}
@@ -946,7 +933,7 @@ const AboutUs = () => {
                   <div className="flex items-center gap-2.5">
                     <PhoneCall
                       size={15}
-                      className="text-emerald-700 dark:text-emerald-400 shrink-0"
+                      className="text-[var(--pub-accent-text)] shrink-0"
                     />
                     <a
                       href="tel:+919898065499"
@@ -959,11 +946,11 @@ const AboutUs = () => {
                   <div className="flex items-center gap-2.5">
                     <Mail
                       size={15}
-                      className="text-[#0F5288] dark:text-sky-400 shrink-0"
+                      className="text-[var(--pub-accent-text)] shrink-0"
                     />
                     <a
                       href={`mailto:${t.officeDetails.email}`}
-                      className="break-all hover:text-[#0F5288] dark:hover:text-sky-300 hover:underline transition-colors"
+                      className="break-all hover:text-[var(--pub-accent-text)] hover:underline transition-colors"
                     >
                       {t.officeDetails.email}
                     </a>
@@ -972,31 +959,31 @@ const AboutUs = () => {
                   <div className="flex items-center gap-2.5">
                     <Clock
                       size={15}
-                      className="text-slate-500 dark:text-zinc-400 shrink-0"
+                      className="text-[var(--pub-ink-muted)] shrink-0"
                     />
                     <span>{t.officeDetails.hours}</span>
                   </div>
                 </div>
 
                 {/* Direct Office Actions */}
-                <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center gap-2">
+                <div className="pt-3 border-t border-[var(--pub-border)] grid grid-cols-2 gap-2.5">
                   <a
                     href={googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/10 text-slate-800 dark:text-zinc-200 font-sans text-xs font-semibold transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-[var(--pub-bg)] hover:bg-[var(--pub-surface-alt)] border border-[var(--pub-border)] text-[var(--pub-ink)] font-sans text-xs font-semibold whitespace-nowrap transition-colors"
                   >
                     <span>{t.officeDetails.mapsLabel}</span>
-                    <ArrowUpRight size={13} />
+                    <ArrowUpRight size={13} className="shrink-0" />
                   </a>
 
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/15 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-sans text-xs font-semibold transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs font-semibold whitespace-nowrap transition-colors"
                   >
-                    <MessageCircle size={13} />
+                    <MessageCircle size={13} className="shrink-0" />
                     <span>{t.officeDetails.whatsappLabel}</span>
                   </a>
                 </div>
@@ -1005,15 +992,13 @@ const AboutUs = () => {
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* 3. FOUNDER'S LETTER & FIRM STORY (WARM TINTED EDITORIAL BAND)     */}
-        {/* ================================================================= */}
-        <section className="border-b border-slate-200/90 dark:border-white/10 bg-[#F3F1EC] dark:bg-[#0E1015]">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        {/* 3. FOUNDER'S LETTER & FIRM STORY */}
+        <section className="border-b border-[var(--pub-border)] bg-[var(--pub-bg)]">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-16 lg:py-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
               {/* Left 4 Cols: Founder Identity & Crest */}
               <div className="lg:col-span-4 lg:sticky lg:top-24">
-                <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-zinc-400 block mb-5">
+                <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-5">
                   {t.founderSectionEyebrow}
                 </span>
 
@@ -1025,28 +1010,28 @@ const AboutUs = () => {
                       width={72}
                       height={72}
                       decoding="async"
-                      className="h-14 sm:h-16 lg:h-18 w-auto object-contain shrink-0"
+                      className="h-16 lg:h-18 w-auto object-contain shrink-0"
                     />
                   </div>
                   <div className="lg:mt-4">
-                    <h2 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white">
+                    <h2 className="font-display text-2xl text-[var(--pub-ink)]">
                       {t.founderName}
                     </h2>
-                    <p className="font-sans text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-0.5">
+                    <p className="font-sans text-sm font-medium text-[var(--pub-ink-muted)] mt-0.5">
                       {t.founderRole}
                     </p>
-                    <p className="font-sans text-xs font-semibold text-amber-800 dark:text-amber-300 mt-1.5">
+                    <p className="font-sans text-xs font-semibold text-[var(--pub-accent-text)] mt-1.5">
                       {t.founderCredentials}
                     </p>
                   </div>
                 </div>
 
-                <div className="hidden lg:block w-12 h-px bg-slate-300 dark:bg-white/15 my-6" />
+                <div className="hidden lg:block w-12 h-px bg-[#E5DAC4] dark:bg-[#38342E] my-6" />
 
                 <div className="mt-6 lg:mt-0 flex flex-wrap lg:flex-col items-start gap-3">
                   <Link
                     to="/contact"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs font-semibold transition-colors"
                   >
                     <CalendarCheck size={14} />
                     <span>{t.ctaSecondary}</span>
@@ -1055,7 +1040,7 @@ const AboutUs = () => {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-1 py-1.5 font-sans text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                    className="inline-flex items-center gap-2 px-1 py-1.5 font-sans text-xs font-semibold text-[var(--pub-accent-text)] hover:underline"
                   >
                     <PhoneCall size={13} />
                     <span>{t.officeDetails.whatsappLabel}</span>
@@ -1065,7 +1050,7 @@ const AboutUs = () => {
 
               {/* Right 8 Cols: Narrative Essay & Integrated Pull-Quote */}
               <div className="lg:col-span-8 space-y-6">
-                <blockquote className="font-serif italic font-normal text-xl sm:text-2xl lg:text-[1.65rem] text-slate-900 dark:text-slate-100 leading-relaxed pb-6 border-b border-slate-300/80 dark:border-white/10">
+                <blockquote className="font-display italic font-normal text-2xl lg:text-[1.65rem] text-[var(--pub-ink)] leading-relaxed pb-6 border-b border-[var(--pub-border)]">
                   {t.founderQuote}
                 </blockquote>
 
@@ -1073,7 +1058,7 @@ const AboutUs = () => {
                   {t.storyParagraphs.map((para, i) => (
                     <p
                       key={i}
-                      className="font-sans text-sm sm:text-base text-slate-700 dark:text-zinc-300 leading-relaxed"
+                      className="font-sans text-base text-[var(--pub-ink-muted)] leading-relaxed"
                     >
                       {para}
                     </p>
@@ -1084,86 +1069,86 @@ const AboutUs = () => {
           </div>
         </section>
 
-        {/* ================================================================= */}
-        {/* 4. GUIDING PRINCIPLES (3 UNBOXED EDITORIAL COLUMNS)               */}
-        {/* ================================================================= */}
+        {/* 4. GUIDING PRINCIPLES */}
         <section
           ref={principlesRef}
-          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20"
+          className="bg-[var(--pub-surface)] dark:bg-[var(--pub-bg)]"
         >
-          <div className="max-w-2xl mb-10 sm:mb-12">
-            <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-2">
-              <ScrambleText text={t.principlesEyebrow} lang={lang} />
-            </span>
-            <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100">
-              <ScrambleText text={t.principlesHeadingStart} lang={lang} />
-              <ScrambleText text={t.principlesHeadingItalic} lang={lang} />
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-slate-200 dark:border-white/10 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/10">
-            {t.principles.map((item, idx) => (
-              <div
-                key={item.num}
-                style={{ transitionDelay: `${idx * 50}ms` }}
-                className={`py-6 sm:py-8 transition-all duration-500 ease-out ${
-                  principlesInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
-                } ${
-                  idx === 0
-                    ? "md:pr-8 lg:pr-10"
-                    : idx === 1
-                    ? "md:px-8 lg:px-10"
-                    : "md:pl-8 lg:pl-10"
-                }`}
-              >
-                <span className="font-serif italic font-normal text-base text-amber-700 dark:text-amber-400 block mb-3">
-                  <OdometerText value={item.num} active={principlesInView} />.
-                </span>
-                <h3 className="font-serif text-xl sm:text-2xl text-slate-950 dark:text-white leading-snug">
-                  {item.title}
-                </h3>
-                <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-prose">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Closing Services & Consultation Callout */}
-          <div className="mt-12 sm:mt-16 rounded-xl bg-[#111827] dark:bg-[#111318] border border-slate-800 dark:border-white/10 p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-white">
-            <div className="max-w-2xl">
-              <h3 className="font-serif text-2xl sm:text-3xl text-white">
-                {t.ctaTitleStart}
-                {t.ctaTitleItalic}
-              </h3>
-              <p className="mt-2 font-sans text-xs sm:text-sm text-slate-300 leading-relaxed">
-                {t.ctaSub}
-              </p>
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-16 lg:py-20">
+            <div className="max-w-2xl mb-12">
+              <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-2">
+                <ScrambleText text={t.principlesEyebrow} lang={lang} />
+              </span>
+              <h2 className="font-display text-4xl text-[var(--pub-ink)]">
+                <ScrambleText text={t.principlesHeadingStart} lang={lang} />
+                <ScrambleText text={t.principlesHeadingItalic} lang={lang} />
+              </h2>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-              <Link
-                to="/services"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-100 text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
-              >
-                <Briefcase size={16} />
-                <span>{t.ctaPrimary}</span>
-                <ArrowRight size={15} />
-              </Link>
+            <div className="grid grid-cols-1 md:grid-cols-3 border-t border-[var(--pub-border)] divide-y md:divide-y-0 md:divide-x divide-[var(--pub-border)]">
+              {t.principles.map((item, idx) => (
+                <div
+                  key={item.num}
+                  style={{ transitionDelay: `${idx * 50}ms` }}
+                  className={`py-8 transition-all duration-500 ease-out ${
+                    principlesInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+                  } ${
+                    idx === 0
+                      ? "md:pr-8 lg:pr-10"
+                      : idx === 1
+                      ? "md:px-8 lg:px-10"
+                      : "md:pl-8 lg:pl-10"
+                  }`}
+                >
+                  <span className="font-display text-base text-[var(--pub-accent-text)] block mb-3">
+                    <OdometerText value={item.num} active={principlesInView} />.
+                  </span>
+                  <h3 className="font-display text-2xl text-[var(--pub-ink)] leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className="mt-3 font-sans text-sm text-[var(--pub-ink-muted)] leading-relaxed max-w-prose">
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
 
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
-              >
-                <CalendarCheck size={15} />
-                <span>{t.ctaSecondary}</span>
-              </Link>
+            {/* Closing Services & Consultation Callout */}
+            <div className="mt-16 rounded-xl bg-[var(--pub-band-bg)] border border-[var(--pub-band-border)] p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-[var(--pub-band-ink)]">
+              <div className="max-w-2xl">
+                <h3 className="font-display text-3xl">
+                  {t.ctaTitleStart}
+                  {t.ctaTitleItalic}
+                </h3>
+                <p className="mt-2 font-sans text-sm text-[var(--pub-band-ink-muted)] leading-relaxed">
+                  {t.ctaSub}
+                </p>
+              </div>
+
+              <div className="flex flex-row flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  to="/services"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-sm font-semibold transition-colors"
+                >
+                  <Briefcase size={16} />
+                  <span>{t.ctaPrimary}</span>
+                  <ArrowRight size={15} />
+                </Link>
+
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-[var(--pub-band-btn-outline)] hover:border-[var(--pub-band-ink)] text-[var(--pub-band-ink)] font-sans text-sm font-semibold transition-colors"
+                >
+                  <CalendarCheck size={15} />
+                  <span>{t.ctaSecondary}</span>
+                </Link>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+      <Footer disclaimer={t.disclaimer} maxWidthClass="w-full" />
 
       <SeoHead
         title="About Uday Ashokbhai Dalal | AMFI-Registered Mutual Fund Distributor (ARN-6217) • Dalal Investments"

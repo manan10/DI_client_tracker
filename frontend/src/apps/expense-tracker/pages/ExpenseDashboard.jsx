@@ -192,24 +192,24 @@ const ExpenseDashboard = () => {
         "--kp-font-body": "'Nunito Sans', sans-serif",
         "--kp-font-mono": "'IBM Plex Mono', monospace",
       }}
-      className="min-h-screen bg-[#F5F4F0] dark:bg-[#121315] text-stone-900 dark:text-stone-100 selection:bg-emerald-700/15 dark:selection:bg-[#4EA885]/25 overflow-x-hidden pb-32 relative transition-colors duration-200"
+      className="min-h-screen bg-[var(--exp-bg)] text-[var(--exp-ink)] selection:bg-[var(--exp-accent-glow)] overflow-x-hidden pb-32 relative transition-colors duration-200"
     >
       {/* =================================================================== */}
       {/* WARM EDITORIAL HEADER BAND                                          */}
       {/* =================================================================== */}
-      <header className="relative z-10 w-full bg-[#FAF9F6] dark:bg-[#16181C] border-b border-stone-200/90 dark:border-white/[0.07]">
+      <header className="relative z-10 w-full bg-[var(--exp-surface)] border-b border-[var(--exp-border)]">
         <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-14 py-6 sm:py-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           {/* Left: Unified Upright Heading Block */}
           <div className="flex flex-col justify-center min-w-0">
-            <div className="flex items-center gap-2 text-xs font-semibold text-stone-500 dark:text-stone-400 mb-2">
-              <span className="uppercase tracking-[0.16em] text-[10px] font-bold text-emerald-700 dark:text-[#68C19D]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--exp-ink-muted)] mb-2">
+              <span className="uppercase tracking-[0.16em] text-[10px] font-bold text-[var(--exp-accent-text)]">
                 Kharcha Paani
               </span>
-              <span className="text-stone-300 dark:text-stone-700">•</span>
-              <span className="inline-flex items-center gap-1.5 text-stone-600 dark:text-stone-300">
+              <span className="text-[var(--exp-border-subtle)]">•</span>
+              <span className="inline-flex items-center gap-1.5 text-[var(--exp-ink-muted)]">
                 <CalendarDays
                   size={12}
-                  className="text-emerald-700 dark:text-[#68C19D]"
+                  className="text-[var(--exp-accent-text)]"
                 />
                 <span>{currentMonthName}</span>
               </span>
@@ -217,27 +217,27 @@ const ExpenseDashboard = () => {
 
             <h1
               style={{ fontFamily: "'Lora', serif" }}
-              className="text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight leading-none text-stone-950 dark:text-stone-50"
+              className="text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight leading-none text-[var(--exp-ink)]"
             >
               Overview
             </h1>
 
-            <p className="mt-2.5 text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400 max-w-xl">
+            <p className="mt-2.5 text-xs sm:text-sm font-medium text-[var(--exp-ink-muted)] max-w-xl">
               Cash reserves, active accounts, and monthly spending in one ledger.
             </p>
           </div>
 
           {/* Right: Architectural Typographic Ledger Figures */}
-          <div className="flex items-center gap-6 sm:gap-11 pt-4 lg:pt-0 border-t lg:border-t-0 border-stone-200/80 dark:border-white/[0.07]">
+          <div className="flex items-center gap-6 sm:gap-11 pt-4 lg:pt-0 border-t lg:border-t-0 border-[var(--exp-border)]">
             {/* Metric 1: Monthly Spend */}
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--exp-ink-muted)]">
                 Spent ({shortMonthName})
               </span>
               <div className="mt-1.5 flex items-baseline gap-1">
                 <span
                   style={{ fontFamily: "'Lora', serif" }}
-                  className="text-base sm:text-lg font-semibold text-stone-400 dark:text-stone-500"
+                  className="text-base sm:text-lg font-semibold text-[var(--exp-ink-muted)]"
                 >
                   ₹
                 </span>
@@ -245,41 +245,41 @@ const ExpenseDashboard = () => {
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   className={`text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-tight leading-none tabular-nums ${
                     hasMonthlySpend
-                      ? "text-stone-950 dark:text-stone-50"
-                      : "text-stone-400 dark:text-stone-500"
+                      ? "text-[var(--exp-ink)]"
+                      : "text-[var(--exp-ink-muted)]"
                   }`}
                 >
                   {formatINR(summary.monthlyTotal)}
                 </span>
               </div>
-              <span className="mt-1.5 text-[11px] font-medium text-stone-500 dark:text-stone-400">
+              <span className="mt-1.5 text-[11px] font-medium text-[var(--exp-ink-muted)]">
                 {hasMonthlySpend ? "All channels combined" : "No spend logged yet"}
               </span>
             </div>
 
             {/* Vertical Ledger Rule */}
-            <div className="w-px h-13 bg-stone-200 dark:bg-white/[0.08] shrink-0" />
+            <div className="w-px h-13 bg-[var(--exp-border)] shrink-0" />
 
             {/* Metric 2: Physical Cash In Hand (Anchored with Subtle Botanical Accent) */}
-            <div className="flex flex-col pl-3.5 border-l-2 border-emerald-700/75 dark:border-[#4EA885]">
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
+            <div className="flex flex-col pl-3.5 border-l-2 border-[var(--exp-accent)]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--exp-ink-muted)]">
                 Cash In Hand
               </span>
               <div className="mt-1.5 flex items-baseline gap-1">
                 <span
                   style={{ fontFamily: "'Lora', serif" }}
-                  className="text-base sm:text-lg font-semibold text-emerald-700/65 dark:text-[#68C19D]/65"
+                  className="text-base sm:text-lg font-semibold text-[var(--exp-accent-text)] opacity-70"
                 >
                   ₹
                 </span>
                 <span
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="text-2xl sm:text-3xl lg:text-[38px] font-bold text-emerald-700 dark:text-[#68C19D] tracking-tight leading-none tabular-nums"
+                  className="text-2xl sm:text-3xl lg:text-[38px] font-bold text-[var(--exp-accent-text)] tracking-tight leading-none tabular-nums"
                 >
                   {formatINR(totalCash)}
                 </span>
               </div>
-              <span className="mt-1.5 text-[11px] font-medium text-stone-600 dark:text-stone-300">
+              <span className="mt-1.5 text-[11px] font-medium text-[var(--exp-ink-muted)]">
                 Across {cashWallets.length} cash wallets
               </span>
             </div>

@@ -1,0 +1,42 @@
+/*
+ * Sous Chef Color Palette (Single Source of Truth)
+ * ---------------------------------------------------------------------------
+ * Light Mode: Broadsheet Paper & Espresso Stone
+ * Dark Mode:  Cast Iron & Warm Amber
+ */
+
+:root {
+  --chef-bg: #FAF9F6;
+  --chef-surface: #FFFFFF;
+  --chef-surface-alt: #F5F5F4;
+
+  --chef-ink: #1C1917;
+  --chef-ink-muted: #57534E;
+  --chef-ink-inverse: #FFFFFF;
+
+  --chef-accent: #1C1917;
+  --chef-accent-hover: #292524;
+  --chef-accent-text: #B45309;
+  --chef-accent-glow: rgba(245, 158, 11, 0.15);
+
+  --chef-border: rgba(28, 25, 23, 0.25);
+  --chef-border-strong: #1C1917;
+}
+
+.dark {
+  --chef-bg: #0E0C0A;
+  --chef-surface: #14110E;
+  --chef-surface-alt: #2A2520;
+
+  --chef-ink: #F5F5F4;
+  --chef-ink-muted: #A8A29E;
+  --chef-ink-inverse: #140F0A;
+
+  --chef-accent: #F59E0B;
+  --chef-accent-hover: #FBBF24;
+  --chef-accent-text: #FBBF24;
+  --chef-accent-glow: rgba(245, 158, 11, 0.2);
+
+  --chef-border: #44403C;
+  --chef-border-strong: #57534E;
+}

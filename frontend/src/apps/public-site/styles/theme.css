@@ -1,0 +1,61 @@
+/*
+ * Public Site Color Palette (Single Source of Truth)
+ * ---------------------------------------------------------------------------
+ * Light Mode: Ivory & Deep Navy
+ * Dark Mode:  Midnight Navy & Warm Ivory
+ */
+
+:root {
+  /* Light Mode: Ivory & Deep Navy */
+  --pub-bg: #FAF7F0;
+  --pub-surface: #FDFBF6;
+  --pub-surface-alt: #EFEAE0;
+
+  /* Closing / Secondary Tinted Band (Replaces Dark Slate Slabs in Light Mode) */
+  --pub-band-bg: #FDFBF6;
+  --pub-band-border: #DFD9CD;
+  --pub-band-ink: #151C28;
+  --pub-band-ink-muted: #505A6B;
+  --pub-band-btn-outline: rgba(21, 28, 40, 0.25);
+
+  --pub-ink: #151C28;
+  --pub-ink-muted: #505A6B;
+  --pub-ink-inverse: #F6F8FB;
+  --pub-ink-inverse-muted: #B4C0D1;
+
+  --pub-accent: #162B4D;
+  --pub-accent-hover: #0F1E38;
+  --pub-accent-text: #162B4D;
+  --pub-accent-soft: #D5E1F2;
+  --pub-accent-glow: rgba(22, 43, 77, 0.075);
+
+  --pub-border: #DFD9CD;
+  --pub-border-subtle: #B2B7C2;
+}
+
+.dark {
+  /* Dark Mode: Espresso & Muted Navy */
+  --pub-bg: #191714;
+  --pub-surface: #23201B;
+  --pub-surface-alt: #2D2923;
+
+  --pub-band-bg: #23201B;
+  --pub-band-border: #38332B;
+  --pub-band-ink: #EFE6D8;
+  --pub-band-ink-muted: #B8AD9E;
+  --pub-band-btn-outline: rgba(239, 230, 216, 0.3);
+
+  --pub-ink: #EFE6D8;
+  --pub-ink-muted: #B8AD9E;
+  --pub-ink-inverse: #EFE6D8;
+  --pub-ink-inverse-muted: #B8AD9E;
+
+  --pub-accent: #1E385E;
+  --pub-accent-hover: #28497A;
+  --pub-accent-text: #A9C0E2;
+  --pub-accent-soft: #D5E1F2;
+  --pub-accent-glow: rgba(169, 192, 226, 0.11);
+
+  --pub-border: #38332B;
+  --pub-border-subtle: #524A3E;
+}

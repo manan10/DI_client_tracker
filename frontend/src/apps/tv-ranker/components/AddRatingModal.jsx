@@ -18,7 +18,7 @@ const STATUS_OPTIONS = [
     value: 'WATCHING', 
     label: 'Watching', 
     icon: PlayCircle,
-    active: 'bg-pink-500/15 text-pink-600 dark:text-pink-400 border-pink-500/50 shadow-[0_2px_0_0_rgba(236,72,153,0.3)]' 
+    active: 'bg-[var(--tv-accent-glow)] text-[var(--tv-accent-text)] border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-accent-glow)]' 
   },
   { 
     value: 'PLAN_TO_WATCH', 
@@ -188,7 +188,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
     if (val >= 9.0) {
       return { 
         label: 'Masterpiece', 
-        badge: 'text-pink-600 dark:text-pink-400 bg-pink-500/15 border-pink-500/40 shadow-[0_2px_0_0_rgba(236,72,153,0.3)]' 
+        badge: 'text-[var(--tv-accent-text)] bg-[var(--tv-accent-glow)] border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-accent-glow)]' 
       };
     }
     if (val >= 8.0) {
@@ -205,7 +205,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
     }
     return { 
       label: 'Casual', 
-      badge: 'text-slate-600 dark:text-stone-300 bg-slate-200 dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545] shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' 
+      badge: 'text-[var(--tv-ink-muted)] bg-[var(--tv-surface-alt)] border-[var(--tv-border)] shadow-[0_2px_0_0_rgba(0,0,0,0.15)]' 
     };
   };
 
@@ -265,14 +265,14 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
       onClick={onClose}
     >
       <div 
-        className="w-full sm:w-[520px] md:w-[560px] bg-white dark:bg-[#161B22] border-t-2 sm:border-t-0 sm:border-l-2 border-slate-300 dark:border-[#2C3545] shadow-[0_15px_45px_rgba(0,0,0,0.25)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.85)] flex flex-col max-h-[94dvh] sm:max-h-screen rounded-t-xs sm:rounded-none text-slate-800 dark:text-stone-200 overflow-hidden relative"
+        className="w-full sm:w-[520px] md:w-[560px] bg-[var(--tv-surface-alt)] border-t-2 sm:border-t-0 sm:border-l-2 border-[var(--tv-border)] shadow-[0_15px_45px_rgba(0,0,0,0.25)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.85)] flex flex-col max-h-[94dvh] sm:max-h-screen rounded-t-xs sm:rounded-none text-[var(--tv-ink)] overflow-hidden relative"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-pink-500 to-transparent pointer-events-none z-30" />
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--tv-accent)] to-transparent pointer-events-none z-30" />
 
         {/* VIEW A: AFTER SHOW SELECTION */}
         {selectedShow ? (
-          <div className="relative w-full bg-gradient-to-r from-[#0d131f] via-[#101726] to-[#0c121e] border-b-2 border-slate-200/90 dark:border-[#262E3B] shrink-0 overflow-hidden select-none">
+          <div className="relative w-full bg-gradient-to-r from-[#0d131f] via-[#101726] to-[#0c121e] border-b-2 border-[var(--tv-border-subtle)] shrink-0 overflow-hidden select-none">
             
             {posterImage && (
               <div 
@@ -381,30 +381,30 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
           </div>
         ) : (
           /* VIEW B: PRE-SELECTION HEADER */
-          <div className="shrink-0 border-b-2 border-slate-200/90 dark:border-[#262E3B] bg-slate-50 dark:bg-[#12171F] shadow-[0_2px_8px_rgba(0,0,0,0.05)] relative z-20">
+          <div className="shrink-0 border-b-2 border-[var(--tv-border-subtle)] bg-[var(--tv-surface)] shadow-[0_2px_8px_rgba(0,0,0,0.05)] relative z-20">
             <div className="w-full flex sm:hidden items-center justify-center pt-2 pb-1">
-              <div className="w-12 h-1.5 bg-slate-400 dark:bg-stone-600 rounded-full" />
+              <div className="w-12 h-1.5 bg-[var(--tv-border)] rounded-full" />
             </div>
 
             <div className="px-5 sm:px-6 pt-3 pb-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xs bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-600 dark:text-pink-400">
+                <div className="w-9 h-9 rounded-xs bg-[var(--tv-accent-glow)] border border-[var(--tv-accent)]/30 flex items-center justify-center text-[var(--tv-accent-text)]">
                   <Clapperboard size={18} strokeWidth={2.4} />
                 </div>
                 
                 <div className="flex flex-col text-left">
                   <div className="flex items-center gap-2">
                     <h2
-                      className="text-sm sm:text-base font-normal uppercase tracking-[0.02em] text-slate-900 dark:text-white leading-none"
+                      className="text-sm sm:text-base font-normal uppercase tracking-[0.02em] text-[var(--tv-ink)] leading-none"
                       style={{ fontFamily: "'Bungee', sans-serif" }}
                     >
                       Pick a Show
                     </h2>
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400 bg-pink-500/10 border border-pink-500/30 px-2 py-0.5 rounded-2xs">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--tv-accent-text)] bg-[var(--tv-accent-glow)] border border-[var(--tv-accent)]/30 px-2 py-0.5 rounded-2xs">
                       {unratedShows.length} Pending
                     </span>
                   </div>
-                  <p className="text-[11px] font-mono text-slate-500 dark:text-stone-400 mt-1 font-medium">
+                  <p className="text-[11px] font-mono text-[var(--tv-ink-muted)] mt-1 font-medium">
                     Select any unrated show to score it
                   </p>
                 </div>
@@ -413,7 +413,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-full bg-white/80 dark:bg-[#161B22] text-slate-500 dark:text-stone-400 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#2C3545] active:scale-95 transition-all flex items-center justify-center cursor-pointer font-mono"
+                className="w-8 h-8 rounded-full bg-[var(--tv-surface-alt)] text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)] border border-[var(--tv-border)] active:scale-95 transition-all flex items-center justify-center cursor-pointer font-mono"
                 title="Close"
               >
                 <X size={15} strokeWidth={2.4} />
@@ -430,20 +430,20 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
             <div className="p-4 sm:p-5 space-y-3.5 flex-1 flex flex-col">
               
               <div className="relative flex items-center">
-                <Search size={16} className="absolute left-3.5 text-slate-400 dark:text-stone-400 pointer-events-none" />
+                <Search size={16} className="absolute left-3.5 text-[var(--tv-ink-muted)] pointer-events-none" />
                 <input
                   type="text"
                   autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search series, anime, genre, year..."
-                  className="w-full h-11 pl-10 pr-9 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-400 outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500/30 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-all"
+                  className="w-full h-11 pl-10 pr-9 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] text-xs font-mono font-semibold text-[var(--tv-ink)] placeholder:text-[var(--tv-ink-muted)] outline-none focus:border-[var(--tv-accent)] focus:ring-1 focus:ring-[var(--tv-accent)]/30 shadow-[0_2px_0_0_var(--tv-border)] transition-all"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 p-1 text-slate-400 dark:text-stone-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                    className="absolute right-3 p-1 text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)] cursor-pointer"
                   >
                     <X size={14} />
                   </button>
@@ -460,8 +460,8 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                       onClick={() => setTypeFilter(pill.id)}
                       className={`px-3 py-1 rounded-xs text-[11px] font-mono font-bold uppercase tracking-wider shrink-0 transition-all cursor-pointer border ${
                         isSelected
-                          ? 'bg-pink-500 text-white border-pink-600 shadow-xs'
-                          : 'bg-white dark:bg-[#12171F] text-slate-600 dark:text-stone-300 border-slate-300 dark:border-[#2C3545] hover:border-slate-400 dark:hover:border-stone-500'
+                          ? 'bg-[var(--tv-accent)] text-[var(--tv-ink-inverse)] border-[var(--tv-accent)] shadow-xs'
+                          : 'bg-[var(--tv-surface)] text-[var(--tv-ink)] border-[var(--tv-border)] hover:border-[var(--tv-accent)]'
                       }`}
                     >
                       {pill.label}
@@ -469,24 +469,24 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                   );
                 })}
 
-                <span className="text-[10px] font-mono text-slate-400 dark:text-stone-400 ml-auto shrink-0 pl-1 font-semibold">
+                <span className="text-[10px] font-mono text-[var(--tv-ink-muted)] ml-auto shrink-0 pl-1 font-semibold">
                   {filteredUnratedShows.length} found
                 </span>
               </div>
 
               <div className="flex-1 min-h-[300px] overflow-y-auto space-y-2 pr-0.5 no-scrollbar">
                 {loadingCatalog ? (
-                  <div className="h-64 flex flex-col items-center justify-center gap-2 text-xs font-mono text-slate-400 dark:text-stone-400">
-                    <Loader2 size={20} className="animate-spin text-pink-500 dark:text-pink-400" />
+                  <div className="h-64 flex flex-col items-center justify-center gap-2 text-xs font-mono text-[var(--tv-ink-muted)]">
+                    <Loader2 size={20} className="animate-spin text-[var(--tv-accent)]" />
                     <span>Indexing unrated collection...</span>
                   </div>
                 ) : filteredUnratedShows.length === 0 ? (
-                  <div className="h-64 flex flex-col items-center justify-center text-center p-6 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] shadow-sm">
-                    <Film size={34} className="text-slate-400 dark:text-stone-400 mb-2 stroke-1" />
-                    <p className="text-xs font-mono font-bold text-slate-700 dark:text-stone-300 uppercase tracking-wide">
+                  <div className="h-64 flex flex-col items-center justify-center text-center p-6 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] shadow-sm">
+                    <Film size={34} className="text-[var(--tv-ink-muted)] mb-2 stroke-1" />
+                    <p className="text-xs font-mono font-bold text-[var(--tv-ink)] uppercase tracking-wide">
                       {searchQuery ? `No unrated shows match "${searchQuery}"` : 'All database shows are already rated'}
                     </p>
-                    <p className="text-[11px] text-slate-400 dark:text-stone-400 mt-1 max-w-xs">
+                    <p className="text-[11px] text-[var(--tv-ink-muted)] mt-1 max-w-xs">
                       {searchQuery ? 'Try another keyword or change your filter pill.' : 'Your backlog is completely up to date!'}
                     </p>
                   </div>
@@ -495,10 +495,10 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                     <div
                       key={show._id}
                       onClick={() => handleSelectShow(show)}
-                      className="group flex items-center justify-between p-2.5 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] hover:border-pink-500 dark:hover:border-pink-400 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-all cursor-pointer text-left active:translate-y-[1px]"
+                      className="group flex items-center justify-between p-2.5 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] hover:border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-border)] transition-all cursor-pointer text-left active:translate-y-[1px]"
                     >
                       <div className="flex items-center gap-3 min-w-0 pr-2">
-                        <div className="w-11 h-15 rounded-2xs bg-slate-200 dark:bg-slate-800 shrink-0 overflow-hidden border border-slate-300 dark:border-[#2C3545] shadow-xs relative">
+                        <div className="w-11 h-15 rounded-2xs bg-[var(--tv-surface-alt)] shrink-0 overflow-hidden border border-[var(--tv-border)] shadow-xs relative">
                           {show.posterUrl ? (
                             <img 
                               src={show.posterUrl} 
@@ -506,7 +506,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" 
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-slate-400 dark:text-stone-400">
+                            <div className="w-full h-full flex items-center justify-center text-[var(--tv-ink-muted)]">
                               <Film size={16} />
                             </div>
                           )}
@@ -514,18 +514,18 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
 
                         <div className="min-w-0">
                           <h3
-                            className="text-xs sm:text-sm font-normal uppercase tracking-[0.02em] truncate text-slate-900 dark:text-white group-hover:text-pink-500 dark:group-hover:text-pink-400 transition-colors leading-snug"
+                            className="text-xs sm:text-sm font-normal uppercase tracking-[0.02em] truncate text-[var(--tv-ink)] group-hover:text-[var(--tv-accent-text)] transition-colors leading-snug"
                             style={{ fontFamily: "'Bungee', sans-serif" }}
                           >
                             {show.title}
                           </h3>
 
-                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-500 dark:text-stone-400 mt-1 flex-wrap">
-                            <span className="px-1.5 py-0.2 rounded-2xs bg-slate-100 dark:bg-white/5 font-bold text-slate-700 dark:text-stone-300">
+                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--tv-ink-muted)] mt-1 flex-wrap">
+                            <span className="px-1.5 py-0.2 rounded-2xs bg-[var(--tv-surface-alt)] font-bold text-[var(--tv-ink)]">
                               {show.releaseYear || '—'}
                             </span>
                             <span>•</span>
-                            <span className="uppercase text-pink-600 dark:text-pink-400 font-bold">
+                            <span className="uppercase text-[var(--tv-accent-text)] font-bold">
                               {show.type?.replace('_', ' ') || 'SERIES'}
                             </span>
                             {show.totalSeasons && (
@@ -537,7 +537,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                           </div>
 
                           {Array.isArray(show.genres) && show.genres.length > 0 && (
-                            <p className="text-[10px] font-mono font-medium text-slate-400 dark:text-stone-400 truncate mt-0.5">
+                            <p className="text-[10px] font-mono font-medium text-[var(--tv-ink-muted)] truncate mt-0.5">
                               {show.genres.slice(0, 3).join(', ')}
                             </p>
                           )}
@@ -545,7 +545,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                       </div>
 
                       <div className="shrink-0 pl-1">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xs bg-slate-100 dark:bg-[#161B22] group-hover:bg-pink-500 text-slate-600 dark:text-stone-300 group-hover:text-white border border-slate-300 dark:border-[#2C3545] group-hover:border-pink-600 text-[10px] font-mono font-bold uppercase tracking-wider transition-all shadow-2xs">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xs bg-[var(--tv-surface-alt)] group-hover:bg-[var(--tv-accent)] text-[var(--tv-ink)] group-hover:text-[var(--tv-ink-inverse)] border border-[var(--tv-border)] group-hover:border-[var(--tv-accent)] text-[10px] font-mono font-bold uppercase tracking-wider transition-all shadow-2xs">
                           <span>Rate</span>
                           <ArrowUpRight size={12} strokeWidth={2.8} />
                         </span>
@@ -559,13 +559,13 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
             /* SCREEN 2: SCORING CONSOLE */
             <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-4.5">
               
-              <div className="p-3.5 sm:p-4 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] shadow-[0_3px_0_0_#CBD5E1] dark:shadow-[0_3px_0_0_#0B0E14] space-y-3 sm:space-y-3.5 relative">
-                <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-[#262E3B] pb-2.5 sm:pb-3">
+              <div className="p-3.5 sm:p-4 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] shadow-[0_3px_0_0_var(--tv-border)] space-y-3 sm:space-y-3.5 relative">
+                <div className="flex items-center justify-between border-b border-[var(--tv-border-subtle)] pb-2.5 sm:pb-3">
                   <div>
-                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink)] block">
                       Your Score
                     </span>
-                    <span className="text-[10px] font-mono text-slate-400 dark:text-stone-400">
+                    <span className="text-[10px] font-mono text-[var(--tv-ink-muted)]">
                       Scale of 0.0 to 10.0
                     </span>
                   </div>
@@ -581,26 +581,26 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                       className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xs text-xs font-mono font-bold border transition-all cursor-pointer active:translate-y-[1px] ${
                         isFavorite
                           ? 'bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-400 shadow-[0_2px_0_0_rgba(244,63,94,0.3)]'
-                          : 'bg-slate-100 dark:bg-[#161B22] border-slate-300 dark:border-[#2C3545] text-slate-600 dark:text-stone-300 hover:text-slate-900 dark:hover:text-white shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14]'
+                          : 'bg-[var(--tv-surface-alt)] border-[var(--tv-border)] text-[var(--tv-ink)] shadow-[0_2px_0_0_var(--tv-border)]'
                       }`}
                       title={isFavorite ? 'Saved to Favorites' : 'Add to Favorites'}
                     >
                       <Heart 
                         size={12} 
-                        className={`transition-colors ${isFavorite ? 'fill-rose-500 text-rose-500' : 'text-slate-400 dark:text-stone-400'}`} 
+                        className={`transition-colors ${isFavorite ? 'fill-rose-500 text-rose-500' : 'text-[var(--tv-ink-muted)]'}`} 
                       />
                       <span>Favorite</span>
                     </button>
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xs bg-slate-50 dark:bg-[#0D1117] border border-slate-300 dark:border-[#2C3545] shadow-inner">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xs bg-[var(--tv-bg)] border border-[var(--tv-border)] shadow-inner">
                   <div className="flex items-baseline justify-between sm:justify-start gap-1">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white font-mono leading-none">
+                      <span className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--tv-ink)] font-mono leading-none">
                         {rating.toFixed(1)}
                       </span>
-                      <span className="text-xs font-mono font-bold text-slate-400 dark:text-stone-400">/ 10</span>
+                      <span className="text-xs font-mono font-bold text-[var(--tv-ink-muted)]">/ 10</span>
                     </div>
                   </div>
 
@@ -612,8 +612,8 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                         onClick={() => setRating(val)}
                         className={`h-8 sm:h-auto px-1 sm:px-2.5 py-1 text-center rounded-2xs text-xs font-mono font-bold border transition-all cursor-pointer active:translate-y-[1px] active:shadow-none ${
                           Math.abs(rating - val) < 0.05
-                            ? 'bg-pink-500 text-white border-pink-600 font-bold shadow-[0_2px_0_0_#be185d]'
-                            : 'bg-white dark:bg-[#161B22] text-slate-700 dark:text-stone-300 border-slate-300 dark:border-[#2C3545] hover:border-slate-400 dark:hover:border-stone-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14]'
+                            ? 'bg-[var(--tv-accent)] text-[var(--tv-ink-inverse)] border-[var(--tv-accent)] font-bold shadow-[0_2px_0_0_var(--tv-accent-hover)]'
+                            : 'bg-[var(--tv-surface)] text-[var(--tv-ink)] border-[var(--tv-border)] hover:border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-border)]'
                         }`}
                       >
                         {val === 10 ? '10' : val.toFixed(1)}
@@ -626,7 +626,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                   <button
                     type="button"
                     onClick={() => adjustScore(-0.1)}
-                    className="w-8 h-8 rounded-xs bg-slate-100 dark:bg-[#161B22] hover:bg-slate-200 dark:hover:bg-[#1E242E] border border-slate-300 dark:border-[#2C3545] flex items-center justify-center text-slate-700 dark:text-stone-300 font-mono transition-all cursor-pointer active:translate-y-[1px] active:shadow-none shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] shrink-0"
+                    className="w-8 h-8 rounded-xs bg-[var(--tv-surface-alt)] hover:bg-[var(--tv-surface)] border border-[var(--tv-border)] flex items-center justify-center text-[var(--tv-ink)] font-mono transition-all cursor-pointer active:translate-y-[1px] active:shadow-none shadow-[0_2px_0_0_var(--tv-border)] shrink-0"
                     title="-0.1"
                   >
                     <Minus size={13} strokeWidth={2.5} />
@@ -639,13 +639,13 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                     step="0.1"
                     value={rating}
                     onChange={(e) => setRating(parseFloat(e.target.value))}
-                    className="flex-1 h-2 bg-slate-200 dark:bg-[#0D1117] rounded-xs appearance-none accent-pink-500 cursor-pointer"
+                    className="flex-1 h-2 bg-[var(--tv-bg)] rounded-xs appearance-none accent-[var(--tv-accent)] cursor-pointer"
                   />
 
                   <button
                     type="button"
                     onClick={() => adjustScore(0.1)}
-                    className="w-8 h-8 rounded-xs bg-slate-100 dark:bg-[#161B22] hover:bg-slate-200 dark:hover:bg-[#1E242E] border border-slate-300 dark:border-[#2C3545] flex items-center justify-center text-slate-700 dark:text-stone-300 font-mono transition-all cursor-pointer active:translate-y-[1px] active:shadow-none shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] shrink-0"
+                    className="w-8 h-8 rounded-xs bg-[var(--tv-surface-alt)] hover:bg-[var(--tv-surface)] border border-[var(--tv-border)] flex items-center justify-center text-[var(--tv-ink)] font-mono transition-all cursor-pointer active:translate-y-[1px] active:shadow-none shadow-[0_2px_0_0_var(--tv-border)] shrink-0"
                     title="+0.1"
                   >
                     <Plus size={13} strokeWidth={2.5} />
@@ -655,7 +655,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
 
               {/* Status Selector */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+                <label className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink)] block">
                   Watch Status
                 </label>
 
@@ -674,7 +674,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                         } ${
                           isSelected
                             ? opt.active
-                            : 'bg-white dark:bg-[#12171F] border-slate-300 dark:border-[#2C3545] text-slate-600 dark:text-stone-300 hover:border-slate-400 dark:hover:border-stone-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14]'
+                            : 'bg-[var(--tv-surface)] border-[var(--tv-border)] text-[var(--tv-ink)] hover:border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-border)]'
                         }`}
                       >
                         <Icon size={14} className="shrink-0" />
@@ -687,7 +687,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
 
               {/* Review Input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-stone-300 block">
+                <label className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--tv-ink)] block">
                   Review & Notes
                 </label>
                 <textarea
@@ -695,7 +695,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
                   value={review}
                   onChange={(e) => setReview(e.target.value)}
                   placeholder="What stood out? Story, acting, pacing, ending..."
-                  className="w-full p-3 rounded-xs bg-white dark:bg-[#12171F] border-2 border-slate-300 dark:border-[#2C3545] text-xs font-mono font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-stone-400 outline-none focus:border-pink-500 shadow-[0_2px_0_0_#CBD5E1] dark:shadow-[0_2px_0_0_#0B0E14] transition-colors resize-none"
+                  className="w-full p-3 rounded-xs bg-[var(--tv-surface)] border-2 border-[var(--tv-border)] text-xs font-mono font-medium text-[var(--tv-ink)] placeholder:text-[var(--tv-ink-muted)] outline-none focus:border-[var(--tv-accent)] shadow-[0_2px_0_0_var(--tv-border)] transition-colors resize-none"
                 />
               </div>
             </form>
@@ -704,11 +704,11 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
         </div>
 
         {/* MODAL FOOTER */}
-        <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-t-2 border-slate-200/90 dark:border-[#262E3B] bg-slate-50 dark:bg-[#12171F] flex items-center justify-between gap-3 shrink-0 shadow-[0_-2px_6px_rgba(0,0,0,0.03)] dark:shadow-[0_-2px_10px_rgba(0,0,0,0.25)] pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
+        <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-t-2 border-[var(--tv-border-subtle)] bg-[var(--tv-surface)] flex items-center justify-between gap-3 shrink-0 shadow-[0_-2px_6px_rgba(0,0,0,0.03)] dark:shadow-[0_-2px_10px_rgba(0,0,0,0.25)] pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
           <button
             type="button"
             onClick={selectedShow ? handleClearSelectedShow : onClose}
-            className="px-4 py-2 rounded-xs text-xs font-mono font-bold text-slate-600 dark:text-stone-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xs text-xs font-mono font-bold text-[var(--tv-ink-muted)] hover:text-[var(--tv-ink)] transition-colors cursor-pointer"
           >
             {selectedShow ? 'Back' : 'Cancel'}
           </button>
@@ -717,7 +717,7 @@ const AddRatingModal = ({ isOpen, onClose, onCreated }) => {
             type="button"
             onClick={handleSubmit}
             disabled={loading || !selectedShow}
-            className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xs bg-pink-500 hover:bg-pink-600 text-white text-xs font-mono font-bold uppercase tracking-wider border border-pink-600 border-b-[3px] border-b-pink-700 active:border-b active:translate-y-[2px] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-[0_4px_12px_rgba(236,72,153,0.3)]"
+            className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xs bg-[var(--tv-accent)] hover:bg-[var(--tv-accent-hover)] text-[var(--tv-ink-inverse)] text-xs font-mono font-bold uppercase tracking-wider border border-[var(--tv-accent)] border-b-[3px] border-b-[var(--tv-accent-hover)] active:border-b active:translate-y-[2px] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-[0_4px_12px_var(--tv-accent-glow)]"
           >
             {loading ? (
               <>

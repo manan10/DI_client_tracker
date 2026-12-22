@@ -17,12 +17,32 @@ import { getLocalTodayKey } from '../utils/dateUtils';
 
 const MINUTE_PRESETS = [10, 15, 20, 30, 45, 60];
 
+const formatStaticDate = (key) => {
+  if (!key) return '';
+  if (key === getLocalTodayKey()) {
+    const [y, m, d] = key.split('-').map(Number);
+    const label = new Date(y, m - 1, d).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric'
+    });
+    return `Today (${label})`;
+  }
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+};
+
 const QuickLogModal = ({
   isOpen,
   onClose,
   entries = [],
   initialBookEntryId = null,
   initialDateKey = null,
+  initialMinutes = null,
   onLogged
 }) => {
   const { request, loading } = useApi();
@@ -67,13 +87,13 @@ const QuickLogModal = ({
     setDateKey(initialDateKey || today);
     setNote('');
     setMarkFinished(false);
-    setMinutes('20');
+    setMinutes(initialMinutes && Number(initialMinutes) > 0 ? String(initialMinutes) : '');
 
     const validInitial = readingBooks.find((e) => e._id === initialBookEntryId);
     const defaultBook = validInitial || readingBooks[0] || null;
     setSelectedEntryId(defaultBook?._id || '');
     setReachedPage(defaultBook?.currentPage ? String(defaultBook.currentPage) : '');
-  }, [isOpen, initialBookEntryId, initialDateKey, readingBooks]);
+  }, [isOpen, initialBookEntryId, initialDateKey, initialMinutes, readingBooks]);
 
   const selectedEntry = useMemo(
     () => readingBooks.find((e) => e._id === selectedEntryId) || null,
@@ -123,8 +143,6 @@ const QuickLogModal = ({
     const todayKey = getLocalTodayKey();
 
     try {
-      // 1. If a new page number was reached, log via PAGES + ABSOLUTE so currentPage & pagesRead sync cleanly
-      // 2. If only minutes were entered, log via MINUTES
       let primaryRes = null;
 
       if (hasPageProgress) {
@@ -135,22 +153,10 @@ const QuickLogModal = ({
           unit: 'PAGES',
           entryMode: 'ABSOLUTE',
           value: targetPageNum,
+          minutes: minsNum > 0 ? minsNum : 0,
           note: note.trim(),
           markFinished
         });
-
-        // Also record minutes on the same session if entered
-        if (minsNum > 0 && primaryRes?.success) {
-          await request('/books/logs', 'POST', {
-            bookEntryId: selectedEntryId,
-            dateKey: dateKey || todayKey,
-            todayKey,
-            unit: 'MINUTES',
-            entryMode: 'DELTA',
-            value: minsNum,
-            note: ''
-          });
-        }
       } else {
         primaryRes = await request('/books/logs', 'POST', {
           bookEntryId: selectedEntryId,
@@ -265,106 +271,134 @@ const QuickLogModal = ({
           onSubmit={handleSubmit}
           className="flex-1 overflow-y-auto no-scrollbar p-4 sm:p-5 space-y-4 text-left"
         >
-          {/* 1. Currently Reading Book Selector */}
+            {/* 1. Currently Reading Book (Static text if pre-selected, dropdown otherwise) */}
           <div
             style={{ animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 40ms both' }}
             className="space-y-1.5 relative z-30"
             ref={pickerRef}
           >
-            <div className="flex items-center justify-between gap-2">
-              <label
-                style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1.5"
-              >
-                <BookMarked size={12} className="text-[#7C2D36] dark:text-[#E88B95]" />
-                <span>Currently Reading ({readingBooks.length})</span>
-              </label>
-              {selectedEntry && (
+            {initialBookEntryId && selectedEntry ? (
+              <div className="pb-2.5 border-b border-[#E5DEC9] dark:border-[#2C2722] flex items-baseline justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xl font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
+                    {selectedEntry.book?.title}
+                  </div>
+                  {selectedEntry.book?.author && (
+                    <div
+                      style={{ fontFamily: "'Fira Code', monospace" }}
+                      className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] truncate mt-0.5"
+                    >
+                      {selectedEntry.book.author}
+                      {initialDateKey ? ` • ${formatStaticDate(dateKey)}` : ''}
+                    </div>
+                  )}
+                </div>
                 <span
                   style={{ fontFamily: "'Fira Code', monospace" }}
                   className="text-[10px] text-[#7C2D36] dark:text-[#E88B95] font-bold shrink-0"
                 >
-                  Last at p. {selectedEntry.currentPage || 0}
-                  {selectedEntry.book?.totalPages ? ` / ${selectedEntry.book.totalPages}` : ''}
+                  p. {selectedEntry.currentPage || 0}
+                  {selectedEntry.book?.totalPages ? `/${selectedEntry.book.totalPages}` : ''}
                 </span>
-              )}
-            </div>
-
-            {readingBooks.length === 0 ? (
-              <div
-                style={{ fontFamily: "'Fira Code', monospace" }}
-                className="p-3.5 rounded-lg bg-[#8C6D46]/10 border border-[#8C6D46]/35 text-xs text-[#6B5132] dark:text-[#D9B675] space-y-1"
-              >
-                <div className="font-bold uppercase">No books in &ldquo;Currently Reading&rdquo;</div>
-                <p className="text-[11px] opacity-90">
-                  Move a book from Backlog to Reading first so you can log daily sessions on it.
-                </p>
               </div>
             ) : (
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsBookPickerOpen((prev) => !prev)}
-                  className={`w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#FBF7EE] dark:bg-[#12100E] border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                    isBookPickerOpen
-                      ? 'border-[#7C2D36] dark:border-[#E88B95]'
-                      : 'border-[#CBBFA8] dark:border-[#3A322B] hover:border-[#8C6D46] dark:hover:border-[#D9B675]'
-                  }`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
-                      {selectedEntry?.book?.title}
-                    </div>
-                    <div
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1.5"
+                  >
+                    <BookMarked size={12} className="text-[#7C2D36] dark:text-[#E88B95]" />
+                    <span>Currently Reading ({readingBooks.length})</span>
+                  </label>
+                  {selectedEntry && (
+                    <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                      className="text-[10px] text-[#7C2D36] dark:text-[#E88B95] font-bold shrink-0"
                     >
-                      {selectedEntry?.book?.author}
-                    </div>
-                  </div>
-                  <ChevronDown
-                    size={14}
-                    className={`text-[#8C6D46] dark:text-[#D9B675] shrink-0 transition-transform ${
-                      isBookPickerOpen ? 'rotate-180 text-[#7C2D36] dark:text-[#E88B95]' : ''
-                    }`}
-                  />
-                </button>
+                      Last at p. {selectedEntry.currentPage || 0}
+                      {selectedEntry.book?.totalPages ? ` / ${selectedEntry.book.totalPages}` : ''}
+                    </span>
+                  )}
+                </div>
 
-                {isBookPickerOpen && (
-                  <div className="absolute left-0 right-0 top-[calc(100%+4px)] max-h-52 overflow-y-auto no-scrollbar rounded-lg bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] shadow-2xl p-1 z-50 animate-in fade-in zoom-in-95 duration-150">
-                    {readingBooks.map((entry) => {
-                      const isSelected = entry._id === selectedEntryId;
-                      return (
-                        <button
-                          key={entry._id}
-                          type="button"
-                          onClick={() => handleSelectBook(entry)}
-                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-left transition-colors cursor-pointer ${
-                            isSelected
-                              ? 'bg-[#7C2D36]/12 dark:bg-[#E88B95]/15 text-[#7C2D36] dark:text-[#E88B95]'
-                              : 'hover:bg-[#F3EFE6] dark:hover:bg-[#141210] text-[#1E1915] dark:text-[#F4EFE6]'
-                          }`}
+                {readingBooks.length === 0 ? (
+                  <div
+                    style={{ fontFamily: "'Fira Code', monospace" }}
+                    className="p-3.5 rounded-lg bg-[#8C6D46]/10 border border-[#8C6D46]/35 text-xs text-[#6B5132] dark:text-[#D9B675] space-y-1"
+                  >
+                    <div className="font-bold uppercase">No books in &ldquo;Currently Reading&rdquo;</div>
+                    <p className="text-[11px] opacity-90">
+                      Move a book from Backlog to Reading first so you can log daily sessions on it.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setIsBookPickerOpen((prev) => !prev)}
+                      className={`w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#FBF7EE] dark:bg-[#12100E] border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        isBookPickerOpen
+                          ? 'border-[#7C2D36] dark:border-[#E88B95]'
+                          : 'border-[#CBBFA8] dark:border-[#3A322B] hover:border-[#8C6D46] dark:hover:border-[#D9B675]'
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="text-base sm:text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6] truncate leading-tight">
+                          {selectedEntry?.book?.title}
+                        </div>
+                        <div
+                          style={{ fontFamily: "'Fira Code', monospace" }}
+                          className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] truncate"
                         >
-                          <div className="min-w-0 flex-1">
-                            <div className="text-sm sm:text-base font-bold truncate leading-tight">
-                              {entry.book?.title}
-                            </div>
-                            <div
-                              style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                          {selectedEntry?.book?.author}
+                        </div>
+                      </div>
+                      <ChevronDown
+                        size={14}
+                        className={`text-[#8C6D46] dark:text-[#D9B675] shrink-0 transition-transform ${
+                          isBookPickerOpen ? 'rotate-180 text-[#7C2D36] dark:text-[#E88B95]' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {isBookPickerOpen && (
+                      <div className="absolute left-0 right-0 top-[calc(100%+4px)] max-h-52 overflow-y-auto no-scrollbar rounded-lg bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] shadow-2xl p-1 z-50 animate-in fade-in zoom-in-95 duration-150">
+                        {readingBooks.map((entry) => {
+                          const isSelected = entry._id === selectedEntryId;
+                          return (
+                            <button
+                              key={entry._id}
+                              type="button"
+                              onClick={() => handleSelectBook(entry)}
+                              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-left transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#7C2D36]/12 dark:bg-[#E88B95]/15 text-[#7C2D36] dark:text-[#E88B95]'
+                                  : 'hover:bg-[#F3EFE6] dark:hover:bg-[#141210] text-[#1E1915] dark:text-[#F4EFE6]'
+                              }`}
                             >
-                              {entry.book?.author} • p.{entry.currentPage || 0}
-                            </div>
-                          </div>
-                          {isSelected && (
-                            <Check size={13} strokeWidth={3} className="text-[#7C2D36] dark:text-[#E88B95] shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
+                              <div className="min-w-0 flex-1">
+                                <div className="text-sm sm:text-base font-bold truncate leading-tight">
+                                  {entry.book?.title}
+                                </div>
+                                <div
+                                  style={{ fontFamily: "'Fira Code', monospace" }}
+                                  className="text-[10px] text-[#6B6054] dark:text-[#B8AA96] truncate"
+                                >
+                                  {entry.book?.author} • p.{entry.currentPage || 0}
+                                </div>
+                              </div>
+                              {isSelected && (
+                                <Check size={13} strokeWidth={3} className="text-[#7C2D36] dark:text-[#E88B95] shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
+              </>
             )}
           </div>
 
@@ -374,27 +408,6 @@ const QuickLogModal = ({
             className="p-3.5 rounded-lg bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] space-y-3.5 relative z-10"
           >
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-              {/* Minutes Input */}
-              <div className="space-y-1">
-                <label
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1"
-                >
-                  <Clock size={11} className="text-[#8C6D46] dark:text-[#D9B675]" />
-                  <span>Minutes Read</span>
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={minutes}
-                  onChange={(e) => setMinutes(e.target.value)}
-                  placeholder="20"
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="w-full h-11 px-3 rounded-md bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] focus:border-[#7C2D36] dark:focus:border-[#E88B95] text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6] outline-none transition-colors"
-                />
-              </div>
-
               {/* Reached Page Input */}
               <div className="space-y-1">
                 <label
@@ -413,6 +426,27 @@ const QuickLogModal = ({
                   placeholder={String((selectedEntry?.currentPage || 0) + 15)}
                   style={{ fontFamily: "'Fira Code', monospace" }}
                   className="w-full h-11 px-3 rounded-md bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] focus:border-[#7C2D36] dark:focus:border-[#E88B95] text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6] outline-none transition-colors"
+                />
+              </div>
+
+              {/* Minutes Input */}
+              <div className="space-y-1">
+                <label
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1"
+                >
+                  <Clock size={11} className="text-[#8C6D46] dark:text-[#D9B675]" />
+                  <span>Minutes Read</span>
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={minutes}
+                  onChange={(e) => setMinutes(e.target.value)}
+                  placeholder="Optional"
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="w-full h-11 px-3 rounded-md bg-[#FAF6EC] dark:bg-[#191613] border border-[#CBBFA8] dark:border-[#3A322B] focus:border-[#7C2D36] dark:focus:border-[#E88B95] text-lg font-bold text-[#1E1915] dark:text-[#F4EFE6] placeholder:text-xs placeholder:font-normal placeholder:text-[#9A8E7E] outline-none transition-colors"
                 />
               </div>
             </div>
@@ -452,30 +486,48 @@ const QuickLogModal = ({
             </div>
           </div>
 
-          {/* 3. Date & 1-Line Note */}
+          {/* 3. Date (Static text if pre-selected, picker otherwise) & Quick Note */}
           <div
             style={{ animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 140ms both' }}
             className="grid grid-cols-1 sm:grid-cols-2 gap-3"
           >
-            <div className="space-y-1">
-              <label
-                style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1"
-              >
-                <Calendar size={11} className="text-[#7C2D36] dark:text-[#E88B95]" />
-                <span>Date</span>
-              </label>
-              <input
-                type="date"
-                value={dateKey}
-                max={getLocalTodayKey()}
-                onChange={(e) => setDateKey(e.target.value)}
-                style={{ fontFamily: "'Fira Code', monospace" }}
-                className="w-full h-10 px-2.5 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6] outline-none focus:border-[#7C2D36] dark:focus:border-[#E88B95]"
-              />
-            </div>
+            {!initialDateKey ? (
+              <div className="space-y-1">
+                <label
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1"
+                >
+                  <Calendar size={11} className="text-[#7C2D36] dark:text-[#E88B95]" />
+                  <span>Date</span>
+                </label>
+                <input
+                  type="date"
+                  value={dateKey}
+                  max={getLocalTodayKey()}
+                  onChange={(e) => setDateKey(e.target.value)}
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="w-full h-10 px-2.5 rounded-md bg-[#FBF7EE] dark:bg-[#12100E] border border-[#CBBFA8] dark:border-[#3A322B] text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6] outline-none focus:border-[#7C2D36] dark:focus:border-[#E88B95]"
+                />
+              </div>
+            ) : !initialBookEntryId ? (
+              <div className="space-y-1">
+                <span
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] flex items-center gap-1"
+                >
+                  <Calendar size={11} className="text-[#7C2D36] dark:text-[#E88B95]" />
+                  <span>Date</span>
+                </span>
+                <div
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="h-10 flex items-center text-xs font-bold text-[#1E1915] dark:text-[#F4EFE6]"
+                >
+                  {formatStaticDate(dateKey)}
+                </div>
+              </div>
+            ) : null}
 
-            <div className="space-y-1">
+            <div className={`space-y-1 ${initialBookEntryId && initialDateKey ? 'sm:col-span-2' : ''}`}>
               <label
                 style={{ fontFamily: "'Fira Code', monospace" }}
                 className="text-[10px] font-bold uppercase tracking-wider text-[#5C5146] dark:text-[#C8BCA9] block"
@@ -493,27 +545,42 @@ const QuickLogModal = ({
             </div>
           </div>
 
-          {/* 4. Mark Finished Toggle */}
+          {/* 4. Contextual Finish Toggle (subtle link normally; prominent if reached totalPages) */}
           {selectedEntry && (
-            <button
-              type="button"
-              onClick={() => setMarkFinished((prev) => !prev)}
-              style={{
-                fontFamily: "'Fira Code', monospace",
-                animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 180ms both'
-              }}
-              className={`w-full flex items-center justify-between p-3 rounded-lg border text-xs font-bold transition-all cursor-pointer active:scale-[0.99] ${
-                markFinished
-                  ? 'bg-[#2B4C3F]/15 dark:bg-[#6CA88E]/15 border-[#2B4C3F]/50 dark:border-[#6CA88E]/50 text-[#2B4C3F] dark:text-[#6CA88E]'
-                  : 'bg-[#FBF7EE] dark:bg-[#12100E] border-[#CBBFA8] dark:border-[#3A322B] text-[#5C5146] dark:text-[#C8BCA9] hover:border-[#8C6D46]'
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <CheckCircle2 size={14} />
-                <span>Finished entire book today</span>
-              </span>
-              <span className="uppercase text-[10px]">{markFinished ? 'Yes' : 'No'}</span>
-            </button>
+            <div className="pt-0.5">
+              {selectedEntry.book?.totalPages &&
+              Number(reachedPage) >= selectedEntry.book.totalPages ? (
+                <button
+                  type="button"
+                  onClick={() => setMarkFinished((prev) => !prev)}
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className={`w-full flex items-center justify-between p-2.5 rounded-md border text-xs font-bold transition-all cursor-pointer ${
+                    markFinished
+                      ? 'bg-[#2B4C3F]/15 dark:bg-[#6CA88E]/15 border-[#2B4C3F]/50 dark:border-[#6CA88E]/50 text-[#2B4C3F] dark:text-[#6CA88E]'
+                      : 'bg-[#FBF7EE] dark:bg-[#12100E] border-[#CBBFA8] dark:border-[#3A322B] text-[#5C5146] dark:text-[#C8BCA9]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <CheckCircle2 size={14} />
+                    <span>Reached the end — mark as Finished?</span>
+                  </span>
+                  <span className="uppercase text-[10px]">{markFinished ? 'Yes' : 'No'}</span>
+                </button>
+              ) : (
+                <label
+                  style={{ fontFamily: "'Fira Code', monospace" }}
+                  className="inline-flex items-center gap-2 text-[11px] text-[#6B6054] dark:text-[#B8AA96] hover:text-[#1E1915] dark:hover:text-[#F4EFE6] cursor-pointer select-none"
+                >
+                  <input
+                    type="checkbox"
+                    checked={markFinished}
+                    onChange={(e) => setMarkFinished(e.target.checked)}
+                    className="accent-[#2B4C3F] dark:accent-[#6CA88E] w-3.5 h-3.5 cursor-pointer"
+                  />
+                  <span>I finished this book today</span>
+                </label>
+              )}
+            </div>
           )}
         </form>
 

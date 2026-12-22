@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+﻿import React, { useState, useMemo, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Calculator,
@@ -385,7 +385,7 @@ const Tools = () => {
   const [tabFading, setTabFading] = useState(false);
 
   const focusRingClass =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-offset-[#09090B]";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1D2F] dark:focus-visible:ring-[#E5A9A2] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6EE] dark:focus-visible:ring-offset-[#1D1B18]";
 
   const handleSwitchTab = (nextTab) => {
     if (nextTab === activeTab) return;
@@ -602,29 +602,30 @@ const Tools = () => {
     assessment.answeredCount > 0 && !assessment.isComplete;
 
   return (
-    <div className="mayfair-tools min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col overflow-x-clip transition-colors duration-300">
+    <div className="dalal-page min-h-screen bg-[var(--pub-bg)] text-[var(--pub-ink)] flex flex-col overflow-x-clip transition-colors duration-300">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-        .mayfair-tools {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
-        .mayfair-tools .font-serif {
-          font-family: 'Lora', Georgia, serif;
-          font-weight: 600;
-          letter-spacing: -0.015em;
+        .dalal-page .font-display,
+        .dalal-page .font-serif {
+          font-family: 'Newsreader', Georgia, serif;
+          font-weight: 500;
+          letter-spacing: -0.02em;
           font-variant-numeric: lining-nums;
         }
-        .mayfair-tools .font-sans {
-          font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        .dalal-page .font-sans {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
           font-variant-numeric: lining-nums tabular-nums;
         }
 
         @media print {
           body {
             background: #ffffff !important;
-            color: #0f172a !important;
+            color: #1E1B18 !important;
           }
           .no-print {
             display: none !important;
@@ -644,23 +645,18 @@ const Tools = () => {
         {/* ================================================================= */}
         {/* 1. CLEAN EDITORIAL MASTHEAD & TAB STRIP                           */}
         {/* ================================================================= */}
-        <section className="no-print border-b border-slate-200/90 dark:border-white/10">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-0 sm:pt-12 lg:pt-16">
-            <div className="flex items-center gap-2 lg:gap-2.5 mb-2.5 lg:mb-4">
-              <span className="h-[1.5px] w-5 lg:w-6 bg-amber-600 dark:bg-amber-400 shrink-0" />
-              <span className="font-sans text-[10.5px] lg:text-[11px] font-semibold uppercase tracking-wider lg:tracking-widest text-amber-800 dark:text-amber-300 leading-snug">
-                <ScrambleText text={t.eyebrow} lang={lang} />
-              </span>
-            </div>
+        <section className="no-print border-b border-[var(--pub-border)]">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-0 sm:pt-12 lg:pt-16">
+            <p className="font-sans text-xs font-medium text-[var(--pub-accent-text)] mb-2.5 lg:mb-3.5">
+              <ScrambleText text={t.eyebrow} lang={lang} />
+            </p>
 
-            <h1 className="font-serif text-[1.9rem] sm:text-5xl lg:text-[3.5rem] text-slate-950 dark:text-slate-100 leading-[1.12] max-w-4xl">
+            <h1 className="font-display text-[2rem] sm:text-5xl lg:text-[3.5rem] text-[var(--pub-ink)] leading-[1.08] max-w-4xl">
               <ScrambleText text={t.headlineStart} lang={lang} />
-              <span>
-                <ScrambleText text={t.headlineItalic} lang={lang} />
-              </span>
+              <ScrambleText text={t.headlineItalic} lang={lang} />
             </h1>
 
-            <p className="mt-3 lg:mt-4 font-sans text-[13.5px] sm:text-base lg:text-lg text-slate-600 dark:text-zinc-300 max-w-prose leading-relaxed">
+            <p className="mt-3 lg:mt-4 font-sans text-sm sm:text-base lg:text-lg text-[var(--pub-ink-muted)] max-w-2xl leading-relaxed">
               <ScrambleText text={t.subheadline} lang={lang} />
             </p>
 
@@ -677,16 +673,16 @@ const Tools = () => {
                     onClick={() => handleSwitchTab(tab.id)}
                     className={`pb-3.5 inline-flex items-center gap-2 font-sans text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors cursor-pointer rounded-t-md ${
                       isSelected
-                        ? "border-slate-950 dark:border-amber-400 font-bold text-slate-950 dark:text-white"
-                        : "border-transparent font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+                        ? "border-[var(--pub-accent-text)] font-semibold text-[var(--pub-ink)]"
+                        : "border-transparent font-medium text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)]"
                     } ${focusRingClass}`}
                   >
                     <Icon
                       size={15}
                       className={
                         isSelected
-                          ? "text-emerald-800 dark:text-amber-400"
-                          : "text-slate-400"
+                          ? "text-[var(--pub-accent-text)]"
+                          : "text-[var(--pub-ink-muted)]"
                       }
                     />
                     <span>
@@ -700,14 +696,14 @@ const Tools = () => {
         </section>
 
         {/* ================================================================= */}
-        {/* 2. WORKSPACE STAGE (SELF-SERVE RISK PROFILER OR CALCULATOR ROADMAP)*/}
+        {/* 2. WORKSPACE STAGE (SELF-SERVE RISK PROFILER OR CALCULATORS)      */}
         {/* ================================================================= */}
         <section
           ref={stageRef}
-          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-20 scroll-mt-16"
+          className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-16 scroll-mt-16"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-16 items-start">
-            {/* LEFT 7 COLUMNS: 3-STAGE RISK PROFILER OR CALCULATOR ROADMAP */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-14 items-start">
+            {/* LEFT 7 COLUMNS: 3-STAGE RISK PROFILER OR CALCULATORS */}
             <div
               className={`lg:col-span-7 print-full-width transition-all duration-200 ease-out ${
                 tabFading ? "opacity-0 blur-[3px] scale-[0.99]" : "opacity-100 blur-0 scale-100"
@@ -720,40 +716,40 @@ const Tools = () => {
                   {/* ------------------------------------------------------- */}
                   {profilerStep === "intro" && (
                     <div>
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 font-sans text-[11px] font-semibold tracking-wide text-emerald-800 dark:text-emerald-300 mb-5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)] font-sans text-[11px] font-semibold tracking-wide text-[var(--pub-accent-text)] mb-5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#6B1D2F] dark:bg-[#E5A9A2] shrink-0" />
                         <span>{t.profiler.badge}</span>
                       </div>
 
-                      <h2 className="font-serif text-2xl sm:text-4xl text-slate-950 dark:text-slate-100 leading-snug">
+                      <h2 className="font-display text-2xl sm:text-4xl text-[var(--pub-ink)] leading-snug">
                         {t.profiler.title}
                       </h2>
 
-                      <p className="mt-3.5 font-sans text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed">
+                      <p className="mt-3.5 font-sans text-sm sm:text-base text-[var(--pub-ink-muted)] leading-relaxed">
                         {t.profiler.desc}
                       </p>
 
                       {/* Saved Midway / Completed Progress Banner */}
                       {(hasSavedPartial || assessment.isComplete) && (
-                        <div className="mt-6 p-5 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-300/80 dark:border-amber-500/30 space-y-3">
+                        <div className="mt-6 p-5 rounded-xl bg-[var(--pub-surface)] border border-[var(--pub-border)] space-y-3">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-sans text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
+                            <span className="font-sans text-xs font-semibold uppercase tracking-wider text-[var(--pub-accent-text)]">
                               {t.profiler.savedProgressTitle}
                             </span>
-                            <span className="font-sans text-xs font-bold text-amber-800 dark:text-amber-200">
+                            <span className="font-sans text-xs font-semibold text-[var(--pub-ink)]">
                               {assessment.answeredCount}/10 ({progressPct}%)
                             </span>
                           </div>
 
-                          <p className="font-sans text-xs sm:text-sm text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
+                          <p className="font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed">
                             {assessment.isComplete
                               ? t.profiler.savedCompleteDesc
                               : `${t.profiler.savedProgressDesc} ${assessment.answeredCount} ${t.profiler.savedProgressOf}`}
                           </p>
 
-                          <div className="w-full h-1.5 rounded-full bg-amber-200/70 dark:bg-white/10 overflow-hidden">
+                          <div className="w-full h-1.5 rounded-full bg-[#E5DAC4] dark:bg-[#38342E] overflow-hidden">
                             <div
-                              className="h-full bg-amber-600 dark:bg-amber-400 transition-all duration-300"
+                              className="h-full bg-[#6B1D2F] dark:bg-[#E5A9A2] transition-all duration-300"
                               style={{ width: `${progressPct}%` }}
                             />
                           </div>
@@ -761,7 +757,7 @@ const Tools = () => {
                       )}
 
                       {/* Primary Action Buttons on Info Screen */}
-                      <div className="mt-5 lg:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                      <div className="mt-5 lg:mt-7 flex flex-row flex-wrap items-center gap-2.5 sm:gap-3">
                         {assessment.isComplete ? (
                           <>
                             <button
@@ -770,7 +766,7 @@ const Tools = () => {
                                 setProfilerStep("result");
                                 scrollToStage();
                               }}
-                              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                              className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                             >
                               <FileText size={16} />
                               <span>{t.profiler.viewSavedBtn}</span>
@@ -780,7 +776,7 @@ const Tools = () => {
                             <button
                               type="button"
                               onClick={handleStartFresh}
-                              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border border-slate-300 dark:border-white/15 text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-white/5 font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-lg border border-[var(--pub-border-subtle)] bg-[var(--pub-surface)] text-[var(--pub-ink)] hover:border-[var(--pub-ink)] font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                             >
                               <RotateCcw size={14} />
                               <span>{t.profiler.startFreshBtn}</span>
@@ -791,7 +787,7 @@ const Tools = () => {
                             <button
                               type="button"
                               onClick={handleContinueOrStart}
-                              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                              className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                             >
                               <Play size={15} />
                               <span>{t.profiler.continueBtn}</span>
@@ -801,7 +797,7 @@ const Tools = () => {
                             <button
                               type="button"
                               onClick={handleStartFresh}
-                              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border border-slate-300 dark:border-white/15 text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-white/5 font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-lg border border-[var(--pub-border-subtle)] bg-[var(--pub-surface)] text-[var(--pub-ink)] hover:border-[var(--pub-ink)] font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                             >
                               <RotateCcw size={14} />
                               <span>{t.profiler.startFreshBtn}</span>
@@ -811,7 +807,7 @@ const Tools = () => {
                           <button
                             type="button"
                             onClick={handleContinueOrStart}
-                            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                           >
                             <Play size={15} />
                             <span>{t.profiler.startBtn}</span>
@@ -822,24 +818,24 @@ const Tools = () => {
 
                       {/* 3-Pillar Explanation Ledger */}
                       <div className="mt-9 sm:mt-11">
-                        <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-zinc-500 block mb-4">
+                        <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-[var(--pub-ink-muted)] block mb-4">
                           {t.profiler.introHowHeading}
                         </span>
 
-                        <div className="border-t border-slate-200 dark:border-white/10 divide-y divide-slate-200 dark:divide-white/10">
+                        <div className="border-t border-[var(--pub-border)] divide-y divide-[var(--pub-border)]">
                           {t.profiler.introPillars.map((pillar) => (
                             <div
                               key={pillar.num}
                               className="py-5 flex items-start gap-4"
                             >
-                              <span className="font-serif text-sm font-semibold text-amber-700 dark:text-amber-400 mt-1 shrink-0 w-5">
+                              <span className="font-display text-sm font-medium text-[var(--pub-accent-text)] mt-1 shrink-0 w-5">
                                 {pillar.num}.
                               </span>
                               <div>
-                                <h3 className="font-serif text-lg sm:text-xl text-slate-950 dark:text-white leading-snug">
+                                <h3 className="font-display text-lg sm:text-xl text-[var(--pub-ink)] leading-snug">
                                   {pillar.title}
                                 </h3>
-                                <p className="mt-1.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                                <p className="mt-1.5 font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed">
                                   {pillar.desc}
                                 </p>
                               </div>
@@ -862,7 +858,7 @@ const Tools = () => {
                             setProfilerStep("intro");
                             scrollToStage();
                           }}
-                          className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)] transition-colors cursor-pointer"
                         >
                           <ArrowLeft size={14} />
                           <span>{t.profiler.backToInfoBtn}</span>
@@ -872,7 +868,7 @@ const Tools = () => {
                           <button
                             type="button"
                             onClick={handleStartFresh}
-                            className="inline-flex items-center gap-1 font-sans text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 font-sans text-xs font-semibold text-[#575049] hover:text-[#6B1D2F] dark:text-[#B8AD9E] dark:hover:text-[#E5A9A2] transition-colors cursor-pointer"
                           >
                             <RotateCcw size={12} />
                             <span>{t.profiler.resetBtn}</span>
@@ -880,38 +876,38 @@ const Tools = () => {
                         )}
                       </div>
 
-                      <h2 className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-slate-100 leading-snug">
+                      <h2 className="font-display text-2xl sm:text-3xl text-[var(--pub-ink)] leading-snug">
                         {t.profiler.title}
                       </h2>
 
-                      {/* Sticky Progress Strip (top-3 so it stays anchored even when Navbar auto-hides) */}
-                      <div className="sticky top-3 z-20 mt-5 p-4 rounded-xl bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md border border-slate-200 dark:border-white/10 shadow-sm">
+                      {/* Sticky Progress Strip */}
+                      <div className="sticky top-3 z-20 mt-5 p-4 rounded-xl bg-white/95 dark:bg-[#25221E]/95 backdrop-blur-md border border-[var(--pub-border)]">
                         <div className="flex items-center justify-between font-sans text-xs mb-2">
-                          <span className="font-semibold text-slate-700 dark:text-zinc-300">
+                          <span className="font-semibold text-[var(--pub-ink)]">
                             {assessment.answeredCount} /{" "}
                             {assessment.totalQuestions}{" "}
                             {t.profiler.progressLabel}
                           </span>
-                          <span className="font-bold text-emerald-800 dark:text-amber-300">
+                          <span className="font-bold text-[var(--pub-accent-text)]">
                             {progressPct}%
                           </span>
                         </div>
-                        <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                        <div className="w-full h-1.5 rounded-full bg-[#E5DAC4] dark:bg-[#38342E] overflow-hidden">
                           <div
-                            className="h-full bg-emerald-700 dark:bg-amber-400 transition-all duration-300"
+                            className="h-full bg-[#6B1D2F] dark:bg-[#E5A9A2] transition-all duration-300"
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
                       </div>
 
                       {/* 10 Questions Ledger */}
-                      <div className="mt-6 bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden">
-                        <div className="divide-y divide-slate-200 dark:divide-white/10 px-5 sm:px-7">
+                      <div className="mt-6 bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl overflow-hidden">
+                        <div className="divide-y divide-[var(--pub-border)] px-5 sm:px-7">
                           {RISK_QUESTIONS.map((q) => {
                             const selectedVal = answers[q.id];
                             return (
                               <div key={q.id} className="py-5 sm:py-6">
-                                <h3 className="font-serif text-base sm:text-lg text-slate-950 dark:text-white leading-snug mb-3.5">
+                                <h3 className="font-display text-base sm:text-lg text-[var(--pub-ink)] leading-snug mb-3.5">
                                   {q.text[lang] || q.text.en}
                                 </h3>
 
@@ -926,10 +922,10 @@ const Tools = () => {
                                         onClick={() =>
                                           handleSelectOption(q.id, opt.value)
                                         }
-                                        className={`w-full text-left px-4 py-3 rounded-xl border font-sans text-xs sm:text-[13px] flex items-start justify-between gap-3 active:scale-[0.985] transition-all cursor-pointer ${
+                                        className={`w-full text-left px-4 py-3 rounded-lg border font-sans text-xs sm:text-[13px] flex items-start justify-between gap-3 transition-all cursor-pointer ${
                                           isSelected
-                                            ? "bg-[#0B1120] border-[#0B1120] text-white dark:bg-amber-500/15 dark:border-amber-400/50 dark:text-amber-200 font-semibold"
-                                            : "bg-[#FAF9F6] dark:bg-[#0B0D12] hover:bg-slate-100/80 dark:hover:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300 font-medium"
+                                            ? "bg-[#6B1D2F] border-[#6B1D2F] text-[#FAF6EE] dark:bg-[#8C1D1A] dark:border-[#8C1D1A] dark:text-[#EFE4D4] font-semibold"
+                                            : "bg-[var(--pub-bg)] hover:bg-[var(--pub-surface-alt)] border-[var(--pub-border)] text-[var(--pub-ink)] font-medium"
                                         } ${focusRingClass}`}
                                       >
                                         <span className="leading-relaxed">
@@ -938,13 +934,13 @@ const Tools = () => {
                                         <span
                                           className={`w-4 h-4 rounded flex items-center justify-center shrink-0 mt-0.5 border transition-colors ${
                                             isSelected
-                                              ? "border-white bg-white text-slate-950 dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950"
-                                              : "border-slate-300 dark:border-zinc-600"
+                                              ? "border-[#FAF6EE] bg-[#FAF6EE] text-[#6B1D2F] dark:border-[#EFE4D4] dark:bg-[#EFE4D4] dark:text-[#8C1D1A]"
+                                              : "border-[#C7B99E] dark:border-[#524B42]"
                                           }`}
                                         >
                                           {isSelected && (
                                             <Check
-                                              className="w-3 h-3 animate-checkmark-draw"
+                                              className="w-3 h-3"
                                               strokeWidth={3}
                                             />
                                           )}
@@ -958,15 +954,15 @@ const Tools = () => {
                           })}
                         </div>
 
-                        <div className="p-5 sm:px-7 bg-[#FAF9F6] dark:bg-[#0B0D12] border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="p-5 sm:px-7 bg-[var(--pub-bg)] border-t border-[var(--pub-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="space-y-0.5">
-                            <span className="font-sans text-xs font-medium text-slate-600 dark:text-zinc-400 block">
+                            <span className="font-sans text-xs font-medium text-[var(--pub-ink-muted)] block">
                               {assessment.answeredCount} /{" "}
                               {assessment.totalQuestions}{" "}
                               {t.profiler.progressLabel}
                             </span>
                             {!assessment.isComplete && (
-                              <span className="font-sans text-[11px] text-amber-700 dark:text-amber-400 block">
+                              <span className="font-sans text-[11px] text-[var(--pub-accent-text)] block">
                                 Answer {assessment.totalQuestions - assessment.answeredCount} more{" "}
                                 {assessment.totalQuestions - assessment.answeredCount === 1
                                   ? "question"
@@ -979,10 +975,10 @@ const Tools = () => {
                           <button
                             type="button"
                             onClick={handleGenerateProfile}
-                            className={`w-full sm:w-auto px-6 py-3.5 rounded-xl font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.97] transition-all cursor-pointer ${
+                            className={`w-full sm:w-auto px-6 py-3.5 rounded-lg font-sans text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
                               assessment.isComplete
-                                ? "bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950"
-                                : "bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-zinc-400"
+                                ? "bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)]"
+                                : "bg-[#E5DAC4] dark:bg-[#38342E] text-[var(--pub-ink-muted)]"
                             } ${focusRingClass}`}
                           >
                             <span>{t.profiler.generateBtn}</span>
@@ -997,31 +993,31 @@ const Tools = () => {
                   {/* STAGE 3: SUITABILITY REPORT + EXPORT / PRINT / SHARE    */}
                   {/* ------------------------------------------------------- */}
                   {profilerStep === "result" && assessment.isComplete && (
-                    <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-8 space-y-6">
+                    <div className="bg-[var(--pub-surface)] border border-[var(--pub-border)] rounded-xl p-6 sm:p-8 space-y-6">
                       {/* Print-Only Firm Masthead */}
-                      <div className="hidden print:block pb-4 border-b border-slate-300">
-                        <p className="font-serif text-xl font-bold text-slate-950">
+                      <div className="hidden print:block pb-4 border-b border-[#E5DAC4]">
+                        <p className="font-display text-xl font-semibold text-[#1E1B18]">
                           Dalal Investments
                         </p>
-                        <p className="font-sans text-xs text-slate-600 mt-0.5">
+                        <p className="font-sans text-xs text-[#575049] mt-0.5">
                           Uday Ashokbhai Dalal • AMFI-Registered Mutual Fund
                           Distributor (ARN-6217) • +91 98980 65499
                         </p>
                       </div>
 
                       {/* Report Header */}
-                      <div className="pb-5 border-b border-slate-200 dark:border-white/10">
+                      <div className="pb-5 border-b border-[var(--pub-border)]">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                          <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-300">
+                          <span className="font-sans text-[10.5px] font-semibold uppercase tracking-widest text-[var(--pub-accent-text)]">
                             {t.profiler.resultEyebrow}
                           </span>
-                          <span className="font-sans text-[11px] text-slate-400">
+                          <span className="font-sans text-[11px] text-[var(--pub-ink-muted)]">
                             {t.profiler.generatedOn}: {generatedDate}
                           </span>
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <h2 className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-white">
+                          <h2 className="font-display text-2xl sm:text-3xl text-[var(--pub-ink)]">
                             {assessment.tier.title[lang] ||
                               assessment.tier.title.en}
                           </h2>
@@ -1033,7 +1029,7 @@ const Tools = () => {
                           </span>
                         </div>
 
-                        <p className="mt-3 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                        <p className="mt-3 font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed">
                           {assessment.tier.summary[lang] ||
                             assessment.tier.summary.en}
                         </p>
@@ -1041,36 +1037,36 @@ const Tools = () => {
 
                       {/* Capacity vs Tolerance Metrics */}
                       <div className="grid grid-cols-2 gap-3">
-                        <div className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10">
-                          <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block">
+                        <div className="p-4 rounded-xl bg-[var(--pub-bg)] border border-[var(--pub-border)]">
+                          <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-[var(--pub-ink-muted)] block">
                             {t.profiler.capacityLabel}
                           </span>
-                          <span className="font-serif text-2xl text-slate-950 dark:text-white mt-0.5 block">
+                          <span className="font-display text-2xl text-[var(--pub-ink)] mt-0.5 block">
                             <OdometerNum value={assessment.capacityScore} />%
                           </span>
                         </div>
-                        <div className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10">
-                          <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block">
+                        <div className="p-4 rounded-xl bg-[var(--pub-bg)] border border-[var(--pub-border)]">
+                          <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-[var(--pub-ink-muted)] block">
                             {t.profiler.toleranceLabel}
                           </span>
-                          <span className="font-serif text-2xl text-slate-950 dark:text-white mt-0.5 block">
+                          <span className="font-display text-2xl text-[var(--pub-ink)] mt-0.5 block">
                             <OdometerNum value={assessment.toleranceScore} />%
                           </span>
                         </div>
                       </div>
 
-                      {/* SEBI Suitability Guardrail Notice (If Triggered) */}
+                      {/* SEBI Suitability Guardrail Notice */}
                       {assessment.overrideApplied && (
-                        <div className="p-4 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-300/80 dark:border-amber-500/30 flex items-start gap-3">
+                        <div className="p-4 rounded-xl bg-[var(--pub-bg)] border border-[#6B1D2F]/35 dark:border-[#E5A9A2]/35 flex items-start gap-3">
                           <AlertTriangle
                             size={17}
-                            className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+                            className="text-[var(--pub-accent-text)] shrink-0 mt-0.5"
                           />
                           <div>
-                            <span className="font-sans text-xs font-bold text-amber-900 dark:text-amber-300 block">
+                            <span className="font-sans text-xs font-bold text-[var(--pub-accent-text)] block">
                               {t.profiler.guardrailTitle}
                             </span>
-                            <p className="font-sans text-xs text-amber-800 dark:text-amber-200/90 mt-1 leading-relaxed">
+                            <p className="font-sans text-xs text-[var(--pub-ink-muted)] mt-1 leading-relaxed">
                               {assessment.overrideReason}
                             </p>
                           </div>
@@ -1078,13 +1074,13 @@ const Tools = () => {
                       )}
 
                       {/* Illustrative Asset Allocation Mix */}
-                      <div className="p-5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10 space-y-3.5">
-                        <span className="font-sans text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-zinc-200 block">
+                      <div className="p-5 rounded-xl bg-[var(--pub-bg)] border border-[var(--pub-border)] space-y-3.5">
+                        <span className="font-sans text-xs font-bold uppercase tracking-wider text-[var(--pub-ink)] block">
                           {t.profiler.allocationHeading}
                         </span>
 
                         {/* Segmented Bar */}
-                        <div className="w-full h-3 rounded-full overflow-hidden flex bg-slate-200 dark:bg-white/10">
+                        <div className="w-full h-3 rounded-full overflow-hidden flex bg-[#E5DAC4] dark:bg-[#38342E]">
                           {assessment.tier.allocation.map((slice, idx) => (
                             <div
                               key={idx}
@@ -1101,56 +1097,56 @@ const Tools = () => {
                           {assessment.tier.allocation.map((slice, idx) => (
                             <div
                               key={idx}
-                              className="flex items-center justify-between px-3 py-2 rounded-lg bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/10 font-sans text-xs"
+                              className="flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--pub-surface)] border border-[var(--pub-border)] font-sans text-xs"
                             >
-                              <span className="flex items-center gap-2 font-medium text-slate-700 dark:text-zinc-300">
+                              <span className="flex items-center gap-2 font-medium text-[var(--pub-ink-muted)]">
                                 <span
                                   className="w-2.5 h-2.5 rounded-full shrink-0"
                                   style={{ backgroundColor: slice.color }}
                                 />
                                 {slice.name[lang] || slice.name.en}
                               </span>
-                              <span className="font-bold text-slate-950 dark:text-white">
+                              <span className="font-bold text-[var(--pub-ink)]">
                                 {slice.value}%
                               </span>
                             </div>
                           ))}
                         </div>
 
-                        <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 space-y-1.5">
-                          <span className="font-sans text-[11px] font-bold text-slate-700 dark:text-zinc-300 block">
+                        <div className="pt-2 border-t border-[var(--pub-border)] space-y-1.5">
+                          <span className="font-sans text-[11px] font-bold text-[var(--pub-ink)] block">
                             {t.profiler.suitabilityHeading}
                           </span>
-                          <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                          <p className="font-sans text-xs text-[var(--pub-ink-muted)] leading-relaxed">
                             {assessment.tier.suitabilityNote[lang] ||
                               assessment.tier.suitabilityNote.en}
                           </p>
-                          <p className="font-sans text-[11px] text-slate-500 dark:text-zinc-500 pt-1 leading-relaxed">
+                          <p className="font-sans text-[11px] text-[#575049]/80 dark:text-[#B8AD9E]/80 pt-1 leading-relaxed">
                             {t.profiler.allocationNote}
                           </p>
                         </div>
                       </div>
 
                       {/* Export, Print & Share With Us Section */}
-                      <div className="no-print pt-4 border-t border-slate-200 dark:border-white/10 space-y-4">
+                      <div className="no-print pt-4 border-t border-[var(--pub-border)] space-y-4">
                         <div>
-                          <h3 className="font-serif text-lg text-slate-950 dark:text-white">
+                          <h3 className="font-display text-lg text-[var(--pub-ink)]">
                             {t.profiler.shareSectionTitle}
                           </h3>
-                          <p className="font-sans text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
+                          <p className="font-sans text-xs text-[var(--pub-ink-muted)] mt-0.5">
                             {t.profiler.shareSectionSub}
                           </p>
                         </div>
 
                         {/* Primary Share With Us Buttons */}
-                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                        <div className="flex flex-row flex-wrap items-center gap-2.5 sm:gap-3">
                           <Link
                             to="/contact"
                             state={{
                               topic: "new-sip",
                               notes: profileSummaryNotes
                             }}
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
                           >
                             <CalendarCheck size={15} />
                             <span>{t.profiler.discussBtn}</span>
@@ -1161,7 +1157,7 @@ const Tools = () => {
                             href={profilerWhatsappUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-sans text-xs sm:text-sm font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3.5 rounded-lg border border-[var(--pub-border-subtle)] bg-[var(--pub-bg)] hover:border-[var(--pub-ink)] text-[var(--pub-ink)] font-sans text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
                           >
                             <PhoneCall size={14} />
                             <span>{t.profiler.whatsappBtn}</span>
@@ -1173,7 +1169,7 @@ const Tools = () => {
                           <button
                             type="button"
                             onClick={handlePrintReport}
-                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/15 text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-white/5 font-sans text-xs font-semibold transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-[var(--pub-border)] text-[var(--pub-ink)] hover:bg-[var(--pub-bg)] font-sans text-xs font-semibold transition-colors cursor-pointer"
                           >
                             <Printer size={13} />
                             <span>{t.profiler.printBtn}</span>
@@ -1182,7 +1178,7 @@ const Tools = () => {
                           <button
                             type="button"
                             onClick={handleExportSummary}
-                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/15 text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-white/5 font-sans text-xs font-semibold transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-[var(--pub-border)] text-[var(--pub-ink)] hover:bg-[var(--pub-bg)] font-sans text-xs font-semibold transition-colors cursor-pointer"
                           >
                             <Download size={13} />
                             <span>{t.profiler.exportBtn}</span>
@@ -1194,7 +1190,7 @@ const Tools = () => {
                               setProfilerStep("quiz");
                               scrollToStage();
                             }}
-                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white font-sans text-xs font-semibold transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-[var(--pub-border)] text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)] font-sans text-xs font-semibold transition-colors cursor-pointer"
                           >
                             <span>{t.profiler.retakeBtn}</span>
                           </button>
@@ -1202,7 +1198,7 @@ const Tools = () => {
                           <button
                             type="button"
                             onClick={handleStartFresh}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 font-sans text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 font-sans text-xs font-semibold text-[#575049] hover:text-[#6B1D2F] dark:text-[#B8AD9E] dark:hover:text-[#E5A9A2] transition-colors cursor-pointer"
                           >
                             <RotateCcw size={12} />
                             <span>{t.profiler.resetNewBtn}</span>
@@ -1211,7 +1207,7 @@ const Tools = () => {
                       </div>
 
                       {/* Print-Only Statutory Disclaimer */}
-                      <p className="hidden print:block text-[10px] text-slate-500 leading-relaxed pt-4 border-t border-slate-300">
+                      <p className="hidden print:block text-[10px] text-[#575049] leading-relaxed pt-4 border-t border-[#E5DAC4]">
                         {t.disclaimer}
                       </p>
                     </div>
@@ -1224,35 +1220,35 @@ const Tools = () => {
 
             {/* RIGHT 5 COLUMNS: IMMEDIATE PERSONAL ASSISTANCE CARD */}
             <aside className="no-print lg:col-span-5 lg:sticky lg:top-24">
-              <div className="p-5 sm:p-7 lg:p-8 rounded-2xl lg:rounded-xl bg-white dark:bg-[#111318] border border-slate-200 dark:border-white/10 space-y-4 lg:space-y-5">
+              <div className="p-5 sm:p-7 lg:p-8 rounded-xl bg-[var(--pub-surface)] border border-[var(--pub-border)] space-y-4 lg:space-y-5">
                 <div>
-                  <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300 block mb-2">
+                  <span className="font-sans text-xs font-medium text-[var(--pub-accent-text)] block mb-2">
                     {t.sidebarEyebrow}
                   </span>
-                  <h3 className="font-serif text-2xl sm:text-3xl text-slate-950 dark:text-white leading-snug">
+                  <h3 className="font-display text-2xl sm:text-3xl text-[var(--pub-ink)] leading-snug">
                     {t.sidebarTitle}
                   </h3>
-                  <p className="mt-2.5 font-sans text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <p className="mt-2.5 font-sans text-xs sm:text-sm text-[var(--pub-ink-muted)] leading-relaxed">
                     {t.sidebarDesc}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 dark:border-white/10 space-y-2.5 font-sans text-xs sm:text-sm text-slate-700 dark:text-zinc-300">
+                <div className="pt-2 border-t border-[var(--pub-border)] space-y-2.5 font-sans text-xs sm:text-sm text-[var(--pub-ink)]">
                   {t.sidebarBullets.map((item, idx) => (
                     <div key={idx} className="flex items-center gap-2.5">
                       <CheckCircle2
                         size={15}
-                        className="text-emerald-700 dark:text-emerald-400 shrink-0 animate-checkmark-draw"
+                        className="text-[var(--pub-accent-text)] shrink-0"
                       />
                       <span>{item}</span>
                     </div>
                   ))}
                 </div>
 
-                <div className="pt-2 flex flex-wrap lg:flex-col items-center lg:items-stretch gap-2.5">
+                <div className="pt-2 flex flex-row flex-wrap lg:flex-col items-center lg:items-stretch gap-2.5">
                   <Link
                     to="/contact"
-                    className="lg:w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-slate-950 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                    className="lg:w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3.5 rounded-lg bg-[var(--pub-accent)] hover:bg-[var(--pub-accent-hover)] text-[var(--pub-ink-inverse)] font-sans text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
                   >
                     <CalendarCheck size={15} />
                     <span>{t.primaryCta}</span>
@@ -1263,15 +1259,15 @@ const Tools = () => {
                     href={defaultWhatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="lg:w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3 rounded-xl border border-slate-300 dark:border-white/15 text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-white/5 font-sans text-xs sm:text-sm font-semibold transition-colors"
+                    className="lg:w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 lg:px-5 lg:py-3 rounded-lg border border-[var(--pub-border-subtle)] bg-[var(--pub-bg)] text-[var(--pub-ink)] hover:border-[var(--pub-ink)] font-sans text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
                   >
-                    <PhoneCall size={14} className="text-emerald-600" />
+                    <PhoneCall size={14} className="text-[var(--pub-accent-text)]" />
                     <span>{t.whatsappCta}</span>
                   </a>
 
                   <Link
                     to="/blogs"
-                    className="w-full mt-0.5 lg:mt-1 inline-flex items-center justify-center gap-1.5 py-1.5 font-sans text-xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors"
+                    className="w-full mt-0.5 lg:mt-1 inline-flex items-center justify-center gap-1.5 py-1.5 font-sans text-xs font-semibold text-[var(--pub-ink-muted)] hover:text-[var(--pub-accent-text)] transition-colors"
                   >
                     <BookOpen size={13} />
                     <span>{t.guidesCta}</span>
@@ -1287,7 +1283,7 @@ const Tools = () => {
       {/* SEBI / AMFI COMPLIANCE FOOTER                                     */}
       {/* ================================================================= */}
       <div className="no-print">
-        <Footer disclaimer={t.disclaimer} maxWidthClass="max-w-[1440px]" />
+        <Footer disclaimer={t.disclaimer} maxWidthClass="w-full" />
       </div>
 
       <SeoHead
