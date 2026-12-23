@@ -70,7 +70,7 @@ function App() {
 
   useEffect(() => {
     if (!isBookTrackerStandalone) return;
-    document.title = "Bookmarkdbymd — Personal Library & Reading Habit";
+    document.title = "Bookmarkd By MD — Personal Library & Reading Habit";
 
     const favicon = document.querySelector("link[rel~='icon']");
     if (favicon) {
