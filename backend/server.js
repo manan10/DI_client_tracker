@@ -7,6 +7,7 @@ const morgan = require("morgan");
 const initializeFirebase = require("./config/firebase");
 const deleteBodyParser = require("./config/deleteBodyParser");
 const initHeartbeat = require("./config/heartbeat");
+const { corsOriginValidator } = require("./config/origins");
 const apiRoutes = require("./routes");
 const seoController = require("./app-client-tracker/controllers/seoController");
 
@@ -19,7 +20,7 @@ initHeartbeat();
 // 2. Global Pipeline Middlewares
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    origin: corsOriginValidator,
     credentials: true,
   }),
 );

@@ -24,6 +24,7 @@ import { renderBookTrackerRoutes } from "./apps/book-tracker/routes";
 
 // Shared Pages
 const Auth = lazy(() => import("./shared/pages/Auth"));
+const BookmarkdAuth = lazy(() => import("./apps/book-tracker/pages/Auth"));
 const AppPicker = lazy(() => import("./shared/pages/AppPicker"));
 const Settings = lazy(() => import("./shared/pages/Settings"));
 const WorkspaceHandoff = lazy(() => import("./shared/pages/WorkspaceHandoff"));
@@ -79,7 +80,7 @@ function App() {
             <Routes>
               {isBookTrackerStandalone ? (
                 <>
-                  <Route path="/login" element={<Auth />} />
+                  <Route path="/login" element={<BookmarkdAuth />} />
                   <Route
                     path="/settings"
                     element={

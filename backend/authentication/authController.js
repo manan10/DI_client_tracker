@@ -8,6 +8,7 @@ const {
   generateAuthenticationOptions,
   verifyAuthenticationResponse
 } = require('@simplewebauthn/server');
+const { getAllowedOrigins, getRequestRpId } = require('../config/origins');
 
 // Helper to generate the JWT Token for successful logins
 const generateTokenAndPayload = (user) => {
@@ -87,7 +88,7 @@ exports.generateRegistrationOptions = async (req, res) => {
 
     const options = await generateRegistrationOptions({
       rpName: 'Dalal Investment App',
-      rpID: process.env.RP_ID || 'di-node-nh0x.onrender.com',
+      rpID: getRequestRpId(req),
       userID: Buffer.from(user._id.toString()),
       userName: user.username,
       // Exclude already registered devices
@@ -125,8 +126,8 @@ exports.verifyRegistration = async (req, res) => {
       verification = await verifyRegistrationResponse({
         response: body,
         expectedChallenge,
-        expectedOrigin: process.env.FRONTEND_URL || 'https://di-node-nh0x.onrender.com',
-        expectedRPID: process.env.RP_ID || 'di-node-nh0x.onrender.com',
+        expectedOrigin: getAllowedOrigins(),
+        expectedRPID: getRequestRpId(req),
       });
     } catch (error) {
       return res.status(400).json({ error: error.message });
@@ -176,7 +177,7 @@ exports.generateAuthOptions = async (req, res) => {
     }
 
     const options = await generateAuthenticationOptions({
-      rpID: process.env.RP_ID || 'di-node-nh0x.onrender.com',
+      rpID: getRequestRpId(req),
       allowCredentials: user.credentials.map(cred => ({
         id: cred.credentialID, // Already mapped as base64url string
         type: 'public-key',
@@ -216,8 +217,8 @@ exports.verifyAuth = async (req, res) => {
       verification = await verifyAuthenticationResponse({
         response,
         expectedChallenge,
-        expectedOrigin: process.env.FRONTEND_URL || 'https://di-node-nh0x.onrender.com',
-        expectedRPID: process.env.RP_ID || 'di-node-nh0x.onrender.com',
+        expectedOrigin: getAllowedOrigins(),
+        expectedRPID: getRequestRpId(req),
         // FIX 2: v13 standardizes "authenticator" input parameter to "credential"
         credential: {
           id: authenticator.credentialID, 
