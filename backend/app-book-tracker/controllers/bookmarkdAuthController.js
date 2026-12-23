@@ -7,6 +7,7 @@ const {
 } = require("@simplewebauthn/server");
 const BookmarkdUser = require("../models/BookmarkdUser");
 const { getAllowedOrigins, getRequestRpId } = require("../../config/origins");
+const { migrateBookmarkdUsers } = require("../../scripts/migrateBookmarkdUsers");
 
 const generateTokenAndPayload = (user) => {
   const token = jwt.sign(
@@ -308,5 +309,19 @@ exports.verifyAuth = async (req, res) => {
     return res.status(200).json(generateTokenAndPayload(user));
   } catch (error) {
     return res.status(400).json({ error: error.message });
+  }
+};
+
+// @route   POST /api/books/auth/migrate-legacy-users
+exports.migrateLegacyUsers = async (req, res) => {
+  try {
+    const summary = await migrateBookmarkdUsers();
+    return res.status(200).json({
+      success: true,
+      summary,
+    });
+  } catch (error) {
+    console.error("Bookmark'd Legacy Migration Error:", error);
+    return res.status(500).json({ error: "Migration failed." });
   }
 };

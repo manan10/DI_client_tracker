@@ -66,6 +66,7 @@ router.post('/auth/signup', authLimiter, bookmarkdAuthController.signup);
 router.post('/auth/login', authLimiter, bookmarkdAuthController.login);
 router.post('/auth/webauthn/login-options', authLimiter, bookmarkdAuthController.generateAuthOptions);
 router.post('/auth/webauthn/login-verify', authLimiter, bookmarkdAuthController.verifyAuth);
+router.post('/auth/migrate-legacy-users', authLimiter, bookmarkdAuthController.migrateLegacyUsers);
 
 router.get('/auth/me', protectBookmarkdOnly, bookmarkdAuthController.me);
 router.post('/auth/webauthn/register-options', protectBookmarkdOnly, bookmarkdAuthController.generateRegistrationOptions);

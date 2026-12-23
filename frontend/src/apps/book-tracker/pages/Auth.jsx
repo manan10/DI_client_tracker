@@ -17,6 +17,7 @@ import {
   Mail,
   User,
   AtSign,
+  Database,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -40,6 +41,8 @@ const BookmarkdAuthCard = ({
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [passkeyLoading, setPasskeyLoading] = useState(false);
+  const [migrating, setMigrating] = useState(false);
+  const [migrationSummary, setMigrationSummary] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
 
   const [loginData, setLoginData] = useState({
@@ -141,6 +144,26 @@ const BookmarkdAuthCard = ({
       }
     } finally {
       setPasskeyLoading(false);
+    }
+  };
+
+  const handleMigrateUsers = async () => {
+    if (migrating) return;
+    setMigrating(true);
+    setErrorMsg("");
+    setMigrationSummary(null);
+    try {
+      const res = await request("/books/auth/migrate-legacy-users", "POST");
+      if (res?.summary) {
+        setMigrationSummary(res.summary);
+        toast.success(
+          `Migrated ${res.summary.usersCreated} user(s), ${res.summary.entriesMoved} book(s), ${res.summary.logsMoved} log(s).`
+        );
+      }
+    } catch (err) {
+      setErrorMsg(err.message || "Failed to migrate legacy users.");
+    } finally {
+      setMigrating(false);
     }
   };
 
@@ -506,6 +529,49 @@ const BookmarkdAuthCard = ({
           </button>
         </form>
       )}
+
+      {/* One-time Legacy User & Data Migration Trigger */}
+      <div
+        className={`mt-5 pt-4 border-t ${
+          isDark ? "border-[#3D2E25]" : "border-[#E5DEC9]"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={handleMigrateUsers}
+          disabled={migrating}
+          className={`w-full py-2 px-3 rounded-lg border text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 ${
+            isDark
+              ? "bg-[#16100C]/80 border-[#4A382D] text-[#CBBFA8] hover:border-[#D9B675] hover:text-[#FAF4E8]"
+              : "bg-[#FAF6EC] border-[#D6C9B4] text-[#6B5A4C] hover:border-[#7C2D36] hover:text-[#2A1F18]"
+          }`}
+        >
+          {migrating ? (
+            <>
+              <Loader2 size={13} className="animate-spin" />
+              <span>Migrating Users & Reading Data...</span>
+            </>
+          ) : (
+            <>
+              <Database size={13} />
+              <span>Import Existing Users & Reading Data (One-Time)</span>
+            </>
+          )}
+        </button>
+
+        {migrationSummary && (
+          <p
+            style={{ fontFamily: monoFont }}
+            className={`mt-2 text-[10.5px] text-center leading-relaxed ${
+              isDark ? "text-[#D9B675]" : "text-[#7C2D36]"
+            }`}
+          >
+            Created: {migrationSummary.usersCreated} | Reused:{" "}
+            {migrationSummary.usersReused} | Books:{" "}
+            {migrationSummary.entriesMoved} | Logs: {migrationSummary.logsMoved}
+          </p>
+        )}
+      </div>
     </div>
   );
 };
