@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { standaloneHomePath } from "../config/appTarget";
 import { useApi } from "../hooks/useApi";
 import Logo from "../../assets/logo_nobrand.png";
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
@@ -107,7 +108,9 @@ const Auth = () => {
 
   const handleNavigation = useCallback(
     (apps = []) => {
-      if (apps.length === 1 && apps.includes("EXPENSE_TRACKER")) {
+      if (standaloneHomePath) {
+        navigate(standaloneHomePath);
+      } else if (apps.length === 1 && apps.includes("EXPENSE_TRACKER")) {
         navigate("/expenses");
       } else if (apps.length === 1 && apps.includes("CLIENT_TRACKER")) {
         navigate("/dashboard");

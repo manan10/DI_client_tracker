@@ -10,6 +10,7 @@ import {
 import { Toaster } from "sonner";
 
 import { AuthProvider, useAuth } from "./shared/hooks/useAuth";
+import { APP_TARGET, standaloneHomePath } from "./shared/config/appTarget";
 
 // Modular App Routes
 import { renderPublicSiteRoutes } from "./apps/public-site/routes";
@@ -64,46 +65,69 @@ const ScrollToTop = () => {
 };
 
 function App() {
+  const isBookTrackerStandalone = APP_TARGET === "book-tracker";
+
   return (
     <AuthProvider>
       <Toaster position="top-right" richColors expand={true} />
       <Router>
         <ScrollToTop />
-        <PublicRouteTransition />
+        {!isBookTrackerStandalone && <PublicRouteTransition />}
         <AppLaunchSplash />
         <div className="min-h-screen bg-gray-50 dark:bg-[#0B1120]">
           <Suspense fallback={<PageLoader />}>
             <Routes>
-              {/* Public Site Routes */}
-              {renderPublicSiteRoutes()}
+              {isBookTrackerStandalone ? (
+                <>
+                  <Route path="/login" element={<Auth />} />
+                  <Route
+                    path="/settings"
+                    element={
+                      <ProtectedRoute>
+                        <Settings />
+                      </ProtectedRoute>
+                    }
+                  />
+                  {renderBookTrackerRoutes(ProtectedRoute)}
+                  <Route
+                    path="*"
+                    element={<Navigate to={standaloneHomePath} replace />}
+                  />
+                </>
+              ) : (
+                <>
+                  {/* Public Site Routes */}
+                  {renderPublicSiteRoutes()}
 
-              {/* Shared Routes */}
-              <Route path="/workspace" element={<WorkspaceHandoff />} />
-              <Route path="/login" element={<Auth />} />
-              <Route
-                path="/app-picker"
-                element={
-                  <ProtectedRoute>
-                    <AppPicker />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <ProtectedRoute>
-                    <Settings />
-                  </ProtectedRoute>
-                }
-              />
+                  {/* Shared Routes */}
+                  <Route path="/workspace" element={<WorkspaceHandoff />} />
+                  <Route path="/login" element={<Auth />} />
+                  <Route
+                    path="/app-picker"
+                    element={
+                      <ProtectedRoute>
+                        <AppPicker />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/settings"
+                    element={
+                      <ProtectedRoute>
+                        <Settings />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              {/* Mini-App Route Suites */}
-              {renderClientTrackerRoutes(ProtectedRoute)}
-              {renderExpenseTrackerRoutes(ProtectedRoute)}
-              {renderTvRankerRoutes(ProtectedRoute)}
-              {renderSousChefRoutes(ProtectedRoute)}
-              {renderBookTrackerRoutes(ProtectedRoute)}
-              <Route path="*" element={<Navigate to="/" />} />
+                  {/* Mini-App Route Suites */}
+                  {renderClientTrackerRoutes(ProtectedRoute)}
+                  {renderExpenseTrackerRoutes(ProtectedRoute)}
+                  {renderTvRankerRoutes(ProtectedRoute)}
+                  {renderSousChefRoutes(ProtectedRoute)}
+                  {renderBookTrackerRoutes(ProtectedRoute)}
+                  <Route path="*" element={<Navigate to="/" />} />
+                </>
+              )}
             </Routes>
           </Suspense>
         </div>

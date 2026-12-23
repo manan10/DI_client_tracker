@@ -29,6 +29,7 @@ import {
 // Hooks
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../hooks/useAuth";
+import { standaloneHomePath } from "../config/appTarget";
 import { toast } from "sonner";
 
 // Assets & Layout
@@ -475,10 +476,10 @@ const Settings = ({ mode, hideTopBar = false, navbar = null }) => {
           <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 z-20 font-sans">
             <div className="flex items-center p-0.5 rounded-lg bg-black/25 border border-white/10">
               <Link
-                to="/app-picker"
+                to={standaloneHomePath || "/app-picker"}
                 className="flex items-center justify-center w-8 h-8 rounded-md text-slate-300 hover:text-white hover:bg-white/10 transition-all outline-none"
-                aria-label="App Switcher"
-                title="App Switcher"
+                aria-label={standaloneHomePath ? "Back to App" : "App Switcher"}
+                title={standaloneHomePath ? "Back to App" : "App Switcher"}
               >
                 <Home size={16} strokeWidth={2.2} />
               </Link>
