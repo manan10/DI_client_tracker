@@ -53,10 +53,10 @@ const OpenBookSpread = ({
 
   const coverColor =
     entry.status === 'READING'
-      ? 'bg-[#6A2029] border-[#4A141A]'
+      ? 'bg-[#7C2D36] border-[#4A141A]'
       : entry.status === 'READ'
-      ? 'bg-[#213E32] border-[#152820]'
-      : 'bg-[#362820] border-[#221813]';
+      ? 'bg-[#5A1D24] border-[#3B1015]'
+      : 'bg-[#2A1F18] border-[#18110C]';
 
   return (
     <div
@@ -126,7 +126,7 @@ const OpenBookSpread = ({
 
             {/* Left Parchment Page (Gull-wing curve into center spine) */}
             <div
-              className="relative flex-1 bg-gradient-to-l from-[#ECE3CE] via-[#FBF7EE] to-[#F7F1E3] dark:from-[#151311] dark:via-[#1C1A17] dark:to-[#181613] text-[var(--book-ink)] p-5 sm:p-7 md:pr-8 flex flex-col justify-between gap-5 rounded-t-[16px] md:rounded-t-none md:rounded-tl-[10px] md:rounded-bl-[10px] md:rounded-tr-[26px] md:rounded-br-[18px] border border-[var(--book-border)] shadow-[inset_-14px_0_24px_-12px_rgba(30,20,10,0.22)] dark:shadow-[inset_-16px_0_26px_-10px_rgba(0,0,0,0.65)]"
+              className="relative flex-1 bg-gradient-to-l from-[#EFE6D5] via-[#FCF8EE] to-[#F7F1E3] text-[#2A1F18] p-5 sm:p-7 md:pr-8 flex flex-col justify-between gap-5 rounded-t-[16px] md:rounded-t-none md:rounded-tl-[10px] md:rounded-bl-[10px] md:rounded-tr-[26px] md:rounded-br-[18px] border border-[#D8CBB6] shadow-[inset_-14px_0_24px_-12px_rgba(42,31,24,0.2)]"
             >
               <div className="space-y-3">
                 {/* Top Folio Header */}
@@ -149,10 +149,10 @@ const OpenBookSpread = ({
                 </div>
 
                 {/* Ornamental Hairline */}
-                <div className="flex items-center gap-2 text-[#B8A88A] dark:text-[#5C5246]">
-                  <span className="h-[1px] flex-1 bg-current opacity-45" />
+                <div className="flex items-center gap-2 text-[#7C2D36]">
+                  <span className="h-[1px] flex-1 bg-[#D8CBB6]" />
                   <span className="text-xs leading-none">❦</span>
-                  <span className="h-[1px] flex-1 bg-current opacity-45" />
+                  <span className="h-[1px] flex-1 bg-[#D8CBB6]" />
                 </div>
 
                 {seriesName && (
@@ -262,7 +262,7 @@ const OpenBookSpread = ({
 
                 <span
                   style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                  className="hidden md:inline italic text-xs text-[#9A8E7E] dark:text-[#6E655A]"
+                  className="hidden md:inline italic text-xs text-[#6B5A4C]"
                 >
                   i
                 </span>
@@ -294,7 +294,7 @@ const OpenBookSpread = ({
           <div className="relative flex items-stretch">
             {/* Right Parchment Page (Gull-wing curve out from center spine) */}
             <div
-              className="relative flex-1 bg-gradient-to-r from-[#ECE3CE] via-[#FBF7EE] to-[#F7F1E3] dark:from-[#141210] dark:via-[#1C1A17] dark:to-[#181613] text-[var(--book-ink)] p-5 sm:p-7 md:pl-8 flex flex-col justify-between gap-5 rounded-b-[16px] md:rounded-b-none md:rounded-tr-[10px] md:rounded-br-[10px] md:rounded-tl-[26px] md:rounded-bl-[18px] border border-[var(--book-border)] shadow-[inset_14px_0_24px_-12px_rgba(30,20,10,0.2)] dark:shadow-[inset_16px_0_26px_-10px_rgba(0,0,0,0.65)]"
+              className="relative flex-1 bg-gradient-to-r from-[#EFE6D5] via-[#FCF8EE] to-[#F7F1E3] text-[#2A1F18] p-5 sm:p-7 md:pl-8 flex flex-col justify-between gap-5 rounded-b-[16px] md:rounded-b-none md:rounded-tr-[10px] md:rounded-br-[10px] md:rounded-tl-[26px] md:rounded-bl-[18px] border border-[#D8CBB6] shadow-[inset_14px_0_24px_-12px_rgba(42,31,24,0.18)]"
             >
               {/* Top Navigation: Prev / Next Volume + Desktop Close */}
               <div className="flex items-center justify-between gap-2">
@@ -330,7 +330,7 @@ const OpenBookSpread = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="hidden md:flex h-7 w-7 rounded items-center justify-center text-[#7A6F62] hover:text-[var(--book-ink)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors"
+                  className="hidden md:flex h-7 w-7 rounded items-center justify-center text-[#6B5A4C] hover:text-[#2A1F18] hover:bg-black/5 cursor-pointer transition-colors"
                   title="Return book to shelf (Esc)"
                 >
                   <X size={15} />
@@ -365,7 +365,7 @@ const OpenBookSpread = ({
                       type="button"
                       onClick={() => onQuickStatusChange(entry._id, 'TO_READ')}
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="h-9 px-3 rounded-lg bg-[#2B4C3F] hover:bg-[#1E362C] dark:bg-[#6CA88E] dark:hover:bg-[#7DB89E] text-[#FAF6EC] dark:text-zinc-950 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                      className="h-9 px-3 rounded-lg bg-[#7C2D36] hover:bg-[#63222A] text-[#FAF6EC] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       <ShoppingBag size={13} />
                       <span>Bought → Backlog</span>
@@ -376,7 +376,7 @@ const OpenBookSpread = ({
                         type="button"
                         onClick={() => onOpenQuickLog(entry._id, todayKey)}
                         style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="h-9 px-3 rounded-lg bg-[var(--book-accent)] hover:bg-[var(--book-accent-hover)] text-[var(--book-ink-inverse)] text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                        className="h-9 px-3 rounded-lg bg-[#7C2D36] hover:bg-[#63222A] text-[#FAF6EC] text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                       >
                         <Flame size={13} />
                         <span>Log Read</span>
@@ -392,8 +392,8 @@ const OpenBookSpread = ({
                       entry.status === 'READ' ? 'col-span-2' : ''
                     } ${
                       entry.isFavorite
-                        ? 'bg-[var(--book-accent-glow)] border-[var(--book-accent)] text-[var(--book-accent-text)]'
-                        : 'bg-[var(--book-surface)] border-[#D4CBB8] dark:border-[#2E2924] text-[var(--book-ink)] hover:border-[var(--book-accent)]'
+                        ? 'bg-[#7C2D36]/12 border-[#7C2D36] text-[#7C2D36]'
+                        : 'bg-[#FFFEFA] border-[#D8CBB6] text-[#2A1F18] hover:border-[#7C2D36]'
                     }`}
                   >
                     <svg viewBox="0 0 16 24" className="w-3 h-4 overflow-visible" fill="none">
@@ -428,7 +428,7 @@ const OpenBookSpread = ({
                       onDeleteRequest(entry);
                     }}
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="h-9 px-3 rounded-lg bg-rose-500/10 hover:bg-rose-600 text-rose-700 hover:text-white dark:text-rose-400 dark:hover:text-white border border-rose-500/30 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="h-9 px-3 rounded-lg bg-[#7C2D36]/10 hover:bg-[#7C2D36] text-[#7C2D36] hover:text-[#FAF6EC] border border-[#7C2D36]/30 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <Trash2 size={12} />
                     <span>Remove</span>
@@ -437,16 +437,16 @@ const OpenBookSpread = ({
               </div>
 
               {/* Bottom Recto Page Number & Shortcut Hint */}
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--book-border-subtle)]">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#DFD2BC]">
                 <span
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[9px] text-[#9A8E7E] dark:text-[#6E655A]"
+                  className="text-[9px] text-[#6B5A4C]"
                 >
                   ← → flip · Esc shelve
                 </span>
                 <span
                   style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                  className="hidden md:inline italic text-xs text-[#9A8E7E] dark:text-[#6E655A]"
+                  className="hidden md:inline italic text-xs text-[#6B5A4C]"
                 >
                   ii
                 </span>

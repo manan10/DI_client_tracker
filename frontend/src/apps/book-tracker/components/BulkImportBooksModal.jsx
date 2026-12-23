@@ -61,7 +61,7 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-[#120D09]/70 dark:bg-black/80 backdrop-blur-sm select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-[#1F1510]/60 backdrop-blur-xs select-none animate-in fade-in duration-200"
       style={{
         '--font-sans': "'Cormorant Garamond', Georgia, serif",
         '--font-mono': "'Fira Code', monospace",
@@ -84,36 +84,28 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
         }
       `}</style>
       <div
-        className="w-full sm:w-[480px] md:w-[520px] bg-[var(--book-surface)] border-t sm:border-t-0 sm:border-l border-[var(--book-border)] shadow-[0_-12px_40px_rgba(0,0,0,0.3)] sm:shadow-[-16px_0_48px_rgba(18,12,6,0.35)] flex flex-col max-h-[94dvh] sm:max-h-screen rounded-t-xl sm:rounded-none text-[var(--book-ink)] overflow-hidden relative animate-[drawerRiseUp_260ms_cubic-bezier(0.22,1,0.36,1)_both] sm:animate-[drawerSlideRight_280ms_cubic-bezier(0.22,1,0.36,1)_both]"
+        className="w-full sm:w-[480px] md:w-[520px] bg-[#FCF8EE] border-t sm:border-t-0 sm:border-l border-[#2A1F18]/20 shadow-[0_-12px_40px_rgba(42,31,24,0.25)] sm:shadow-[-16px_0_48px_rgba(42,31,24,0.25)] flex flex-col max-h-[90dvh] sm:max-h-screen rounded-t-2xl sm:rounded-none text-[#2A1F18] overflow-hidden relative animate-[drawerRiseUp_260ms_cubic-bezier(0.22,1,0.36,1)_both] sm:animate-[drawerSlideRight_280ms_cubic-bezier(0.22,1,0.36,1)_both]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#7C2D36] dark:via-[#E88B95] to-transparent pointer-events-none z-30" />
-
-        {/* HEADER */}
-        <div className="shrink-0 border-b border-[var(--book-border-subtle)] bg-[var(--book-bg)] relative z-20">
-          <div className="w-full flex sm:hidden items-center justify-center pt-2 pb-1">
-            <div className="w-12 h-1.5 bg-[var(--book-border)] rounded-full" />
+        {/* OXBLOOD HEADER */}
+        <div className="shrink-0 bg-[#7C2D36] text-[#FAF6EC] relative z-20">
+          <div className="w-full flex sm:hidden items-center justify-center pt-2 pb-0.5">
+            <div className="w-10 h-1 bg-white/35 rounded-full" />
           </div>
 
-          <div className="px-4 sm:px-6 pt-2.5 sm:pt-3 pb-3.5 flex items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 pt-2.5 sm:pt-3.5 pb-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-[#8C6D46]/15 dark:bg-[#D9B675]/15 border border-[#8C6D46]/35 dark:border-[#D9B675]/35 flex items-center justify-center text-[#8C6D46] dark:text-[#D9B675] shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center text-[#FAF6EC] shrink-0">
                 <FileSpreadsheet size={17} strokeWidth={2.2} />
               </div>
 
               <div className="flex flex-col text-left min-w-0">
-                <span
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8C6D46] dark:text-[#D9B675] leading-none"
-                >
-                  ✦ Archival Registry
-                </span>
-                <h2 className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-tight truncate mt-0.5">
+                <h2 className="text-xl sm:text-2xl font-bold leading-tight truncate">
                   Excel Bulk Import
                 </h2>
                 <p
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] text-[var(--book-ink-muted)] truncate"
+                  className="text-[10px] text-[#EBDCD0] truncate"
                 >
                   Upload Reading Tracker (.xlsx / .xls)
                 </p>
@@ -123,7 +115,7 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
             <button
               type="button"
               onClick={handleClose}
-              className="w-8 h-8 rounded-full bg-[var(--book-surface)] text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] border border-[var(--book-border)] active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-[#FAF6EC] border border-white/25 active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
             >
               <X size={15} strokeWidth={2.4} />
             </button>
@@ -137,13 +129,13 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
               fontFamily: "'Fira Code', monospace",
               animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 40ms both'
             }}
-            className="p-3.5 rounded-lg bg-[var(--book-bg)] border border-[var(--book-border)] text-xs space-y-1.5"
+            className="p-3.5 rounded-xl bg-[#F5EFE2] border border-[#D8CBB6] text-xs space-y-1.5"
           >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] block">
-              ✦ Supported Spreadsheet Columns
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#7C2D36] block">
+              Supported Spreadsheet Columns
             </span>
-            <p className="text-[11px] text-[var(--book-ink-muted)] leading-relaxed">
-              Reads the <strong className="text-[var(--book-ink)]">Reading Tracker</strong> tab automatically:
+            <p className="text-[11px] text-[#5C493C] leading-relaxed">
+              Reads the <strong className="text-[#2A1F18]">Reading Tracker</strong> tab automatically:
               Book Title, Author, Genre, Series, Difficulty (1-10), Difficulty Tier, Goodreads Rating (out of 5), Popularity Tier, Status, Personal Rating (1-5), Notes.
             </p>
           </div>
@@ -152,7 +144,7 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
           <div
             onClick={() => fileInputRef.current?.click()}
             style={{ animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) 90ms both' }}
-            className="flex flex-col items-center justify-center p-7 sm:p-8 rounded-lg border-2 border-dashed border-[var(--book-border)] hover:border-[var(--book-accent)] bg-[var(--book-bg)] transition-all cursor-pointer text-center group"
+            className="flex flex-col items-center justify-center p-7 sm:p-8 rounded-xl border-2 border-dashed border-[#D8CBB6] hover:border-[#7C2D36] bg-[#FFFEFA] transition-all cursor-pointer text-center group"
           >
             <input
               ref={fileInputRef}
@@ -163,23 +155,23 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
             />
             <UploadCloud
               size={30}
-              className="text-[#8C6D46] dark:text-[#D9B675] group-hover:text-[var(--book-accent-text)] group-hover:-translate-y-0.5 transition-all mb-2.5"
+              className="text-[#7C2D36] group-hover:-translate-y-0.5 transition-all mb-2.5"
             />
             {selectedFile ? (
               <div style={{ fontFamily: "'Fira Code', monospace" }}>
-                <p className="text-xs font-bold text-[var(--book-ink)] break-all">
+                <p className="text-xs font-bold text-[#2A1F18] break-all">
                   {selectedFile.name}
                 </p>
-                <p className="text-[11px] text-[var(--book-ink-muted)] mt-1">
+                <p className="text-[11px] text-[#6B5A4C] mt-1">
                   {(selectedFile.size / 1024).toFixed(1)} KB • Click to swap file
                 </p>
               </div>
             ) : (
               <div style={{ fontFamily: "'Fira Code', monospace" }}>
-                <p className="text-xs font-bold uppercase text-[var(--book-ink)]">
+                <p className="text-xs font-bold uppercase text-[#2A1F18]">
                   Select Excel Spreadsheet
                 </p>
-                <p className="text-[11px] text-[var(--book-ink-muted)] mt-1">
+                <p className="text-[11px] text-[#6B5A4C] mt-1">
                   .xlsx or .xls up to 10 MB
                 </p>
               </div>
@@ -193,24 +185,24 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
                 fontFamily: "'Fira Code', monospace",
                 animation: 'folioSection 300ms cubic-bezier(0.22,1,0.36,1) both'
               }}
-              className="p-4 rounded-lg bg-[#2B4C3F]/10 dark:bg-[#6CA88E]/10 border border-[#2B4C3F]/40 dark:border-[#6CA88E]/40 space-y-2 text-xs"
+              className="p-4 rounded-xl bg-[#7C2D36]/10 border border-[#7C2D36]/30 space-y-2 text-xs"
             >
-              <div className="flex items-center gap-2 text-[#2B4C3F] dark:text-[#6CA88E] font-bold uppercase">
+              <div className="flex items-center gap-2 text-[#7C2D36] font-bold uppercase">
                 <CheckCircle2 size={15} />
                 <span>Import Complete</span>
               </div>
-              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-[var(--book-ink-muted)]">
+              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-[#5C493C]">
                 <div>
-                  Rows Read: <strong className="text-[var(--book-ink)]">{summary.totalRowsProcessed}</strong>
+                  Rows Read: <strong className="text-[#2A1F18]">{summary.totalRowsProcessed}</strong>
                 </div>
                 <div>
-                  Added to Shelf: <strong className="text-[#2B4C3F] dark:text-[#6CA88E]">{summary.addedToYourShelf}</strong>
+                  Added to Shelf: <strong className="text-[#7C2D36]">{summary.addedToYourShelf}</strong>
                 </div>
                 <div>
-                  Updated Shelf: <strong className="text-[var(--book-ink)]">{summary.updatedOnYourShelf}</strong>
+                  Updated Shelf: <strong className="text-[#2A1F18]">{summary.updatedOnYourShelf}</strong>
                 </div>
                 <div>
-                  New Catalog Books: <strong className="text-[var(--book-ink)]">{summary.newCatalogBooksCreated}</strong>
+                  New Catalog Books: <strong className="text-[#2A1F18]">{summary.newCatalogBooksCreated}</strong>
                 </div>
               </div>
             </div>
@@ -218,12 +210,12 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
         </div>
 
         {/* FOOTER */}
-        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[var(--book-border-subtle)] bg-[var(--book-bg)] flex items-center justify-between gap-3 shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#DFD2BC] bg-[#F5EFE2] flex items-center justify-between gap-3 shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
           <button
             type="button"
             onClick={handleClose}
             style={{ fontFamily: "'Fira Code', monospace" }}
-            className="px-4 py-2 rounded-md text-xs font-bold text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs font-bold text-[#6B5A4C] hover:text-[#2A1F18] transition-colors cursor-pointer"
           >
             {summary ? 'Done' : 'Cancel'}
           </button>
@@ -234,7 +226,7 @@ const BulkImportBooksModal = ({ isOpen, onClose, onImportComplete }) => {
               onClick={handleUpload}
               disabled={loading || !selectedFile}
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-md bg-[var(--book-accent)] hover:bg-[var(--book-accent-hover)] text-[var(--book-ink-inverse)] text-xs font-bold uppercase tracking-wider active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-[0_4px_14px_rgba(124,45,54,0.28)]"
+              className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-lg bg-[#7C2D36] hover:bg-[#63222A] text-[#FAF6EC] text-xs font-bold uppercase tracking-wider active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-sm"
             >
               {loading ? (
                 <>

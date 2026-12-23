@@ -64,6 +64,9 @@ const authLimiter = createRateLimiter({
 // --- Standalone Bookmark'd Auth (Public + Bookmark'd-scoped) ---
 router.post('/auth/signup', authLimiter, bookmarkdAuthController.signup);
 router.post('/auth/login', authLimiter, bookmarkdAuthController.login);
+router.post('/auth/forgot-username', authLimiter, bookmarkdAuthController.forgotUsername);
+router.post('/auth/forgot-password', authLimiter, bookmarkdAuthController.forgotPassword);
+router.post('/auth/reset-password', authLimiter, bookmarkdAuthController.resetPassword);
 router.post('/auth/webauthn/login-options', authLimiter, bookmarkdAuthController.generateAuthOptions);
 router.post('/auth/webauthn/login-verify', authLimiter, bookmarkdAuthController.verifyAuth);
 

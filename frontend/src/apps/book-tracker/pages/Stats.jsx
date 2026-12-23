@@ -5,15 +5,13 @@ import {
   Clock,
   Star,
   TrendingUp,
-  Heart,
   Loader2,
-  Sparkles,
   Award,
   BookMarked,
-  Compass,
-  Trophy,
   Target,
-  ShieldCheck
+  Pencil,
+  Check,
+  X
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApi } from '../../../shared/hooks/useApi';
@@ -40,20 +38,35 @@ const formatHeatmapDate = (dateKey) => {
   });
 };
 
-const SectionHeading = ({ title, meta, icon: Icon }) => (
-  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2 border-b border-[var(--book-border-subtle)]">
-    <div className="flex items-center gap-2 min-w-0">
-      {Icon && <Icon size={15} className="text-[#8C6D46] dark:text-[#D9B675] shrink-0" />}
-      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
+const HEAT_LEVEL_CLASSES = [
+  'bg-[#EAE0CE]',
+  'bg-[#7C2D36]/30',
+  'bg-[#7C2D36]/55',
+  'bg-[#7C2D36]/80',
+  'bg-[#7C2D36]'
+];
+
+const SectionTitle = ({ label, title, right }) => (
+  <div className="flex items-end justify-between gap-3 pb-2 border-b border-[#2A1F18]/20">
+    <div>
+      {label && (
+        <span
+          style={{ fontFamily: "'Fira Code', monospace" }}
+          className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#7C2D36] block"
+        >
+          {label}
+        </span>
+      )}
+      <h2 className="text-xl sm:text-2xl font-bold text-[#2A1F18] leading-tight">
         {title}
       </h2>
     </div>
-    {meta && (
+    {right && (
       <span
         style={{ fontFamily: "'Fira Code', monospace" }}
-        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#8C6D46] dark:text-[#D9B675] shrink-0"
+        className="text-[10px] font-bold text-[#6B5A4C] shrink-0"
       >
-        {meta}
+        {right}
       </span>
     )}
   </div>
@@ -69,7 +82,8 @@ const Stats = () => {
 
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
   const [isQuickLogOpen, setIsQuickLogOpen] = useState(false);
-  const [hoveredHeatDay, setHoveredHeatDay] = useState(null);
+  const [selectedHeatDay, setSelectedHeatDay] = useState(null);
+
   const [annualGoal, setAnnualGoal] = useState(() => {
     const saved = Number(localStorage.getItem('book_tracker_annual_goal'));
     return saved > 0 ? saved : 24;
@@ -84,7 +98,7 @@ const Stats = () => {
     setGoalDraft(String(parsed));
     localStorage.setItem('book_tracker_annual_goal', String(parsed));
     setIsEditingGoal(false);
-    toast.success(`Annual Reading Charter set to ${parsed} books`);
+    toast.success(`Annual goal set to ${parsed} books`);
   };
 
   const fetchAllStats = useCallback(async () => {
@@ -116,19 +130,14 @@ const Stats = () => {
     fetchAllStats();
   }, [fetchAllStats]);
 
-  // Rich client-side insights from entries & logs
   const derived = useMemo(() => {
     const valid = entries.filter((e) => Boolean(e.book));
-
-    // Personal rating & Goodreads comparison
     const rated = valid.filter((e) => typeof e.rating === 'number');
     const avgPersonalScore = rated.length
       ? Number((rated.reduce((s, e) => s + e.rating, 0) / rated.length).toFixed(1))
       : null;
 
-    // Personal vs Goodreads (5-star scale comparison)
     const bothRated = rated.filter((e) => typeof e.book?.goodreadsRating === 'number');
-    let criticDelta = null;
     let personalFiveAvg = null;
     let grSubsetAvg = null;
     let hiddenGem = null;
@@ -139,7 +148,6 @@ const Stats = () => {
       const gSum = bothRated.reduce((s, e) => s + e.book.goodreadsRating, 0);
       personalFiveAvg = Number((pSum / bothRated.length).toFixed(2));
       grSubsetAvg = Number((gSum / bothRated.length).toFixed(2));
-      criticDelta = Number((personalFiveAvg - grSubsetAvg).toFixed(2));
 
       let maxDiff = -Infinity;
       let minDiff = Infinity;
@@ -147,29 +155,15 @@ const Stats = () => {
         const diff = e.rating / 2 - e.book.goodreadsRating;
         if (diff > maxDiff) {
           maxDiff = diff;
-          hiddenGem = { title: e.book.title, diff: Number(diff.toFixed(2)), rating: e.rating };
+          hiddenGem = { title: e.book.title, rating: e.rating };
         }
         if (diff < minDiff) {
           minDiff = diff;
-          toughPick = { title: e.book.title, diff: Number(diff.toFixed(2)), rating: e.rating };
+          toughPick = { title: e.book.title, rating: e.rating };
         }
       }
     }
 
-    // Score distribution buckets
-    const scoreBuckets = [
-      { label: 'Masterpiece (9+)', count: rated.filter((e) => e.rating >= 9).length },
-      { label: 'Great (8â€“8.9)', count: rated.filter((e) => e.rating >= 8 && e.rating < 9).length },
-      { label: 'Solid (6.5â€“7.9)', count: rated.filter((e) => e.rating >= 6.5 && e.rating < 8).length },
-      { label: 'Casual (<6.5)', count: rated.filter((e) => e.rating < 6.5).length }
-    ];
-
-    // Owned vs Wishlist
-    const ownedCount = valid.filter((e) => e.status !== 'WISHLIST').length;
-    const readCount = valid.filter((e) => e.status === 'READ').length;
-    const ownedCompletionPct = ownedCount ? Math.round((readCount / ownedCount) * 100) : 0;
-
-    // Active, Backlog, Wishlist pages
     const activeReads = valid.filter((e) => e.status === 'READING');
     const backlogReads = valid.filter((e) => e.status === 'TO_READ');
     const wishlistReads = valid.filter((e) => e.status === 'WISHLIST');
@@ -189,35 +183,16 @@ const Stats = () => {
       if (e.book?.totalPages) pagesInWishlist += e.book.totalPages;
     }
 
-    // Book length stats
-    const withPages = valid.filter((e) => typeof e.book?.totalPages === 'number' && e.book.totalPages > 0);
-    const avgBookPages = withPages.length
-      ? Math.round(withPages.reduce((s, e) => s + e.book.totalPages, 0) / withPages.length)
-      : null;
+    const withPages = valid.filter(
+      (e) => typeof e.book?.totalPages === 'number' && e.book.totalPages > 0
+    );
     const longestBook = withPages.length
-      ? withPages.reduce((max, e) => (e.book.totalPages > max.book.totalPages ? e : max), withPages[0])
+      ? withPages.reduce(
+          (max, e) => (e.book.totalPages > max.book.totalPages ? e : max),
+          withPages[0]
+        )
       : null;
-    const shortestBook = withPages.length
-      ? withPages.reduce((min, e) => (e.book.totalPages < min.book.totalPages ? e : min), withPages[0])
-      : null;
 
-    // Series vs Standalone + Notes depth
-    const inSeriesCount = valid.filter((e) => Boolean((e.book?.series || '').trim())).length;
-    const standaloneCount = valid.length - inSeriesCount;
-    const notedCount = valid.filter((e) => Boolean((e.notes || '').trim())).length;
-
-    // Popularity tier distribution
-    const popMap = new Map();
-    for (const e of valid) {
-      const tier = (e.book?.popularityTier || '').trim();
-      if (!tier) continue;
-      popMap.set(tier, (popMap.get(tier) || 0) + 1);
-    }
-    const popularityBreakdown = Array.from(popMap.entries())
-      .map(([tier, count]) => ({ tier, count }))
-      .sort((a, b) => b.count - a.count);
-
-    // Series tracker
     const seriesMap = new Map();
     for (const entry of valid) {
       const sName = (entry.book?.series || '').trim();
@@ -242,9 +217,8 @@ const Stats = () => {
         if (b.reading !== a.reading) return b.reading - a.reading;
         return b.total - a.total;
       })
-      .slice(0, 8);
+      .slice(0, 6);
 
-    // Top Authors
     const authorMap = new Map();
     for (const entry of valid) {
       const author = (entry.book?.author || 'Unknown').trim();
@@ -256,13 +230,9 @@ const Stats = () => {
       if (entry.status === 'READ') a.read += 1;
     }
     const topAuthors = Array.from(authorMap.values())
-      .sort((a, b) => {
-        if (b.read !== a.read) return b.read - a.read;
-        return b.total - a.total;
-      })
-      .slice(0, 8);
+      .sort((a, b) => (b.read !== a.read ? b.read - a.read : b.total - a.total))
+      .slice(0, 6);
 
-    // Hall of Fame
     const hallOfFame = [...valid]
       .filter((e) => e.isFavorite || typeof e.rating === 'number')
       .sort((a, b) => {
@@ -276,37 +246,22 @@ const Stats = () => {
     return {
       ratedCount: rated.length,
       avgPersonalScore,
-      bothRatedCount: bothRated.length,
       personalFiveAvg,
       grSubsetAvg,
-      criticDelta,
       hiddenGem,
       toughPick,
-      scoreBuckets,
-      ownedCount,
-      ownedCompletionPct,
-      activeReads,
       pagesRemainingActive,
       pagesInBacklog,
       pagesInWishlist,
-      avgBookPages,
       longestBook,
-      shortestBook,
-      inSeriesCount,
-      standaloneCount,
-      notedCount,
-      popularityBreakdown,
       seriesList,
       topAuthors,
       hallOfFame
     };
   }, [entries]);
 
-  // Day-of-week reading rhythm + Best single day + Best month
   const records = useMemo(() => {
     const dailyMap = stats?.activity?.dailyMap || {};
-    const monthlyTrend = stats?.activity?.monthlyTrend || [];
-
     const totals = WEEKDAYS_SHORT.map((label, idx) => ({
       idx,
       label,
@@ -316,7 +271,6 @@ const Stats = () => {
     }));
 
     let bestDayByPages = null;
-    let bestDayByMinutes = null;
 
     Object.values(dailyMap).forEach((d) => {
       if (!d?.dateKey) return;
@@ -329,9 +283,6 @@ const Stats = () => {
       if (!bestDayByPages || (d.pages || 0) > bestDayByPages.pages) {
         bestDayByPages = d;
       }
-      if (!bestDayByMinutes || (d.minutes || 0) > bestDayByMinutes.minutes) {
-        bestDayByMinutes = d;
-      }
     });
 
     const maxScore = Math.max(1, ...totals.map((t) => t.minutes + t.pages));
@@ -340,21 +291,9 @@ const Stats = () => {
       totals[0]
     );
 
-    const bestMonth = monthlyTrend.length
-      ? monthlyTrend.reduce((b, cur) => ((cur.pages || 0) > (b.pages || 0) ? cur : b), monthlyTrend[0])
-      : null;
-
-    return {
-      totals,
-      maxScore,
-      bestWeekday,
-      bestDayByPages,
-      bestDayByMinutes,
-      bestMonth
-    };
+    return { totals, maxScore, bestWeekday, bestDayByPages };
   }, [stats]);
 
-  // 16-Week Heatmap
   const heatmapWeeks = useMemo(() => {
     const dailyMap = stats?.activity?.dailyMap || {};
     const [ty, tm, td] = todayKey.split('-').map(Number);
@@ -362,8 +301,22 @@ const Stats = () => {
     const startDate = new Date(ty, tm - 1, td - (15 * 7 + todayDate.getDay()));
 
     const weeks = [];
+    const monthLabels = [];
+    let lastMonth = -1;
     for (let w = 0; w < 16; w++) {
       const days = [];
+      const firstOfWeek = new Date(
+        startDate.getFullYear(),
+        startDate.getMonth(),
+        startDate.getDate() + w * 7
+      );
+      const m = firstOfWeek.getMonth();
+      if (m !== lastMonth) {
+        monthLabels.push(firstOfWeek.toLocaleDateString('en-US', { month: 'short' }));
+        lastMonth = m;
+      } else {
+        monthLabels.push('');
+      }
       for (let d = 0; d < 7; d++) {
         const cur = new Date(
           startDate.getFullYear(),
@@ -395,7 +348,7 @@ const Stats = () => {
       }
       weeks.push(days);
     }
-    return weeks;
+    return { weeks, monthLabels };
   }, [stats, todayKey]);
 
   const overview = stats?.overview || {
@@ -406,22 +359,18 @@ const Stats = () => {
     wishlist: 0,
     onHold: 0,
     dropped: 0,
-    favorites: 0,
-    avgGoodreadsRating: 0,
-    avgDifficulty: 0
+    favorites: 0
   };
 
   const streak = stats?.streak || {
     currentStreak: 0,
     longestStreak: 0,
-    totalActiveDays: 0,
-    readToday: false
+    totalActiveDays: 0
   };
 
   const activity = stats?.activity || {
     totalPages: 0,
     totalMinutes: 0,
-    totalChapters: 0,
     totalSessions: 0,
     monthlyTrend: []
   };
@@ -431,76 +380,30 @@ const Stats = () => {
     activity.totalMinutes > 10 && activity.totalPages > 0
       ? Math.round((activity.totalPages / activity.totalMinutes) * 60)
       : null;
-  const avgMinsPerSession =
-    activity.totalSessions > 0 ? Math.round(activity.totalMinutes / activity.totalSessions) : 0;
-  const avgPagesPerSession =
-    activity.totalSessions > 0 ? Math.round(activity.totalPages / activity.totalSessions) : 0;
-  const estQueueHours =
-    pagesPerHour && derived.pagesRemainingActive + derived.pagesInBacklog > 0
-      ? Math.round((derived.pagesRemainingActive + derived.pagesInBacklog) / pagesPerHour)
-      : null;
+
+  const goalPct = Math.min(100, Math.round(((overview.read || 0) / annualGoal) * 100));
 
   const statusBreakdown = [
-    {
-      key: 'reading',
-      label: 'Reading',
-      count: overview.reading || 0,
-      bar: 'bg-[var(--book-accent)]',
-      dot: 'bg-[var(--book-accent)]'
-    },
-    {
-      key: 'backlog',
-      label: 'Backlog',
-      count: overview.toRead || 0,
-      bar: 'bg-[#8C6D46] dark:bg-[#D9B675]',
-      dot: 'bg-[#8C6D46] dark:bg-[#D9B675]'
-    },
-    {
-      key: 'wishlist',
-      label: 'Wishlist',
-      count: overview.wishlist || 0,
-      bar: 'bg-[var(--book-secondary)]',
-      dot: 'bg-[var(--book-secondary)]'
-    },
-    {
-      key: 'read',
-      label: 'Read',
-      count: overview.read || 0,
-      bar: 'bg-[#2B4C3F] dark:bg-[#6CA88E]',
-      dot: 'bg-[#2B4C3F] dark:bg-[#6CA88E]'
-    },
-    {
-      key: 'onHold',
-      label: 'On Hold',
-      count: overview.onHold || 0,
-      bar: 'bg-[#23354D] dark:bg-[#7A9BC4]',
-      dot: 'bg-[#23354D] dark:bg-[#7A9BC4]'
-    },
-    {
-      key: 'dropped',
-      label: 'Dropped',
-      count: overview.dropped || 0,
-      bar: 'bg-rose-700/75 dark:bg-rose-400/75',
-      dot: 'bg-rose-700/75 dark:bg-rose-400/75'
-    }
+    { key: 'read', label: 'Finished', count: overview.read || 0, color: 'bg-[#7C2D36]' },
+    { key: 'reading', label: 'Reading', count: overview.reading || 0, color: 'bg-[#2A1F18]' },
+    { key: 'backlog', label: 'Backlog', count: overview.toRead || 0, color: 'bg-[#7C2D36]/55' },
+    { key: 'wishlist', label: 'Wishlist', count: overview.wishlist || 0, color: 'bg-[#B8A58B]' },
+    { key: 'onHold', label: 'On Hold', count: overview.onHold || 0, color: 'bg-[#D8CBB6]' }
   ];
 
-  const maxMonthlyPages = Math.max(
+  const totalStatusCount = Math.max(
     1,
-    ...(activity.monthlyTrend || []).map((m) => m.pages || 0)
+    statusBreakdown.reduce((sum, item) => sum + item.count, 0)
   );
 
-  const byGenre = (stats?.byGenre || []).slice(0, 8);
-  const byDifficulty = stats?.byDifficultyTier || {
-    Beginner: { total: 0, read: 0 },
-    Medium: { total: 0, read: 0 },
-    Advanced: { total: 0, read: 0 }
-  };
+  const byGenre = (stats?.byGenre || []).slice(0, 6);
+  const monthlyTrend = (activity.monthlyTrend || []).slice(-6);
+  const maxMonthlyPages = Math.max(1, ...monthlyTrend.map((m) => m.pages || 0));
 
   useNavbarActions({
     onPrimary: () => setIsBookModalOpen(true),
     onSecondary: () => setIsQuickLogOpen(true),
-    primaryLabel: 'Add Book',
+    primaryLabel: 'Add Book'
   });
 
   return (
@@ -508,1873 +411,678 @@ const Stats = () => {
       style={{
         '--font-sans': "'Cormorant Garamond', Georgia, serif",
         '--font-mono': "'Fira Code', monospace",
-        fontFamily: "'Cormorant Garamond', Georgia, serif"
+        fontFamily: "'Cormorant Garamond', Georgia, serif",
+        fontVariantNumeric: 'lining-nums tabular-nums'
       }}
-      className="min-h-screen bg-[var(--book-bg)] text-[var(--book-ink)] selection:bg-[var(--book-accent-glow)] selection:text-[var(--book-ink)] transition-colors duration-300 pb-28 lg:pb-20 relative overflow-x-hidden"
+      className="min-h-[calc(100dvh-56px)] lg:min-h-[calc(100dvh-102px)] lining-nums tabular-nums bg-[#F5EFE2] text-[#2A1F18] selection:bg-[#7C2D36]/15 selection:text-[#2A1F18] pb-28 lg:pb-16 relative overflow-x-clip"
     >
-      <style>{`
-        @keyframes floatMote {
-          0%, 100% { transform: translateY(0px) translateX(0px) scale(0.85); opacity: 0.2; }
-          50% { transform: translateY(-28px) translateX(10px) scale(1.25); opacity: 0.85; }
-        }
-        @keyframes candlePulse {
-          0%, 100% { opacity: 0.45; }
-          50% { opacity: 0.8; }
-        }
-        @keyframes inkReveal {
-          0% { opacity: 0; transform: translateY(8px) scale(0.985); filter: blur(2px); }
-          100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-        }
-        @keyframes starTwinkle {
-          0%, 100% { opacity: 0.25; transform: scale(0.8) rotate(0deg); }
-          50% { opacity: 0.9; transform: scale(1.15) rotate(15deg); }
-        }
-      `}</style>
-
-      {/* Enchanted Ambient Glow & Dust Motes */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div
-          style={{ animation: 'candlePulse 6s ease-in-out infinite' }}
-          className="absolute -top-32 left-1/4 w-[320px] sm:w-[520px] h-[260px] sm:h-[360px] rounded-full bg-[radial-gradient(circle,rgba(217,182,117,0.18)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(217,182,117,0.11)_0%,transparent_70%)] blur-2xl"
-        />
-        <div
-          style={{ animation: 'candlePulse 7.5s ease-in-out 1.5s infinite' }}
-          className="absolute top-1/3 right-1/6 w-[280px] sm:w-[440px] h-[240px] sm:h-[320px] rounded-full bg-[radial-gradient(circle,rgba(124,45,54,0.09)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(217,119,130,0.08)_0%,transparent_70%)] blur-2xl"
-        />
-        {[
-          { left: '10%', top: '20%', size: 'w-1.5 h-1.5', dur: '6.5s', delay: '0s' },
-          { left: '25%', top: '54%', size: 'w-1 h-1', dur: '8.5s', delay: '1.2s' },
-          { left: '48%', top: '30%', size: 'w-1.5 h-1.5', dur: '8s', delay: '0.8s' },
-          { left: '70%', top: '50%', size: 'w-1.5 h-1.5', dur: '7s', delay: '1.6s' },
-          { left: '88%', top: '26%', size: 'w-1.5 h-1.5', dur: '7.5s', delay: '1.1s' }
-        ].map((mote, i) => (
-          <span
-            key={i}
-            style={{
-              left: mote.left,
-              top: mote.top,
-              animation: `floatMote ${mote.dur} ease-in-out ${mote.delay} infinite`
-            }}
-            className={`absolute ${mote.size} rounded-full bg-[#D9B675]/70 dark:bg-[#E6CFA8]/50 shadow-[0_0_8px_rgba(217,182,117,0.75)]`}
-          />
-        ))}
-      </div>
-
-      <main className="relative z-10 w-full max-w-[1360px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-6 flex flex-col gap-6 sm:gap-10">
-        {/* Centered Bookplate Masthead */}
-        <div
-          style={{ animation: 'inkReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both' }}
-          className="w-full max-w-2xl mx-auto text-center flex flex-col items-center gap-1.5 sm:gap-2 pt-2 sm:pt-4 select-none px-2"
-        >
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-[260px] sm:max-w-xs">
-            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-60" />
-            <span
-              style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.24em] shrink-0 flex items-center gap-1.5"
-            >
-              <span style={{ animation: 'starTwinkle 4s ease-in-out infinite' }}>âœ¦</span>
-              <span>Ex Libris</span>
-              <span style={{ animation: 'starTwinkle 4s ease-in-out 2s infinite' }}>âœ¦</span>
-            </span>
-            <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-60" />
-          </div>
-
-          <h1 className="text-[26px] sm:text-[42px] font-bold uppercase tracking-[0.05em] sm:tracking-[0.06em] leading-tight sm:leading-none text-[var(--book-ink)]">
-            The Grand Archive
-          </h1>
-
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-md pt-0.5">
-            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-50" />
-            <p className="text-[13px] sm:text-[16px] italic text-[var(--book-ink-muted)] leading-snug">
-              Reading Analytics, Streaks &amp; Library Compendium
-            </p>
-            <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-50" />
-          </div>
-        </div>
-
+      <main className="w-full max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-7 flex flex-col gap-8">
         {isLoading && !stats ? (
           <div className="w-full h-72 flex flex-col items-center justify-center gap-3">
-            <Loader2 size={28} className="text-[var(--book-accent-text)] animate-spin" />
+            <Loader2 size={28} className="text-[#7C2D36] animate-spin" />
             <p
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-xs font-semibold uppercase tracking-widest text-[var(--book-ink-muted)]"
+              className="text-xs font-semibold uppercase tracking-widest text-[#6B5A4C]"
             >
-              Consulting the Archives...
+              Compiling Archive...
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-7 sm:gap-10">
-            {/* ================================================================= */}
-            {/* 1. OPEN RULED ARCHIVAL LEDGER VITALS (2x3 MOBILE / 6-COL DESKTOP) */}
-            {/* ================================================================= */}
-            <section className="border-y border-[var(--book-border)] py-3.5 sm:py-5">
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-y-4 gap-x-4 lg:gap-x-0 lg:divide-x divide-[var(--book-border-subtle)]">
-                {/* 1. Volumes Read */}
-                <div className="lg:pr-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[var(--book-border-subtle)]">
-                  <div
+          <>
+            {/* =============================================================== */}
+            {/* 1. YEARLY BOOK GOAL + KEY NUMBERS (Editorial Split)             */}
+            {/* =============================================================== */}
+            <section className="pb-6 border-b border-[#2A1F18]/20 grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 lg:gap-10 items-center">
+              {/* Left: Yearly Goal & Progress */}
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
+                    className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7C2D36] flex items-center gap-1.5"
                   >
-                    Volumes Read
-                  </div>
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span
+                    <Target size={12} />
+                    {new Date().getFullYear()} Book Goal
+                  </span>
+
+                  {!isEditingGoal ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGoalDraft(String(annualGoal));
+                        setIsEditingGoal(true);
+                      }}
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[#2B4C3F] dark:text-[#6CA88E] leading-none"
+                      className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-[#6B5A4C] hover:text-[#7C2D36] underline underline-offset-4 cursor-pointer shrink-0"
                     >
-                      {overview.read}
-                    </span>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
-                    >
-                      /{derived.ownedCount}
-                    </span>
-                  </div>
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
-                  >
-                    {derived.ownedCompletionPct}% owned â€¢ {overview.wishlist} wish
-                  </div>
+                      <Pencil size={10} />
+                      <span>Edit Goal</span>
+                    </button>
+                  ) : (
+                    <form onSubmit={saveAnnualGoal} className="flex items-center gap-1.5 shrink-0">
+                      <input
+                        type="number"
+                        min={1}
+                        max={365}
+                        value={goalDraft}
+                        onChange={(e) => setGoalDraft(e.target.value)}
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className="w-16 h-7 px-2 rounded-md border border-[#7C2D36] bg-[#FFFEFA] text-xs font-bold text-[#2A1F18] outline-none"
+                      />
+                      <button
+                        type="submit"
+                        className="w-7 h-7 rounded-md bg-[#7C2D36] text-[#FAF6EC] flex items-center justify-center cursor-pointer"
+                      >
+                        <Check size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsEditingGoal(false)}
+                        className="w-7 h-7 rounded-md border border-[#D8CBB6] bg-[#FFFEFA] text-[#6B5A4C] flex items-center justify-center cursor-pointer"
+                      >
+                        <X size={13} />
+                      </button>
+                    </form>
+                  )}
                 </div>
 
-                {/* 2. Habit Streak */}
-                <div className="lg:px-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[var(--book-border-subtle)]">
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
-                  >
-                    <span>Habit Streak</span>
-                    <Flame size={11} className="text-[var(--book-accent-text)]" />
-                  </div>
-                  <div className="flex items-baseline gap-1.5 mt-1">
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[var(--book-accent-text)] leading-none"
-                    >
-                      {streak.currentStreak}d
-                    </span>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
-                    >
-                      best {streak.longestStreak}d
-                    </span>
-                  </div>
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
-                  >
-                    {streak.totalActiveDays} active days
-                  </div>
+                <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <span className="text-4xl sm:text-5xl font-bold text-[#2A1F18] leading-none">
+                    {overview.read || 0}
+                  </span>
+                  <span className="text-xl sm:text-2xl italic text-[#6B5A4C]">
+                    of {annualGoal} books finished
+                  </span>
                 </div>
 
-                {/* 3. Logged Output */}
-                <div className="lg:px-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[var(--book-border-subtle)]">
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
-                  >
-                    <span>Logged Output</span>
-                    <Clock size={11} className="text-[#8C6D46] dark:text-[#D9B675]" />
-                  </div>
-                  <div className="flex items-baseline gap-1.5 mt-1">
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-none"
-                    >
-                      {activity.totalPages}p
-                    </span>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[#8C6D46] dark:text-[#D9B675]"
-                    >
-                      {totalHours}h
-                    </span>
+                <div className="space-y-1.5 pt-1">
+                  <div className="w-full h-2.5 rounded-full bg-[#EAE0CE] overflow-hidden">
+                    <div
+                      style={{ width: `${goalPct}%` }}
+                      className="h-full rounded-full bg-[#7C2D36] transition-all duration-500"
+                    />
                   </div>
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
+                    className="flex items-center justify-between text-[10px] text-[#6B5A4C]"
                   >
-                    {activity.totalSessions} logs â€¢ {avgPagesPerSession}p/{avgMinsPerSession}m
+                    <span className="font-bold text-[#7C2D36]">{goalPct}% complete</span>
+                    <span>
+                      {Math.max(0, annualGoal - (overview.read || 0))} books to go
+                    </span>
                   </div>
                 </div>
+              </div>
 
-                {/* 4. Pace & Queue */}
-                <div className="lg:px-4 pb-2 sm:pb-0 border-b sm:border-b-0 border-[var(--book-border-subtle)]">
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
-                  >
-                    Reading Pace
-                  </div>
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-none"
-                    >
-                      {pagesPerHour || 'â€”'}
-                    </span>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
-                    >
-                      p/hr
-                    </span>
-                  </div>
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
-                  >
-                    {estQueueHours ? `~${estQueueHours}h queue` : `${derived.pagesRemainingActive}p active`}
-                  </div>
+              {/* Right: 2x2 Key Reading Numbers */}
+              <div
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="grid grid-cols-2 gap-3"
+              >
+                <div className="p-3.5 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6]">
+                  <span className="text-[9px] uppercase tracking-wider text-[#6B5A4C] block">
+                    Pages Read
+                  </span>
+                  <span className="text-lg sm:text-xl font-bold text-[#2A1F18]">
+                    {activity.totalPages.toLocaleString()}p
+                  </span>
                 </div>
-
-                {/* 5. Personal Score */}
-                <div className="lg:px-4">
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
-                  >
-                    <span>My Score</span>
-                    <Star size={11} className="text-[#8C6D46] dark:text-[#D9B675]" />
-                  </div>
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-none"
-                    >
-                      {derived.avgPersonalScore !== null ? derived.avgPersonalScore : 'â€”'}
-                    </span>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
-                    >
-                      /10
-                    </span>
-                  </div>
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
-                  >
-                    GR {overview.avgGoodreadsRating || 'â€”'} â˜… â€¢ {overview.favorites} favs
-                  </div>
+                <div className="p-3.5 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6]">
+                  <span className="text-[9px] uppercase tracking-wider text-[#6B5A4C] block">
+                    Hours Read
+                  </span>
+                  <span className="text-lg sm:text-xl font-bold text-[#2A1F18]">
+                    {totalHours}h
+                  </span>
                 </div>
-
-                {/* 6. Catalog Depth */}
-                <div className="lg:pl-4">
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)]"
-                  >
-                    Archive Depth
-                  </div>
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-none"
-                    >
-                      {overview.totalBooks}
+                <div className="p-3.5 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6]">
+                  <span className="text-[9px] uppercase tracking-wider text-[#6B5A4C] block">
+                    Current Streak
+                  </span>
+                  <span className="text-lg sm:text-xl font-bold text-[#7C2D36] inline-flex items-center gap-1">
+                    <Flame size={14} />
+                    {streak.currentStreak}d
+                    <span className="text-[10px] font-normal text-[#6B5A4C]">
+                      / {streak.longestStreak}d
                     </span>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[10px] font-bold text-[var(--book-ink-muted)]"
-                    >
-                      vols
-                    </span>
-                  </div>
-                  <div
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[9px] text-[var(--book-ink-muted)] mt-1 truncate"
-                  >
-                    {derived.notedCount} noted â€¢ {derived.inSeriesCount} series
-                  </div>
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6]">
+                  <span className="text-[9px] uppercase tracking-wider text-[#6B5A4C] block">
+                    Reading Speed
+                  </span>
+                  <span className="text-lg sm:text-xl font-bold text-[#2A1F18]">
+                    {pagesPerHour ? `${pagesPerHour} p/hr` : `${streak.totalActiveDays}d`}
+                  </span>
                 </div>
               </div>
             </section>
 
-            {/* ================================================================= */}
-            {/* 2. LIBRARY COMPOSITION & ON THE NIGHTSTAND                        */}
-            {/* ================================================================= */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10">
-              <section className="lg:col-span-7 space-y-4">
-                <SectionHeading
-                  title="Library Composition"
-                  meta={`${overview.totalBooks} Volumes`}
-                  icon={BookOpen}
-                />
+            {/* =============================================================== */}
+            {/* 2. YOUR READING HABIT — LABELED HEATMAP & CLEAR BAR CHARTS      */}
+            {/* =============================================================== */}
+            <section className="flex flex-col gap-5">
+              <SectionTitle
+                label="Last 16 Weeks"
+                title="Your Reading Habit"
+                right={`${streak.totalActiveDays} active days`}
+              />
 
-                {/* Segmented Ribbon */}
-                <div className="h-3 w-full rounded-full overflow-hidden bg-[var(--book-surface-alt)] flex">
-                  {overview.totalBooks > 0 &&
-                    statusBreakdown
-                      .filter((s) => s.count > 0)
-                      .map((s) => (
-                        <div
-                          key={s.key}
-                          style={{ width: `${(s.count / overview.totalBooks) * 100}%` }}
-                          className={`${s.bar} h-full transition-all duration-500`}
-                          title={`${s.label}: ${s.count}`}
-                        />
-                      ))}
-                </div>
+              <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6">
+                {/* Labeled 16-Week Heatmap */}
+                <div className="p-4 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6] flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      style={{ fontFamily: "'Fira Code', monospace" }}
+                      className="text-[10px] font-bold uppercase tracking-wider text-[#6B5A4C]"
+                    >
+                      Daily Activity
+                    </span>
+                    <span
+                      style={{ fontFamily: "'Fira Code', monospace" }}
+                      className="text-[10px] font-bold text-[#7C2D36]"
+                    >
+                      {selectedHeatDay
+                        ? `${formatHeatmapDate(selectedHeatDay.key)}: ${selectedHeatDay.pages}p · ${selectedHeatDay.minutes}m`
+                        : 'Tap a square'}
+                    </span>
+                  </div>
 
-                {/* Clean inline breakdown */}
-                <div
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2 text-[10px] sm:text-[11px]"
-                >
-                  {statusBreakdown.map((s) => {
-                    const pct = overview.totalBooks
-                      ? Math.round((s.count / overview.totalBooks) * 100)
-                      : 0;
-                    return (
-                      <div key={s.key} className="inline-flex items-center gap-1.5">
-                        <span className={`w-2 h-2 rounded-full shrink-0 ${s.dot}`} />
-                        <span className="font-bold text-[var(--book-ink)]">
-                          {s.label}
-                        </span>
-                        <span className="text-[var(--book-ink-muted)]">
-                          {s.count} ({pct}%)
-                        </span>
+                  <div className="overflow-x-auto no-scrollbar pb-1">
+                    <div className="inline-flex flex-col gap-1 min-w-max">
+                      {/* Month Labels Row */}
+                      <div className="flex gap-1.5 pl-6">
+                        {heatmapWeeks.monthLabels.map((lbl, idx) => (
+                          <span
+                            key={idx}
+                            style={{ fontFamily: "'Fira Code', monospace" }}
+                            className="w-4 sm:w-[18px] text-[8.5px] font-bold text-[#6B5A4C] leading-none"
+                          >
+                            {lbl}
+                          </span>
+                        ))}
                       </div>
-                    );
-                  })}
-                </div>
 
-                {/* Volume Length, Series Split & Wishlist Pages */}
-                <div className="pt-3 border-t border-dashed border-[var(--book-border-subtle)] grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                  <div>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                    >
-                      Avg Length
-                    </span>
-                    <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
-                      {derived.avgBookPages ? `${derived.avgBookPages}p` : 'â€”'}
-                    </span>
-                  </div>
-                  <div>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                    >
-                      Series / Solo
-                    </span>
-                    <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
-                      {derived.inSeriesCount} / {derived.standaloneCount}
-                    </span>
-                  </div>
-                  {derived.longestBook && (
-                    <div>
-                      <span
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                      >
-                        Longest ({derived.longestBook.book.totalPages}p)
-                      </span>
-                      <span className="text-sm font-bold text-[var(--book-accent-text)] truncate block">
-                        {derived.longestBook.book.title}
-                      </span>
+                      <div className="flex gap-1.5">
+                        {/* Weekday Labels Column */}
+                        <div
+                          style={{ fontFamily: "'Fira Code', monospace" }}
+                          className="flex flex-col justify-between py-0.5 pr-1 text-[8px] font-bold text-[#8C7A68] w-5 text-right"
+                        >
+                          <span>S</span>
+                          <span>M</span>
+                          <span>T</span>
+                          <span>W</span>
+                          <span>T</span>
+                          <span>F</span>
+                          <span>S</span>
+                        </div>
+
+                        {heatmapWeeks.weeks.map((week, wIdx) => (
+                          <div key={wIdx} className="flex flex-col gap-1.5">
+                            {week.map((day) => (
+                              <button
+                                key={day.key}
+                                type="button"
+                                disabled={day.isFuture}
+                                onClick={() => setSelectedHeatDay(day)}
+                                onMouseEnter={() => !day.isFuture && setSelectedHeatDay(day)}
+                                title={`${formatHeatmapDate(day.key)}: ${day.pages}p, ${day.minutes}m`}
+                                className={`w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-[3px] transition-all ${
+                                  day.isFuture
+                                    ? 'bg-[#EAE0CE]/40 cursor-default'
+                                    : `${HEAT_LEVEL_CLASSES[day.level]} cursor-pointer hover:ring-1 hover:ring-[#2A1F18]`
+                                } ${
+                                  day.isToday
+                                    ? 'ring-2 ring-[#2A1F18] ring-offset-1 ring-offset-[#FCF8EE]'
+                                    : ''
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  )}
-                  {derived.shortestBook && (
-                    <div>
-                      <span
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                      >
-                        Shortest ({derived.shortestBook.book.totalPages}p)
-                      </span>
-                      <span className="text-sm font-bold text-[#2B4C3F] dark:text-[#6CA88E] truncate block">
-                        {derived.shortestBook.book.title}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </section>
+                  </div>
 
-              {/* Active Reads Live Progress */}
-              <section className="lg:col-span-5 space-y-4">
-                <SectionHeading
-                  title="On the Nightstand"
-                  meta={`${derived.activeReads.length} Active`}
-                  icon={BookMarked}
-                />
-
-                {derived.activeReads.length === 0 ? (
-                  <p
+                  <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-4 text-xs text-[var(--book-ink-muted)]"
+                    className="flex items-center justify-end gap-1 text-[9px] text-[#6B5A4C]"
                   >
-                    No books currently marked as Reading.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[var(--book-border-subtle)]">
-                    {derived.activeReads.slice(0, 4).map((entry) => {
-                      const total = entry.book?.totalPages || 0;
-                      const cur = entry.currentPage || 0;
-                      const pct = total ? Math.min(100, Math.round((cur / total) * 100)) : 0;
-                      return (
-                        <div key={entry._id} className="py-2.5 first:pt-0 space-y-1.5">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-base font-bold text-[var(--book-ink)] truncate">
-                              {entry.book?.title}
-                            </span>
-                            <span
-                              style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[10px] font-bold text-[var(--book-accent-text)] shrink-0"
-                            >
-                              {total ? `p.${cur}/${total} (${pct}%)` : `p.${cur}`}
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
-                            <div
-                              style={{ width: `${Math.max(pct, cur > 0 ? 5 : 0)}%` }}
-                              className="h-full rounded-full bg-[var(--book-accent)] transition-all duration-500"
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-            </div>
-
-            {/* ================================================================= */}
-            {/* 2B. READING CHARTER (ANNUAL GOAL & MILESTONE SEALS)               */}
-            {/* ================================================================= */}
-            {(() => {
-              const now = new Date();
-              const startOfYear = new Date(now.getFullYear(), 0, 1);
-              const dayOfYear = Math.max(1, Math.ceil((now - startOfYear) / 86400000));
-              const expectedByNow = (annualGoal * dayOfYear) / 365;
-              const diff = overview.read - expectedByNow;
-              const goalPct = Math.min(100, Math.round(((overview.read || 0) / annualGoal) * 100));
-
-              const milestones = [
-                {
-                  id: 'spark',
-                  label: 'First Spark',
-                  desc: '3-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 3
-                },
-                {
-                  id: 'weekender',
-                  label: 'Weekender',
-                  desc: '7-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 7
-                },
-                {
-                  id: 'pages500',
-                  label: 'Page Turner',
-                  desc: '500+ pages',
-                  unlocked: (activity.totalPages || 0) >= 500
-                },
-                {
-                  id: 'pages1000',
-                  label: 'Archivist',
-                  desc: '1,000+ pages',
-                  unlocked: (activity.totalPages || 0) >= 1000
-                },
-                {
-                  id: 'polymath',
-                  label: 'Polymath',
-                  desc: '5+ genres read',
-                  unlocked: (stats?.byGenre || []).filter((g) => g.read > 0).length >= 5
-                },
-                {
-                  id: 'series',
-                  label: 'Series Finisher',
-                  desc: '1+ series done',
-                  unlocked: derived.seriesList.some((s) => s.total > 0 && s.read >= s.total)
-                }
-              ];
-
-              return (
-                <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
-                    <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
-                        Reading Charter &amp; Milestones
-                      </h2>
-                    </div>
-
-                    {!isEditingGoal ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGoalDraft(String(annualGoal));
-                          setIsEditingGoal(true);
-                        }}
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
-                      >
-                        Edit Target ({annualGoal} vols)
-                      </button>
-                    ) : (
-                      <form onSubmit={saveAnnualGoal} className="flex items-center gap-1.5">
-                        <input
-                          type="number"
-                          min="1"
-                          max="365"
-                          value={goalDraft}
-                          onChange={(e) => setGoalDraft(e.target.value)}
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
-                        />
-                        <button
-                          type="submit"
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
-                        >
-                          Save
-                        </button>
-                      </form>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-                    {/* Annual Goal Bar */}
-                    <div className="lg:col-span-5 space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
-                          {overview.read} of {annualGoal} Volumes ({goalPct}%)
-                        </span>
-                        <span
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className={`text-[10px] font-bold ${
-                            diff >= 0
-                              ? 'text-[#2B4C3F] dark:text-[#6CA88E]'
-                              : 'text-[#8C6D46] dark:text-[#D9B675]'
-                          }`}
-                        >
-                          {diff >= 0.5
-                            ? `Ahead by ${diff.toFixed(1)} vols`
-                            : diff <= -0.5
-                            ? `${Math.abs(diff).toFixed(1)} behind pace`
-                            : 'Right on pace'}
-                        </span>
-                      </div>
-
-                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
-                        <div
-                          style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
-                          className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Milestone Seals */}
-                    <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {milestones.map((m) => (
-                        <div
-                          key={m.id}
-                          className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
-                            m.unlocked
-                              ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[var(--book-border-subtle)] opacity-45'
-                          }`}
-                        >
-                          <ShieldCheck
-                            size={14}
-                            className={
-                              m.unlocked
-                                ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[var(--book-ink-muted)] shrink-0'
-                            }
-                          />
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
-                              {m.label}
-                            </div>
-                            <div
-                              style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
-                            >
-                              {m.desc}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              );
-            })()}
-
-            {/* ================================================================= */}
-            {/* 3. READING HABIT HEATMAP, MONTHLY PACE & WEEKLY RHYTHM            */}
-            {/* ================================================================= */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10">
-              {/* 16-Week Heatmap */}
-              <section className="lg:col-span-5 space-y-3.5">
-                <SectionHeading
-                  title="16-Week Chronicle"
-                  meta="112 Days"
-                  icon={Sparkles}
-                />
-
-                <div
-                  style={{ gridTemplateColumns: 'repeat(16, minmax(0, 1fr))' }}
-                  className="grid gap-1 sm:gap-1.5 w-full"
-                >
-                  {heatmapWeeks.map((week, wIdx) => (
-                    <div key={wIdx} className="flex flex-col gap-1 sm:gap-1.5">
-                      {week.map((day) => {
-                        const tone = day.isFuture
-                          ? 'bg-transparent border border-dashed border-[var(--book-border-subtle)]'
-                          : day.level === 4
-                          ? 'bg-[var(--book-accent)]'
-                          : day.level === 3
-                          ? 'bg-[var(--book-accent)]/75'
-                          : day.level === 2
-                          ? 'bg-[#8C6D46]/65 dark:bg-[#D9B675]/65'
-                          : day.level === 1
-                          ? 'bg-[#8C6D46]/30 dark:bg-[#D9B675]/30'
-                          : 'bg-[var(--book-surface-alt)]';
-
-                        return (
-                          <button
-                            key={day.key}
-                            type="button"
-                            onMouseEnter={() => setHoveredHeatDay(day)}
-                            onClick={() => setHoveredHeatDay(day)}
-                            className={`w-full aspect-square rounded-[2px] sm:rounded-[3px] transition-transform hover:scale-110 cursor-pointer ${tone} ${
-                              day.isToday
-                                ? 'ring-1 ring-[var(--book-accent)] ring-offset-1 ring-offset-[var(--book-bg)]'
-                                : ''
-                            }`}
-                            title={`${formatHeatmapDate(day.key)}: ${day.pages}p, ${day.minutes}m`}
-                          />
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-
-                <div
-                  style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="flex items-center justify-between gap-2 text-[9px] text-[var(--book-ink-muted)]"
-                >
-                  <span className="truncate">
-                    {hoveredHeatDay
-                      ? `${formatHeatmapDate(hoveredHeatDay.key)}: ${hoveredHeatDay.pages}p â€¢ ${hoveredHeatDay.minutes}m`
-                      : 'Tap any square to inspect'}
-                  </span>
-                  <div className="flex items-center gap-1 shrink-0">
                     <span>Less</span>
-                    <span className="w-2 h-2 rounded-[2px] bg-[var(--book-surface-alt)]" />
-                    <span className="w-2 h-2 rounded-[2px] bg-[#8C6D46]/30 dark:bg-[#D9B675]/30" />
-                    <span className="w-2 h-2 rounded-[2px] bg-[#8C6D46]/65 dark:bg-[#D9B675]/65" />
-                    <span className="w-2 h-2 rounded-[2px] bg-[var(--book-accent)]/75" />
-                    <span className="w-2 h-2 rounded-[2px] bg-[var(--book-accent)]" />
+                    {HEAT_LEVEL_CLASSES.map((cls, idx) => (
+                      <span key={idx} className={`w-3 h-3 rounded-[2px] ${cls}`} />
+                    ))}
                     <span>More</span>
                   </div>
                 </div>
-              </section>
 
-              {/* Monthly Trend */}
-              <section className="lg:col-span-4 space-y-3.5">
-                <SectionHeading
-                  title="Monthly Output"
-                  meta="Last 6 Months"
-                  icon={TrendingUp}
+                {/* Clear Weekday & Monthly Bar Charts */}
+                <div className="p-4 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6] flex flex-col gap-5">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className="text-[10px] font-bold uppercase tracking-wider text-[#6B5A4C]"
+                      >
+                        Pages by Day of Week
+                      </span>
+                      <span
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className="text-[10px] font-bold text-[#7C2D36]"
+                      >
+                        Best: {records.bestWeekday.label}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-2 items-end h-28 pt-4 border-b border-[#2A1F18]/20 pb-2">
+                      {records.totals.map((d) => {
+                        const pct = Math.max(
+                          d.pages > 0 ? 18 : 8,
+                          Math.round(((d.minutes + d.pages) / records.maxScore) * 100)
+                        );
+                        const isPeak = d.idx === records.bestWeekday.idx && d.pages + d.minutes > 0;
+                        return (
+                          <div
+                            key={d.label}
+                            className="flex flex-col items-center gap-1 h-full justify-end"
+                          >
+                            <span
+                              style={{ fontFamily: "'Fira Code', monospace" }}
+                              className={`text-[8.5px] font-bold leading-none ${
+                                isPeak
+                                  ? 'text-[#7C2D36]'
+                                  : d.pages > 0
+                                  ? 'text-[#6B5A4C]'
+                                  : 'text-transparent'
+                              }`}
+                            >
+                              {d.pages > 0 ? `${d.pages}p` : '0'}
+                            </span>
+                            <div className="w-full flex-1 flex items-end justify-center">
+                              <div
+                                style={{ height: `${pct}%` }}
+                                className={`w-4 sm:w-5 rounded-t-sm ${
+                                  isPeak
+                                    ? 'bg-[#7C2D36]'
+                                    : d.pages > 0
+                                    ? 'bg-[#2A1F18]/50'
+                                    : 'bg-[#D8CBB6]'
+                                }`}
+                              />
+                            </div>
+                            <span
+                              style={{ fontFamily: "'Fira Code', monospace" }}
+                              className={`text-[9px] font-bold ${
+                                isPeak ? 'text-[#7C2D36]' : 'text-[#6B5A4C]'
+                              }`}
+                            >
+                              {d.label.slice(0, 2)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {monthlyTrend.length > 0 && (
+                    <div>
+                      <span
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className="text-[10px] font-bold uppercase tracking-wider text-[#6B5A4C] block mb-2"
+                      >
+                        Pages by Month
+                      </span>
+                      <div className="flex items-end gap-3 h-20 pt-3 border-b border-[#2A1F18]/20 pb-2 overflow-x-auto no-scrollbar">
+                        {monthlyTrend.map((m) => {
+                          const barPct = Math.max(
+                            (m.pages || 0) > 0 ? 22 : 10,
+                            Math.round(((m.pages || 0) / maxMonthlyPages) * 100)
+                          );
+                          return (
+                            <div
+                              key={m.month}
+                              className="flex flex-col items-center gap-1 min-w-[44px] h-full justify-end"
+                            >
+                              <span
+                                style={{ fontFamily: "'Fira Code', monospace" }}
+                                className="text-[9px] font-bold text-[#7C2D36] leading-none"
+                              >
+                                {m.pages || 0}p
+                              </span>
+                              <div className="w-full flex-1 flex items-end justify-center">
+                                <div
+                                  style={{ height: `${barPct}%` }}
+                                  className="w-6 rounded-t-sm bg-[#7C2D36]"
+                                />
+                              </div>
+                              <span
+                                style={{ fontFamily: "'Fira Code', monospace" }}
+                                className="text-[9px] font-bold uppercase text-[#6B5A4C]"
+                              >
+                                {formatShortMonth(m.month)}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* Ornamental Divider */}
+            <div className="flex items-center gap-3">
+              <span className="h-px flex-1 bg-[#D8CBB6]" />
+              <span className="text-xs select-none text-[#7C2D36]">❦</span>
+              <span className="h-px flex-1 bg-[#D8CBB6]" />
+            </div>
+
+            {/* =============================================================== */}
+            {/* 3. YOUR BOOKS & PAGES LEFT TO READ                              */}
+            {/* =============================================================== */}
+            <section className="flex flex-col gap-4">
+              <SectionTitle
+                label="Overview"
+                title="Your Books"
+                right={`${overview.totalBooks || entries.length} books`}
+              />
+
+              {/* Stacked Oxblood/Espresso Bar */}
+              <div className="w-full h-3.5 rounded-full overflow-hidden flex bg-[#EAE0CE]">
+                {statusBreakdown.map((item) => {
+                  const widthPct = (item.count / totalStatusCount) * 100;
+                  if (widthPct <= 0) return null;
+                  return (
+                    <div
+                      key={item.key}
+                      style={{ width: `${widthPct}%` }}
+                      className={`${item.color} h-full border-r border-[#F5EFE2] last:border-r-0`}
+                      title={`${item.label}: ${item.count}`}
+                    />
+                  );
+                })}
+              </div>
+
+              <div
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10.5px]"
+              >
+                {statusBreakdown.map((item) => (
+                  <span key={item.key} className="inline-flex items-center gap-1.5 text-[#2A1F18]">
+                    <span className={`w-2.5 h-2.5 rounded-xs ${item.color}`} />
+                    <span className="text-[#6B5A4C]">{item.label}</span>
+                    <strong>{item.count}</strong>
+                  </span>
+                ))}
+              </div>
+
+              {/* Pages Left to Read Strip */}
+              <div
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="grid grid-cols-3 gap-2.5 pt-1"
+              >
+                <div className="p-3 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6]">
+                  <span className="text-[9px] uppercase text-[#6B5A4C] block">Reading Now</span>
+                  <span className="text-sm sm:text-base font-bold text-[#7C2D36]">
+                    {derived.pagesRemainingActive.toLocaleString()}p left
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6]">
+                  <span className="text-[9px] uppercase text-[#6B5A4C] block">In Backlog</span>
+                  <span className="text-sm sm:text-base font-bold text-[#2A1F18]">
+                    {derived.pagesInBacklog.toLocaleString()}p
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6]">
+                  <span className="text-[9px] uppercase text-[#6B5A4C] block">On Wishlist</span>
+                  <span className="text-sm sm:text-base font-bold text-[#2A1F18]">
+                    {derived.pagesInWishlist.toLocaleString()}p
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* =============================================================== */}
+            {/* 4. GENRES, SERIES & YOUR RATINGS                                */}
+            {/* =============================================================== */}
+            <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Genres & Series */}
+              <div className="flex flex-col gap-5">
+                <SectionTitle
+                  label="What You Read"
+                  title="Genres & Series"
+                  right={`${byGenre.length} genres`}
                 />
 
-                {activity.monthlyTrend?.length > 0 ? (
-                  <div className="flex items-end justify-between gap-2.5 h-36 pt-3">
-                    {activity.monthlyTrend.map((m) => {
-                      const heightPct = Math.max(8, Math.round(((m.pages || 0) / maxMonthlyPages) * 100));
+                {byGenre.length > 0 && (
+                  <div className="flex flex-col gap-2.5">
+                    {byGenre.map((g) => {
+                      const pct = g.total ? Math.round((g.read / g.total) * 100) : 0;
                       return (
-                        <div
-                          key={m.month}
-                          className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
-                        >
-                          <span
-                            style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[9px] font-bold text-[var(--book-accent-text)]"
-                          >
-                            {m.pages}p
-                          </span>
-                          <div className="w-full max-w-[32px] flex-1 flex items-end bg-[var(--book-surface-alt)] rounded-t-sm overflow-hidden">
+                        <div key={g.genre} className="flex flex-col gap-1">
+                          <div className="flex items-baseline justify-between text-sm">
+                            <span className="font-bold text-[#2A1F18]">{g.genre}</span>
+                            <span
+                              style={{ fontFamily: "'Fira Code', monospace" }}
+                              className="text-[10px] text-[#6B5A4C]"
+                            >
+                              {g.read} of {g.total} finished
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full bg-[#EAE0CE] overflow-hidden">
                             <div
-                              style={{ height: `${heightPct}%` }}
-                              className="w-full bg-gradient-to-t from-[#7C2D36] to-[#9E414B] dark:from-[#C96B76] dark:to-[#E88B95] rounded-t-sm transition-all duration-500"
-                              title={`${m.month}: ${m.pages} pages, ${m.minutes} mins (${m.activeDays} active days)`}
+                              style={{ width: `${Math.max(pct, g.read > 0 ? 6 : 0)}%` }}
+                              className="h-full rounded-full bg-[#7C2D36]"
                             />
                           </div>
-                          <span
-                            style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[9px] font-bold uppercase text-[var(--book-ink-muted)]"
-                          >
-                            {formatShortMonth(m.month)}
-                          </span>
                         </div>
                       );
                     })}
                   </div>
-                ) : (
-                  <p
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-10 text-center text-xs text-[var(--book-ink-muted)]"
-                  >
-                    Log sessions to unlock monthly trends.
-                  </p>
                 )}
-              </section>
 
-              {/* Day-of-Week Rhythm */}
-              <section className="lg:col-span-3 space-y-3.5">
-                <SectionHeading
-                  title="Weekly Rhythm"
-                  meta={
-                    records.bestWeekday.sessions > 0
-                      ? `Peak: ${records.bestWeekday.label}`
-                      : 'By Day'
-                  }
-                />
-
-                <div className="flex items-end justify-between gap-1.5 h-36 pt-3">
-                  {records.totals.map((d) => {
-                    const score = d.minutes + d.pages;
-                    const hPct = score > 0 ? Math.max(10, Math.round((score / records.maxScore) * 100)) : 4;
-                    return (
-                      <div
-                        key={d.label}
-                        className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
-                      >
-                        <div className="w-full max-w-[24px] flex-1 flex items-end bg-[var(--book-surface-alt)] rounded-t-sm overflow-hidden">
-                          <div
-                            style={{ height: `${hPct}%` }}
-                            className="w-full bg-[#8C6D46] dark:bg-[#D9B675] rounded-t-sm transition-all duration-500"
-                            title={`${d.label}: ${d.pages}p â€¢ ${d.minutes}m (${d.sessions} sessions)`}
-                          />
-                        </div>
-                        <span
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="text-[9px] font-bold uppercase text-[var(--book-ink-muted)]"
-                        >
-                          {d.label.slice(0, 2)}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            </div>
-
-
-            {/* ================================================================= */}
-            {/* 2B. READING CHARTER (ANNUAL GOAL & MILESTONE SEALS)               */}
-            {/* ================================================================= */}
-            {(() => {
-              const now = new Date();
-              const startOfYear = new Date(now.getFullYear(), 0, 1);
-              const dayOfYear = Math.max(1, Math.ceil((now - startOfYear) / 86400000));
-              const expectedByNow = (annualGoal * dayOfYear) / 365;
-              const diff = overview.read - expectedByNow;
-              const goalPct = Math.min(100, Math.round(((overview.read || 0) / annualGoal) * 100));
-
-              const milestones = [
-                {
-                  id: 'spark',
-                  label: 'First Spark',
-                  desc: '3-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 3
-                },
-                {
-                  id: 'weekender',
-                  label: 'Weekender',
-                  desc: '7-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 7
-                },
-                {
-                  id: 'pages500',
-                  label: 'Page Turner',
-                  desc: '500+ pages',
-                  unlocked: (activity.totalPages || 0) >= 500
-                },
-                {
-                  id: 'pages1000',
-                  label: 'Archivist',
-                  desc: '1,000+ pages',
-                  unlocked: (activity.totalPages || 0) >= 1000
-                },
-                {
-                  id: 'polymath',
-                  label: 'Polymath',
-                  desc: '5+ genres read',
-                  unlocked: (stats?.byGenre || []).filter((g) => g.read > 0).length >= 5
-                },
-                {
-                  id: 'series',
-                  label: 'Series Finisher',
-                  desc: '1+ series done',
-                  unlocked: derived.seriesList.some((s) => s.total > 0 && s.read >= s.total)
-                }
-              ];
-
-              return (
-                <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
-                    <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
-                        Reading Charter &amp; Milestones
-                      </h2>
-                    </div>
-
-                    {!isEditingGoal ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGoalDraft(String(annualGoal));
-                          setIsEditingGoal(true);
-                        }}
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
-                      >
-                        Edit Target ({annualGoal} vols)
-                      </button>
-                    ) : (
-                      <form onSubmit={saveAnnualGoal} className="flex items-center gap-1.5">
-                        <input
-                          type="number"
-                          min="1"
-                          max="365"
-                          value={goalDraft}
-                          onChange={(e) => setGoalDraft(e.target.value)}
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
-                        />
-                        <button
-                          type="submit"
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
-                        >
-                          Save
-                        </button>
-                      </form>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-                    {/* Annual Goal Bar */}
-                    <div className="lg:col-span-5 space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
-                          {overview.read} of {annualGoal} Volumes ({goalPct}%)
-                        </span>
-                        <span
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className={`text-[10px] font-bold ${
-                            diff >= 0
-                              ? 'text-[#2B4C3F] dark:text-[#6CA88E]'
-                              : 'text-[#8C6D46] dark:text-[#D9B675]'
-                          }`}
-                        >
-                          {diff >= 0.5
-                            ? `Ahead by ${diff.toFixed(1)} vols`
-                            : diff <= -0.5
-                            ? `${Math.abs(diff).toFixed(1)} behind pace`
-                            : 'Right on pace'}
-                        </span>
-                      </div>
-
-                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
+                {derived.seriesList.length > 0 && (
+                  <div className="flex flex-col gap-2.5 pt-2">
+                    <span
+                      style={{ fontFamily: "'Fira Code', monospace" }}
+                      className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7C2D36]"
+                    >
+                      Series Progress
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {derived.seriesList.map((s) => (
                         <div
-                          style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
-                          className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Milestone Seals */}
-                    <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {milestones.map((m) => (
-                        <div
-                          key={m.id}
-                          className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
-                            m.unlocked
-                              ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[var(--book-border-subtle)] opacity-45'
-                          }`}
+                          key={s.name}
+                          className="p-3 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6] flex flex-col gap-1.5"
                         >
-                          <ShieldCheck
-                            size={14}
-                            className={
-                              m.unlocked
-                                ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[var(--book-ink-muted)] shrink-0'
-                            }
-                          />
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
-                              {m.label}
-                            </div>
-                            <div
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-sm font-bold text-[#2A1F18] truncate">
+                              {s.name}
+                            </span>
+                            <span
                               style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
+                              className="text-[10px] font-bold text-[#7C2D36] shrink-0"
                             >
-                              {m.desc}
-                            </div>
+                              {s.read}/{s.total}
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full bg-[#EAE0CE] overflow-hidden">
+                            <div
+                              style={{
+                                width: `${s.total ? Math.round((s.read / s.total) * 100) : 0}%`
+                              }}
+                              className="h-full rounded-full bg-[#2A1F18]"
+                            />
                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
-                </section>
-              );
-            })()}
+                )}
+              </div>
 
-            {/* ================================================================= */}
-            {/* 4. PERSONAL RECORDS & CRITIC ALIGNMENT                            */}
-            {/* ================================================================= */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10">
-              {/* Reading Records */}
-              <section className="lg:col-span-6 space-y-3.5">
-                <SectionHeading title="Personal Records" meta="All-Time Bests" icon={Trophy} />
-
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 pt-1">
-                  <div>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                    >
-                      Best Day (Pages)
-                    </span>
-                    <span className="text-lg sm:text-xl font-bold text-[var(--book-accent-text)] block">
-                      {records.bestDayByPages ? `${records.bestDayByPages.pages} pages` : 'â€”'}
-                    </span>
-                    {records.bestDayByPages && (
-                      <span
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] text-[var(--book-ink-muted)]"
-                      >
-                        {formatHeatmapDate(records.bestDayByPages.dateKey)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                    >
-                      Best Day (Time)
-                    </span>
-                    <span className="text-lg sm:text-xl font-bold text-[#2B4C3F] dark:text-[#6CA88E] block">
-                      {records.bestDayByMinutes ? `${records.bestDayByMinutes.minutes} mins` : 'â€”'}
-                    </span>
-                    {records.bestDayByMinutes && (
-                      <span
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] text-[var(--book-ink-muted)]"
-                      >
-                        {formatHeatmapDate(records.bestDayByMinutes.dateKey)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                    >
-                      Best Month
-                    </span>
-                    <span className="text-lg sm:text-xl font-bold text-[var(--book-ink)] block">
-                      {records.bestMonth ? `${records.bestMonth.pages} pages` : 'â€”'}
-                    </span>
-                    {records.bestMonth && (
-                      <span
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] text-[var(--book-ink-muted)]"
-                      >
-                        {formatShortMonth(records.bestMonth.month)} â€¢ {records.bestMonth.activeDays} active days
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                    >
-                      Wishlist Queue
-                    </span>
-                    <span className="text-lg sm:text-xl font-bold text-[var(--book-secondary)] block">
-                      {overview.wishlist} books
-                    </span>
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] text-[var(--book-ink-muted)]"
-                    >
-                      {derived.pagesInWishlist > 0 ? `${derived.pagesInWishlist.toLocaleString()}p total` : 'Unowned queue'}
-                    </span>
-                  </div>
-                </div>
-              </section>
-
-              {/* Critic Alignment (Personal Score vs Goodreads) */}
-              <section className="lg:col-span-6 space-y-3.5">
-                <SectionHeading
-                  title="Critic Alignment"
-                  meta={
-                    derived.criticDelta !== null
-                      ? `${derived.criticDelta >= 0 ? '+' : ''}${derived.criticDelta}â˜… vs Goodreads`
-                      : 'Rate books to compare'
-                  }
-                  icon={Compass}
+              {/* Your Ratings & Favorite Authors */}
+              <div className="flex flex-col gap-5">
+                <SectionTitle
+                  label="Scores"
+                  title="Your Ratings"
+                  right={derived.ratedCount > 0 ? `${derived.ratedCount} rated` : 'None rated yet'}
                 />
 
-                {derived.bothRatedCount === 0 ? (
-                  <p
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-4 text-xs text-[var(--book-ink-muted)]"
-                  >
-                    Rate books with a Goodreads score to see how your taste compares.
-                  </p>
-                ) : (
-                  <div className="space-y-3 pt-1">
-                    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
-                      <div>
-                        <span
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                        >
-                          Your Avg (5â˜… eq.)
-                        </span>
-                        <span className="text-xl font-bold text-[var(--book-accent-text)]">
-                          {derived.personalFiveAvg} â˜…
-                        </span>
-                      </div>
-                      <div>
-                        <span
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                        >
-                          Goodreads Avg
-                        </span>
-                        <span className="text-xl font-bold text-[#8C6D46] dark:text-[#D9B675]">
-                          {derived.grSubsetAvg} â˜…
-                        </span>
-                      </div>
-                      <div>
-                        <span
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="text-[9px] uppercase font-bold text-[var(--book-ink-muted)] block"
-                        >
-                          Verdict
-                        </span>
-                        <span className="text-sm italic font-bold text-[var(--book-ink-muted)]">
-                          {derived.criticDelta > 0.15
-                            ? 'Generous admirer'
-                            : derived.criticDelta < -0.15
-                            ? 'Discerning critic'
-                            : 'In sync with readers'}
-                        </span>
-                      </div>
+                <div className="p-4 rounded-xl bg-[#FCF8EE] border border-[#D8CBB6] flex flex-col gap-3">
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                      <span
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className="text-[9px] uppercase text-[#6B5A4C] block"
+                      >
+                        Your Avg
+                      </span>
+                      <span className="text-2xl font-bold text-[#7C2D36]">
+                        {derived.avgPersonalScore ?? '—'}
+                        {derived.avgPersonalScore ? '/10' : ''}
+                      </span>
                     </div>
+                    <div>
+                      <span
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className="text-[9px] uppercase text-[#6B5A4C] block"
+                      >
+                        Your Stars
+                      </span>
+                      <span className="text-2xl font-bold text-[#2A1F18]">
+                        {derived.personalFiveAvg ? `★ ${derived.personalFiveAvg}` : '—'}
+                      </span>
+                    </div>
+                    <div>
+                      <span
+                        style={{ fontFamily: "'Fira Code', monospace" }}
+                        className="text-[9px] uppercase text-[#6B5A4C] block"
+                      >
+                        Goodreads
+                      </span>
+                      <span className="text-2xl font-bold text-[#6B5A4C]">
+                        {derived.grSubsetAvg ? `★ ${derived.grSubsetAvg}` : '—'}
+                      </span>
+                    </div>
+                  </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-dashed border-[var(--book-border-subtle)]">
+                  {(derived.hiddenGem || derived.longestBook) && (
+                    <div className="pt-2.5 border-t border-[#DFD2BC] grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       {derived.hiddenGem && (
                         <div>
                           <span
                             style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[9px] uppercase font-bold text-[#2B4C3F] dark:text-[#6CA88E] block"
+                            className="text-[9px] uppercase text-[#7C2D36] font-bold block"
                           >
-                            Rated Higher ({derived.hiddenGem.diff >= 0 ? '+' : ''}{derived.hiddenGem.diff}â˜…)
+                            Favorite Pick
                           </span>
-                          <span className="text-sm font-bold text-[var(--book-ink)] truncate block">
-                            {derived.hiddenGem.title}
+                          <span className="font-bold text-[#2A1F18] line-clamp-1">
+                            {derived.hiddenGem.title} ({derived.hiddenGem.rating}/10)
                           </span>
                         </div>
                       )}
-                      {derived.toughPick && (
+                      {derived.longestBook && (
                         <div>
                           <span
                             style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[9px] uppercase font-bold text-[var(--book-accent-text)] block"
+                            className="text-[9px] uppercase text-[#6B5A4C] font-bold block"
                           >
-                            Toughest Pick ({derived.toughPick.diff >= 0 ? '+' : ''}{derived.toughPick.diff}â˜…)
+                            Longest Book
                           </span>
-                          <span className="text-sm font-bold text-[var(--book-ink)] truncate block">
-                            {derived.toughPick.title}
+                          <span className="font-bold text-[#2A1F18] line-clamp-1">
+                            {derived.longestBook.book.title} ({derived.longestBook.book.totalPages}p)
                           </span>
                         </div>
                       )}
                     </div>
+                  )}
+                </div>
+
+                {derived.topAuthors.length > 0 && (
+                  <div className="flex flex-col gap-2">
+                    <span
+                      style={{ fontFamily: "'Fira Code', monospace" }}
+                      className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7C2D36]"
+                    >
+                      Top Authors
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {derived.topAuthors.map((a) => (
+                        <span
+                          key={a.author}
+                          style={{ fontFamily: "'Fira Code', monospace" }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-[10.5px] text-[#2A1F18]"
+                        >
+                          <span className="font-bold">{a.author}</span>
+                          <span className="text-[#7C2D36]">
+                            {a.read}/{a.total}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 )}
-              </section>
-            </div>
+              </div>
+            </section>
 
-
-            {/* ================================================================= */}
-            {/* 2B. READING CHARTER (ANNUAL GOAL & MILESTONE SEALS)               */}
-            {/* ================================================================= */}
-            {(() => {
-              const now = new Date();
-              const startOfYear = new Date(now.getFullYear(), 0, 1);
-              const dayOfYear = Math.max(1, Math.ceil((now - startOfYear) / 86400000));
-              const expectedByNow = (annualGoal * dayOfYear) / 365;
-              const diff = overview.read - expectedByNow;
-              const goalPct = Math.min(100, Math.round(((overview.read || 0) / annualGoal) * 100));
-
-              const milestones = [
-                {
-                  id: 'spark',
-                  label: 'First Spark',
-                  desc: '3-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 3
-                },
-                {
-                  id: 'weekender',
-                  label: 'Weekender',
-                  desc: '7-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 7
-                },
-                {
-                  id: 'pages500',
-                  label: 'Page Turner',
-                  desc: '500+ pages',
-                  unlocked: (activity.totalPages || 0) >= 500
-                },
-                {
-                  id: 'pages1000',
-                  label: 'Archivist',
-                  desc: '1,000+ pages',
-                  unlocked: (activity.totalPages || 0) >= 1000
-                },
-                {
-                  id: 'polymath',
-                  label: 'Polymath',
-                  desc: '5+ genres read',
-                  unlocked: (stats?.byGenre || []).filter((g) => g.read > 0).length >= 5
-                },
-                {
-                  id: 'series',
-                  label: 'Series Finisher',
-                  desc: '1+ series done',
-                  unlocked: derived.seriesList.some((s) => s.total > 0 && s.read >= s.total)
-                }
-              ];
-
-              return (
-                <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
-                    <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
-                        Reading Charter &amp; Milestones
-                      </h2>
-                    </div>
-
-                    {!isEditingGoal ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGoalDraft(String(annualGoal));
-                          setIsEditingGoal(true);
-                        }}
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
-                      >
-                        Edit Target ({annualGoal} vols)
-                      </button>
-                    ) : (
-                      <form onSubmit={saveAnnualGoal} className="flex items-center gap-1.5">
-                        <input
-                          type="number"
-                          min="1"
-                          max="365"
-                          value={goalDraft}
-                          onChange={(e) => setGoalDraft(e.target.value)}
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
-                        />
-                        <button
-                          type="submit"
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
-                        >
-                          Save
-                        </button>
-                      </form>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-                    {/* Annual Goal Bar */}
-                    <div className="lg:col-span-5 space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
-                          {overview.read} of {annualGoal} Volumes ({goalPct}%)
-                        </span>
-                        <span
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className={`text-[10px] font-bold ${
-                            diff >= 0
-                              ? 'text-[#2B4C3F] dark:text-[#6CA88E]'
-                              : 'text-[#8C6D46] dark:text-[#D9B675]'
-                          }`}
-                        >
-                          {diff >= 0.5
-                            ? `Ahead by ${diff.toFixed(1)} vols`
-                            : diff <= -0.5
-                            ? `${Math.abs(diff).toFixed(1)} behind pace`
-                            : 'Right on pace'}
-                        </span>
-                      </div>
-
-                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
-                        <div
-                          style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
-                          className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Milestone Seals */}
-                    <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {milestones.map((m) => (
-                        <div
-                          key={m.id}
-                          className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
-                            m.unlocked
-                              ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[var(--book-border-subtle)] opacity-45'
-                          }`}
-                        >
-                          <ShieldCheck
-                            size={14}
-                            className={
-                              m.unlocked
-                                ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[var(--book-ink-muted)] shrink-0'
-                            }
-                          />
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
-                              {m.label}
-                            </div>
-                            <div
-                              style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
-                            >
-                              {m.desc}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              );
-            })()}
-
-            {/* ================================================================= */}
-            {/* 5. GENRE MASTERY, DIFFICULTY & TASTE                              */}
-            {/* ================================================================= */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10">
-              {/* Genre Mastery */}
-              <section className="lg:col-span-6 space-y-4">
-                <SectionHeading title="Genre Mastery" meta="Read / Total" />
-
-                <div className="space-y-3">
-                  {byGenre.map((g) => {
-                    const pct = g.total ? Math.round((g.read / g.total) * 100) : 0;
-                    return (
-                      <div key={g.genre} className="space-y-1">
-                        <div className="flex items-baseline justify-between gap-2 text-sm">
-                          <span className="font-bold text-[var(--book-ink)] truncate">
-                            {g.genre}
-                          </span>
-                          <span
-                            style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[10px] font-bold text-[var(--book-ink-muted)] shrink-0"
-                          >
-                            {g.read}/{g.total}
-                            {g.avgGoodreadsRating ? ` â€¢ â˜… ${g.avgGoodreadsRating}` : ''}
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
-                          <div
-                            style={{ width: `${Math.max(pct, g.read > 0 ? 5 : 0)}%` }}
-                            className="h-full rounded-full bg-[#2B4C3F] dark:bg-[#6CA88E] transition-all duration-500"
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* Difficulty + Score Distribution + Popularity */}
-              <section className="lg:col-span-6 space-y-6">
-                <div className="space-y-4">
-                  <SectionHeading
-                    title="Difficulty &amp; Taste"
-                    meta={`Avg ${overview.avgDifficulty || 'â€”'}/10`}
-                    icon={Award}
-                  />
-
-                  <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-                    {[
-                      {
-                        tier: 'Beginner',
-                        color: 'bg-[#2B4C3F] dark:bg-[#6CA88E]',
-                        text: 'text-[#2B4C3F] dark:text-[#6CA88E]'
-                      },
-                      {
-                        tier: 'Medium',
-                        color: 'bg-[#8C6D46] dark:bg-[#D9B675]',
-                        text: 'text-[#6B5132] dark:text-[#D9B675]'
-                      },
-                      {
-                        tier: 'Advanced',
-                        color: 'bg-[var(--book-accent)]',
-                        text: 'text-[var(--book-accent-text)]'
-                      }
-                    ].map(({ tier, color, text }) => {
-                      const statsTier = byDifficulty[tier] || { total: 0, read: 0 };
-                      const pct = statsTier.total
-                        ? Math.round((statsTier.read / statsTier.total) * 100)
-                        : 0;
-                      return (
-                        <div key={tier} className="space-y-1">
-                          <div className={`text-sm sm:text-base font-bold ${text}`}>{tier}</div>
-                          <div
-                            style={{ fontFamily: "'Fira Code', monospace" }}
-                            className="text-[9px] sm:text-[10px] font-bold text-[var(--book-ink-muted)] truncate"
-                          >
-                            {statsTier.read}/{statsTier.total} â€¢ {pct}%
-                          </div>
-                          <div className="h-1.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
-                            <div
-                              style={{ width: `${pct}%` }}
-                              className={`h-full rounded-full ${color}`}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Score Tiers & Popularity Tiers */}
-                <div className="grid grid-cols-2 gap-4 sm:gap-5 pt-2 border-t border-dashed border-[var(--book-border-subtle)]">
-                  <div className="space-y-2">
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#8C6D46] dark:text-[#D9B675] block"
-                    >
-                      Rating Tiers ({derived.ratedCount})
-                    </span>
-                    <div className="space-y-1.5">
-                      {derived.scoreBuckets.map((b) => (
-                        <div
-                          key={b.label}
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="flex items-center justify-between text-[9px] sm:text-[10px] gap-1"
-                        >
-                          <span className="text-[var(--book-ink-muted)] truncate">{b.label}</span>
-                          <span className="font-bold text-[var(--book-ink)] shrink-0">
-                            {b.count}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <span
-                      style={{ fontFamily: "'Fira Code', monospace" }}
-                      className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#8C6D46] dark:text-[#D9B675] block"
-                    >
-                      Popularity Mix
-                    </span>
-                    <div className="space-y-1.5">
-                      {derived.popularityBreakdown.map((p) => (
-                        <div
-                          key={p.tier}
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="flex items-center justify-between text-[9px] sm:text-[10px] gap-1"
-                        >
-                          <span className="text-[var(--book-ink-muted)] truncate">
-                            {p.tier}
-                          </span>
-                          <span className="font-bold text-[var(--book-ink)] shrink-0">
-                            {p.count}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-
-            {/* ================================================================= */}
-            {/* 2B. READING CHARTER (ANNUAL GOAL & MILESTONE SEALS)               */}
-            {/* ================================================================= */}
-            {(() => {
-              const now = new Date();
-              const startOfYear = new Date(now.getFullYear(), 0, 1);
-              const dayOfYear = Math.max(1, Math.ceil((now - startOfYear) / 86400000));
-              const expectedByNow = (annualGoal * dayOfYear) / 365;
-              const diff = overview.read - expectedByNow;
-              const goalPct = Math.min(100, Math.round(((overview.read || 0) / annualGoal) * 100));
-
-              const milestones = [
-                {
-                  id: 'spark',
-                  label: 'First Spark',
-                  desc: '3-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 3
-                },
-                {
-                  id: 'weekender',
-                  label: 'Weekender',
-                  desc: '7-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 7
-                },
-                {
-                  id: 'pages500',
-                  label: 'Page Turner',
-                  desc: '500+ pages',
-                  unlocked: (activity.totalPages || 0) >= 500
-                },
-                {
-                  id: 'pages1000',
-                  label: 'Archivist',
-                  desc: '1,000+ pages',
-                  unlocked: (activity.totalPages || 0) >= 1000
-                },
-                {
-                  id: 'polymath',
-                  label: 'Polymath',
-                  desc: '5+ genres read',
-                  unlocked: (stats?.byGenre || []).filter((g) => g.read > 0).length >= 5
-                },
-                {
-                  id: 'series',
-                  label: 'Series Finisher',
-                  desc: '1+ series done',
-                  unlocked: derived.seriesList.some((s) => s.total > 0 && s.read >= s.total)
-                }
-              ];
-
-              return (
-                <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
-                    <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
-                        Reading Charter &amp; Milestones
-                      </h2>
-                    </div>
-
-                    {!isEditingGoal ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGoalDraft(String(annualGoal));
-                          setIsEditingGoal(true);
-                        }}
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
-                      >
-                        Edit Target ({annualGoal} vols)
-                      </button>
-                    ) : (
-                      <form onSubmit={saveAnnualGoal} className="flex items-center gap-1.5">
-                        <input
-                          type="number"
-                          min="1"
-                          max="365"
-                          value={goalDraft}
-                          onChange={(e) => setGoalDraft(e.target.value)}
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
-                        />
-                        <button
-                          type="submit"
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
-                        >
-                          Save
-                        </button>
-                      </form>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-                    {/* Annual Goal Bar */}
-                    <div className="lg:col-span-5 space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
-                          {overview.read} of {annualGoal} Volumes ({goalPct}%)
-                        </span>
-                        <span
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className={`text-[10px] font-bold ${
-                            diff >= 0
-                              ? 'text-[#2B4C3F] dark:text-[#6CA88E]'
-                              : 'text-[#8C6D46] dark:text-[#D9B675]'
-                          }`}
-                        >
-                          {diff >= 0.5
-                            ? `Ahead by ${diff.toFixed(1)} vols`
-                            : diff <= -0.5
-                            ? `${Math.abs(diff).toFixed(1)} behind pace`
-                            : 'Right on pace'}
-                        </span>
-                      </div>
-
-                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
-                        <div
-                          style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
-                          className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Milestone Seals */}
-                    <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {milestones.map((m) => (
-                        <div
-                          key={m.id}
-                          className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
-                            m.unlocked
-                              ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[var(--book-border-subtle)] opacity-45'
-                          }`}
-                        >
-                          <ShieldCheck
-                            size={14}
-                            className={
-                              m.unlocked
-                                ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[var(--book-ink-muted)] shrink-0'
-                            }
-                          />
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
-                              {m.label}
-                            </div>
-                            <div
-                              style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
-                            >
-                              {m.desc}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              );
-            })()}
-
-            {/* ================================================================= */}
-            {/* 6. SERIES CHRONICLES, TOP AUTHORS & HALL OF FAME                  */}
-            {/* ================================================================= */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10">
-              {/* Series Progress */}
-              <section className="lg:col-span-5 space-y-4">
-                <SectionHeading
-                  title="Series Chronicles"
-                  meta={`${derived.seriesList.length} Series`}
+            {/* =============================================================== */}
+            {/* 5. TOP RATED & FAVORITES (BOOKPLATE CARDS)                      */}
+            {/* =============================================================== */}
+            {derived.hallOfFame.length > 0 && (
+              <section className="flex flex-col gap-4">
+                <SectionTitle
+                  label="Highlights"
+                  title="Top Rated & Favorites"
+                  right={`${derived.hallOfFame.length} books`}
                 />
 
-                {derived.seriesList.length === 0 ? (
-                  <p
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-6 text-xs text-[var(--book-ink-muted)]"
-                  >
-                    No series volumes cataloged yet.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {derived.seriesList.map((s) => {
-                      const pct = s.total ? Math.round((s.read / s.total) * 100) : 0;
-                      return (
-                        <div key={s.name} className="space-y-1">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <div className="min-w-0">
-                              <span className="text-base font-bold text-[var(--book-ink)] truncate block leading-tight">
-                                {s.name}
-                              </span>
-                              <span className="text-xs italic text-[var(--book-ink-muted)]">
-                                {s.author}
-                              </span>
-                            </div>
+                <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 overflow-x-auto sm:overflow-visible no-scrollbar pb-1">
+                  {derived.hallOfFame.map((entry, idx) => (
+                    <div
+                      key={entry._id}
+                      className={`shrink-0 w-[230px] sm:w-auto p-4 rounded-r-xl rounded-l-[4px] border-l-[6px] flex flex-col justify-between gap-2.5 shadow-[0_8px_20px_rgba(42,31,24,0.14)] ${
+                        idx % 2 === 0
+                          ? 'bg-gradient-to-br from-[#7C2D36] to-[#5A1D24] border-l-[#3B1015] text-[#FAF6EC]'
+                          : 'bg-gradient-to-br from-[#3A2820] to-[#231812] border-l-[#140E0A] text-[#FAF6EC]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          style={{ fontFamily: "'Fira Code', monospace" }}
+                          className="text-[9px] font-bold uppercase tracking-wider opacity-80"
+                        >
+                          {entry.book?.genre || 'Book'}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {entry.isFavorite && <Star size={12} className="fill-current" />}
+                          {typeof entry.rating === 'number' && (
                             <span
                               style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[10px] font-bold text-[var(--book-accent-text)] shrink-0"
+                              className="text-[10px] font-bold"
                             >
-                              {s.read}/{s.total} read
+                              {entry.rating}/10
                             </span>
-                          </div>
-                          <div className="h-1.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
-                            <div
-                              style={{ width: `${Math.max(pct, s.read > 0 ? 6 : 0)}%` }}
-                              className="h-full rounded-full bg-[var(--book-accent)]"
-                            />
-                          </div>
+                          )}
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-
-              {/* Most Collected Authors */}
-              <section className="lg:col-span-3 space-y-4">
-                <SectionHeading title="Top Authors" meta="Read / Total" />
-
-                <div className="divide-y divide-[var(--book-border-subtle)]">
-                  {derived.topAuthors.map((a) => (
-                    <div
-                      key={a.author}
-                      className="py-2 first:pt-0 flex items-baseline justify-between gap-2"
-                    >
-                      <span className="text-sm sm:text-base font-bold text-[var(--book-ink)] truncate">
-                        {a.author}
-                      </span>
-                      <span
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[10px] font-bold text-[#8C6D46] dark:text-[#D9B675] shrink-0"
-                      >
-                        {a.read}/{a.total}
-                      </span>
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold leading-snug line-clamp-2">
+                          {entry.book?.title}
+                        </h3>
+                        {entry.book?.author && (
+                          <p className="text-xs italic opacity-80 truncate">
+                            by {entry.book.author}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
               </section>
-
-              {/* Hall of Fame */}
-              <section className="lg:col-span-4 space-y-4">
-                <SectionHeading title="Hall of Fame" meta="Favorites &amp; Top" icon={Heart} />
-
-                {derived.hallOfFame.length === 0 ? (
-                  <p
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="py-6 text-xs text-[var(--book-ink-muted)]"
-                  >
-                    Rate or favorite books to feature them here.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[var(--book-border-subtle)]">
-                    {derived.hallOfFame.map((entry) => (
-                      <div
-                        key={entry._id}
-                        className="py-2 first:pt-0 flex items-center justify-between gap-2"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-sm sm:text-base font-bold text-[var(--book-ink)] truncate leading-tight">
-                            {entry.book?.title}
-                          </div>
-                          <div className="text-xs italic text-[var(--book-ink-muted)] truncate">
-                            {entry.book?.author}
-                          </div>
-                        </div>
-                        <div
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="flex items-center gap-1.5 shrink-0"
-                        >
-                          {entry.isFavorite && (
-                            <Heart
-                              size={12}
-                              className="fill-[var(--book-accent)] text-[var(--book-accent-text)]"
-                            />
-                          )}
-                          {typeof entry.rating === 'number' && (
-                            <span className="text-[11px] font-bold text-[var(--book-accent-text)]">
-                              {entry.rating.toFixed(1)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            </div>
-
-
-            {/* ================================================================= */}
-            {/* 2B. READING CHARTER (ANNUAL GOAL & MILESTONE SEALS)               */}
-            {/* ================================================================= */}
-            {(() => {
-              const now = new Date();
-              const startOfYear = new Date(now.getFullYear(), 0, 1);
-              const dayOfYear = Math.max(1, Math.ceil((now - startOfYear) / 86400000));
-              const expectedByNow = (annualGoal * dayOfYear) / 365;
-              const diff = overview.read - expectedByNow;
-              const goalPct = Math.min(100, Math.round(((overview.read || 0) / annualGoal) * 100));
-
-              const milestones = [
-                {
-                  id: 'spark',
-                  label: 'First Spark',
-                  desc: '3-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 3
-                },
-                {
-                  id: 'weekender',
-                  label: 'Weekender',
-                  desc: '7-day streak',
-                  unlocked: (streak.longestStreak || 0) >= 7
-                },
-                {
-                  id: 'pages500',
-                  label: 'Page Turner',
-                  desc: '500+ pages',
-                  unlocked: (activity.totalPages || 0) >= 500
-                },
-                {
-                  id: 'pages1000',
-                  label: 'Archivist',
-                  desc: '1,000+ pages',
-                  unlocked: (activity.totalPages || 0) >= 1000
-                },
-                {
-                  id: 'polymath',
-                  label: 'Polymath',
-                  desc: '5+ genres read',
-                  unlocked: (stats?.byGenre || []).filter((g) => g.read > 0).length >= 5
-                },
-                {
-                  id: 'series',
-                  label: 'Series Finisher',
-                  desc: '1+ series done',
-                  unlocked: derived.seriesList.some((s) => s.total > 0 && s.read >= s.total)
-                }
-              ];
-
-              return (
-                <section className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--book-border-subtle)]">
-                    <div className="flex items-center gap-2">
-                      <Target size={15} className="text-[var(--book-accent-text)] shrink-0" />
-                      <h2 className="text-lg sm:text-2xl font-bold tracking-[-0.01em] text-[var(--book-ink)]">
-                        Reading Charter &amp; Milestones
-                      </h2>
-                    </div>
-
-                    {!isEditingGoal ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGoalDraft(String(annualGoal));
-                          setIsEditingGoal(true);
-                        }}
-                        style={{ fontFamily: "'Fira Code', monospace" }}
-                        className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--book-accent-text)] hover:underline cursor-pointer"
-                      >
-                        Edit Target ({annualGoal} vols)
-                      </button>
-                    ) : (
-                      <form onSubmit={saveAnnualGoal} className="flex items-center gap-1.5">
-                        <input
-                          type="number"
-                          min="1"
-                          max="365"
-                          value={goalDraft}
-                          onChange={(e) => setGoalDraft(e.target.value)}
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="w-16 h-7 px-2 rounded bg-[var(--book-surface)] border border-[var(--book-border)] text-xs font-bold outline-none focus:border-[var(--book-accent)]"
-                        />
-                        <button
-                          type="submit"
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className="h-7 px-2.5 rounded bg-[var(--book-accent)] text-[var(--book-ink-inverse)] text-[10px] font-bold uppercase cursor-pointer"
-                        >
-                          Save
-                        </button>
-                      </form>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-                    {/* Annual Goal Bar */}
-                    <div className="lg:col-span-5 space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
-                          {overview.read} of {annualGoal} Volumes ({goalPct}%)
-                        </span>
-                        <span
-                          style={{ fontFamily: "'Fira Code', monospace" }}
-                          className={`text-[10px] font-bold ${
-                            diff >= 0
-                              ? 'text-[#2B4C3F] dark:text-[#6CA88E]'
-                              : 'text-[#8C6D46] dark:text-[#D9B675]'
-                          }`}
-                        >
-                          {diff >= 0.5
-                            ? `Ahead by ${diff.toFixed(1)} vols`
-                            : diff <= -0.5
-                            ? `${Math.abs(diff).toFixed(1)} behind pace`
-                            : 'Right on pace'}
-                        </span>
-                      </div>
-
-                      <div className="h-2.5 w-full rounded-full bg-[var(--book-surface-alt)] overflow-hidden">
-                        <div
-                          style={{ width: `${Math.max(goalPct, overview.read > 0 ? 4 : 0)}%` }}
-                          className="h-full rounded-full bg-gradient-to-r from-[#7C2D36] to-[#8C6D46] dark:from-[#E88B95] dark:to-[#D9B675] transition-all duration-500"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Milestone Seals */}
-                    <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {milestones.map((m) => (
-                        <div
-                          key={m.id}
-                          className={`flex items-center gap-2 py-1.5 px-2.5 rounded-md border transition-colors ${
-                            m.unlocked
-                              ? 'border-[#8C6D46]/45 dark:border-[#D9B675]/45 bg-[#8C6D46]/8 dark:bg-[#D9B675]/10'
-                              : 'border-[var(--book-border-subtle)] opacity-45'
-                          }`}
-                        >
-                          <ShieldCheck
-                            size={14}
-                            className={
-                              m.unlocked
-                                ? 'text-[#7C2D36] dark:text-[#D9B675] shrink-0'
-                                : 'text-[var(--book-ink-muted)] shrink-0'
-                            }
-                          />
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-[var(--book-ink)] truncate leading-tight">
-                              {m.label}
-                            </div>
-                            <div
-                              style={{ fontFamily: "'Fira Code', monospace" }}
-                              className="text-[9px] text-[var(--book-ink-muted)] truncate"
-                            >
-                              {m.desc}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              );
-            })()}
-          </div>
+            )}
+          </>
         )}
       </main>
 
@@ -2388,7 +1096,6 @@ const Stats = () => {
         isOpen={isQuickLogOpen}
         onClose={() => setIsQuickLogOpen(false)}
         entries={entries}
-        initialDateKey={todayKey}
         onLogged={fetchAllStats}
       />
     </div>

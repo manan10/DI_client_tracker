@@ -239,157 +239,88 @@ const Journal = () => {
         '--font-mono': "'Fira Code', monospace",
         fontFamily: "'Cormorant Garamond', Georgia, serif"
       }}
-      className="min-h-screen bg-[var(--book-bg)] text-[var(--book-ink)] selection:bg-[var(--book-accent-glow)] selection:text-[var(--book-ink)] transition-colors duration-300 pb-28 lg:pb-20 relative overflow-x-hidden"
+      className="min-h-[calc(100dvh-56px)] lg:min-h-[calc(100dvh-102px)] bg-[#F5EFE2] text-[#2A1F18] selection:bg-[#7C2D36]/15 selection:text-[#2A1F18] pb-28 lg:pb-16 relative overflow-x-clip"
     >
-      <style>{`
-        @keyframes floatMote {
-          0%, 100% { transform: translateY(0px) translateX(0px) scale(0.85); opacity: 0.2; }
-          50% { transform: translateY(-28px) translateX(10px) scale(1.25); opacity: 0.85; }
-        }
-        @keyframes candlePulse {
-          0%, 100% { opacity: 0.45; }
-          50% { opacity: 0.8; }
-        }
-        @keyframes inkReveal {
-          0% { opacity: 0; transform: translateY(8px) scale(0.985); filter: blur(2px); }
-          100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-        }
-        @keyframes starTwinkle {
-          0%, 100% { opacity: 0.25; transform: scale(0.8) rotate(0deg); }
-          50% { opacity: 0.9; transform: scale(1.15) rotate(15deg); }
-        }
-      `}</style>
-
-      {/* Ambient Candlelight Glow & Dust Motes */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div
-          style={{ animation: 'candlePulse 6s ease-in-out infinite' }}
-          className="absolute -top-32 left-1/4 w-[320px] sm:w-[520px] h-[260px] sm:h-[360px] rounded-full bg-[radial-gradient(circle,rgba(217,182,117,0.18)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(217,182,117,0.11)_0%,transparent_70%)] blur-2xl"
-        />
-        <div
-          style={{ animation: 'candlePulse 7.5s ease-in-out 1.5s infinite' }}
-          className="absolute top-1/3 right-1/6 w-[280px] sm:w-[440px] h-[240px] sm:h-[320px] rounded-full bg-[radial-gradient(circle,rgba(124,45,54,0.09)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(217,119,130,0.08)_0%,transparent_70%)] blur-2xl"
-        />
-        {[
-          { left: '12%', top: '24%', size: 'w-1.5 h-1.5', dur: '6.5s', delay: '0s' },
-          { left: '30%', top: '52%', size: 'w-1 h-1', dur: '8.5s', delay: '1.2s' },
-          { left: '54%', top: '28%', size: 'w-1.5 h-1.5', dur: '8s', delay: '0.8s' },
-          { left: '78%', top: '48%', size: 'w-1.5 h-1.5', dur: '7s', delay: '1.6s' }
-        ].map((mote, i) => (
-          <span
-            key={i}
-            style={{
-              left: mote.left,
-              top: mote.top,
-              animation: `floatMote ${mote.dur} ease-in-out ${mote.delay} infinite`
-            }}
-            className={`absolute ${mote.size} rounded-full bg-[#D9B675]/70 dark:bg-[#E6CFA8]/50 shadow-[0_0_8px_rgba(217,182,117,0.75)]`}
-          />
-        ))}
-      </div>
-
-      <main className="relative z-10 w-full max-w-[1100px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-6 flex flex-col gap-6">
-        {/* Centered Bookplate Masthead */}
-        <div
-          style={{ animation: 'inkReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both' }}
-          className="w-full max-w-2xl mx-auto text-center flex flex-col items-center gap-1.5 sm:gap-2 pt-2 sm:pt-4 select-none px-2"
-        >
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-[260px] sm:max-w-xs">
-            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-60" />
-            <span
-              style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.24em] shrink-0 flex items-center gap-1.5"
-            >
-              <span style={{ animation: 'starTwinkle 4s ease-in-out infinite' }}>✦</span>
-              <span>Ex Libris</span>
-              <span style={{ animation: 'starTwinkle 4s ease-in-out 2s infinite' }}>✦</span>
-            </span>
-            <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-60" />
-          </div>
-
-          <h1 className="text-[26px] sm:text-[42px] font-bold uppercase tracking-[0.05em] sm:tracking-[0.06em] leading-tight sm:leading-none text-[var(--book-ink)]">
-            The Commonplace Book
-          </h1>
-
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-[#8C6D46] dark:text-[#D9B675] w-full max-w-md pt-0.5">
-            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-current opacity-50" />
-            <p className="text-[13px] sm:text-[16px] italic text-[var(--book-ink-muted)] leading-snug">
-              Inscribed Quotes, Volume Notes &amp; Daily Reflections
-            </p>
-            <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-current opacity-50" />
-          </div>
-        </div>
-
-        {/* Ruled Ledger Bar: Filter Tabs + Search + Inscribe Quote */}
-        <div className="border-y border-[var(--book-border)] py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            {[
-              { id: 'ALL', label: 'All' },
-              { id: 'QUOTE', label: 'Quotes' },
-              { id: 'BOOK_NOTE', label: 'Book Notes' },
-              { id: 'SESSION_LOG', label: 'Reflections' }
-            ].map((tab) => {
-              const isActive = activeFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveFilter(tab.id)}
-                  className={`relative px-2.5 sm:px-3.5 py-1.5 text-sm sm:text-base transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                    isActive
-                      ? 'text-[var(--book-accent-text)] font-bold'
-                      : 'text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] font-semibold'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    style={{ fontFamily: "'Fira Code', monospace" }}
-                    className={`text-[9px] sm:text-[10px] px-1.5 rounded-full font-bold ${
-                      isActive
-                        ? 'bg-[var(--book-accent-glow)] text-[var(--book-accent-text)]'
-                        : 'text-[var(--book-ink-muted)]'
-                    }`}
-                  >
-                    {counts[tab.id]}
-                  </span>
-                  {isActive && (
-                    <span className="absolute bottom-0 inset-x-2 h-[2px] rounded-full bg-[var(--book-accent)]" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <div className="relative flex-1 sm:w-56 border-b border-[var(--book-border)] focus-within:border-[var(--book-accent)]">
-              <Search className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[#8C6D46] dark:text-[#D9B675] size-3.5 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search passages or books..."
-                className="w-full h-8 pl-7 pr-6 bg-transparent text-[15px] italic text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] cursor-pointer"
-                >
-                  <X size={13} />
-                </button>
-              )}
+      <main className="relative z-10 w-full max-w-[1040px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-7 flex flex-col gap-5">
+        {/* Compact Journal Header + Tabs + Search */}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#2A1F18] leading-tight">
+                Reading Journal
+              </h1>
+              <p
+                style={{ fontFamily: "'Fira Code', monospace" }}
+                className="text-[10px] text-[#6B5A4C]"
+              >
+                Quotes, book notes &amp; session reflections
+              </p>
             </div>
 
             <button
               type="button"
               onClick={() => setIsComposerOpen((p) => !p)}
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--book-accent)] hover:bg-[var(--book-accent-hover)] text-[var(--book-ink-inverse)] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#7C2D36] hover:bg-[#63222A] text-[#FAF6EC] text-[10.5px] font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
             >
               <Plus size={13} strokeWidth={2.5} />
-              <span>Inscribe Quote</span>
+              <span>Add Quote</span>
             </button>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-y border-[#2A1F18]/20 py-2.5">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              {[
+                { id: 'ALL', label: 'All' },
+                { id: 'QUOTE', label: 'Quotes' },
+                { id: 'BOOK_NOTE', label: 'Book Notes' },
+                { id: 'SESSION_LOG', label: 'Reflections' }
+              ].map((tab) => {
+                const isActive = activeFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveFilter(tab.id)}
+                    className={`relative px-3 py-1.5 rounded-lg text-sm transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                      isActive
+                        ? 'bg-[#7C2D36] text-[#FAF6EC] font-bold'
+                        : 'text-[#5C493C] hover:text-[#2A1F18] font-semibold'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      style={{ fontFamily: "'Fira Code', monospace" }}
+                      className={`text-[9.5px] font-bold ${
+                        isActive ? 'text-[#FAF6EC]/85' : 'text-[#6B5A4C]'
+                      }`}
+                    >
+                      {counts[tab.id]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B5A4C] size-3.5 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search quotes or books..."
+                className="w-full h-9 pl-8.5 pr-7 rounded-lg border border-[#D8CBB6] bg-[#FFFEFA] text-sm text-[#2A1F18] placeholder:text-[#9D8C78] focus:border-[#7C2D36] focus:ring-2 focus:ring-[#7C2D36]/15 outline-none transition-all"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B5A4C] hover:text-[#2A1F18] cursor-pointer"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -397,22 +328,22 @@ const Journal = () => {
         {isComposerOpen && (
           <form
             onSubmit={handleSaveQuote}
-            className="p-4 sm:p-5 rounded-xl bg-[var(--book-surface)] border border-[var(--book-border)] space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-200"
+            className="p-4 sm:p-5 rounded-xl bg-[#FCF8EE] border border-[#2A1F18]/20 shadow-sm space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-200"
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[var(--book-accent-text)]">
+              <div className="flex items-center gap-2 text-[#7C2D36]">
                 <Feather size={15} />
                 <span
                   style={{ fontFamily: "'Fira Code', monospace" }}
                   className="text-[11px] font-bold uppercase tracking-wider"
                 >
-                  Inscribe a New Passage
+                  Save a New Quote
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsComposerOpen(false)}
-                className="text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] cursor-pointer"
+                className="text-[#6B5A4C] hover:text-[#2A1F18] cursor-pointer"
               >
                 <X size={15} />
               </button>
@@ -422,15 +353,15 @@ const Journal = () => {
               <div className="sm:col-span-3 space-y-1">
                 <label
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] font-bold uppercase text-[var(--book-ink-muted)] block"
+                  className="text-[10px] font-bold uppercase text-[#5C493C] block"
                 >
-                  Volume
+                  Book
                 </label>
                 <select
                   value={quoteEntryId}
                   onChange={(e) => setQuoteEntryId(e.target.value)}
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="w-full h-9 px-2.5 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs font-semibold text-[var(--book-ink)] outline-none focus:border-[var(--book-accent)]"
+                  className="w-full h-9 px-2.5 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-xs font-semibold text-[#2A1F18] outline-none focus:border-[#7C2D36]"
                 >
                   {sortedBooksForSelect.map((e) => (
                     <option key={e._id} value={e._id}>
@@ -443,7 +374,7 @@ const Journal = () => {
               <div className="space-y-1">
                 <label
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] font-bold uppercase text-[var(--book-ink-muted)] block"
+                  className="text-[10px] font-bold uppercase text-[#5C493C] block"
                 >
                   Page # (Opt)
                 </label>
@@ -454,7 +385,7 @@ const Journal = () => {
                   onChange={(e) => setQuotePage(e.target.value)}
                   placeholder="e.g. 142"
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="w-full h-9 px-2.5 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs font-semibold text-[var(--book-ink)] outline-none focus:border-[var(--book-accent)]"
+                  className="w-full h-9 px-2.5 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-xs font-semibold text-[#2A1F18] outline-none focus:border-[#7C2D36]"
                 />
               </div>
             </div>
@@ -462,7 +393,7 @@ const Journal = () => {
             <div className="space-y-1">
               <label
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] font-bold uppercase text-[var(--book-ink-muted)] block"
+                className="text-[10px] font-bold uppercase text-[#5C493C] block"
               >
                 Quote / Passage *
               </label>
@@ -471,8 +402,8 @@ const Journal = () => {
                 required
                 value={quoteText}
                 onChange={(e) => setQuoteText(e.target.value)}
-                placeholder="Transcribe the passage you want to remember..."
-                className="w-full p-3 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-base italic text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none focus:border-[var(--book-accent)] resize-none"
+                placeholder="Write the quote you want to remember..."
+                className="w-full p-3 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-base italic text-[#2A1F18] placeholder:text-[#9D8C78] outline-none focus:border-[#7C2D36] resize-none"
               />
             </div>
 
@@ -481,60 +412,60 @@ const Journal = () => {
                 type="text"
                 value={quoteNote}
                 onChange={(e) => setQuoteNote(e.target.value)}
-                placeholder="Optional reflection or context..."
+                placeholder="Optional note..."
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="flex-1 h-9 px-3 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none focus:border-[var(--book-accent)]"
+                className="flex-1 h-9 px-3 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-xs text-[#2A1F18] placeholder:text-[#9D8C78] outline-none focus:border-[#7C2D36]"
               />
               <button
                 type="submit"
                 disabled={isSavingQuote}
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="h-9 px-4 rounded-md bg-[#2B4C3F] hover:bg-[#1E362C] dark:bg-[#6CA88E] dark:hover:bg-[#7DB89E] text-[var(--book-ink-inverse)] text-[11px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 shrink-0"
+                className="h-9 px-4 rounded-lg bg-[#7C2D36] hover:bg-[#63222A] text-[#FAF6EC] text-[11px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 shrink-0"
               >
-                {isSavingQuote ? 'Inscribing...' : 'Save Passage'}
+                {isSavingQuote ? 'Saving...' : 'Save Quote'}
               </button>
             </div>
           </form>
         )}
 
-        {/* Manuscript Entries Feed */}
+        {/* Entries Feed */}
         {isLoading ? (
           <div className="w-full h-64 flex flex-col items-center justify-center gap-3">
-            <Loader2 size={26} className="text-[var(--book-accent-text)] animate-spin" />
+            <Loader2 size={26} className="text-[#7C2D36] animate-spin" />
             <p
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-xs font-semibold uppercase tracking-widest text-[var(--book-ink-muted)]"
+              className="text-xs font-semibold uppercase tracking-widest text-[#6B5A4C]"
             >
-              Opening Commonplace Book...
+              Loading journal...
             </p>
           </div>
         ) : visibleItems.length === 0 ? (
-          <div className="py-14 text-center space-y-3 border border-dashed border-[var(--book-border)] rounded-xl">
-            <Sparkles size={22} className="mx-auto text-[#8C6D46] dark:text-[#D9B675]" />
-            <p className="text-lg font-bold text-[var(--book-ink)]">
-              No inscribed passages yet
+          <div className="py-14 text-center space-y-3 border border-dashed border-[#D8CBB6] rounded-xl bg-[#FCF8EE]">
+            <Sparkles size={22} className="mx-auto text-[#7C2D36]" />
+            <p className="text-lg font-bold text-[#2A1F18]">
+              No journal entries yet
             </p>
             <p
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-xs text-[var(--book-ink-muted)] max-w-md mx-auto px-4"
+              className="text-xs text-[#6B5A4C] max-w-md mx-auto px-4"
             >
-              Inscribe favorite quotes above, or add notes when logging reading sessions or editing books.
+              Save your favorite quotes above, or add notes when logging reading sessions.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[var(--book-border-subtle)]">
+          <div className="divide-y divide-[#D8CBB6]">
             {visibleItems.map((item) => (
               <article key={item.id} className="py-5 first:pt-1 space-y-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       style={{ fontFamily: "'Fira Code', monospace" }}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider border ${
                         item.type === 'QUOTE'
-                          ? 'bg-[var(--book-accent-glow)] text-[var(--book-accent-text)] border-[var(--book-accent)]/30'
+                          ? 'bg-[#7C2D36] text-[#FAF6EC] border-[#7C2D36]'
                           : item.type === 'BOOK_NOTE'
-                          ? 'bg-[#8C6D46]/12 dark:bg-[#D9B675]/15 text-[#6B5132] dark:text-[#D9B675] border-[#8C6D46]/35'
-                          : 'bg-[#2B4C3F]/12 dark:bg-[#6CA88E]/15 text-[#2B4C3F] dark:text-[#6CA88E] border-[#2B4C3F]/30'
+                          ? 'bg-[#FCF8EE] text-[#7C2D36] border-[#7C2D36]/40'
+                          : 'bg-[#FFFEFA] text-[#2A1F18] border-[#2A1F18]/25'
                       }`}
                     >
                       {item.type === 'QUOTE' && <Quote size={10} />}
@@ -545,15 +476,15 @@ const Journal = () => {
                           ? 'Quote'
                           : item.type === 'BOOK_NOTE'
                           ? 'Book Note'
-                          : 'Session Log'}
+                          : 'Session Note'}
                       </span>
                     </span>
 
-                    <span className="text-base sm:text-lg font-bold text-[var(--book-ink)]">
+                    <span className="text-base sm:text-lg font-bold text-[#2A1F18]">
                       {item.title}
                     </span>
                     {item.author && (
-                      <span className="text-sm italic text-[var(--book-ink-muted)]">
+                      <span className="text-sm italic text-[#6B5A4C]">
                         by {item.author}
                       </span>
                     )}
@@ -561,10 +492,10 @@ const Journal = () => {
 
                   <div
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="flex items-center gap-2 shrink-0 text-[10px] text-[var(--book-ink-muted)]"
+                    className="flex items-center gap-2 shrink-0 text-[10px] text-[#6B5A4C]"
                   >
                     {item.type === 'QUOTE' && item.page !== null && item.page !== undefined && (
-                      <span className="font-bold text-[#8C6D46] dark:text-[#D9B675]">
+                      <span className="font-bold text-[#7C2D36]">
                         p. {item.page}
                       </span>
                     )}
@@ -576,7 +507,7 @@ const Journal = () => {
                         type="button"
                         onClick={() => handleDeleteQuote(item.entryId, item.quoteId)}
                         disabled={deletingQuoteKey === `${item.entryId}-${item.quoteId}`}
-                        className="p-1 rounded text-[var(--book-ink-muted)] hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer transition-colors"
+                        className="p-1 rounded text-[#6B5A4C] hover:text-[#7C2D36] cursor-pointer transition-colors"
                         title="Remove quote"
                       >
                         <Trash2 size={13} />
@@ -588,9 +519,9 @@ const Journal = () => {
                 <blockquote
                   className={`pl-3.5 border-l-2 ${
                     item.type === 'QUOTE'
-                      ? 'border-[var(--book-accent)]/50 text-lg sm:text-xl italic'
-                      : 'border-[var(--book-border)] text-base sm:text-lg'
-                  } text-[var(--book-ink)] leading-relaxed`}
+                      ? 'border-[#7C2D36] text-lg sm:text-xl italic'
+                      : 'border-[#2A1F18]/30 text-base sm:text-lg'
+                  } text-[#2A1F18] leading-relaxed`}
                 >
                   {item.type === 'QUOTE' ? `“${item.text}”` : item.text}
                 </blockquote>
@@ -598,7 +529,7 @@ const Journal = () => {
                 {item.subNote && (
                   <p
                     style={{ fontFamily: "'Fira Code', monospace" }}
-                    className="text-[11px] text-[var(--book-ink-muted)] pl-3.5"
+                    className="text-[11px] text-[#6B5A4C] pl-3.5"
                   >
                     ↳ {item.subNote}
                   </p>

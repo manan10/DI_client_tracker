@@ -1,3 +1,5 @@
+const crypto = require("crypto");
+const axios = require("axios");
 const jwt = require("jsonwebtoken");
 const {
   generateRegistrationOptions,
@@ -41,12 +43,16 @@ const findUserByIdentifier = async (identifier) => {
 // @route   POST /api/books/auth/signup
 exports.signup = async (req, res) => {
   try {
-    const { name, username, email, password } = req.body;
+    const { name, username, email, password, confirmPassword } = req.body;
 
     if (!name || !username || !email || !password) {
       return res.status(400).json({
         error: "Name, username, email, and password are required.",
       });
+    }
+
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return res.status(400).json({ error: "Passwords do not match." });
     }
 
     if (String(password).length < 6) {
@@ -308,5 +314,171 @@ exports.verifyAuth = async (req, res) => {
     return res.status(200).json(generateTokenAndPayload(user));
   } catch (error) {
     return res.status(400).json({ error: error.message });
+  }
+};
+
+const sendBookmarkdEmail = async ({ to, subject, html }) => {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    return false;
+  }
+
+  const from =
+    process.env.BOOKMARKD_EMAIL_FROM ||
+    process.env.EMAIL_FROM ||
+    "Bookmark'd <onboarding@resend.dev>";
+
+  await axios.post(
+    "https://api.resend.com/emails",
+    { from, to, subject, html },
+    {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      timeout: 8000,
+    }
+  );
+  return true;
+};
+
+// @route   POST /api/books/auth/forgot-username
+exports.forgotUsername = async (req, res) => {
+  try {
+    const email = String(req.body.email || "").toLowerCase().trim();
+    if (!email) {
+      return res.status(400).json({ error: "Email address is required." });
+    }
+
+    const user = await BookmarkdUser.findOne({ email });
+    if (user) {
+      const sent = await sendBookmarkdEmail({
+        to: user.email,
+        subject: "Your Bookmark'd Reader Handle",
+        html: `<p>Hi ${user.name},</p><p>Your Bookmark'd username (reader handle) is: <strong>${user.username}</strong></p><p>Happy reading!</p>`,
+      });
+      if (!sent) {
+        console.info(
+          `[Bookmark'd Recovery] Username reminder requested for ${user.email} (RESEND_API_KEY not configured)`
+        );
+      }
+    }
+
+    return res.status(200).json({
+      message:
+        "If an account exists for that email, your reader handle has been sent.",
+    });
+  } catch (error) {
+    console.error("Bookmark'd Forgot Username Error:", error);
+    return res
+      .status(500)
+      .json({ error: "Failed to process username recovery." });
+  }
+};
+
+// @route   POST /api/books/auth/forgot-password
+exports.forgotPassword = async (req, res) => {
+  try {
+    const identifier = String(
+      req.body.identifier || req.body.email || req.body.username || ""
+    )
+      .toLowerCase()
+      .trim();
+
+    if (!identifier) {
+      return res
+        .status(400)
+        .json({ error: "Email or username is required." });
+    }
+
+    const user = await findUserByIdentifier(identifier);
+    if (user) {
+      const rawToken = crypto.randomBytes(24).toString("hex");
+      const hashedToken = crypto
+        .createHash("sha256")
+        .update(rawToken)
+        .digest("hex");
+
+      user.resetPasswordToken = hashedToken;
+      user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+      await user.save();
+
+      const origin =
+        req.headers.origin ||
+        getAllowedOrigins()[0] ||
+        "https://bookmarkdbymd.vercel.app";
+      const resetUrl = `${origin.replace(/\/+$/, "")}/login?resetToken=${rawToken}`;
+
+      const sent = await sendBookmarkdEmail({
+        to: user.email,
+        subject: "Reset your Bookmark'd password",
+        html: `<p>Hi ${user.name},</p><p>Use the link below to reset your Bookmark'd password (valid for 15 minutes):</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>Or paste this reset code in the app: <code>${rawToken}</code></p>`,
+      });
+
+      if (!sent) {
+        console.info(
+          `[Bookmark'd Recovery] Password reset requested for ${user.email} (RESEND_API_KEY not configured)`
+        );
+      }
+    }
+
+    return res.status(200).json({
+      message:
+        "If an account matches that email or username, reset instructions have been sent.",
+    });
+  } catch (error) {
+    console.error("Bookmark'd Forgot Password Error:", error);
+    return res
+      .status(500)
+      .json({ error: "Failed to start password reset." });
+  }
+};
+
+// @route   POST /api/books/auth/reset-password
+exports.resetPassword = async (req, res) => {
+  try {
+    const { token, password, confirmPassword } = req.body;
+
+    if (!token || !password) {
+      return res
+        .status(400)
+        .json({ error: "Reset token and new password are required." });
+    }
+
+    if (String(password).length < 6) {
+      return res
+        .status(400)
+        .json({ error: "Password must be at least 6 characters." });
+    }
+
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return res.status(400).json({ error: "Passwords do not match." });
+    }
+
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(String(token).trim())
+      .digest("hex");
+
+    const user = await BookmarkdUser.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res
+        .status(400)
+        .json({ error: "Reset token is invalid or has expired." });
+    }
+
+    user.password = password;
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
+    await user.save();
+
+    return res.status(200).json(generateTokenAndPayload(user));
+  } catch (error) {
+    console.error("Bookmark'd Reset Password Error:", error);
+    return res.status(500).json({ error: "Failed to reset password." });
   }
 };

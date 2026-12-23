@@ -119,4 +119,46 @@ describe('Bookmark’d Decoupled Auth (/api/books/auth)', () => {
     const me = await request(app).get('/api/books/auth/me').set(authHeader);
     expect(me.status).toBe(403);
   });
+
+  it('rejects signup when password and confirmPassword do not match', async () => {
+    const res = await request(app).post('/api/books/auth/signup').send({
+      name: 'Reader One',
+      username: 'reader_one',
+      email: 'reader1@example.com',
+      password: 'password123',
+      confirmPassword: 'different123',
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/do not match/i);
+  });
+
+  it('handles forgot-username, forgot-password, and reset-password securely', async () => {
+    await request(app).post('/api/books/auth/signup').send({
+      name: 'Reader One',
+      username: 'reader_one',
+      email: 'reader1@example.com',
+      password: 'password123',
+      confirmPassword: 'password123',
+    });
+
+    const forgotUserRes = await request(app)
+      .post('/api/books/auth/forgot-username')
+      .send({ email: 'reader1@example.com' });
+    expect(forgotUserRes.status).toBe(200);
+
+    const forgotPwRes = await request(app)
+      .post('/api/books/auth/forgot-password')
+      .send({ identifier: 'reader_one' });
+    expect(forgotPwRes.status).toBe(200);
+
+    const invalidReset = await request(app)
+      .post('/api/books/auth/reset-password')
+      .send({
+        token: 'bad-token',
+        password: 'newpassword123',
+        confirmPassword: 'newpassword123',
+      });
+    expect(invalidReset.status).toBe(400);
+  });
 });

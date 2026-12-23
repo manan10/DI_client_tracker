@@ -79,28 +79,28 @@ const CustomFormDropdown = ({ value, options, onChange, placeholder = 'Select' }
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         style={{ fontFamily: "'Fira Code', monospace" }}
-        className={`w-full h-10 px-3 rounded-md bg-[var(--book-surface)] border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer outline-none ${
+        className={`w-full h-10 px-3 rounded-lg bg-[#FFFEFA] border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer outline-none ${
           open
-            ? 'border-[var(--book-accent)] text-[var(--book-ink)]'
-            : 'border-[var(--book-border)] text-[var(--book-ink)] hover:border-[#8C6D46] dark:hover:border-[#D9B675]'
+            ? 'border-[#7C2D36] ring-2 ring-[#7C2D36]/15 text-[#2A1F18]'
+            : 'border-[#D8CBB6] text-[#2A1F18] hover:border-[#7C2D36]'
         }`}
       >
         <span className="flex items-center gap-2 truncate">
           {SelectedIcon && (
-            <SelectedIcon size={13} className="text-[var(--book-accent-text)] shrink-0" />
+            <SelectedIcon size={13} className="text-[#7C2D36] shrink-0" />
           )}
           <span className="truncate">{selected?.label || placeholder}</span>
         </span>
         <ChevronDown
           size={13}
-          className={`text-[#8C6D46] dark:text-[#D9B675] shrink-0 transition-transform duration-150 ${
-            open ? 'rotate-180 text-[var(--book-accent-text)]' : ''
+          className={`text-[#6B5A4C] shrink-0 transition-transform duration-150 ${
+            open ? 'rotate-180 text-[#7C2D36]' : ''
           }`}
         />
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+4px)] rounded-lg bg-[var(--book-surface)] border border-[var(--book-border)] shadow-[0_12px_32px_rgba(0,0,0,0.22)] dark:shadow-[0_14px_36px_rgba(0,0,0,0.85)] p-1 z-50 max-h-52 overflow-y-auto no-scrollbar animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute left-0 right-0 top-[calc(100%+4px)] rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] shadow-2xl p-1 z-50 max-h-52 overflow-y-auto no-scrollbar animate-in fade-in zoom-in-95 duration-100">
           {options.map((opt) => {
             const isSelected = opt.value === value;
             const OptIcon = opt.icon;
@@ -115,8 +115,8 @@ const CustomFormDropdown = ({ value, options, onChange, placeholder = 'Select' }
                 style={{ fontFamily: "'Fira Code', monospace" }}
                 className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[var(--book-accent-glow)] text-[var(--book-accent-text)] font-bold'
-                    : 'text-[var(--book-ink-muted)] hover:bg-[#F3EFE6] dark:hover:bg-[#141210] font-medium'
+                    ? 'bg-[#7C2D36] text-[#FAF6EC] font-bold'
+                    : 'text-[#2A1F18] hover:bg-[#F5EFE2] font-medium'
                 }`}
               >
                 <span className="flex items-center gap-2 truncate pr-2">
@@ -127,7 +127,7 @@ const CustomFormDropdown = ({ value, options, onChange, placeholder = 'Select' }
                   <Check
                     size={12}
                     strokeWidth={2.8}
-                    className="text-[var(--book-accent-text)] shrink-0"
+                    className="shrink-0"
                   />
                 )}
               </button>
@@ -303,7 +303,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-[#120D09]/70 dark:bg-black/80 backdrop-blur-sm select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-[#1F1510]/60 backdrop-blur-xs select-none animate-in fade-in duration-200"
       style={{
         '--font-sans': "'Cormorant Garamond', Georgia, serif",
         '--font-mono': "'Fira Code', monospace",
@@ -322,30 +322,28 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
         }
       `}</style>
       <div
-        className="w-full sm:w-[480px] md:w-[520px] bg-[var(--book-surface)] border-t sm:border-t-0 sm:border-l border-[var(--book-border)] shadow-[0_-12px_40px_rgba(0,0,0,0.3)] sm:shadow-[-16px_0_48px_rgba(18,12,6,0.35)] flex flex-col max-h-[92dvh] sm:max-h-screen rounded-t-xl sm:rounded-none text-[var(--book-ink)] overflow-hidden relative animate-[drawerRiseUp_260ms_cubic-bezier(0.22,1,0.36,1)_both] sm:animate-[drawerSlideRight_280ms_cubic-bezier(0.22,1,0.36,1)_both]"
+        className="w-full sm:w-[480px] md:w-[520px] bg-[#FCF8EE] border-t sm:border-t-0 sm:border-l border-[#2A1F18]/20 shadow-[0_-12px_40px_rgba(42,31,24,0.25)] sm:shadow-[-16px_0_48px_rgba(42,31,24,0.25)] flex flex-col max-h-[90dvh] sm:max-h-screen rounded-t-2xl sm:rounded-none text-[#2A1F18] overflow-hidden relative animate-[drawerRiseUp_260ms_cubic-bezier(0.22,1,0.36,1)_both] sm:animate-[drawerSlideRight_280ms_cubic-bezier(0.22,1,0.36,1)_both]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#7C2D36] dark:via-[#E88B95] to-transparent pointer-events-none z-30" />
-
-        {/* HEADER */}
-        <div className="shrink-0 border-b border-[var(--book-border-subtle)] bg-[var(--book-bg)] relative z-20">
-          <div className="w-full flex sm:hidden items-center justify-center pt-2 pb-1">
-            <div className="w-12 h-1.5 bg-[var(--book-border)] rounded-full" />
+        {/* OXBLOOD HEADER */}
+        <div className="shrink-0 bg-[#7C2D36] text-[#FAF6EC] relative z-20">
+          <div className="w-full flex sm:hidden items-center justify-center pt-2 pb-0.5">
+            <div className="w-10 h-1 bg-white/35 rounded-full" />
           </div>
 
-          <div className="px-4 sm:px-6 pt-2.5 sm:pt-3 pb-3.5 flex items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 pt-2.5 sm:pt-3.5 pb-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-[var(--book-accent-glow)] border border-[var(--book-accent)]/30 flex items-center justify-center text-[var(--book-accent-text)] shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center text-[#FAF6EC] shrink-0">
                 <BookOpen size={17} strokeWidth={2.2} />
               </div>
 
               <div className="flex flex-col text-left min-w-0">
-                <h2 className="text-xl sm:text-2xl font-bold text-[var(--book-ink)] leading-none truncate">
+                <h2 className="text-xl sm:text-2xl font-bold leading-none truncate">
                   {isEditing ? 'Edit Book' : 'Add a Book'}
                 </h2>
                 <p
                   style={{ fontFamily: "'Fira Code', monospace" }}
-                  className="text-[10px] text-[var(--book-ink-muted)] mt-1 truncate"
+                  className="text-[10px] text-[#EBDCD0] mt-1 truncate"
                 >
                   {isEditing
                     ? 'Update book details and reading status'
@@ -357,7 +355,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-[var(--book-surface)] text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] border border-[var(--book-border)] active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-[#FAF6EC] border border-white/25 active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
               title="Close"
             >
               <X size={15} strokeWidth={2.4} />
@@ -374,7 +372,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
           <div className="space-y-1.5">
             <label
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)] block"
+              className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C493C] block"
             >
               Book Title *
             </label>
@@ -393,7 +391,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 }}
                 placeholder="e.g. Project Hail Mary"
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="flex-1 min-w-0 h-10 px-3 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs font-semibold text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none focus:border-[var(--book-accent)] transition-colors"
+                className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-xs font-semibold text-[#2A1F18] placeholder:text-[#9D8C78] outline-none focus:border-[#7C2D36] focus:ring-2 focus:ring-[#7C2D36]/15 transition-all"
               />
 
               <button
@@ -401,7 +399,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 onClick={handleAutoFill}
                 disabled={isAutoFilling || !title.trim()}
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="h-10 px-3 sm:px-3.5 rounded-md bg-[#8C6D46]/15 hover:bg-[#8C6D46] text-[#6B5132] dark:text-[#D9B675] hover:text-[#FAF6EC] dark:hover:text-zinc-950 border border-[#8C6D46]/45 hover:border-[#8C6D46] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 shrink-0 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+                className="h-10 px-3 sm:px-3.5 rounded-lg bg-[#FFFEFA] hover:bg-[#7C2D36] text-[#7C2D36] hover:text-[#FAF6EC] border border-[#7C2D36]/40 hover:border-[#7C2D36] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 shrink-0 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
               >
                 {isAutoFilling ? (
                   <>
@@ -423,7 +421,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
             <div className="space-y-1">
               <label
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)] block"
+                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C493C] block"
               >
                 Author *
               </label>
@@ -434,14 +432,14 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="e.g. Andy Weir"
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="w-full h-10 px-3 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs font-semibold text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none focus:border-[var(--book-accent)] transition-colors"
+                className="w-full h-10 px-3 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-xs font-semibold text-[#2A1F18] placeholder:text-[#9D8C78] outline-none focus:border-[#7C2D36] focus:ring-2 focus:ring-[#7C2D36]/15 transition-all"
               />
             </div>
 
             <div className="space-y-1">
               <label
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)] block"
+                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C493C] block"
               >
                 Genre
               </label>
@@ -459,7 +457,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
             <div className="space-y-1">
               <label
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)] block"
+                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C493C] block"
               >
                 Reading Status
               </label>
@@ -473,7 +471,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
             <div className="space-y-1">
               <label
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)] block"
+                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C493C] block"
               >
                 Total Pages
               </label>
@@ -484,7 +482,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 onChange={(e) => setTotalPages(e.target.value)}
                 placeholder="e.g. 320"
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="w-full h-10 px-3 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs font-semibold text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none focus:border-[var(--book-accent)]"
+                className="w-full h-10 px-3 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-xs font-semibold text-[#2A1F18] placeholder:text-[#9D8C78] outline-none focus:border-[#7C2D36] focus:ring-2 focus:ring-[#7C2D36]/15 transition-all"
               />
             </div>
           </div>
@@ -493,7 +491,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
           <div className="space-y-1">
             <label
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)] block"
+              className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C493C] block"
             >
               Series (Optional)
             </label>
@@ -503,16 +501,16 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
               onChange={(e) => setSeries(e.target.value)}
               placeholder="e.g. Harry Potter"
               style={{ fontFamily: "'Fira Code', monospace" }}
-              className="w-full h-10 px-3 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs font-semibold text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none focus:border-[var(--book-accent)] transition-colors"
+              className="w-full h-10 px-3 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-xs font-semibold text-[#2A1F18] placeholder:text-[#9D8C78] outline-none focus:border-[#7C2D36] focus:ring-2 focus:ring-[#7C2D36]/15 transition-all"
             />
           </div>
 
           {/* AI Synopsis Preview (if populated) */}
           {overview && (
-            <div className="p-3 rounded-lg bg-[#8C6D46]/8 border border-[#8C6D46]/30 text-sm italic text-[var(--book-ink-muted)] leading-relaxed">
+            <div className="p-3 rounded-lg bg-[#F5EFE2] border border-[#D8CBB6] text-sm italic text-[#5C493C] leading-relaxed">
               <span
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[9px] not-italic font-bold uppercase tracking-wider text-[#8C6D46] dark:text-[#D9B675] block mb-0.5"
+                className="text-[9px] not-italic font-bold uppercase tracking-wider text-[#7C2D36] block mb-0.5"
               >
                 ✦ Summary
               </span>
@@ -525,7 +523,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
             <div className="space-y-1">
               <label
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)] block"
+                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C493C] block"
               >
                 Goodreads (0 - 5)
               </label>
@@ -538,14 +536,14 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 onChange={(e) => setGoodreadsRating(e.target.value)}
                 placeholder="e.g. 4.35"
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="w-full h-10 px-3 rounded-md bg-[var(--book-bg)] border border-[var(--book-border)] text-xs font-semibold text-[var(--book-ink)] placeholder:text-[var(--book-ink-muted)] outline-none focus:border-[var(--book-accent)]"
+                className="w-full h-10 px-3 rounded-lg bg-[#FFFEFA] border border-[#D8CBB6] text-xs font-semibold text-[#2A1F18] placeholder:text-[#9D8C78] outline-none focus:border-[#7C2D36] focus:ring-2 focus:ring-[#7C2D36]/15 transition-all"
               />
             </div>
 
             <div className="space-y-1">
               <label
                 style={{ fontFamily: "'Fira Code', monospace" }}
-                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)] block"
+                className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C493C] block"
               >
                 Popularity
               </label>
@@ -561,10 +559,10 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 style={{ fontFamily: "'Fira Code', monospace" }}
                 className="flex justify-between items-center gap-2"
               >
-                <label className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[var(--book-ink-muted)] shrink-0">
+                <label className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5C493C] shrink-0">
                   Difficulty
                 </label>
-                <span className="text-[10px] font-bold text-[var(--book-accent-text)] whitespace-nowrap">
+                <span className="text-[10px] font-bold text-[#7C2D36] whitespace-nowrap">
                   {difficulty}/10 · {difficultyTier}
                 </span>
               </div>
@@ -574,19 +572,19 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
                 max="10"
                 value={difficulty || 3}
                 onChange={(e) => handleDifficultyChange(e.target.value)}
-                className="w-full h-2 mt-3 bg-[var(--book-border-subtle)] rounded-full appearance-none accent-[var(--book-accent)] cursor-pointer"
+                className="w-full h-2 mt-3 bg-[#DFD2BC] rounded-full appearance-none accent-[#7C2D36] cursor-pointer"
               />
             </div>
           </div>
         </form>
 
         {/* FOOTER */}
-        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[var(--book-border-subtle)] bg-[var(--book-bg)] flex items-center justify-between gap-3 shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#DFD2BC] bg-[#F5EFE2] flex items-center justify-between gap-3 shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-4">
           <button
             type="button"
             onClick={onClose}
             style={{ fontFamily: "'Fira Code', monospace" }}
-            className="px-4 py-2 rounded-md text-xs font-bold text-[var(--book-ink-muted)] hover:text-[var(--book-ink)] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs font-bold text-[#6B5A4C] hover:text-[#2A1F18] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -596,7 +594,7 @@ const AddBookModal = ({ isOpen, onClose, onSaved, initialEntry = null }) => {
             onClick={handleSubmit}
             disabled={loading}
             style={{ fontFamily: "'Fira Code', monospace" }}
-            className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-md bg-[var(--book-accent)] hover:bg-[var(--book-accent-hover)] text-[var(--book-ink-inverse)] text-xs font-bold uppercase tracking-wider active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-[0_4px_14px_rgba(124,45,54,0.28)]"
+            className="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-lg bg-[#7C2D36] hover:bg-[#63222A] text-[#FAF6EC] text-xs font-bold uppercase tracking-wider active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-sm"
           >
             {loading ? (
               <>
