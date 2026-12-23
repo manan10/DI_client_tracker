@@ -1,10 +1,14 @@
 import { useState, useCallback, useRef } from "react";
 import axios from "axios";
 
+const DEFAULT_API_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? "/api" : "http://localhost:5000/api");
+
 /**
  * Custom hook for handling API requests with stable function references.
  */
-export const useApi = (baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api") => {
+export const useApi = (baseUrl = DEFAULT_API_URL) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const activeRequests = useRef(0);
