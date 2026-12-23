@@ -10,10 +10,14 @@ import {
 } from 'lucide-react';
 import { startRegistration } from '@simplewebauthn/browser';
 import { useApi } from '../../../hooks/useApi';
+import { useAuth } from '../../../hooks/useAuth';
 import PageHeader from '../../../components/Auth/PageHeader';
 
 const DeviceRegistration = () => {
   const { request } = useApi();
+  const { user } = useAuth();
+  const webauthnBase =
+    user?.scope === 'bookmarkd' ? '/books/auth/webauthn' : '/auth/webauthn';
   const [isRegistering, setIsRegistering] = useState(false);
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
@@ -25,13 +29,13 @@ const DeviceRegistration = () => {
 
     try {
       // 1. Get setup options from backend
-      const options = await request('/auth/webauthn/register-options', 'POST');
+      const options = await request(`${webauthnBase}/register-options`, 'POST');
 
       // 2. Open fingerprint / Face ID prompt on this phone or laptop
       const attestationResp = await startRegistration(options);
 
       // 3. Save device verification key to database
-      const verification = await request('/auth/webauthn/register-verify', 'POST', attestationResp);
+      const verification = await request(`${webauthnBase}/register-verify`, 'POST', attestationResp);
 
       if (verification && verification.verified) {
         setSuccess(true);

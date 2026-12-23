@@ -3,7 +3,11 @@ const router = express.Router();
 const multer = require('multer');
 
 const bookController = require('../controllers/bookController');
-const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
+const bookmarkdAuthController = require('../controllers/bookmarkdAuthController');
+const {
+  protectBookmarkd,
+  protectBookmarkdOnly,
+} = require('../middleware/bookmarkdAuthMiddleware');
 const { createRateLimiter } = require('../../config/rateLimit');
 
 const ALLOWED_EXCEL_MIMES = new Set([
@@ -51,8 +55,24 @@ const importLimiter = createRateLimiter({
   message: 'Too many Excel imports. Please wait a minute and try again.'
 });
 
-router.use(protect);
-router.use(requireAppAccess('BOOK_TRACKER'));
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: 'Too many authentication attempts. Please wait a few minutes and try again.'
+});
+
+// --- Standalone Bookmark'd Auth (Public + Bookmark'd-scoped) ---
+router.post('/auth/signup', authLimiter, bookmarkdAuthController.signup);
+router.post('/auth/login', authLimiter, bookmarkdAuthController.login);
+router.post('/auth/webauthn/login-options', authLimiter, bookmarkdAuthController.generateAuthOptions);
+router.post('/auth/webauthn/login-verify', authLimiter, bookmarkdAuthController.verifyAuth);
+
+router.get('/auth/me', protectBookmarkdOnly, bookmarkdAuthController.me);
+router.post('/auth/webauthn/register-options', protectBookmarkdOnly, bookmarkdAuthController.generateRegistrationOptions);
+router.post('/auth/webauthn/register-verify', protectBookmarkdOnly, bookmarkdAuthController.verifyRegistration);
+
+// Accepts both Bookmark'd standalone users and internal users with BOOK_TRACKER access
+router.use(protectBookmarkd);
 
 // --- AI Auto-Fill & Bulk Import ---
 router.post('/autofill', autofillLimiter, bookController.autofillBookDetails);

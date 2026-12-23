@@ -10,19 +10,513 @@ import {
   Lock,
   ArrowRight,
   X,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  Loader2,
+  Mail,
+  User,
+  AtSign,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
+import {
+  browserSupportsWebAuthn,
+  startAuthentication,
+} from "@simplewebauthn/browser";
+import { toast } from "sonner";
 import { useAuth } from "../../../shared/hooks/useAuth";
 import { useApi } from "../../../shared/hooks/useApi";
 import { standaloneHomePath } from "../../../shared/config/appTarget";
-import AuthForm from "../../../shared/components/Auth/AuthForm";
+
+const BookmarkdAuthCard = ({
+  isDark,
+  titleFont,
+  monoFont,
+  isBiometricSupported,
+  request,
+  onAuthSuccess,
+}) => {
+  const [mode, setMode] = useState("login"); // "login" | "signup"
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const [loginData, setLoginData] = useState({
+    identifier: "",
+    password: "",
+  });
+
+  const [signupData, setSignupData] = useState({
+    name: "",
+    username: "",
+    email: "",
+    password: "",
+  });
+
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setErrorMsg("");
+    setShowPassword(false);
+  };
+
+  const handleLoginSubmit = async (e) => {
+    e.preventDefault();
+    if (!loginData.identifier.trim() || !loginData.password || submitting) {
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMsg("");
+    try {
+      const res = await request("/books/auth/login", "POST", {
+        identifier: loginData.identifier.trim(),
+        password: loginData.password,
+      });
+      if (res?.token) {
+        onAuthSuccess(res);
+      }
+    } catch (err) {
+      setErrorMsg(err.message || "Invalid credentials.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSignupSubmit = async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+
+    setSubmitting(true);
+    setErrorMsg("");
+    try {
+      const res = await request("/books/auth/signup", "POST", {
+        name: signupData.name.trim(),
+        username: signupData.username.trim(),
+        email: signupData.email.trim(),
+        password: signupData.password,
+      });
+      if (res?.token) {
+        toast.success("Welcome to Bookmark’d!");
+        onAuthSuccess(res);
+      }
+    } catch (err) {
+      setErrorMsg(err.message || "Could not create account.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePasskeyLogin = async () => {
+    if (!loginData.identifier.trim()) {
+      setErrorMsg("Enter your email or username first to sign in with a passkey.");
+      return;
+    }
+    if (passkeyLoading) return;
+
+    setPasskeyLoading(true);
+    setErrorMsg("");
+    try {
+      const options = await request("/books/auth/webauthn/login-options", "POST", {
+        identifier: loginData.identifier.trim(),
+      });
+      const authResp = await startAuthentication(options);
+      const verification = await request(
+        "/books/auth/webauthn/login-verify",
+        "POST",
+        {
+          identifier: loginData.identifier.trim(),
+          response: authResp,
+        }
+      );
+
+      if (verification?.token) {
+        onAuthSuccess(verification);
+      }
+    } catch (err) {
+      if (err.name === "NotAllowedError") {
+        setErrorMsg("Passkey prompt was cancelled or timed out.");
+      } else {
+        setErrorMsg(err.message || "Passkey sign-in failed.");
+      }
+    } finally {
+      setPasskeyLoading(false);
+    }
+  };
+
+  const inputClass = `w-full h-11 pl-10 pr-3.5 rounded-xl border text-sm transition-all outline-none ${
+    isDark
+      ? "bg-[#16100C] border-[#4A382D] text-[#FAF4E8] placeholder:text-[#7D6B59] focus:border-[#D9B675] focus:ring-2 focus:ring-[#D9B675]/20"
+      : "bg-white border-[#D6C9B4] text-[#2A1F18] placeholder:text-[#9B8B78] focus:border-[#7C2D36] focus:ring-2 focus:ring-[#7C2D36]/15"
+  }`;
+
+  const labelClass = `block text-xs font-semibold mb-1.5 ${
+    isDark ? "text-[#D6C7B2]" : "text-[#4A3B31]"
+  }`;
+
+  const iconClass = `w-4 h-4 ${
+    isDark ? "text-[#8E7C68]" : "text-[#9B8B78]"
+  }`;
+
+  return (
+    <div
+      className={`relative w-full transition-all duration-300 rounded-t-3xl rounded-b-none border-t border-x border-b-0 px-6 pt-5 pb-7 lg:rounded-2xl lg:border lg:p-8 ${
+        isDark
+          ? "border-[#4A382D] bg-[#231914] text-[#FAF4E8] shadow-[0_-12px_36px_rgba(0,0,0,0.45)] lg:shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+          : "border-[#D6C9B4] bg-[#FFFDF8] text-[#2A1F18] shadow-[0_-12px_36px_rgba(42,31,24,0.1)] lg:shadow-[0_20px_50px_-12px_rgba(42,31,24,0.12)]"
+      }`}
+    >
+      {/* Top Accent Rail */}
+      <div
+        className={`hidden lg:block absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent to-transparent ${
+          isDark ? "via-[#D9B675]/75" : "via-[#7C2D36]/75"
+        }`}
+      />
+
+      {/* Mobile Drawer Handle */}
+      <div
+        className={`lg:hidden w-10 h-1 rounded-full mx-auto mb-4 ${
+          isDark ? "bg-[#4A382D]" : "bg-[#D6C9B4]"
+        }`}
+      />
+
+      {/* Mode Switcher */}
+      <div
+        className={`grid grid-cols-2 p-1 rounded-xl mb-5 border ${
+          isDark
+            ? "bg-[#16100C] border-[#3D2E25]"
+            : "bg-[#F3ECE0] border-[#E2D7C5]"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => switchMode("login")}
+          className={`py-2 rounded-lg text-xs font-bold uppercase tracking-[0.12em] transition-all cursor-pointer ${
+            mode === "login"
+              ? isDark
+                ? "bg-[#7C2D36] text-[#FAF4E8] shadow-xs"
+                : "bg-[#3B2B22] text-[#FAF4E8] shadow-xs"
+              : isDark
+              ? "text-[#A89882] hover:text-[#FAF4E8]"
+              : "text-[#6B5A4C] hover:text-[#2A1F18]"
+          }`}
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          onClick={() => switchMode("signup")}
+          className={`py-2 rounded-lg text-xs font-bold uppercase tracking-[0.12em] transition-all cursor-pointer ${
+            mode === "signup"
+              ? isDark
+                ? "bg-[#7C2D36] text-[#FAF4E8] shadow-xs"
+                : "bg-[#3B2B22] text-[#FAF4E8] shadow-xs"
+              : isDark
+              ? "text-[#A89882] hover:text-[#FAF4E8]"
+              : "text-[#6B5A4C] hover:text-[#2A1F18]"
+          }`}
+        >
+          Create Account
+        </button>
+      </div>
+
+      {/* Header */}
+      <div className="mb-5">
+        <p
+          style={{ fontFamily: monoFont }}
+          className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-1 ${
+            isDark ? "text-[#D9B675]" : "text-[#7C2D36]"
+          }`}
+        >
+          {mode === "login" ? "Welcome Back" : "Start Your Shelf"}
+        </p>
+        <h2
+          style={{ fontFamily: titleFont }}
+          className="text-2xl sm:text-3xl font-bold leading-tight"
+        >
+          {mode === "login" ? "Open Your Library" : "Create Bookmark’d Account"}
+        </h2>
+      </div>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className={`mb-4 px-3.5 py-2.5 rounded-xl border text-xs font-medium ${
+            isDark
+              ? "bg-rose-950/50 border-rose-500/40 text-rose-200"
+              : "bg-rose-50 border-rose-200 text-rose-800"
+          }`}
+        >
+          {errorMsg}
+        </div>
+      )}
+
+      {mode === "login" ? (
+        <form onSubmit={handleLoginSubmit} className="space-y-4">
+          <div>
+            <label className={labelClass}>Email or Username</label>
+            <div className="relative">
+              <Mail
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${iconClass}`}
+              />
+              <input
+                type="text"
+                autoComplete="username"
+                required
+                placeholder="you@example.com or username"
+                value={loginData.identifier}
+                onChange={(e) =>
+                  setLoginData((prev) => ({
+                    ...prev,
+                    identifier: e.target.value,
+                  }))
+                }
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Password</label>
+            <div className="relative">
+              <Lock
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${iconClass}`}
+              />
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                placeholder="Enter your password"
+                value={loginData.password}
+                onChange={(e) =>
+                  setLoginData((prev) => ({
+                    ...prev,
+                    password: e.target.value,
+                  }))
+                }
+                className={`${inputClass} pr-10`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className={`absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded cursor-pointer ${
+                  isDark
+                    ? "text-[#8E7C68] hover:text-[#FAF4E8]"
+                    : "text-[#8C7A68] hover:text-[#2A1F18]"
+                }`}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className={`w-full h-11 rounded-xl text-xs font-bold uppercase tracking-[0.15em] flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${
+              isDark
+                ? "bg-[#D97782] hover:bg-[#E28A94] text-[#16100C]"
+                : "bg-[#7C2D36] hover:bg-[#65232B] text-[#FAF6EC]"
+            }`}
+          >
+            {submitting ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                <span>Signing In...</span>
+              </>
+            ) : (
+              <>
+                <span>Sign In</span>
+                <ArrowRight size={15} />
+              </>
+            )}
+          </button>
+
+          {isBiometricSupported && (
+            <>
+              <div className="relative flex items-center py-1">
+                <div
+                  className={`flex-grow border-t ${
+                    isDark ? "border-[#3D2E25]" : "border-[#E5DEC9]"
+                  }`}
+                />
+                <span
+                  style={{ fontFamily: monoFont }}
+                  className={`mx-3 text-[10px] uppercase tracking-widest ${
+                    isDark ? "text-[#8E7C68]" : "text-[#9B8B78]"
+                  }`}
+                >
+                  or
+                </span>
+                <div
+                  className={`flex-grow border-t ${
+                    isDark ? "border-[#3D2E25]" : "border-[#E5DEC9]"
+                  }`}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handlePasskeyLogin}
+                disabled={passkeyLoading}
+                className={`w-full h-11 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${
+                  isDark
+                    ? "bg-[#16100C] border-[#5A4234] text-[#D9B675] hover:border-[#D9B675]"
+                    : "bg-[#FAF6EC] border-[#CBBFA8] text-[#3B2B22] hover:border-[#7C2D36]"
+                }`}
+              >
+                {passkeyLoading ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    <span>Verifying Passkey...</span>
+                  </>
+                ) : (
+                  <>
+                    <Fingerprint size={16} />
+                    <span>Sign In with Passkey</span>
+                  </>
+                )}
+              </button>
+            </>
+          )}
+        </form>
+      ) : (
+        <form onSubmit={handleSignupSubmit} className="space-y-3.5">
+          <div>
+            <label className={labelClass}>Full Name</label>
+            <div className="relative">
+              <User
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${iconClass}`}
+              />
+              <input
+                type="text"
+                autoComplete="name"
+                required
+                placeholder="Your name"
+                value={signupData.name}
+                onChange={(e) =>
+                  setSignupData((prev) => ({ ...prev, name: e.target.value }))
+                }
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Username</label>
+            <div className="relative">
+              <AtSign
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${iconClass}`}
+              />
+              <input
+                type="text"
+                autoComplete="username"
+                required
+                minLength={3}
+                placeholder="reader_handle"
+                value={signupData.username}
+                onChange={(e) =>
+                  setSignupData((prev) => ({
+                    ...prev,
+                    username: e.target.value,
+                  }))
+                }
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Email</label>
+            <div className="relative">
+              <Mail
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${iconClass}`}
+              />
+              <input
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="you@example.com"
+                value={signupData.email}
+                onChange={(e) =>
+                  setSignupData((prev) => ({ ...prev, email: e.target.value }))
+                }
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Password</label>
+            <div className="relative">
+              <Lock
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${iconClass}`}
+              />
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
+                minLength={6}
+                placeholder="At least 6 characters"
+                value={signupData.password}
+                onChange={(e) =>
+                  setSignupData((prev) => ({
+                    ...prev,
+                    password: e.target.value,
+                  }))
+                }
+                className={`${inputClass} pr-10`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className={`absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded cursor-pointer ${
+                  isDark
+                    ? "text-[#8E7C68] hover:text-[#FAF4E8]"
+                    : "text-[#8C7A68] hover:text-[#2A1F18]"
+                }`}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className={`w-full h-11 rounded-xl text-xs font-bold uppercase tracking-[0.15em] flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${
+              isDark
+                ? "bg-[#D97782] hover:bg-[#E28A94] text-[#16100C]"
+                : "bg-[#7C2D36] hover:bg-[#65232B] text-[#FAF6EC]"
+            }`}
+          >
+            {submitting ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                <span>Creating Account...</span>
+              </>
+            ) : (
+              <>
+                <span>Create Account</span>
+                <ArrowRight size={15} />
+              </>
+            )}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+};
 
 const BookmarkdAuth = () => {
-  const [users, setUsers] = useState([]);
-  const [loadingUsers, setLoadingUsers] = useState(true);
   const [isBiometricSupported, setIsBiometricSupported] = useState(false);
   const [isMobileLoginOpen, setIsMobileLoginOpen] = useState(false);
+
+  useEffect(() => {
+    setIsBiometricSupported(browserSupportsWebAuthn());
+  }, []);
 
   useEffect(() => {
     if (!isMobileLoginOpen) return;
@@ -77,29 +571,6 @@ const BookmarkdAuth = () => {
 
   const targetHome = standaloneHomePath || "/book-tracker/calendar";
 
-  useEffect(() => {
-    setIsBiometricSupported(browserSupportsWebAuthn());
-
-    let isMounted = true;
-    const fetchUsers = async () => {
-      try {
-        const data = await request("/users", "GET");
-        if (isMounted && data) {
-          setUsers(data);
-        }
-      } catch (err) {
-        console.error("User list error:", err);
-      } finally {
-        if (isMounted) setLoadingUsers(false);
-      }
-    };
-
-    fetchUsers();
-    return () => {
-      isMounted = false;
-    };
-  }, [request]);
-
   const handleNavigation = useCallback(() => {
     navigate(targetHome, { replace: true });
   }, [navigate, targetHome]);
@@ -110,25 +581,9 @@ const BookmarkdAuth = () => {
     }
   }, [loading, isAuthenticated, handleNavigation]);
 
-  const handlePasswordLogin = async (formData) => {
-    try {
-      const data = await request("/auth/login", "POST", {
-        username: formData.username,
-        password: formData.password,
-      });
-
-      if (data && data.token) {
-        login(data.user, data.token);
-        handleNavigation();
-      }
-    } catch (err) {
-      console.error("Password login failed:", err);
-    }
-  };
-
-  const handleBiometricSuccess = (verificationRes) => {
-    if (verificationRes && verificationRes.token) {
-      login(verificationRes.user, verificationRes.token);
+  const handleAuthSuccess = (authRes) => {
+    if (authRes?.token && authRes?.user) {
+      login(authRes.user, authRes.token);
       handleNavigation();
     }
   };
@@ -216,7 +671,6 @@ const BookmarkdAuth = () => {
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-center">
           {/* Left: Bookmark'd Brand & Feature Highlights */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left min-w-0">
-            {/* Emblem Badge */}
             <div
               className={`mb-5 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center border shadow-sm ${
                 isDark
@@ -227,7 +681,6 @@ const BookmarkdAuth = () => {
               <BookOpen size={28} strokeWidth={1.9} />
             </div>
 
-            {/* Eyebrow */}
             <div className="flex items-center gap-2.5 mb-3">
               <div
                 className={`h-0.5 w-6 sm:w-7 rounded-full ${
@@ -244,7 +697,6 @@ const BookmarkdAuth = () => {
               </p>
             </div>
 
-            {/* Bookmark'd Wordmark */}
             <div className="w-fit max-w-full flex flex-col items-center lg:items-start mb-4 sm:mb-5">
               <h1
                 style={{ fontFamily: titleFont }}
@@ -306,7 +758,6 @@ const BookmarkdAuth = () => {
               </div>
             </div>
 
-            {/* Description */}
             <p
               className={`text-sm sm:text-base lg:text-[17px] max-w-md sm:max-w-xl leading-relaxed mb-5 ${
                 isDark ? "text-[#D6C7B2]" : "text-[#5C4B3E]"
@@ -316,7 +767,6 @@ const BookmarkdAuth = () => {
               literary journal, and yearly reading milestones.
             </p>
 
-            {/* Trust Strip */}
             <div
               className={`flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs mb-7 ${
                 isDark ? "text-[#A89882]" : "text-[#786656]"
@@ -327,7 +777,7 @@ const BookmarkdAuth = () => {
                   size={13}
                   className={isDark ? "text-[#D9B675]" : "text-[#7C2D36]"}
                 />
-                <span>Passkey & Biometric Sign-In</span>
+                <span>Passkey & Password Sign-In</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Lock
@@ -338,7 +788,6 @@ const BookmarkdAuth = () => {
               </span>
             </div>
 
-            {/* Compact 4-Card Feature Grid */}
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
               {features.map((item) => {
                 const Icon = item.icon;
@@ -398,10 +847,9 @@ const BookmarkdAuth = () => {
             </div>
           </div>
 
-          {/* Right: Sign-In Form (Desktop) / Drawer Trigger (Mobile) */}
+          {/* Right: Sign-In / Sign-Up Card (Desktop) + Drawer Trigger (Mobile) */}
           <div className="lg:col-span-5 flex flex-col items-center lg:items-end">
             <div className="w-full max-w-md">
-              {/* Mobile Sign-In Trigger (< lg) */}
               <div className="lg:hidden">
                 <button
                   type="button"
@@ -412,22 +860,19 @@ const BookmarkdAuth = () => {
                       : "bg-[#7C2D36] hover:bg-[#65232B] text-[#FAF6EC]"
                   }`}
                 >
-                  <span>Sign In to Bookmark’d</span>
+                  <span>Sign In or Create Account</span>
                   <ArrowRight size={15} strokeWidth={2.2} />
                 </button>
               </div>
 
-              {/* Desktop Inline Sign-In Form (lg+) */}
               <div className="hidden lg:block">
-                <AuthForm
-                  users={users}
-                  loadingUsers={loadingUsers}
-                  isBiometricSupported={isBiometricSupported}
-                  onSubmit={handlePasswordLogin}
-                  onBiometricSuccess={handleBiometricSuccess}
-                  request={request}
+                <BookmarkdAuthCard
                   isDark={isDark}
                   titleFont={titleFont}
+                  monoFont={monoFont}
+                  isBiometricSupported={isBiometricSupported}
+                  request={request}
+                  onAuthSuccess={handleAuthSuccess}
                 />
               </div>
             </div>
@@ -446,18 +891,18 @@ const BookmarkdAuth = () => {
         <div className="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
           <p>© 2026 Bookmark’d • Personal Library & Reading Habit</p>
           <p style={{ fontFamily: monoFont }} className="text-[11px] opacity-80">
-            Standalone Edition
+            Independent Reading Space
           </p>
         </div>
       </footer>
 
-      {/* Mobile Sign-In Bottom Drawer (< lg) */}
+      {/* Mobile Bottom Drawer (< lg) */}
       {isMobileLoginOpen && (
         <div
           className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end"
           role="dialog"
           aria-modal="true"
-          aria-label="Sign In"
+          aria-label="Sign In or Create Account"
         >
           <div
             onClick={() => setIsMobileLoginOpen(false)}
@@ -478,15 +923,13 @@ const BookmarkdAuth = () => {
               <X size={18} />
             </button>
 
-            <AuthForm
-              users={users}
-              loadingUsers={loadingUsers}
-              isBiometricSupported={isBiometricSupported}
-              onSubmit={handlePasswordLogin}
-              onBiometricSuccess={handleBiometricSuccess}
-              request={request}
+            <BookmarkdAuthCard
               isDark={isDark}
               titleFont={titleFont}
+              monoFont={monoFont}
+              isBiometricSupported={isBiometricSupported}
+              request={request}
+              onAuthSuccess={handleAuthSuccess}
             />
           </div>
         </div>
