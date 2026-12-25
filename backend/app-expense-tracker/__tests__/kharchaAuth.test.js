@@ -162,6 +162,12 @@ describe('Kharcha Paani Invite-Only Decoupled Auth (/api/spending/auth)', () => 
 
     const portedMember = await KharchaUser.findOne({ username: 'family_member' });
     expect(portedMember).toBeTruthy();
+
+    const usersRes = await request(app).get('/api/spending/auth/users');
+    expect(usersRes.status).toBe(200);
+    expect(usersRes.body.length).toBe(3);
+    expect(usersRes.body[0]).toHaveProperty('username');
+    expect(usersRes.body[0]).not.toHaveProperty('password');
     const updatedWallet = await Wallet.findById(wallet._id);
     const updatedSpending = await Spending.findById(spending._id);
     expect(updatedWallet.user.toString()).toBe(portedMember._id.toString());

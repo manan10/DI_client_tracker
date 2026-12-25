@@ -15,6 +15,7 @@ const authLimiter = createRateLimiter({
 });
 
 // --- Standalone Kharcha Paani Auth (Invite-Only Signup + Login + Recovery + WebAuthn) ---
+router.get("/auth/users", kharchaAuthController.listUsers);
 router.post("/auth/signup", authLimiter, kharchaAuthController.signup);
 router.post("/auth/login", authLimiter, kharchaAuthController.login);
 router.post("/auth/port-all", authLimiter, kharchaAuthController.portAllUsers);

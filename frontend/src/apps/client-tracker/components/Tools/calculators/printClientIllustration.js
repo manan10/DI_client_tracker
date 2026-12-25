@@ -150,7 +150,7 @@ export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
     year: "numeric",
   });
 
-  const cleanDisclaimer = (sharePayload.disclaimer || "").replace(/^Disclaimer:\s*/i, "");
+  const cleanDisclaimer = (sharePayload.disclaimer || "Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Figures above are purely hypothetical arithmetic illustrations based on assumed parameters and do not guarantee future performance. Dalal Investments (ARN-6217) is an AMFI-Registered Mutual Fund Distributor.").replace(/^(Statutory )?Disclaimer:\s*/i, "");
 
   const preparedForHtml = clientName?.trim()
     ? `<div class="client-tag">Prepared for <strong>${clientName.trim()}</strong></div>`
@@ -540,7 +540,7 @@ export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
                 <img src="${logoUrl}" alt="Dalal Investments" />
                 <div>
                   <div class="brand-title">Dalal Investments</div>
-                  <div class="brand-tag">Private Wealth Desk • Financial Illustration</div>
+                  <div class="brand-tag">AMFI-Registered Mutual Fund Distributor (ARN-6217) • Illustrative Sheet</div>
                 </div>
               </div>
               <div class="date-block">
@@ -574,7 +574,7 @@ export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
           </div>
 
           <div class="footer">
-            <strong>Disclaimer:</strong> ${cleanDisclaimer} Figures above are arithmetic illustrations based on assumed parameters and do not guarantee future performance.
+            <strong>Statutory Disclaimer:</strong> ${cleanDisclaimer}
           </div>
         </div>
         <script>

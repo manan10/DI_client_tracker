@@ -283,7 +283,7 @@ export const generateBrandedPngCard = async ({
 
   ctx.fillStyle = "#0284c7";
   ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("PRIVATE WEALTH DESK  •  FINANCIAL ILLUSTRATION", brandTextX, cursorY + 41);
+  ctx.fillText("AMFI-REGISTERED MFD (ARN-6217)  •  ILLUSTRATIVE PLANNING SHEET", brandTextX, cursorY + 41);
 
   const todayStr = new Date().toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -676,25 +676,25 @@ export const generateBrandedPngCard = async ({
   // =========================================================================
   const cleanDisc = (
     sharePayload.disclaimer ||
-    "Mutual Fund investments are subject to market risks, read all scheme related documents carefully."
-  ).replace(/^Disclaimer:\s*/i, "");
+    "Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Figures above are hypothetical arithmetic illustrations based on assumed parameters and do not guarantee future performance. Dalal Investments (ARN-6217) is an AMFI-Registered Mutual Fund Distributor."
+  ).replace(/^(Statutory )?Disclaimer:\s*/i, "");
 
   ctx.strokeStyle = "#cbd5e1";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(padX, height - 62);
-  ctx.lineTo(width - padX, height - 62);
+  ctx.moveTo(padX, height - 74);
+  ctx.lineTo(width - padX, height - 74);
   ctx.stroke();
 
   ctx.fillStyle = "#64748b";
-  ctx.font = "500 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.font = "500 10px -apple-system, BlinkMacSystemFont, sans-serif";
   const discLines = wrapText(
     ctx,
-    `Disclaimer: ${cleanDisc} Figures above are arithmetic illustrations based on assumed parameters and do not guarantee future performance.`,
+    `Statutory Disclaimer: ${cleanDisc}`,
     contentW
-  ).slice(0, 2);
+  ).slice(0, 4);
   discLines.forEach((line, idx) => {
-    ctx.fillText(line, padX, height - 45 + idx * 15);
+    ctx.fillText(line, padX, height - 58 + idx * 14);
   });
 
   return canvas.toDataURL("image/png");

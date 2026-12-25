@@ -167,8 +167,21 @@ const portAllUsers = async (req, res) => {
   }
 };
 
+const listUsers = async (_req, res) => {
+  try {
+    const users = await KharchaUser.find({}, "name username")
+      .sort({ name: 1 })
+      .lean();
+    return res.status(200).json(users);
+  } catch (error) {
+    console.error("Kharcha Paani List Users Error:", error);
+    return res.status(500).json({ error: "Failed to load household users." });
+  }
+};
+
 module.exports = {
   ...baseController,
   signup: inviteOnlySignup,
   portAllUsers,
+  listUsers,
 };
