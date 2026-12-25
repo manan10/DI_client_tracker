@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Outlet } from "react-router-dom";
 import { useApi } from "../../../shared/hooks/useApi";
 import { useAuth } from "../../../shared/hooks/useAuth";
-import AppNavbar from "../../../shared/components/navbar/AppNavbar";
+import ExpenseTrackerNavbar from "../components/ExpenseTrackerNavbar";
 import ExpenseModal from "../components/Dashboard/ExpenseModal";
 import TopUpModal from "../components/Dashboard/TopUpModal";
 import TransferModal from "../components/Dashboard/TransferModal";
@@ -57,6 +57,10 @@ const ExpenseTrackerLayout = () => {
       console.error("Wallet Sync Failure", err);
     }
   }, [request]);
+
+  useEffect(() => {
+    document.documentElement.classList.remove("dark");
+  }, []);
 
   useEffect(() => {
     if (!initializationTriggered.current) {
@@ -134,7 +138,7 @@ const ExpenseTrackerLayout = () => {
 
   return (
     <div className="min-h-screen bg-[var(--exp-bg)] text-[var(--exp-ink)] transition-colors duration-500 flex flex-col">
-      <AppNavbar appId="EXPENSE_TRACKER" />
+      <ExpenseTrackerNavbar />
 
       <div className="flex-1 pb-24 md:pb-0">
         <Outlet

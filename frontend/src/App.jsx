@@ -27,6 +27,7 @@ const Auth = lazy(() => import("./shared/pages/Auth"));
 const BookmarkdAuth = lazy(() => import("./apps/book-tracker/pages/Auth"));
 const PlottwistAuth = lazy(() => import("./apps/tv-ranker/pages/Auth"));
 const SousChefAuth = lazy(() => import("./apps/sous-chef/pages/Auth"));
+const KharchaAuth = lazy(() => import("./apps/expense-tracker/pages/Auth"));
 const AppPicker = lazy(() => import("./shared/pages/AppPicker"));
 const Settings = lazy(() => import("./shared/pages/Settings"));
 const WorkspaceHandoff = lazy(() => import("./shared/pages/WorkspaceHandoff"));
@@ -71,8 +72,12 @@ function App() {
   const isBookTrackerStandalone = APP_TARGET === "book-tracker";
   const isTvRankerStandalone = APP_TARGET === "tv-ranker";
   const isSousChefStandalone = APP_TARGET === "sous-chef";
+  const isExpenseTrackerStandalone = APP_TARGET === "expense-tracker";
   const isStandalone =
-    isBookTrackerStandalone || isTvRankerStandalone || isSousChefStandalone;
+    isBookTrackerStandalone ||
+    isTvRankerStandalone ||
+    isSousChefStandalone ||
+    isExpenseTrackerStandalone;
 
   useEffect(() => {
     if (!isStandalone) return;
@@ -111,8 +116,22 @@ function App() {
           "Sous Chef — Curate family recipes, scale portions dynamically, match pantry items, and cook hands-free."
         );
       }
+    } else if (isExpenseTrackerStandalone) {
+      document.title = "Kharcha Paani — Household Ledger";
+      if (metaDesc) {
+        metaDesc.setAttribute(
+          "content",
+          "Kharcha Paani — Cash reserves, active accounts, and monthly household spending in one editorial ledger."
+        );
+      }
     }
-  }, [isStandalone, isBookTrackerStandalone, isTvRankerStandalone, isSousChefStandalone]);
+  }, [
+    isStandalone,
+    isBookTrackerStandalone,
+    isTvRankerStandalone,
+    isSousChefStandalone,
+    isExpenseTrackerStandalone,
+  ]);
 
   return (
     <AuthProvider>
@@ -170,6 +189,23 @@ function App() {
                     }
                   />
                   {renderSousChefRoutes(ProtectedRoute)}
+                  <Route
+                    path="*"
+                    element={<Navigate to={standaloneHomePath} replace />}
+                  />
+                </>
+              ) : isExpenseTrackerStandalone ? (
+                <>
+                  <Route path="/login" element={<KharchaAuth />} />
+                  <Route
+                    path="/settings"
+                    element={
+                      <ProtectedRoute>
+                        <Settings />
+                      </ProtectedRoute>
+                    }
+                  />
+                  {renderExpenseTrackerRoutes(ProtectedRoute)}
                   <Route
                     path="*"
                     element={<Navigate to={standaloneHomePath} replace />}

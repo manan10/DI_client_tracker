@@ -2,11 +2,10 @@ const express = require("express");
 const router = express.Router();
 const walletController = require("../controllers/walletController");
 const spendingController = require("../controllers/spendingController");
-const { protect, requireAppAccess } = require("../../authentication/authmiddleware");
+const { protectKharcha } = require("../middleware/kharchaAuthMiddleware");
 
-// All wallet routes require authentication & EXPENSE_TRACKER access
-router.use(protect);
-router.use(requireAppAccess("EXPENSE_TRACKER"));
+// All wallet routes require Kharcha standalone or EXPENSE_TRACKER internal session
+router.use(protectKharcha);
 
 // --- DASHBOARD DATA ---
 // Gets summary of all wallets and monthly totals

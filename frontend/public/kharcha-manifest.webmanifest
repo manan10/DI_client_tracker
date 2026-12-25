@@ -1,0 +1,25 @@
+{
+  "name": "Kharcha Paani — Household Ledger",
+  "short_name": "Kharcha Paani",
+  "description": "Cash reserves, active accounts, and monthly household spending in one editorial ledger.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F4F0",
+  "theme_color": "#15803D",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/kharcha-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/kharcha-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

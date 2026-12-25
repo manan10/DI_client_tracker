@@ -10,10 +10,9 @@ const {
   createSubCategory,
   mergeCategories,
 } = require("../controllers/categoryController");
-const { protect, requireAppAccess } = require("../../authentication/authmiddleware");
+const { protectKharcha } = require("../middleware/kharchaAuthMiddleware");
 
-router.use(protect);
-router.use(requireAppAccess("EXPENSE_TRACKER"));
+router.use(protectKharcha);
 
 router.get("/tree", getCategoryTree);
 

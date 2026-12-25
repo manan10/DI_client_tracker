@@ -1,11 +1,11 @@
 /*
- * Expense Tracker Color Palette (Single Source of Truth)
+ * Kharcha Paani (Expense Tracker) Color Palette (Single Source of Truth)
  * ---------------------------------------------------------------------------
- * Light Mode: Warm Stone & Household Sage
- * Dark Mode:  Charcoal Slate & Mint Sage
+ * Light Mode Only: Warm Stone & Household Sage
  */
 
-:root {
+:root,
+.dark {
   --exp-bg: #F5F4F0;
   --exp-surface: #FAF9F6;
   --exp-surface-alt: #EAE8E1;
@@ -21,22 +21,4 @@
 
   --exp-border: #E2E0D8;
   --exp-border-subtle: #D6D3C9;
-}
-
-.dark {
-  --exp-bg: #121315;
-  --exp-surface: #16181C;
-  --exp-surface-alt: #22252B;
-
-  --exp-ink: #F5F5F4;
-  --exp-ink-muted: #A8A29E;
-  --exp-ink-inverse: #121315;
-
-  --exp-accent: #4EA885;
-  --exp-accent-hover: #5EC09A;
-  --exp-accent-text: #4EA885;
-  --exp-accent-glow: rgba(78, 168, 133, 0.18);
-
-  --exp-border: rgba(255, 255, 255, 0.08);
-  --exp-border-subtle: rgba(255, 255, 255, 0.05);
 }

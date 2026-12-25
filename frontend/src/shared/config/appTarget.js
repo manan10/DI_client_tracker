@@ -8,6 +8,7 @@ export const STANDALONE_HOME_ROUTES = {
   "book-tracker": "/book-tracker/calendar",
   "tv-ranker": "/tv-rater",
   "sous-chef": "/sous-chef/recipes",
+  "expense-tracker": "/expenses",
 };
 
 export const standaloneHomePath = STANDALONE_HOME_ROUTES[APP_TARGET] || null;

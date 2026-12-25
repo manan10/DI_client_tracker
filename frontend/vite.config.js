@@ -26,6 +26,14 @@ const STANDALONE_HTML_META = {
     description:
       'Sous Chef — Curate family recipes, scale portions dynamically, match pantry items, and cook hands-free.',
   },
+  'expense-tracker': {
+    icon: '/kharcha-icon-192.png',
+    manifest: '/kharcha-manifest.webmanifest',
+    themeColor: '#15803D',
+    title: 'Kharcha Paani — Household Ledger',
+    description:
+      'Kharcha Paani — Cash reserves, active accounts, and monthly household spending in one editorial ledger.',
+  },
 }
 
 const standaloneHtmlPlugin = (appTarget) => ({

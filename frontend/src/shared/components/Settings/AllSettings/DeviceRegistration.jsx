@@ -17,6 +17,7 @@ const WEBAUTHN_BASES = {
   bookmarkd: '/books/auth/webauthn',
   plottwist: '/shows/auth/webauthn',
   'sous-chef': '/recipes/auth/webauthn',
+  kharcha: '/spending/auth/webauthn',
 };
 
 const DeviceRegistration = () => {

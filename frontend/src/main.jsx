@@ -8,6 +8,7 @@ const SERVICE_WORKERS = {
   'book-tracker': '/bookmarkd-sw.js',
   'tv-ranker': '/plottwist-sw.js',
   'sous-chef': '/souschef-sw.js',
+  'expense-tracker': '/kharcha-sw.js',
 }
 
 const swPath = SERVICE_WORKERS[APP_TARGET]
