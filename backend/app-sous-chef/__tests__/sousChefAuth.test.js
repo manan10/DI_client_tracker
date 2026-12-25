@@ -2,7 +2,6 @@ const express = require('express');
 const request = require('supertest');
 const recipeRoutes = require('../routes/recipeRoutes');
 const SousChefUser = require('../models/SousChefUser');
-const Recipe = require('../models/Recipe');
 const User = require('../../authentication/User');
 const { createAuthenticatedUser } = require('../../test/authHelper');
 
@@ -99,42 +98,5 @@ describe('Sous Chef Decoupled Auth (/api/recipes/auth)', () => {
       .get('/api/recipes/auth/me')
       .set('Authorization', `Bearer ${token}`);
     expect(meRes.status).toBe(403);
-  });
-
-  it('ports an eligible internal user and remaps their recipes via import-account', async () => {
-    const { user } = await createAuthenticatedUser({
-      username: 'dalal_chef',
-      email: 'dalalchef@example.com',
-      password: 'password123',
-      allowedApps: ['SOUS_CHEF'],
-    });
-    const recipe = await Recipe.create({
-      title: 'Dal Tadka',
-      cuisine: 'Indian',
-      courseType: 'Main Course',
-      baseServings: 4,
-      ingredients: [{ name: 'Toor Dal', quantity: 200, unit: 'g' }],
-      instructions: [{ stepNumber: 1, instruction: 'Boil dal.' }],
-      createdBy: user._id,
-    });
-
-    const badPw = await request(app).post('/api/recipes/auth/import-account').send({
-      identifier: 'dalal_chef',
-      password: 'wrong',
-    });
-    expect(badPw.status).toBe(401);
-
-    const res = await request(app).post('/api/recipes/auth/import-account').send({
-      identifier: 'dalal_chef',
-      password: 'password123',
-    });
-    expect(res.status).toBe(200);
-    expect(res.body.user.scope).toBe('sous-chef');
-    expect(res.body.migrated).toEqual({ recipes: 1 });
-
-    const ported = await SousChefUser.findOne({ username: 'dalal_chef' });
-    expect(ported).toBeTruthy();
-    const updatedRecipe = await Recipe.findById(recipe._id);
-    expect(updatedRecipe.createdBy.toString()).toBe(ported._id.toString());
   });
 });

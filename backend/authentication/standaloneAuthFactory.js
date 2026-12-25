@@ -191,10 +191,8 @@ const createStandaloneAuthController = ({
   scope,
   allowedApps,
   appName,
-  appAccessKey,
   emailFromEnvKey,
   defaultOrigin,
-  remapUserData,
 }) => {
   const generateTokenAndPayload = (user) => {
     const token = jwt.sign(
@@ -658,99 +656,9 @@ const createStandaloneAuthController = ({
     }
   };
 
-  const importAccount = async (req, res) => {
-    try {
-      const identifier = String(
-        req.body.identifier || req.body.username || req.body.email || ""
-      )
-        .toLowerCase()
-        .trim();
-      const { password } = req.body;
-
-      if (!identifier || !password) {
-        return res.status(400).json({
-          error: "Existing username/email and password are required.",
-        });
-      }
-
-      const internalUser = await User.findOne({
-        $or: [{ email: identifier }, { username: identifier }],
-      });
-
-      if (!internalUser) {
-        return res.status(401).json({ error: "Invalid credentials." });
-      }
-
-      const isMatch = await internalUser.comparePassword(password);
-      if (!isMatch) {
-        return res.status(401).json({ error: "Invalid credentials." });
-      }
-
-      const allowed = Array.isArray(internalUser.allowedApps)
-        ? internalUser.allowedApps
-        : [];
-      const requiredKey = appAccessKey || allowedApps?.[0];
-      if (!internalUser.isAdmin && requiredKey && !allowed.includes(requiredKey)) {
-        return res.status(403).json({
-          error: `Your Dalal Investments account does not have ${appName} access.`,
-        });
-      }
-
-      const normalizedEmail = String(internalUser.email || "")
-        .toLowerCase()
-        .trim();
-      const normalizedUsername = String(internalUser.username || "")
-        .toLowerCase()
-        .trim();
-
-      let standaloneUser = await UserModel.findOne({
-        $or: [{ email: normalizedEmail }, { username: normalizedUsername }],
-      });
-
-      if (!standaloneUser) {
-        const inserted = await UserModel.collection.insertOne({
-          name: internalUser.name || normalizedUsername,
-          username: normalizedUsername,
-          email: normalizedEmail,
-          password: internalUser.password,
-          preferences: {
-            theme: "light",
-            notifications: internalUser.preferences?.notifications ?? true,
-          },
-          credentials: Array.isArray(internalUser.credentials)
-            ? internalUser.credentials
-            : [],
-          currentChallenge: null,
-          resetPasswordToken: null,
-          resetPasswordExpires: null,
-          createdAt: internalUser.createdAt || new Date(),
-          updatedAt: new Date(),
-        });
-        standaloneUser = await UserModel.findById(inserted.insertedId);
-      }
-
-      let migrated = {};
-      if (
-        typeof remapUserData === "function" &&
-        internalUser._id.toString() !== standaloneUser._id.toString()
-      ) {
-        migrated = (await remapUserData(internalUser._id, standaloneUser._id)) || {};
-      }
-
-      return res.status(200).json({
-        ...generateTokenAndPayload(standaloneUser),
-        migrated,
-      });
-    } catch (error) {
-      console.error(`${appName} Import Account Error:`, error);
-      return res.status(500).json({ error: "Failed to import account." });
-    }
-  };
-
   return {
     signup,
     login,
-    importAccount,
     me,
     generateRegistrationOptions: generateRegistrationOptionsHandler,
     verifyRegistration: verifyRegistrationHandler,

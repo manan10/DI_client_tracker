@@ -3,8 +3,6 @@ const request = require('supertest');
 const showRoutes = require('../routes/showRoutes');
 const showListRoutes = require('../routes/showListRoutes');
 const PlottwistUser = require('../models/PlottwistUser');
-const Show = require('../models/Show');
-const ShowList = require('../models/ShowList');
 const User = require('../../authentication/User');
 const { createAuthenticatedUser } = require('../../test/authHelper');
 
@@ -102,39 +100,5 @@ describe('PlotTwist Decoupled Auth (/api/shows/auth)', () => {
       .get('/api/shows/auth/me')
       .set('Authorization', `Bearer ${token}`);
     expect(meRes.status).toBe(403);
-  });
-
-  it('ports an eligible internal user and remaps their shows/lists via import-account', async () => {
-    const { user } = await createAuthenticatedUser({
-      username: 'dalal_viewer',
-      email: 'dalalviewer@example.com',
-      password: 'password123',
-      allowedApps: ['SHOW_RATER'],
-    });
-    const show = await Show.create({ title: 'Severance', createdBy: user._id });
-    const list = await ShowList.create({
-      user: user._id,
-      title: 'Top Sci-Fi',
-      items: [{ show: show._id }],
-    });
-
-    const badPw = await request(app).post('/api/shows/auth/import-account').send({
-      identifier: 'dalal_viewer',
-      password: 'wrong',
-    });
-    expect(badPw.status).toBe(401);
-
-    const res = await request(app).post('/api/shows/auth/import-account').send({
-      identifier: 'dalal_viewer',
-      password: 'password123',
-    });
-    expect(res.status).toBe(200);
-    expect(res.body.user.scope).toBe('plottwist');
-    expect(res.body.migrated).toEqual({ shows: 1, lists: 1, ratings: 0 });
-
-    const ported = await PlottwistUser.findOne({ username: 'dalal_viewer' });
-    expect(ported).toBeTruthy();
-    const updatedList = await ShowList.findById(list._id);
-    expect(updatedList.user.toString()).toBe(ported._id.toString());
   });
 });

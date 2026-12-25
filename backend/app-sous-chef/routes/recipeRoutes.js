@@ -23,7 +23,6 @@ const authLimiter = createRateLimiter({
 // --- Standalone Sous Chef Auth (Public + Sous Chef-scoped) ---
 router.post('/auth/signup', authLimiter, sousChefAuthController.signup);
 router.post('/auth/login', authLimiter, sousChefAuthController.login);
-router.post('/auth/import-account', authLimiter, sousChefAuthController.importAccount);
 router.post('/auth/forgot-username', authLimiter, sousChefAuthController.forgotUsername);
 router.post('/auth/forgot-password', authLimiter, sousChefAuthController.forgotPassword);
 router.post('/auth/reset-password', authLimiter, sousChefAuthController.resetPassword);

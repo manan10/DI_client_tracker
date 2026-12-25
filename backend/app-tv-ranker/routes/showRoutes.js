@@ -58,7 +58,6 @@ const authLimiter = createRateLimiter({
 // --- Standalone PlotTwist Auth (Public + PlotTwist-scoped) ---
 router.post('/auth/signup', authLimiter, plottwistAuthController.signup);
 router.post('/auth/login', authLimiter, plottwistAuthController.login);
-router.post('/auth/import-account', authLimiter, plottwistAuthController.importAccount);
 router.post('/auth/forgot-username', authLimiter, plottwistAuthController.forgotUsername);
 router.post('/auth/forgot-password', authLimiter, plottwistAuthController.forgotPassword);
 router.post('/auth/reset-password', authLimiter, plottwistAuthController.resetPassword);

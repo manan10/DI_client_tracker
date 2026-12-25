@@ -11,7 +11,6 @@ import {
   AtSign,
   ArrowLeft,
   KeyRound,
-  ArrowRightLeft,
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -50,7 +49,6 @@ const StandaloneAppAuth = ({
   const [isBiometricSupported, setIsBiometricSupported] = useState(false);
 
   const [loginData, setLoginData] = useState({ identifier: "", password: "" });
-  const [importData, setImportData] = useState({ identifier: "", password: "" });
   const [signupData, setSignupData] = useState({
     name: "",
     username: "",
@@ -112,37 +110,6 @@ const StandaloneAppAuth = ({
       if (res?.token) onAuthSuccess(res);
     } catch (err) {
       setErrorMsg(err.message || "Invalid credentials.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleImportSubmit = async (e) => {
-    e.preventDefault();
-    if (!importData.identifier.trim() || !importData.password || submitting) return;
-
-    setSubmitting(true);
-    setErrorMsg("");
-    try {
-      const res = await request(`${authBasePath}/import-account`, "POST", {
-        identifier: importData.identifier.trim(),
-        password: importData.password,
-      });
-      if (res?.token) {
-        const counts = Object.entries(res.migrated || {})
-          .filter(([, count]) => count > 0)
-          .map(([key, count]) => `${count} ${key}`)
-          .join(", ");
-        toast.success(
-          counts
-            ? `Account imported (${counts} migrated)!`
-            : "Dalal Investments account imported!"
-        );
-        login(res.user, res.token);
-        navigate(homePath, { replace: true });
-      }
-    } catch (err) {
-      setErrorMsg(err.message || "Failed to import account.");
     } finally {
       setSubmitting(false);
     }
@@ -435,97 +402,6 @@ const StandaloneAppAuth = ({
                   )}
                 </button>
               )}
-
-              <div className="pt-3 border-t border-slate-200/80">
-                <button
-                  type="button"
-                  onClick={() => switchMode("import")}
-                  className="w-full h-10 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <ArrowRightLeft size={14} />
-                  <span>Import Dalal Investments Account</span>
-                </button>
-              </div>
-            </form>
-          )}
-
-          {mode === "import" && (
-            <form onSubmit={handleImportSubmit} className="space-y-4">
-              <button
-                type="button"
-                onClick={() => switchMode("login")}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
-              >
-                <ArrowLeft size={14} />
-                <span>Back to Sign In</span>
-              </button>
-
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
-                Enter your existing <strong className="text-slate-800">Dalal Investments</strong> username or email and password to copy your account, passkeys, and {brandTitle} data here.
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Dalal Username or Email
-                </label>
-                <div className="relative">
-                  <AtSign size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    required
-                    autoComplete="username"
-                    placeholder="you@example.com or handle"
-                    value={importData.identifier}
-                    onChange={(e) =>
-                      setImportData((p) => ({ ...p, identifier: e.target.value }))
-                    }
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Dalal Password
-                </label>
-                <div className="relative">
-                  <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    autoComplete="current-password"
-                    placeholder="••••••••"
-                    value={importData.password}
-                    onChange={(e) =>
-                      setImportData((p) => ({ ...p, password: e.target.value }))
-                    }
-                    className={`${inputClass} pr-10`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((p) => !p)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className={`w-full h-11 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${theme.primaryBtn}`}
-              >
-                {submitting ? (
-                  <Loader2 size={17} className="animate-spin" />
-                ) : (
-                  <>
-                    <ArrowRightLeft size={16} />
-                    <span>Import &amp; Sign In</span>
-                  </>
-                )}
-              </button>
             </form>
           )}
 
