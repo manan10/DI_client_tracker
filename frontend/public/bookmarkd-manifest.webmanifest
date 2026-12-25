@@ -1,0 +1,25 @@
+{
+  "name": "Bookmark'd by MD",
+  "short_name": "Bookmark'd",
+  "description": "Your quiet corner for books loved, pages turned, and thoughts worth keeping.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5EFE2",
+  "theme_color": "#7C2D36",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/bookmarkd-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/bookmarkd-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
