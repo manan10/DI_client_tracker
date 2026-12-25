@@ -13,11 +13,16 @@ import { useApi } from '../../../hooks/useApi';
 import { useAuth } from '../../../hooks/useAuth';
 import PageHeader from '../../../components/Auth/PageHeader';
 
+const WEBAUTHN_BASES = {
+  bookmarkd: '/books/auth/webauthn',
+  plottwist: '/shows/auth/webauthn',
+  'sous-chef': '/recipes/auth/webauthn',
+};
+
 const DeviceRegistration = () => {
   const { request } = useApi();
   const { user } = useAuth();
-  const webauthnBase =
-    user?.scope === 'bookmarkd' ? '/books/auth/webauthn' : '/auth/webauthn';
+  const webauthnBase = WEBAUTHN_BASES[user?.scope] || '/auth/webauthn';
   const [isRegistering, setIsRegistering] = useState(false);
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);

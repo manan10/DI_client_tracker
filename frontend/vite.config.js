@@ -1,23 +1,51 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const bookmarkdHtmlPlugin = (isBookmarkd) => ({
-  name: 'bookmarkd-pwa-html',
+const STANDALONE_HTML_META = {
+  'book-tracker': {
+    icon: '/bookmarkd-icon-192.png',
+    manifest: '/bookmarkd-manifest.webmanifest',
+    themeColor: '#7C2D36',
+    title: "Bookmark'd by MD",
+    description:
+      "Bookmark'd by MD — Your quiet corner for books loved, pages turned, and thoughts worth keeping.",
+  },
+  'tv-ranker': {
+    icon: '/plottwist-icon-192.png',
+    manifest: '/plottwist-manifest.webmanifest',
+    themeColor: '#DB2777',
+    title: 'PlotTwist — Screen Vault',
+    description:
+      'PlotTwist — Rate movies and TV shows, rank your favorites, and keep a clean personal watchlist.',
+  },
+  'sous-chef': {
+    icon: '/souschef-icon-192.png',
+    manifest: '/souschef-manifest.webmanifest',
+    themeColor: '#1C1917',
+    title: 'Sous Chef — Shahi Rasoi',
+    description:
+      'Sous Chef — Curate family recipes, scale portions dynamically, match pantry items, and cook hands-free.',
+  },
+}
+
+const standaloneHtmlPlugin = (appTarget) => ({
+  name: 'standalone-pwa-html',
   transformIndexHtml(html) {
-    if (!isBookmarkd) return html
+    const meta = STANDALONE_HTML_META[appTarget]
+    if (!meta) return html
 
     return html
       .replace(
         /<link rel="icon"[^>]*>/i,
-        '<link rel="icon" type="image/png" href="/bookmarkd-icon-192.png" />\n    <link rel="apple-touch-icon" href="/bookmarkd-icon-192.png" />\n    <link rel="manifest" href="/bookmarkd-manifest.webmanifest" />\n    <meta name="theme-color" content="#7C2D36" />'
+        `<link rel="icon" type="image/png" href="${meta.icon}" />\n    <link rel="apple-touch-icon" href="${meta.icon}" />\n    <link rel="manifest" href="${meta.manifest}" />\n    <meta name="theme-color" content="${meta.themeColor}" />`
       )
       .replace(
         /<title>[\s\S]*?<\/title>/i,
-        "<title>Bookmark'd by MD</title>"
+        `<title>${meta.title}</title>`
       )
       .replace(
         /<meta\s+name="description"[\s\S]*?\/>/i,
-        '<meta name="description" content="Bookmark\'d by MD — Your quiet corner for books loved, pages turned, and thoughts worth keeping." />'
+        `<meta name="description" content="${meta.description}" />`
       )
   },
 })
@@ -25,10 +53,9 @@ const bookmarkdHtmlPlugin = (isBookmarkd) => ({
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const appTarget = process.env.VITE_APP_TARGET || env.VITE_APP_TARGET || ''
-  const isBookmarkd = appTarget === 'book-tracker'
 
   return {
-    plugins: [react(), bookmarkdHtmlPlugin(isBookmarkd)],
+    plugins: [react(), standaloneHtmlPlugin(appTarget)],
     server: {
       watch: {
         usePolling: true,

@@ -6,6 +6,8 @@ export const APP_TARGET = import.meta.env.VITE_APP_TARGET || "all";
 
 export const STANDALONE_HOME_ROUTES = {
   "book-tracker": "/book-tracker/calendar",
+  "tv-ranker": "/tv-rater",
+  "sous-chef": "/sous-chef/recipes",
 };
 
 export const standaloneHomePath = STANDALONE_HOME_ROUTES[APP_TARGET] || null;

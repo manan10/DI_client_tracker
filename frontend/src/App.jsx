@@ -25,6 +25,8 @@ import { renderBookTrackerRoutes } from "./apps/book-tracker/routes";
 // Shared Pages
 const Auth = lazy(() => import("./shared/pages/Auth"));
 const BookmarkdAuth = lazy(() => import("./apps/book-tracker/pages/Auth"));
+const PlottwistAuth = lazy(() => import("./apps/tv-ranker/pages/Auth"));
+const SousChefAuth = lazy(() => import("./apps/sous-chef/pages/Auth"));
 const AppPicker = lazy(() => import("./shared/pages/AppPicker"));
 const Settings = lazy(() => import("./shared/pages/Settings"));
 const WorkspaceHandoff = lazy(() => import("./shared/pages/WorkspaceHandoff"));
@@ -67,37 +69,59 @@ const ScrollToTop = () => {
 
 function App() {
   const isBookTrackerStandalone = APP_TARGET === "book-tracker";
+  const isTvRankerStandalone = APP_TARGET === "tv-ranker";
+  const isSousChefStandalone = APP_TARGET === "sous-chef";
+  const isStandalone =
+    isBookTrackerStandalone || isTvRankerStandalone || isSousChefStandalone;
 
   useEffect(() => {
-    if (!isBookTrackerStandalone) return;
-    document.title = "Bookmarkd By MD — Personal Library & Reading Habit";
-
-    const favicon = document.querySelector("link[rel~='icon']");
-    if (favicon) {
-      const svg = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#3B2B22"/><path d="M6 9c3.5-1.2 7.2-.8 10 1 2.8-1.8 6.5-2.2 10-1v14c-3.5-1.2-7.2-.8-10 1-2.8-1.8-6.5-2.2-10-1V9z" fill="#F5E6CC" stroke="#D9B675" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 10v14" stroke="#CBBFA8" stroke-width="1"/><path d="M18.5 9.2h3.8v14.2l-1.9-1.6-1.9 1.6V9.2z" fill="#8E2D38"/></svg>`
-      );
-      favicon.type = "image/svg+xml";
-      favicon.href = `data:image/svg+xml,${svg}`;
-    }
+    if (!isStandalone) return;
 
     const metaDesc = document.querySelector("meta[name='description']");
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Bookmarkdbymd — Your personal library, daily reading calendar, literary journal, and reading stats."
-      );
+    const favicon = document.querySelector("link[rel~='icon']");
+
+    if (isBookTrackerStandalone) {
+      document.title = "Bookmarkd By MD — Personal Library & Reading Habit";
+      if (favicon) {
+        const svg = encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#3B2B22"/><path d="M6 9c3.5-1.2 7.2-.8 10 1 2.8-1.8 6.5-2.2 10-1v14c-3.5-1.2-7.2-.8-10 1-2.8-1.8-6.5-2.2-10-1V9z" fill="#F5E6CC" stroke="#D9B675" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 10v14" stroke="#CBBFA8" stroke-width="1"/><path d="M18.5 9.2h3.8v14.2l-1.9-1.6-1.9 1.6V9.2z" fill="#8E2D38"/></svg>`
+        );
+        favicon.type = "image/svg+xml";
+        favicon.href = `data:image/svg+xml,${svg}`;
+      }
+      if (metaDesc) {
+        metaDesc.setAttribute(
+          "content",
+          "Bookmarkdbymd — Your personal library, daily reading calendar, literary journal, and reading stats."
+        );
+      }
+    } else if (isTvRankerStandalone) {
+      document.title = "PlotTwist — Screen Vault & Watchlist";
+      if (metaDesc) {
+        metaDesc.setAttribute(
+          "content",
+          "PlotTwist — Rate movies and TV shows, rank your favorites, and keep a clean personal watchlist."
+        );
+      }
+    } else if (isSousChefStandalone) {
+      document.title = "Sous Chef — Culinary & Recipe Vault";
+      if (metaDesc) {
+        metaDesc.setAttribute(
+          "content",
+          "Sous Chef — Curate family recipes, scale portions dynamically, match pantry items, and cook hands-free."
+        );
+      }
     }
-  }, [isBookTrackerStandalone]);
+  }, [isStandalone, isBookTrackerStandalone, isTvRankerStandalone, isSousChefStandalone]);
 
   return (
     <AuthProvider>
       <Toaster position="top-right" richColors expand={true} />
       <Router>
         <ScrollToTop />
-        {!isBookTrackerStandalone && <PublicRouteTransition />}
+        {!isStandalone && <PublicRouteTransition />}
         <AppLaunchSplash />
-        <div className="min-h-screen bg-gray-50 dark:bg-[#0B1120]">
+        <div className="min-h-screen bg-gray-50">
           <Suspense fallback={<PageLoader />}>
             <Routes>
               {isBookTrackerStandalone ? (
@@ -112,6 +136,40 @@ function App() {
                     }
                   />
                   {renderBookTrackerRoutes(ProtectedRoute)}
+                  <Route
+                    path="*"
+                    element={<Navigate to={standaloneHomePath} replace />}
+                  />
+                </>
+              ) : isTvRankerStandalone ? (
+                <>
+                  <Route path="/login" element={<PlottwistAuth />} />
+                  <Route
+                    path="/settings"
+                    element={
+                      <ProtectedRoute>
+                        <Settings />
+                      </ProtectedRoute>
+                    }
+                  />
+                  {renderTvRankerRoutes(ProtectedRoute)}
+                  <Route
+                    path="*"
+                    element={<Navigate to={standaloneHomePath} replace />}
+                  />
+                </>
+              ) : isSousChefStandalone ? (
+                <>
+                  <Route path="/login" element={<SousChefAuth />} />
+                  <Route
+                    path="/settings"
+                    element={
+                      <ProtectedRoute>
+                        <Settings />
+                      </ProtectedRoute>
+                    }
+                  />
+                  {renderSousChefRoutes(ProtectedRoute)}
                   <Route
                     path="*"
                     element={<Navigate to={standaloneHomePath} replace />}

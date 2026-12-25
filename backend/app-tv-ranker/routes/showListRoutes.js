@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 // Adjust the path to your existing auth middleware
-const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
+const { protectPlottwist } = require('../middleware/plottwistAuthMiddleware');
 
 const {
   getMyLists,
@@ -15,9 +15,8 @@ const {
   reorderListItems
 } = require('../controllers/showListController');
 
-// All list endpoints require authenticated user session & SHOW_RATER access
-router.use(protect);
-router.use(requireAppAccess('SHOW_RATER'));
+// All list endpoints require PlotTwist standalone or SHOW_RATER internal session
+router.use(protectPlottwist);
 
 // Base list routes: collection operations
 router.route('/')

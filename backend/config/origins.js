@@ -1,8 +1,16 @@
 const normalizeOrigin = (value) => value.trim().replace(/\/+$/, "");
 
+const LOCAL_DEV_PORTS = [5173, 5174, 5175, 5176, 5177, 5178, 5179];
+
+const LOCAL_DEV_ORIGINS = LOCAL_DEV_PORTS.flatMap((port) => [
+  `http://localhost:${port}`,
+  `http://127.0.0.1:${port}`,
+]);
+
 /**
  * Builds the list of allowed frontend origins from FRONTEND_URL (primary)
  * and ALLOWED_ORIGINS (optional comma-separated list of additional frontends).
+ * In non-production environments, also includes local Vite dev ports 5173-5179.
  */
 const getAllowedOrigins = () => {
   const raw = [
@@ -13,8 +21,12 @@ const getAllowedOrigins = () => {
     .map(normalizeOrigin)
     .filter(Boolean);
 
+  if (process.env.NODE_ENV !== "production") {
+    raw.push(...LOCAL_DEV_ORIGINS);
+  }
+
   if (raw.length === 0) {
-    return ["http://localhost:5173"];
+    return LOCAL_DEV_ORIGINS;
   }
 
   return [...new Set(raw)];

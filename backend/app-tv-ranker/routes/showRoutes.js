@@ -8,7 +8,11 @@ const ratingController = require('../controllers/ratingController');
 const showController = require('../controllers/showController');
 
 // Authentication Middleware
-const { protect, requireAppAccess } = require('../../authentication/authmiddleware');
+const plottwistAuthController = require('../controllers/plottwistAuthController');
+const {
+  protectPlottwist,
+  protectPlottwistOnly,
+} = require('../middleware/plottwistAuthMiddleware');
 const { createRateLimiter } = require('../../config/rateLimit');
 
 // Memory storage for notes file upload (.txt)
@@ -45,9 +49,28 @@ const importLimiter = createRateLimiter({
   message: 'Too many notes imports. Please wait a minute and try again.'
 });
 
-// Enforce authentication and app permission across all endpoints
-router.use(protect);
-router.use(requireAppAccess('SHOW_RATER'));
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: 'Too many authentication attempts. Please wait a few minutes and try again.'
+});
+
+// --- Standalone PlotTwist Auth (Public + PlotTwist-scoped) ---
+router.post('/auth/signup', authLimiter, plottwistAuthController.signup);
+router.post('/auth/login', authLimiter, plottwistAuthController.login);
+router.post('/auth/import-account', authLimiter, plottwistAuthController.importAccount);
+router.post('/auth/forgot-username', authLimiter, plottwistAuthController.forgotUsername);
+router.post('/auth/forgot-password', authLimiter, plottwistAuthController.forgotPassword);
+router.post('/auth/reset-password', authLimiter, plottwistAuthController.resetPassword);
+router.post('/auth/webauthn/login-options', authLimiter, plottwistAuthController.generateAuthOptions);
+router.post('/auth/webauthn/login-verify', authLimiter, plottwistAuthController.verifyAuth);
+
+router.get('/auth/me', protectPlottwistOnly, plottwistAuthController.me);
+router.post('/auth/webauthn/register-options', protectPlottwistOnly, plottwistAuthController.generateRegistrationOptions);
+router.post('/auth/webauthn/register-verify', protectPlottwistOnly, plottwistAuthController.verifyRegistration);
+
+// Accepts both PlotTwist standalone users and internal users with SHOW_RATER access
+router.use(protectPlottwist);
 
 // =========================================================================
 // 1. BULK NOTE PARSER & INGESTION

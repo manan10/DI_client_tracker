@@ -1,0 +1,25 @@
+{
+  "name": "Sous Chef — Shahi Rasoi",
+  "short_name": "Sous Chef",
+  "description": "Curate family recipes, scale portions dynamically, match pantry items, and cook hands-free.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#1C1917",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/souschef-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/souschef-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

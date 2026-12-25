@@ -4,13 +4,17 @@ import './index.css'
 import App from './App.jsx'
 import { APP_TARGET, isStandaloneTarget } from './shared/config/appTarget'
 
-if (
-  isStandaloneTarget &&
-  APP_TARGET === 'book-tracker' &&
-  'serviceWorker' in navigator
-) {
+const SERVICE_WORKERS = {
+  'book-tracker': '/bookmarkd-sw.js',
+  'tv-ranker': '/plottwist-sw.js',
+  'sous-chef': '/souschef-sw.js',
+}
+
+const swPath = SERVICE_WORKERS[APP_TARGET]
+
+if (isStandaloneTarget && swPath && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/bookmarkd-sw.js').catch(() => {
+    navigator.serviceWorker.register(swPath).catch(() => {
       // Ignore registration failure on unsupported/insecure local origins
     })
   })

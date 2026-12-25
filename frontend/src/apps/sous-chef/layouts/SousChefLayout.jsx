@@ -1,14 +1,20 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Outlet } from "react-router-dom";
-import AppNavbar from "../../../shared/components/navbar/AppNavbar";
+import SousChefNavbar from "../components/SousChefNavbar";
 import { NavbarActionProvider } from "../../../shared/components/navbar/NavbarActionContext";
 import "../styles/theme.css";
 
 const SousChefLayout = () => {
+  useEffect(() => {
+    document.documentElement.classList.remove("dark");
+  }, []);
+
   return (
     <NavbarActionProvider>
-      <AppNavbar appId="SOUS_CHEF" />
-      <Outlet />
+      <div className="min-h-screen bg-[#FAF9F6] text-[#1C1917]">
+        <SousChefNavbar />
+        <Outlet />
+      </div>
     </NavbarActionProvider>
   );
 };
