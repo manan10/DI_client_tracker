@@ -21,7 +21,7 @@ const AuthForm = ({
   onBiometricSuccess,
   request,
   isDark = false,
-  titleFont = "'DM Serif Display', Georgia, serif",
+  titleFont = "'Sora', -apple-system, BlinkMacSystemFont, sans-serif",
 }) => {
   const [formData, setFormData] = useState({ username: "", password: "" });
   const [selectedUser, setSelectedUser] = useState(null);
@@ -101,46 +101,32 @@ const AuthForm = ({
     <div
       className={`relative w-full font-sans transition-all duration-300
       rounded-t-3xl rounded-b-none border-t border-x border-b-0 px-6 pt-4 pb-7
-      lg:rounded-2xl lg:border lg:p-8 ${
+      lg:rounded-none lg:border-0 lg:p-9 ${
         isDark
-          ? "border-white/10 bg-[#20242C] text-slate-100 shadow-[0_-12px_36px_rgba(0,0,0,0.4)] lg:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
-          : "border-stone-300/90 bg-[#FAF9F6] text-slate-900 shadow-[0_-12px_36px_rgba(28,25,23,0.08)] lg:shadow-[0_20px_50px_-12px_rgba(28,25,23,0.1)]"
+          ? "border-slate-700/80 bg-[#212733] text-slate-100 shadow-[0_-12px_36px_rgba(0,0,0,0.45)] lg:shadow-none"
+          : "border-slate-200 bg-white text-slate-900 shadow-[0_-12px_36px_rgba(15,23,42,0.08)] lg:shadow-none"
       }`}
     >
-      {/* Subtle Top Accent Rail */}
-      <div
-        className={`hidden lg:block absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent to-transparent ${
-          isDark ? "via-emerald-400/70" : "via-emerald-700/70"
-        }`}
-      />
-
       {/* Mobile Top Handle */}
       <div
         className={`lg:hidden w-10 h-1 rounded-full mx-auto mb-4 ${
-          isDark ? "bg-slate-700" : "bg-stone-300"
+          isDark ? "bg-slate-600" : "bg-slate-300"
         }`}
       />
 
       {/* --- FORM HEADER --- */}
       <div className="mb-5 lg:mb-6 text-left">
-        <span
-          className={`text-[10px] font-mono font-bold uppercase tracking-[0.22em] block mb-1 ${
-            isDark ? "text-emerald-400" : "text-emerald-800"
-          }`}
-        >
-          Sign In
-        </span>
         <h3
           style={{ fontFamily: titleFont }}
-          className={`text-2xl sm:text-3xl font-normal tracking-tight ${
+          className={`text-2xl font-bold tracking-tight ${
             isDark ? "text-white" : "text-slate-900"
           }`}
         >
-          Welcome Back
+          Sign in
         </h3>
         <p
           className={`font-sans text-xs sm:text-sm mt-1 ${
-            isDark ? "text-slate-400" : "text-stone-500"
+            isDark ? "text-slate-400" : "text-slate-500"
           }`}
         >
           Select your profile and enter your password to continue.
@@ -154,7 +140,7 @@ const AuthForm = ({
           <div className="flex items-center justify-between mb-1.5 px-0.5">
             <label
               className={`text-xs font-semibold ${
-                isDark ? "text-slate-300" : "text-stone-700"
+                isDark ? "text-slate-300" : "text-slate-700"
               }`}
             >
               Profile
@@ -163,8 +149,8 @@ const AuthForm = ({
               <span
                 className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
                   isDark
-                    ? "text-emerald-300 bg-emerald-400/15 border-emerald-400/30"
-                    : "text-emerald-800 bg-emerald-700/10 border-emerald-700/20"
+                    ? "text-sky-300 bg-sky-500/15 border-sky-400/30"
+                    : "text-sky-700 bg-sky-50 border-sky-200"
                 }`}
               >
                 Selected
@@ -178,11 +164,11 @@ const AuthForm = ({
             className={`w-full h-13 flex items-center justify-between px-3.5 rounded-xl border transition-all outline-none cursor-pointer ${
               isDark
                 ? isOpen
-                  ? "bg-[#161920] border-emerald-400 ring-3 ring-emerald-400/15"
-                  : "bg-[#161920] border-white/10 hover:border-emerald-400/50"
+                  ? "bg-[#14171D] border-sky-400 ring-3 ring-sky-400/15"
+                  : "bg-[#14171D] border-slate-700 hover:border-sky-400/50"
                 : isOpen
-                ? "bg-white border-emerald-700 ring-3 ring-emerald-700/15 shadow-xs"
-                : "bg-white border-stone-300 hover:border-emerald-700/60"
+                ? "bg-white border-sky-600 ring-3 ring-sky-600/15 shadow-xs"
+                : "bg-slate-50/70 border-slate-200 hover:border-sky-500/60 hover:bg-white"
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -190,11 +176,11 @@ const AuthForm = ({
                 className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
                   selectedUser
                     ? isDark
-                      ? "bg-emerald-500 text-slate-950 border-emerald-400"
-                      : "bg-emerald-800 text-white border-emerald-700"
+                      ? "bg-sky-500 text-slate-950 border-sky-400"
+                      : "bg-sky-600 text-white border-sky-600"
                     : isDark
-                    ? "bg-[#20242C] text-slate-400 border-white/10"
-                    : "bg-[#F5F2EB] text-stone-600 border-stone-200"
+                    ? "bg-[#29303E] text-slate-400 border-slate-700"
+                    : "bg-slate-100 text-slate-600 border-slate-200"
                 }`}
               >
                 <User size={17} strokeWidth={2.2} />
@@ -202,7 +188,7 @@ const AuthForm = ({
 
               <div className="flex flex-col text-left truncate">
                 {loadingUsers ? (
-                  <span className="text-xs sm:text-sm text-stone-400 animate-pulse">
+                  <span className="text-xs sm:text-sm text-slate-400 animate-pulse">
                     Loading profiles...
                   </span>
                 ) : selectedUser ? (
@@ -216,7 +202,7 @@ const AuthForm = ({
                     </span>
                     <span
                       className={`text-[11px] font-mono ${
-                        isDark ? "text-emerald-400" : "text-emerald-800"
+                        isDark ? "text-sky-400" : "text-sky-600"
                       }`}
                     >
                       @{selectedUser.username}
@@ -225,7 +211,7 @@ const AuthForm = ({
                 ) : (
                   <span
                     className={`text-xs sm:text-sm font-medium ${
-                      isDark ? "text-slate-400" : "text-stone-500"
+                      isDark ? "text-slate-400" : "text-slate-500"
                     }`}
                   >
                     Choose your name
@@ -240,9 +226,9 @@ const AuthForm = ({
               className={`transition-transform duration-200 shrink-0 ml-2 ${
                 isOpen
                   ? isDark
-                    ? "rotate-180 text-emerald-400"
-                    : "rotate-180 text-emerald-700"
-                  : "text-stone-400"
+                    ? "rotate-180 text-sky-400"
+                    : "rotate-180 text-sky-600"
+                  : "text-slate-400"
               }`}
             />
           </button>
@@ -258,8 +244,8 @@ const AuthForm = ({
               <div
                 className={`absolute left-0 right-0 bottom-[calc(100%+6px)] lg:bottom-auto lg:top-[calc(100%+6px)] z-50 rounded-xl border p-1.5 max-h-[40dvh] lg:max-h-60 overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-150 ${
                   isDark
-                    ? "border-white/15 bg-[#161920] shadow-[0_-16px_40px_rgba(0,0,0,0.45)] lg:shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
-                    : "border-stone-300 bg-white shadow-[0_-16px_40px_rgba(0,0,0,0.12)] lg:shadow-[0_18px_40px_rgba(0,0,0,0.16)]"
+                    ? "border-slate-700 bg-[#14171D] shadow-[0_-16px_40px_rgba(0,0,0,0.45)] lg:shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
+                    : "border-slate-200 bg-white shadow-[0_-16px_40px_rgba(15,23,42,0.12)] lg:shadow-[0_18px_40px_rgba(15,23,42,0.14)]"
                 }`}
               >
                 {users.map((u) => {
@@ -273,24 +259,24 @@ const AuthForm = ({
                       className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all mb-1 last:mb-0 cursor-pointer text-left ${
                         isSelected
                           ? isDark
-                            ? "bg-emerald-500/15 text-emerald-200 border border-emerald-400/35"
-                            : "bg-[#F3F5EE] text-emerald-950 border border-emerald-700/25"
+                            ? "bg-sky-500/15 text-sky-200 border border-sky-400/35"
+                            : "bg-sky-50 text-sky-950 border border-sky-200"
                           : isDark
-                          ? "hover:bg-white/5 text-slate-200 border border-transparent"
-                          : "hover:bg-[#F5F2EB]/70 text-slate-800 border border-transparent"
+                          ? "hover:bg-[#29303E] text-slate-200 border border-transparent"
+                          : "hover:bg-slate-50 text-slate-800 border border-transparent"
                       }`}
                     >
                       <div className="flex flex-col text-left truncate min-w-0 pr-2.5">
                         <span
                           className={`font-sans text-sm font-semibold leading-snug truncate ${
-                            isDark ? "text-zinc-100" : "text-slate-900"
+                            isDark ? "text-slate-100" : "text-slate-900"
                           }`}
                         >
                           {u.name}
                         </span>
                         <span
                           className={`text-[11px] font-mono mt-0.5 ${
-                            isDark ? "text-zinc-400" : "text-slate-500"
+                            isDark ? "text-slate-400" : "text-slate-500"
                           }`}
                         >
                           @{u.username}
@@ -301,7 +287,7 @@ const AuthForm = ({
                         <Check
                           size={16}
                           className={`ml-2 shrink-0 ${
-                            isDark ? "text-emerald-400" : "text-emerald-700"
+                            isDark ? "text-sky-400" : "text-sky-600"
                           }`}
                           strokeWidth={2.5}
                         />
@@ -318,7 +304,7 @@ const AuthForm = ({
         <div>
           <label
             className={`block text-xs font-semibold mb-1.5 px-0.5 ${
-              isDark ? "text-slate-300" : "text-stone-700"
+              isDark ? "text-slate-300" : "text-slate-700"
             }`}
           >
             Password
@@ -327,7 +313,7 @@ const AuthForm = ({
           <div className="relative flex items-center">
             <div
               className={`absolute left-3.5 pointer-events-none ${
-                isDark ? "text-slate-500" : "text-stone-400"
+                isDark ? "text-slate-500" : "text-slate-400"
               }`}
             >
               <Lock size={17} strokeWidth={2.1} />
@@ -343,8 +329,8 @@ const AuthForm = ({
               }
               className={`w-full h-12 text-sm font-medium border rounded-xl pl-10 pr-11 outline-none transition-all ${
                 isDark
-                  ? "border-white/10 bg-[#161920] text-white placeholder:text-slate-500 focus:border-emerald-400 focus:ring-3 focus:ring-emerald-400/15"
-                  : "border-stone-300 bg-white text-slate-900 placeholder:text-stone-400 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15"
+                  ? "border-slate-700 bg-[#14171D] text-white placeholder:text-slate-500 focus:border-sky-400 focus:ring-3 focus:ring-sky-400/15"
+                  : "border-slate-200 bg-slate-50/70 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-sky-600 focus:ring-3 focus:ring-sky-600/15"
               }`}
             />
 
@@ -354,7 +340,7 @@ const AuthForm = ({
               className={`absolute right-3 p-1.5 outline-none cursor-pointer rounded-lg ${
                 isDark
                   ? "text-slate-400 hover:text-slate-200"
-                  : "text-stone-400 hover:text-stone-700"
+                  : "text-slate-400 hover:text-slate-700"
               }`}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
@@ -367,17 +353,17 @@ const AuthForm = ({
         <button
           type="submit"
           disabled={isSubmitting || !formData.username || !formData.password}
-          className={`w-full h-11 lg:h-12 rounded-xl flex items-center justify-center gap-2 font-semibold text-xs lg:text-sm uppercase tracking-wider shadow-xs transition-all duration-200 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer mt-2 ${
+          className={`w-full h-11 lg:h-12 rounded-xl flex items-center justify-center gap-2 font-semibold text-xs lg:text-sm tracking-wide shadow-xs transition-all duration-200 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-2 ${
             isDark
-              ? "bg-emerald-400 hover:bg-emerald-300 text-slate-950"
-              : "bg-emerald-800 hover:bg-emerald-900 text-white"
+              ? "bg-sky-500 hover:bg-sky-400 text-slate-950"
+              : "bg-slate-900 hover:bg-slate-800 text-white"
           }`}
         >
           {isSubmitting ? (
             <Loader2 size={18} className="animate-spin" />
           ) : (
             <>
-              <span>Log In</span>
+              <span>Sign In</span>
               <ArrowRight size={16} strokeWidth={2.4} />
             </>
           )}
@@ -389,15 +375,15 @@ const AuthForm = ({
             <div className="relative flex py-1.5 items-center">
               <div
                 className={`flex-grow border-t ${
-                  isDark ? "border-white/10" : "border-stone-200"
+                  isDark ? "border-slate-700" : "border-slate-200"
                 }`}
               />
-              <span className="flex-shrink mx-3 text-[11px] font-medium text-stone-400 uppercase tracking-wider">
+              <span className="flex-shrink mx-3 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
                 or
               </span>
               <div
                 className={`flex-grow border-t ${
-                  isDark ? "border-white/10" : "border-stone-200"
+                  isDark ? "border-slate-700" : "border-slate-200"
                 }`}
               />
             </div>
@@ -408,15 +394,15 @@ const AuthForm = ({
               disabled={isBiometricLoading || isSubmitting}
               className={`w-full h-11 rounded-xl flex items-center justify-center gap-2 text-xs lg:text-sm font-semibold border transition-all duration-200 active:scale-[0.99] disabled:opacity-40 cursor-pointer ${
                 isDark
-                  ? "border-white/15 bg-[#161920] text-slate-200 hover:border-emerald-400 hover:bg-white/5"
-                  : "border-stone-300 bg-white text-stone-800 hover:border-emerald-700 hover:bg-[#F3F5EE]"
+                  ? "border-slate-700 bg-[#14171D] text-slate-200 hover:border-sky-400 hover:bg-[#29303E]"
+                  : "border-slate-200 bg-slate-50 text-slate-800 hover:border-sky-600 hover:bg-sky-50/50"
               }`}
             >
               {isBiometricLoading ? (
                 <Loader2
                   size={17}
                   className={`animate-spin ${
-                    isDark ? "text-emerald-400" : "text-emerald-700"
+                    isDark ? "text-sky-400" : "text-sky-600"
                   }`}
                 />
               ) : (
@@ -424,9 +410,7 @@ const AuthForm = ({
                   <Fingerprint
                     size={18}
                     strokeWidth={2.2}
-                    className={
-                      isDark ? "text-emerald-400" : "text-emerald-700"
-                    }
+                    className={isDark ? "text-sky-400" : "text-sky-600"}
                   />
                   <span>Use Face ID / Passkey</span>
                 </>
