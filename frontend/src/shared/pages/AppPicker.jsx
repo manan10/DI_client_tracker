@@ -11,7 +11,6 @@ import {
   Settings,
   UtensilsCrossed,
   Globe,
-  BookOpen,
   ArrowUpRight,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
@@ -138,36 +137,6 @@ const allApps = [
         "hover:shadow-[0_18px_36px_-10px_rgba(24,24,27,0.14)] dark:hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)]",
       arrowHover:
         "group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600 dark:group-hover:bg-amber-400 dark:group-hover:text-slate-950 dark:group-hover:border-amber-400",
-    },
-  },
-  {
-    id: "BOOK_TRACKER",
-    title: "Bookmark’d",
-    subtitle: "Reading Room & Almanac",
-    category: "Library",
-    description:
-      "Lock in your daily reading streak, track progress across volumes, and curate your enchanted personal library.",
-    features: ["Almanac", "Vault", "Stats"],
-    path: "/book-tracker/calendar",
-    icon: BookOpen,
-    badge: "Reading App",
-    theme: {
-      cardBg:
-        "bg-[#FCFBF8] dark:bg-[#1E232D] dark:shadow-[0_10px_28px_rgba(0,0,0,0.4)]",
-      primary: "bg-[#7C2D36] dark:bg-[#E88B95]",
-      text: "text-[#7C2D36] dark:text-[#E88B95]",
-      descText: "text-[#5C5146] dark:text-[#C8BCA9]",
-      indexText: "text-stone-400 dark:text-slate-500",
-      accentBg:
-        "bg-white dark:bg-[#262C38] text-[#7C2D36] dark:text-[#E88B95] border border-stone-200/90 dark:border-white/10 shadow-xs",
-      iconTile:
-        "bg-gradient-to-br from-[#8A333D] to-[#5E1F27] text-[#FAF4E8] ring-1 ring-inset ring-white/20 shadow-[0_8px_20px_-6px_rgba(124,45,54,0.5)]",
-      border:
-        "border border-[#DDD6C8] dark:border-white/10 hover:border-[#7C2D36]/50 dark:hover:border-[#E88B95]/50",
-      cardHover:
-        "hover:shadow-[0_18px_36px_-10px_rgba(24,24,27,0.14)] dark:hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)]",
-      arrowHover:
-        "group-hover:bg-[#7C2D36] group-hover:text-[#FAF6EC] group-hover:border-[#7C2D36] dark:group-hover:bg-[#E88B95] dark:group-hover:text-zinc-950 dark:group-hover:border-[#E88B95]",
     },
   },
 ];

@@ -147,7 +147,6 @@ function App() {
                   {renderExpenseTrackerRoutes(ProtectedRoute)}
                   {renderTvRankerRoutes(ProtectedRoute)}
                   {renderSousChefRoutes(ProtectedRoute)}
-                  {renderBookTrackerRoutes(ProtectedRoute)}
                   <Route path="*" element={<Navigate to="/" />} />
                 </>
               )}

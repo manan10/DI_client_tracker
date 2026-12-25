@@ -5,7 +5,7 @@ import App from './App.jsx'
 import { APP_TARGET, isStandaloneTarget } from './shared/config/appTarget'
 
 if (
-  isStandaloneTarget() &&
+  isStandaloneTarget &&
   APP_TARGET === 'book-tracker' &&
   'serviceWorker' in navigator
 ) {
