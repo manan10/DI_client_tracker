@@ -53,7 +53,7 @@ const WorkspaceHandoff = () => {
   const destination = isReturningToPublic
     ? publicTargetPath
     : isAuthenticated
-    ? "/app-picker"
+    ? "/dashboard"
     : "/login";
 
   useEffect(() => {

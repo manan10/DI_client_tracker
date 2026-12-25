@@ -318,28 +318,6 @@ const Navbar = ({
                 </div>
               )}
 
-              <div className={`h-4 w-px ${onDarkHero ? "bg-white/20" : "bg-[var(--pub-border)]"}`} />
-
-              {/* Quiet Auth-Aware Portal Icon Shortcut */}
-              <Link
-                to="/workspace"
-                className={`${
-                  showNavLinks ? "hidden sm:inline-flex" : "inline-flex"
-                } items-center justify-center p-1.5 rounded-lg transition-colors shrink-0 ${
-                  onDarkHero
-                    ? "text-[var(--pub-ink)]/80 hover:text-[var(--pub-ink)] hover:bg-white/10"
-                    : "text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)] hover:bg-[var(--pub-surface-alt)]"
-                } ${focusRingClass}`}
-                title={isAuthenticated ? "Workspace" : "Staff Login"}
-                aria-label={isAuthenticated ? "Workspace" : "Staff Login"}
-              >
-                {isAuthenticated ? (
-                  <LayoutGrid size={15} strokeWidth={1.9} />
-                ) : (
-                  <Lock size={14.5} strokeWidth={1.9} />
-                )}
-              </Link>
-
               {/* Minimal Editorial Theme Toggle (Dark Mode Wipe + Crossfade Icons with Blur) */}
               <button
                 ref={themeBtnRef}
@@ -470,21 +448,6 @@ const Navbar = ({
                 );
               })}
 
-              <Link
-                to="/workspace"
-                tabIndex={mobileMenuOpen ? 0 : -1}
-                className={`py-3 flex items-center justify-between font-serif text-base text-[var(--pub-ink-muted)] hover:text-[var(--pub-ink)] transition-colors rounded-md ${focusRingClass}`}
-              >
-                <span className="inline-flex items-center gap-2">
-                  {isAuthenticated ? (
-                    <LayoutGrid size={15} strokeWidth={1.9} className="text-[var(--pub-ink-muted)]" />
-                  ) : (
-                    <Lock size={15} strokeWidth={1.9} className="text-[var(--pub-ink-muted)]" />
-                  )}
-                  <span>{isAuthenticated ? "Workspace" : "Staff Login"}</span>
-                </span>
-                <ArrowUpRight size={15} className="text-[var(--pub-ink-muted)]" />
-              </Link>
             </nav>
           </div>
         )}

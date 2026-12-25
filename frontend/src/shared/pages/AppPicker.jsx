@@ -4,12 +4,9 @@ import { useNavigate } from "react-router-dom";
 import {
   LogOut,
   Users,
-  ReceiptIndianRupee,
   Sun,
   Moon,
-  Clapperboard,
   Settings,
-  UtensilsCrossed,
   Globe,
   ArrowUpRight,
 } from "lucide-react";
@@ -47,96 +44,6 @@ const allApps = [
         "hover:shadow-[0_18px_36px_-10px_rgba(24,24,27,0.14)] dark:hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)]",
       arrowHover:
         "group-hover:bg-sky-600 group-hover:text-white group-hover:border-sky-600 dark:group-hover:bg-sky-400 dark:group-hover:text-slate-950 dark:group-hover:border-sky-400",
-    },
-  },
-  {
-    id: "EXPENSE_TRACKER",
-    title: "Kha₹cha Paani",
-    subtitle: "Household & Daily Accounts",
-    category: "Household",
-    description:
-      "Cash reserves, active accounts, and monthly household spending in one editorial ledger.",
-    features: ["Wallets", "Categories", "Ledger"],
-    path: "/expenses",
-    icon: ReceiptIndianRupee,
-    badge: "Expense Tracker",
-    theme: {
-      cardBg:
-        "bg-[#FCFBF8] dark:bg-[#1E232D] dark:shadow-[0_10px_28px_rgba(0,0,0,0.4)]",
-      primary: "bg-emerald-700 dark:bg-[#4EA885]",
-      text: "text-emerald-800 dark:text-[#68C19D]",
-      descText: "text-stone-600 dark:text-stone-300",
-      indexText: "text-stone-400 dark:text-slate-500",
-      accentBg:
-        "bg-white dark:bg-[#262C38] text-emerald-800 dark:text-[#68C19D] border border-stone-200/90 dark:border-white/10 shadow-xs",
-      iconTile:
-        "bg-gradient-to-br from-emerald-600 to-emerald-800 text-white ring-1 ring-inset ring-white/25 shadow-[0_8px_20px_-6px_rgba(4,120,87,0.5)]",
-      border:
-        "border border-[#DDD6C8] dark:border-white/10 hover:border-emerald-700/50 dark:hover:border-[#4EA885]/50",
-      cardHover:
-        "hover:shadow-[0_18px_36px_-10px_rgba(24,24,27,0.14)] dark:hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)]",
-      arrowHover:
-        "group-hover:bg-emerald-700 group-hover:text-white group-hover:border-emerald-700 dark:group-hover:bg-[#4EA885] dark:group-hover:text-[#121315] dark:group-hover:border-[#4EA885]",
-    },
-  },
-  {
-    id: "SHOW_RATER",
-    title: "plot twist",
-    subtitle: "Screen Vault",
-    category: "Cinema",
-    description:
-      "Rate movies and TV shows, rank your favorites, and keep a clean personal watchlist.",
-    features: ["Ratings", "Watchlists", "Timeline"],
-    path: "/tv-rater",
-    icon: Clapperboard,
-    badge: "Cinema Vault",
-    theme: {
-      cardBg:
-        "bg-[#FCFBF8] dark:bg-[#1E232D] dark:shadow-[0_10px_28px_rgba(0,0,0,0.4)]",
-      primary: "bg-pink-600 dark:bg-pink-400",
-      text: "text-pink-700 dark:text-pink-400",
-      descText: "text-stone-600 dark:text-stone-300",
-      indexText: "text-stone-400 dark:text-slate-500",
-      accentBg:
-        "bg-white dark:bg-[#262C38] text-pink-600 dark:text-pink-400 border border-stone-200/90 dark:border-white/10 shadow-xs",
-      iconTile:
-        "bg-gradient-to-br from-pink-500 to-rose-600 text-white ring-1 ring-inset ring-white/25 shadow-[0_8px_20px_-6px_rgba(219,39,119,0.45)]",
-      border:
-        "border border-[#DDD6C8] dark:border-white/10 hover:border-pink-600/45 dark:hover:border-pink-400/50",
-      cardHover:
-        "hover:shadow-[0_18px_36px_-10px_rgba(24,24,27,0.14)] dark:hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)]",
-      arrowHover:
-        "group-hover:bg-pink-600 group-hover:text-white group-hover:border-pink-600 dark:group-hover:bg-pink-500 dark:group-hover:text-white dark:group-hover:border-pink-500",
-    },
-  },
-  {
-    id: "SOUS_CHEF",
-    title: "Sous Chef",
-    subtitle: "Culinary & Recipe Vault",
-    category: "Kitchen",
-    description:
-      "Curate family recipes, scale portions dynamically, match pantry items, and cook hands-free.",
-    features: ["Smart Suggester", "Portion Scaler", "Cook Mode"],
-    path: "/sous-chef/recipes",
-    icon: UtensilsCrossed,
-    badge: "Culinary App",
-    theme: {
-      cardBg:
-        "bg-[#FCFBF8] dark:bg-[#1E232D] dark:shadow-[0_10px_28px_rgba(0,0,0,0.4)]",
-      primary: "bg-amber-600 dark:bg-amber-400",
-      text: "text-amber-700 dark:text-amber-300",
-      descText: "text-stone-600 dark:text-amber-100/75",
-      indexText: "text-stone-400 dark:text-slate-500",
-      accentBg:
-        "bg-white dark:bg-[#262C38] text-amber-700 dark:text-amber-300 border border-stone-200/90 dark:border-white/10 shadow-xs",
-      iconTile:
-        "bg-gradient-to-br from-amber-500 to-amber-700 text-white ring-1 ring-inset ring-white/25 shadow-[0_8px_20px_-6px_rgba(217,119,6,0.45)]",
-      border:
-        "border border-[#DDD6C8] dark:border-white/10 hover:border-amber-600/50 dark:hover:border-amber-400/50",
-      cardHover:
-        "hover:shadow-[0_18px_36px_-10px_rgba(24,24,27,0.14)] dark:hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)]",
-      arrowHover:
-        "group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600 dark:group-hover:bg-amber-400 dark:group-hover:text-slate-950 dark:group-hover:border-amber-400",
     },
   },
 ];

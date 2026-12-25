@@ -26,6 +26,7 @@ import {
   Globe,
 } from "lucide-react";
 import Logo from "../../../assets/logo_nobrand.png";
+import { PUBLIC_SITE_URL } from "../../config/appTarget";
 
 /**
  * Canonical workspace application registry used by the shared AppNavbar
@@ -37,30 +38,6 @@ export const ALL_APPS = [
     title: "Distributor Portal",
     path: "/dashboard",
     icon: Users,
-  },
-  {
-    id: "EXPENSE_TRACKER",
-    title: "Kharcha Paani",
-    path: "/expenses",
-    icon: ReceiptIndianRupee,
-  },
-  {
-    id: "SHOW_RATER",
-    title: "Plot Twist",
-    path: "/tv-rater",
-    icon: Clapperboard,
-  },
-  {
-    id: "SOUS_CHEF",
-    title: "Sous Chef",
-    path: "/sous-chef/recipes",
-    icon: UtensilsCrossed,
-  },
-  {
-    id: "BOOK_TRACKER",
-    title: "Bookmark’d",
-    path: "/book-tracker/calendar",
-    icon: BookOpen,
   },
 ];
 
@@ -194,7 +171,7 @@ export const NAVBAR_CONFIGS = {
     utilityIconSize: 15,
     logoutIconSize: 15,
     extraUtilityLink: {
-      to: "/",
+      to: PUBLIC_SITE_URL,
       target: "_blank",
       rel: "noopener noreferrer",
       ariaLabel: "Open Public Website",

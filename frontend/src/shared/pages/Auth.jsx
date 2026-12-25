@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import { standaloneHomePath } from "../config/appTarget";
+import { standaloneHomePath, PUBLIC_SITE_URL } from "../config/appTarget";
 import { useApi } from "../hooks/useApi";
 import Logo from "../../assets/logo_nobrand.png";
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
@@ -106,20 +106,9 @@ const Auth = () => {
     };
   }, [request]);
 
-  const handleNavigation = useCallback(
-    (apps = []) => {
-      if (standaloneHomePath) {
-        navigate(standaloneHomePath);
-      } else if (apps.length === 1 && apps.includes("EXPENSE_TRACKER")) {
-        navigate("/expenses");
-      } else if (apps.length === 1 && apps.includes("CLIENT_TRACKER")) {
-        navigate("/dashboard");
-      } else {
-        navigate("/app-picker");
-      }
-    },
-    [navigate]
-  );
+  const handleNavigation = useCallback(() => {
+    navigate(standaloneHomePath || "/dashboard");
+  }, [navigate]);
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
@@ -212,29 +201,55 @@ const Auth = () => {
       {/* 1. FLOATING TOP CONTROLS (NO NAVBAR)                                      */}
       {/* ========================================================================= */}
       <div className="absolute top-5 sm:top-6 lg:top-7 left-4 sm:left-8 lg:left-10 z-50">
-        <Link
-          to="/workspace?to=/"
-          className={`group inline-flex items-center gap-1.5 font-sans text-xs sm:text-[13px] font-medium transition-colors outline-none ${
-            isDark
-              ? "text-zinc-400 hover:text-white"
-              : "text-slate-600 hover:text-slate-950"
-          }`}
-          title="Explore Dalal Investments Client & Investor Features"
-          aria-label="Explore Client & Investor Features"
-        >
-          <ArrowLeft
-            size={14}
-            className={`transition-transform group-hover:-translate-x-0.5 ${
-              isDark ? "text-emerald-400" : "text-emerald-700"
+        {PUBLIC_SITE_URL.startsWith("http") ? (
+          <a
+            href={PUBLIC_SITE_URL}
+            className={`group inline-flex items-center gap-1.5 font-sans text-xs sm:text-[13px] font-medium transition-colors outline-none ${
+              isDark
+                ? "text-zinc-400 hover:text-white"
+                : "text-slate-600 hover:text-slate-950"
             }`}
-          />
-          <span className="group-hover:underline underline-offset-4">
-            <span className="sm:hidden">Client Home</span>
-            <span className="hidden sm:inline">
-              Client or Prospect? Explore Investor Features
+            title="Explore Dalal Investments Client & Investor Features"
+            aria-label="Explore Client & Investor Features"
+          >
+            <ArrowLeft
+              size={14}
+              className={`transition-transform group-hover:-translate-x-0.5 ${
+                isDark ? "text-emerald-400" : "text-emerald-700"
+              }`}
+            />
+            <span className="group-hover:underline underline-offset-4">
+              <span className="sm:hidden">Client Home</span>
+              <span className="hidden sm:inline">
+                Client or Prospect? Explore Investor Features
+              </span>
             </span>
-          </span>
-        </Link>
+          </a>
+        ) : (
+          <Link
+            to={PUBLIC_SITE_URL}
+            className={`group inline-flex items-center gap-1.5 font-sans text-xs sm:text-[13px] font-medium transition-colors outline-none ${
+              isDark
+                ? "text-zinc-400 hover:text-white"
+                : "text-slate-600 hover:text-slate-950"
+            }`}
+            title="Explore Dalal Investments Client & Investor Features"
+            aria-label="Explore Client & Investor Features"
+          >
+            <ArrowLeft
+              size={14}
+              className={`transition-transform group-hover:-translate-x-0.5 ${
+                isDark ? "text-emerald-400" : "text-emerald-700"
+              }`}
+            />
+            <span className="group-hover:underline underline-offset-4">
+              <span className="sm:hidden">Client Home</span>
+              <span className="hidden sm:inline">
+                Client or Prospect? Explore Investor Features
+              </span>
+            </span>
+          </Link>
+        )}
       </div>
 
       <div className="absolute top-4 sm:top-6 lg:top-7 right-4 sm:right-8 lg:right-10 z-50">
@@ -261,17 +276,31 @@ const Auth = () => {
           {/* --- LEFT: HUGE LOGO & DALAL INVESTMENTS BRANDING --- */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left min-w-0">
             {/* Huge Crest Logo (Clickable back to PublicHome) */}
-            <Link
-              to="/workspace?to=/"
-              title="Back to Dalal Investments Public Site"
-              className="mb-3.5 sm:mb-6 lg:mb-7 select-none transition-transform duration-300 hover:scale-[1.03] inline-block outline-none"
-            >
-              <img
-                src={Logo}
-                alt="Dalal Investments Logo"
-                className="h-20 sm:h-28 lg:h-44 xl:h-48 w-auto object-contain"
-              />
-            </Link>
+            {PUBLIC_SITE_URL.startsWith("http") ? (
+              <a
+                href={PUBLIC_SITE_URL}
+                title="Back to Dalal Investments Public Site"
+                className="mb-3.5 sm:mb-6 lg:mb-7 select-none transition-transform duration-300 hover:scale-[1.03] inline-block outline-none"
+              >
+                <img
+                  src={Logo}
+                  alt="Dalal Investments Logo"
+                  className="h-20 sm:h-28 lg:h-44 xl:h-48 w-auto object-contain"
+                />
+              </a>
+            ) : (
+              <Link
+                to={PUBLIC_SITE_URL}
+                title="Back to Dalal Investments Public Site"
+                className="mb-3.5 sm:mb-6 lg:mb-7 select-none transition-transform duration-300 hover:scale-[1.03] inline-block outline-none"
+              >
+                <img
+                  src={Logo}
+                  alt="Dalal Investments Logo"
+                  className="h-20 sm:h-28 lg:h-44 xl:h-48 w-auto object-contain"
+                />
+              </Link>
+            )}
 
             {/* Eyebrow */}
             <div className="flex items-center gap-2.5 mb-2.5 sm:mb-3">

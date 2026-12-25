@@ -95,12 +95,6 @@ const Footer = ({
                 {link.label}
               </Link>
             ))}
-            <Link
-              to="/workspace"
-              className="text-[var(--pub-ink-muted)] hover:text-[var(--pub-accent-text)] transition-colors"
-            >
-              {isAuthenticated ? "Team Portal" : "Staff Login"}
-            </Link>
           </div>
         </div>
 

@@ -15,7 +15,6 @@ import { APP_TARGET, standaloneHomePath } from "./shared/config/appTarget";
 // Modular App Routes
 import { renderPublicSiteRoutes } from "./apps/public-site/routes";
 import PublicRouteTransition from "./apps/public-site/components/PublicRouteTransition";
-import AppLaunchSplash from "./shared/components/AppLaunchSplash";
 import { renderClientTrackerRoutes } from "./apps/client-tracker/routes";
 import { renderExpenseTrackerRoutes } from "./apps/expense-tracker/routes";
 import { renderTvRankerRoutes } from "./apps/tv-ranker/routes";
@@ -28,9 +27,7 @@ const BookmarkdAuth = lazy(() => import("./apps/book-tracker/pages/Auth"));
 const PlottwistAuth = lazy(() => import("./apps/tv-ranker/pages/Auth"));
 const SousChefAuth = lazy(() => import("./apps/sous-chef/pages/Auth"));
 const KharchaAuth = lazy(() => import("./apps/expense-tracker/pages/Auth"));
-const AppPicker = lazy(() => import("./shared/pages/AppPicker"));
 const Settings = lazy(() => import("./shared/pages/Settings"));
-const WorkspaceHandoff = lazy(() => import("./shared/pages/WorkspaceHandoff"));
 
 const PageLoader = () => (
   <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-[#0B1120]">
@@ -73,11 +70,13 @@ function App() {
   const isTvRankerStandalone = APP_TARGET === "tv-ranker";
   const isSousChefStandalone = APP_TARGET === "sous-chef";
   const isExpenseTrackerStandalone = APP_TARGET === "expense-tracker";
+  const isClientTrackerStandalone = APP_TARGET === "client-tracker";
   const isStandalone =
     isBookTrackerStandalone ||
     isTvRankerStandalone ||
     isSousChefStandalone ||
-    isExpenseTrackerStandalone;
+    isExpenseTrackerStandalone ||
+    isClientTrackerStandalone;
 
   useEffect(() => {
     if (!isStandalone) return;
@@ -124,6 +123,14 @@ function App() {
           "Kharcha Paani — Cash reserves, active accounts, and monthly household spending in one editorial ledger."
         );
       }
+    } else if (isClientTrackerStandalone) {
+      document.title = "Dalal Investments Co-Pilot";
+      if (metaDesc) {
+        metaDesc.setAttribute(
+          "content",
+          "Dalal Investments Co-Pilot — Internal Mutual Fund & Client CRM Portal."
+        );
+      }
     }
   }, [
     isStandalone,
@@ -131,6 +138,7 @@ function App() {
     isTvRankerStandalone,
     isSousChefStandalone,
     isExpenseTrackerStandalone,
+    isClientTrackerStandalone,
   ]);
 
   return (
@@ -139,7 +147,6 @@ function App() {
       <Router>
         <ScrollToTop />
         {!isStandalone && <PublicRouteTransition />}
-        <AppLaunchSplash />
         <div className="min-h-screen bg-gray-50">
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -211,22 +218,9 @@ function App() {
                     element={<Navigate to={standaloneHomePath} replace />}
                   />
                 </>
-              ) : (
+              ) : isClientTrackerStandalone ? (
                 <>
-                  {/* Public Site Routes */}
-                  {renderPublicSiteRoutes()}
-
-                  {/* Shared Routes */}
-                  <Route path="/workspace" element={<WorkspaceHandoff />} />
                   <Route path="/login" element={<Auth />} />
-                  <Route
-                    path="/app-picker"
-                    element={
-                      <ProtectedRoute>
-                        <AppPicker />
-                      </ProtectedRoute>
-                    }
-                  />
                   <Route
                     path="/settings"
                     element={
@@ -235,13 +229,17 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
-
-                  {/* Mini-App Route Suites */}
                   {renderClientTrackerRoutes(ProtectedRoute)}
-                  {renderExpenseTrackerRoutes(ProtectedRoute)}
-                  {renderTvRankerRoutes(ProtectedRoute)}
-                  {renderSousChefRoutes(ProtectedRoute)}
-                  <Route path="*" element={<Navigate to="/" />} />
+                  <Route
+                    path="*"
+                    element={<Navigate to={standaloneHomePath} replace />}
+                  />
+                </>
+              ) : (
+                <>
+                  {/* Public Website Routes Only */}
+                  {renderPublicSiteRoutes()}
+                  <Route path="*" element={<Navigate to="/" replace />} />
                 </>
               )}
             </Routes>

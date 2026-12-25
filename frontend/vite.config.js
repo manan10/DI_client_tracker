@@ -34,6 +34,14 @@ const STANDALONE_HTML_META = {
     description:
       'Kharcha Paani — Cash reserves, active accounts, and monthly household spending in one editorial ledger.',
   },
+  'client-tracker': {
+    icon: '/copilot-icon-192.png',
+    manifest: '/copilot-manifest.webmanifest',
+    themeColor: '#0284C7',
+    title: 'Dalal Investments Co-Pilot',
+    description:
+      'Dalal Investments Co-Pilot — Internal Mutual Fund & Client CRM Portal.',
+  },
 }
 
 const standaloneHtmlPlugin = (appTarget) => ({

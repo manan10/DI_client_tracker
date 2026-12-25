@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Sun, Moon, LogOut, ChevronDown, Check, Menu, Home, Globe } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
-import { isStandaloneTarget } from "../../config/appTarget";
+import { isStandaloneTarget, PUBLIC_SITE_URL } from "../../config/appTarget";
 import { triggerAppLaunch } from "../AppLaunchSplash";
 import {
   ALL_APPS,
@@ -314,43 +314,6 @@ const AppNavbar = ({ appId }) => {
                     >
                       {wordmarkLink.content}
                     </Link>
-
-                    {!isStandaloneTarget && (
-                      <>
-                        <span className={classes.brandDivider}>
-                          {classes.brandDividerEmpty ? "" : "|"}
-                        </span>
-
-                        <div
-                          className={classes.switcherWrapper}
-                          ref={dropdownRef}
-                        >
-                          <button
-                            type="button"
-                            onClick={toggleDropdown}
-                            style={classes.switcherButtonStyle}
-                            className={classes.switcherButton}
-                            title="Switch Workspace Application"
-                            aria-haspopup="true"
-                            aria-expanded={isAppDropdownOpen}
-                          >
-                            <span className={classes.switcherLabelClass}>
-                              {config.switcherLabel}
-                            </span>
-                            <ChevronDown
-                              size={classes.switcherChevronSize || 11}
-                              className={`${classes.switcherChevronBase} ${
-                                isAppDropdownOpen
-                                  ? classes.switcherChevronOpen
-                                  : ""
-                              }`}
-                            />
-                          </button>
-
-                          {isAppDropdownOpen && renderDropdownMenu()}
-                        </div>
-                      </>
-                    )}
                   </div>
                 )}
               </div>
@@ -437,33 +400,37 @@ const AppNavbar = ({ appId }) => {
                         </span>
                       </div>
 
-                      {!isStandaloneTarget && (
+                      {PUBLIC_SITE_URL && (
                         <>
-                          <Link
-                            to="/app-picker"
-                            onClick={handleOpenAppPicker}
-                            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#29303E]"
-                          >
-                            <Home
-                              size={15}
-                              className="text-sky-600 dark:text-sky-400"
-                            />
-                            <span>All Applications</span>
-                          </Link>
-
-                          <Link
-                            to="/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setIsProfileMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#29303E]"
-                          >
-                            <Globe
-                              size={15}
-                              className="text-sky-600 dark:text-sky-400"
-                            />
-                            <span>Public Website</span>
-                          </Link>
+                          {PUBLIC_SITE_URL.startsWith("http") ? (
+                            <a
+                              href={PUBLIC_SITE_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setIsProfileMenuOpen(false)}
+                              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#29303E]"
+                            >
+                              <Globe
+                                size={15}
+                                className="text-sky-600 dark:text-sky-400"
+                              />
+                              <span>Public Website</span>
+                            </a>
+                          ) : (
+                            <Link
+                              to={PUBLIC_SITE_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setIsProfileMenuOpen(false)}
+                              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#29303E]"
+                            >
+                              <Globe
+                                size={15}
+                                className="text-sky-600 dark:text-sky-400"
+                              />
+                              <span>Public Website</span>
+                            </Link>
+                          )}
 
                           <div className="my-1 border-t border-slate-100 dark:border-slate-700/80" />
                         </>
@@ -495,28 +462,22 @@ const AppNavbar = ({ appId }) => {
                 )}
 
               <div className={classes.utilityDock}>
-                {!isStandaloneTarget && (
-                  <>
-                    <Link
-                      to="/app-picker"
-                      onClick={handleOpenAppPicker}
+                {config.extraUtilityLink && ExtraUtilityIcon && (
+                  config.extraUtilityLink.to?.startsWith("http") ? (
+                    <a
+                      href={config.extraUtilityLink.to}
+                      target={config.extraUtilityLink.target}
+                      rel={config.extraUtilityLink.rel}
                       className={classes.utilityButton}
-                      aria-label="App Switcher"
-                      title="App Switcher"
+                      aria-label={config.extraUtilityLink.ariaLabel}
+                      title={config.extraUtilityLink.title}
                     >
-                      <UtilityHomeIcon
+                      <ExtraUtilityIcon
                         size={config.utilityIconSize || 15}
                         strokeWidth={2.2}
                       />
-                    </Link>
-
-                    {config.extraUtilityLink && ExtraUtilityIcon && (
-                      <div className={classes.utilityDivider} />
-                    )}
-                  </>
-                )}
-
-                {config.extraUtilityLink && ExtraUtilityIcon && (
+                    </a>
+                  ) : (
                     <Link
                       to={config.extraUtilityLink.to}
                       target={config.extraUtilityLink.target}
@@ -530,6 +491,7 @@ const AppNavbar = ({ appId }) => {
                         strokeWidth={2.2}
                       />
                     </Link>
+                  )
                 )}
 
                 <div className={classes.utilityDivider} />
