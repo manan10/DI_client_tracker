@@ -137,13 +137,8 @@ const AppNavbar = ({ appId }) => {
     setIsMenuOpen(false);
     setIsAppDropdownOpen(false);
     setIsProfileMenuOpen(false);
-    triggerAppLaunch({
-      id: "LOGOUT",
-      title: "Dalal Investments",
-      path: "/login",
-      replace: true,
-      onBeforeNavigate: logout
-    });
+    logout();
+    navigate("/login", { replace: true });
   };
 
   const handleAppSelect = (app) => {
