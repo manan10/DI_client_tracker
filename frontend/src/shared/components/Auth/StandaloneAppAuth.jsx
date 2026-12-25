@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Lock,
   ArrowRight,
@@ -11,7 +11,8 @@ import {
   AtSign,
   ArrowLeft,
   KeyRound,
-  Users,
+  ChevronDown,
+  Check,
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -33,7 +34,7 @@ const StandaloneAppAuth = ({
   theme,
   features = [],
   inviteOnly = false,
-  allowBulkPort = false,
+  usernameDropdownEndpoint = null,
 }) => {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
@@ -50,9 +51,12 @@ const StandaloneAppAuth = ({
   const [errorMsg, setErrorMsg] = useState("");
   const [infoMsg, setInfoMsg] = useState("");
   const [isBiometricSupported, setIsBiometricSupported] = useState(false);
+  const [dropdownUsers, setDropdownUsers] = useState([]);
+  const [loadingUsers, setLoadingUsers] = useState(Boolean(usernameDropdownEndpoint));
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const [loginData, setLoginData] = useState({ identifier: "", password: "" });
-  const [portData, setPortData] = useState({ identifier: "", password: "" });
   const [signupData, setSignupData] = useState({
     name: "",
     username: "",
@@ -73,10 +77,53 @@ const StandaloneAppAuth = ({
   }, []);
 
   useEffect(() => {
+    if (!usernameDropdownEndpoint) return;
+    let active = true;
+    setLoadingUsers(true);
+    request(usernameDropdownEndpoint, "GET")
+      .then((data) => {
+        if (active && Array.isArray(data)) {
+          setDropdownUsers(data);
+        }
+      })
+      .catch(() => {
+        if (active) setDropdownUsers([]);
+      })
+      .finally(() => {
+        if (active) setLoadingUsers(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [usernameDropdownEndpoint, request]);
+
+  useEffect(() => {
     if (isAuthenticated) {
       navigate(homePath, { replace: true });
     }
   }, [isAuthenticated, navigate, homePath]);
+
+  useEffect(() => {
+    if (!isDropdownOpen) return;
+    const handleOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === "Escape") setIsDropdownOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [isDropdownOpen]);
+
+  const selectedDropdownUser = dropdownUsers.find(
+    (u) => u.username === loginData.identifier
+  );
 
   const onAuthSuccess = useCallback(
     (res) => {
@@ -102,7 +149,11 @@ const StandaloneAppAuth = ({
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
-    if (!loginData.identifier.trim() || !loginData.password || submitting) return;
+    if (!loginData.identifier.trim()) {
+      setErrorMsg("Please select an account first.");
+      return;
+    }
+    if (!loginData.password || submitting) return;
 
     setSubmitting(true);
     setErrorMsg("");
@@ -114,34 +165,6 @@ const StandaloneAppAuth = ({
       if (res?.token) onAuthSuccess(res);
     } catch (err) {
       setErrorMsg(err.message || "Invalid credentials.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handlePortAllSubmit = async (e) => {
-    e.preventDefault();
-    if (!portData.identifier.trim() || !portData.password || submitting) return;
-
-    setSubmitting(true);
-    setErrorMsg("");
-    try {
-      const res = await request(`${authBasePath}/port-all`, "POST", {
-        identifier: portData.identifier.trim(),
-        password: portData.password,
-      });
-      const s = res?.summary || {};
-      toast.success(
-        `Ported ${s.portedUsers ?? 0} users (${s.existingUsers ?? 0} existing), ${s.walletsRemapped ?? 0} wallets, ${s.spendingsRemapped ?? 0} entries.`
-      );
-      if (res?.token && res?.user) {
-        login(res.user, res.token);
-        navigate(homePath, { replace: true });
-      } else {
-        switchMode("login");
-      }
-    } catch (err) {
-      setErrorMsg(err.message || "Failed to port accounts.");
     } finally {
       setSubmitting(false);
     }
@@ -342,7 +365,7 @@ const StandaloneAppAuth = ({
                   Authorized household members only
                 </p>
               </div>
-              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${theme.badge}`}>
+              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${theme.inviteBadge || theme.badge}`}>
                 Invite Only
               </span>
             </div>
@@ -363,21 +386,108 @@ const StandaloneAppAuth = ({
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Username or Email
+                  {usernameDropdownEndpoint ? "Select Account" : "Username or Email"}
                 </label>
                 <div className="relative">
-                  <AtSign size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    required
-                    autoComplete="username"
-                    placeholder="you@example.com or handle"
-                    value={loginData.identifier}
-                    onChange={(e) =>
-                      setLoginData((p) => ({ ...p, identifier: e.target.value }))
-                    }
-                    className={inputClass}
-                  />
+                  <AtSign size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  {usernameDropdownEndpoint && (loadingUsers || dropdownUsers.length > 0) ? (
+                    <div ref={dropdownRef} className="relative">
+                      <button
+                        type="button"
+                        disabled={loadingUsers}
+                        onClick={() => setIsDropdownOpen((prev) => !prev)}
+                        aria-haspopup="listbox"
+                        aria-expanded={isDropdownOpen}
+                        className={`${inputClass} pr-10 text-left flex items-center justify-between cursor-pointer ${
+                          selectedDropdownUser ? "text-stone-900 font-semibold" : "text-stone-400"
+                        }`}
+                      >
+                        <span className="truncate">
+                          {loadingUsers
+                            ? "Loading accounts..."
+                            : selectedDropdownUser
+                            ? `${selectedDropdownUser.name} (@${selectedDropdownUser.username})`
+                            : "Select your name..."}
+                        </span>
+                      </button>
+                      <ChevronDown
+                        size={16}
+                        className={`absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none transition-transform duration-150 ${
+                          isDropdownOpen ? "rotate-180 text-emerald-700" : ""
+                        }`}
+                      />
+
+                      {isDropdownOpen && !loadingUsers && (
+                        <div
+                          role="listbox"
+                          className="absolute left-0 right-0 mt-1.5 max-h-60 overflow-y-auto rounded-xl bg-white border border-stone-200 shadow-[0_14px_32px_rgba(28,25,23,0.14)] p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
+                        >
+                          {dropdownUsers.map((u) => {
+                            const isSelected = u.username === loginData.identifier;
+                            const initials = (u.name || u.username || "U")
+                              .trim()
+                              .split(/\s+/)
+                              .map((n) => n[0])
+                              .join("")
+                              .slice(0, 2)
+                              .toUpperCase();
+                            return (
+                              <button
+                                key={u._id || u.username}
+                                type="button"
+                                role="option"
+                                aria-selected={isSelected}
+                                onClick={() => {
+                                  setLoginData((p) => ({ ...p, identifier: u.username }));
+                                  setIsDropdownOpen(false);
+                                }}
+                                className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer ${
+                                  isSelected
+                                    ? "bg-emerald-700/10 text-emerald-900"
+                                    : "hover:bg-stone-100 text-stone-800"
+                                }`}
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span
+                                    className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                                      isSelected
+                                        ? "bg-emerald-700 text-white"
+                                        : "bg-stone-200 text-stone-700"
+                                    }`}
+                                  >
+                                    {initials}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-bold truncate">
+                                      {u.name}
+                                    </div>
+                                    <div className="text-[10.5px] font-mono text-stone-500 truncate">
+                                      @{u.username}
+                                    </div>
+                                  </div>
+                                </div>
+                                {isSelected && (
+                                  <Check size={15} className="text-emerald-700 shrink-0" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <input
+                      type="text"
+                      required
+                      autoComplete="username"
+                      placeholder="you@example.com or handle"
+                      value={loginData.identifier}
+                      onChange={(e) =>
+                        setLoginData((p) => ({ ...p, identifier: e.target.value }))
+                      }
+                      className={inputClass}
+                    />
+                  )}
                 </div>
               </div>
 
@@ -448,99 +558,6 @@ const StandaloneAppAuth = ({
                   )}
                 </button>
               )}
-
-              {allowBulkPort && (
-                <div className="pt-3 border-t border-stone-200/80">
-                  <button
-                    type="button"
-                    onClick={() => switchMode("portAll")}
-                    className="w-full h-10 rounded-xl border border-dashed border-stone-300 bg-stone-100/70 hover:bg-stone-200/70 text-stone-700 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-                  >
-                    <Users size={14} />
-                    <span>Port All Users &amp; Data</span>
-                  </button>
-                </div>
-              )}
-            </form>
-          )}
-
-          {mode === "portAll" && (
-            <form onSubmit={handlePortAllSubmit} className="space-y-4">
-              <button
-                type="button"
-                onClick={() => switchMode("login")}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
-              >
-                <ArrowLeft size={14} />
-                <span>Back to Sign In</span>
-              </button>
-
-              <div className="p-3 rounded-xl bg-stone-100 border border-stone-200 text-xs text-stone-700 leading-relaxed">
-                Sign in with an <strong className="text-stone-900">Administrator</strong> Dalal Investments account to port all eligible household users, wallets, and spending records into {brandTitle}.
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Admin Username or Email
-                </label>
-                <div className="relative">
-                  <AtSign size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    required
-                    autoComplete="username"
-                    placeholder="admin@example.com or handle"
-                    value={portData.identifier}
-                    onChange={(e) =>
-                      setPortData((p) => ({ ...p, identifier: e.target.value }))
-                    }
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Admin Password
-                </label>
-                <div className="relative">
-                  <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    autoComplete="current-password"
-                    placeholder="••••••••"
-                    value={portData.password}
-                    onChange={(e) =>
-                      setPortData((p) => ({ ...p, password: e.target.value }))
-                    }
-                    className={`${inputClass} pr-10`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((p) => !p)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className={`w-full h-11 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${theme.primaryBtn}`}
-              >
-                {submitting ? (
-                  <Loader2 size={17} className="animate-spin" />
-                ) : (
-                  <>
-                    <Users size={16} />
-                    <span>Port All Users &amp; Sign In</span>
-                  </>
-                )}
-              </button>
             </form>
           )}
 

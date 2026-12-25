@@ -18,7 +18,6 @@ const authLimiter = createRateLimiter({
 router.get("/auth/users", kharchaAuthController.listUsers);
 router.post("/auth/signup", authLimiter, kharchaAuthController.signup);
 router.post("/auth/login", authLimiter, kharchaAuthController.login);
-router.post("/auth/port-all", authLimiter, kharchaAuthController.portAllUsers);
 router.post("/auth/forgot-username", authLimiter, kharchaAuthController.forgotUsername);
 router.post("/auth/forgot-password", authLimiter, kharchaAuthController.forgotPassword);
 router.post("/auth/reset-password", authLimiter, kharchaAuthController.resetPassword);

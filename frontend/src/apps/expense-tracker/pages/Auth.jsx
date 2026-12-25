@@ -13,7 +13,7 @@ const KharchaAuth = () => {
       description="Track household wallets, daily spending, and monthly budgets."
       icon={ReceiptIndianRupee}
       inviteOnly={true}
-      allowBulkPort={true}
+      usernameDropdownEndpoint="/spending/auth/users"
       features={[
         {
           icon: Wallet,

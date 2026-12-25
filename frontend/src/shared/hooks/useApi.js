@@ -51,7 +51,9 @@ export const useApi = (baseUrl = DEFAULT_API_URL) => {
           console.warn("Session expired. Logging out...");
           localStorage.removeItem("token");
           localStorage.removeItem("user");
-          window.location.href = "/login";
+          if (window.location.pathname !== "/login") {
+            window.location.href = "/login";
+          }
         }
 
         throw new Error(errorMessage);
