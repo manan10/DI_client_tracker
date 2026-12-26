@@ -65,78 +65,65 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-stone-950/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-stone-950/40 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
         onClick={handleClose}
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-md bg-white dark:bg-[#1A1C20] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden border-t sm:border border-stone-200/90 dark:border-white/[0.08] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md bg-[var(--exp-surface)] rounded-t-2xl sm:rounded-xl shadow-xl flex flex-col overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
         {/* COMMAND HEADER */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 border-b border-stone-200/80 dark:border-white/[0.07] bg-[#FAF9F6] dark:bg-[#16181C] shrink-0">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--exp-border)] bg-[var(--exp-bg)]/50 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-amber-700/10 dark:bg-amber-400/15 flex items-center justify-center text-amber-700 dark:text-amber-400">
-              <Scale size={14} strokeWidth={2.3} />
+            <div className="w-7 h-7 rounded-lg bg-amber-700/10 flex items-center justify-center text-amber-700">
+              <Scale size={14} strokeWidth={2.2} />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-700 dark:text-stone-300">
-              Wallet Reconciliation
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--exp-ink)]">
+              Reconcile Cash
             </span>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            className="p-1.5 hover:bg-stone-200/60 dark:hover:bg-white/[0.06] rounded-lg transition-colors text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 active:scale-95 outline-none cursor-pointer"
+            className="p-1.5 hover:bg-[var(--exp-surface-alt)] rounded-lg transition-colors text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] outline-none cursor-pointer"
           >
-            <X size={16} strokeWidth={2.5} />
+            <X size={16} strokeWidth={2.2} />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
+        <div className="p-5 space-y-4">
           {localError && (
-            <div className="flex items-start gap-2.5 p-3 bg-rose-700/[0.08] dark:bg-[#E88D96]/15 border border-rose-700/20 dark:border-[#E88D96]/25 rounded-xl animate-in fade-in slide-in-from-top-2">
-              <AlertCircle
-                size={14}
-                className="text-rose-700 dark:text-[#F09BA3] shrink-0 mt-0.5"
-              />
-              <p className="text-xs font-semibold text-rose-700 dark:text-[#F09BA3] leading-snug">
+            <div className="flex items-start gap-2 p-3 bg-rose-700/10 border border-rose-700/20 rounded-lg">
+              <AlertCircle size={14} className="text-rose-700 shrink-0 mt-0.5" />
+              <p className="text-xs font-semibold text-rose-700 leading-snug">
                 {localError}
               </p>
             </div>
           )}
 
-          <div className="text-left space-y-1">
-            <h2
-              style={{ fontFamily: "'Lora', serif" }}
-              className="text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-50 truncate"
-            >
+          <div className="text-left space-y-0.5">
+            <h2 className="text-base font-bold tracking-tight text-[var(--exp-ink)] truncate">
               {wallet.walletName}
             </h2>
-            <p className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider flex items-center gap-1.5">
+            <p className="text-[11.5px] font-medium text-[var(--exp-ink-muted)]">
               Ledger Balance:{" "}
-              <span
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                className="font-bold tabular-nums text-stone-800 dark:text-stone-200"
-              >
+              <span className="font-bold tabular-nums text-[var(--exp-ink)]">
                 ₹{currentBalance.toLocaleString("en-IN")}
               </span>
             </p>
           </div>
 
-          <div className="relative border-b border-stone-200 dark:border-white/[0.09] focus-within:border-emerald-700 dark:focus-within:border-[#4EA885] transition-colors pt-4">
-            <p className="text-[10px] font-bold text-emerald-700 dark:text-[#68C19D] uppercase tracking-[0.12em] absolute top-0 left-0">
+          <div className="relative border-b border-[var(--exp-border)] focus-within:border-[var(--exp-accent)] transition-colors pt-4">
+            <p className="text-[10.5px] font-bold text-[var(--exp-ink-muted)] uppercase tracking-wider absolute top-0 left-0">
               Actual Physical Balance
             </p>
-            <span
-              style={{ fontFamily: "'Lora', serif" }}
-              className="absolute left-0 bottom-3 text-2xl font-bold text-stone-400 dark:text-stone-500"
-            >
+            <span className="absolute left-0 bottom-2.5 text-2xl font-bold text-[var(--exp-ink-muted)]">
               ₹
             </span>
             <input
               ref={amountInputRef}
               type="text"
               inputMode="numeric"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              className="w-full bg-transparent pb-3 pl-7 text-3xl sm:text-4xl font-bold tabular-nums text-stone-950 dark:text-stone-50 outline-none placeholder:text-stone-300 dark:placeholder:text-stone-700"
+              className="w-full bg-transparent pb-2.5 pl-6 text-3xl font-bold tabular-nums text-[var(--exp-ink)] outline-none placeholder:text-[var(--exp-ink-muted)]/40"
               value={formatDisplayAmount(actualAmount)}
               onChange={handleAmountChange}
               placeholder="0"
@@ -145,25 +132,25 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
 
           {/* Dynamic Difference Display */}
           <div
-            className={`flex items-center justify-between p-3.5 rounded-xl border transition-all ${
+            className={`flex items-center justify-between p-3.5 rounded-lg border transition-all ${
               isBalanced
-                ? "bg-[#FAF9F6] border-stone-200/80 dark:bg-[#16181C] dark:border-white/[0.07]"
+                ? "bg-[var(--exp-bg)] border-[var(--exp-border)]"
                 : isMissingCash
-                ? "bg-rose-700/[0.06] border-rose-700/20 dark:bg-[#E88D96]/12 dark:border-[#E88D96]/25"
-                : "bg-emerald-700/[0.07] border-emerald-700/20 dark:bg-[#4EA885]/12 dark:border-[#4EA885]/25"
+                ? "bg-rose-700/[0.06] border-rose-700/20"
+                : "bg-[var(--exp-accent-glow)] border-[var(--exp-accent)]/25"
             }`}
           >
             <div className="flex flex-col min-w-0 pr-2">
-              <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)]">
                 Difference
               </span>
               <span
-                className={`text-xs font-bold truncate mt-0.5 ${
+                className={`text-xs font-semibold truncate mt-0.5 ${
                   isBalanced
-                    ? "text-stone-600 dark:text-stone-300"
+                    ? "text-[var(--exp-ink)]"
                     : isMissingCash
-                    ? "text-rose-700 dark:text-[#F09BA3]"
-                    : "text-emerald-700 dark:text-[#68C19D]"
+                    ? "text-rose-700"
+                    : "text-[var(--exp-accent-text)]"
                 }`}
               >
                 {isBalanced
@@ -174,13 +161,12 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
               </span>
             </div>
             <span
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              className={`text-base font-bold tabular-nums tracking-tight shrink-0 ${
+              className={`text-[15px] font-bold tabular-nums tracking-tight shrink-0 ${
                 isBalanced
-                  ? "text-stone-400 dark:text-stone-500"
+                  ? "text-[var(--exp-ink-muted)]"
                   : isMissingCash
-                  ? "text-rose-700 dark:text-[#F09BA3]"
-                  : "text-emerald-700 dark:text-[#68C19D]"
+                  ? "text-rose-700"
+                  : "text-[var(--exp-accent-text)]"
               }`}
             >
               {isBalanced
@@ -191,22 +177,21 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
             </span>
           </div>
 
-          <div className="pt-1">
-            <button
-              type="button"
-              disabled={loading || isBalanced || actualAmount === ""}
-              onClick={handleFinalSubmit}
-              className="w-full bg-emerald-700 hover:bg-emerald-800 dark:bg-[#4EA885] dark:hover:bg-[#68C19D] text-white dark:text-[#121315] h-12 rounded-xl font-bold uppercase text-xs tracking-wider flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-40 outline-none transition-all shadow-2xs cursor-pointer"
-            >
-              {loading ? (
-                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white dark:border-stone-900/30 dark:border-t-stone-900" />
-              ) : (
-                <>
-                  Perform Correction <RefreshCw size={14} strokeWidth={2.5} />
-                </>
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={loading || isBalanced || actualAmount === ""}
+            onClick={handleFinalSubmit}
+            className="w-full bg-[var(--exp-ink)] text-[var(--exp-ink-inverse)] h-10.5 rounded-lg font-semibold text-xs flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-40 outline-none transition-all cursor-pointer"
+          >
+            {loading ? (
+              <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white" />
+            ) : (
+              <>
+                <span>Save Adjustment</span>
+                <RefreshCw size={13} strokeWidth={2.2} />
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>

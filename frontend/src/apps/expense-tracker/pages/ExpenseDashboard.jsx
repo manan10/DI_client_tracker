@@ -1,11 +1,18 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { useApi } from "../../../shared/hooks/useApi";
 import ReconcileModal from "../components/Dashboard/ReconcileModal";
 import WalletActionModal from "../components/Dashboard/WalletActionModal";
 import WalletGridSection from "../components/Dashboard/WalletGridSection";
+import MobileAccountsShowcase from "../components/Dashboard/MobileAccountsShowcase";
 import TransactionLedger from "../components/Dashboard/TransactionLedger";
-import { CalendarDays } from "lucide-react";
+import {
+  CalendarDays,
+  ArrowUpRight,
+  Plus,
+  ArrowDownLeft,
+  ArrowRightLeft,
+} from "lucide-react";
 
 const formatINR = (amount) => {
   return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
@@ -116,21 +123,44 @@ const ExpenseDashboard = () => {
   const handleFilterWallet = (wallet) => {
     if (!wallet?._id) return;
 
-    setFilteredWalletId((prev) => {
-      const nextId = prev === wallet._id ? null : wallet._id;
+    setFilteredWalletId((prev) => (prev === wallet._id ? null : wallet._id));
+  };
 
-      // On mobile/tablet stacked layouts, scroll smoothly down to the filtered ledger
-      if (nextId && window.innerWidth < 1024 && ledgerRef.current) {
-        setTimeout(() => {
-          ledgerRef.current?.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        }, 60);
-      }
+  const handleQuickExpense = () => {
+    if (setExpenseData) {
+      setExpenseData({
+        amount: "",
+        category: "",
+        description: "",
+        sourceWallet: "",
+        type: "DEBIT",
+      });
+    }
+    if (setIsExpenseModalOpen) setIsExpenseModalOpen(true);
+  };
 
-      return nextId;
-    });
+  const handleQuickTopUp = () => {
+    if (setTopUpData) {
+      setTopUpData({
+        amount: "",
+        description: "",
+        targetWallet: "",
+        isExternal: false,
+      });
+    }
+    if (setIsTopUpModalOpen) setIsTopUpModalOpen(true);
+  };
+
+  const handleQuickTransfer = () => {
+    if (setTransferData) {
+      setTransferData({
+        amount: "",
+        description: "",
+        sourceWallet: "",
+        targetWallet: "",
+      });
+    }
+    if (setIsTransferModalOpen) setIsTransferModalOpen(true);
   };
 
   const handleTriggerAction = (type, wallet) => {
@@ -184,6 +214,35 @@ const ExpenseDashboard = () => {
 
   const hasMonthlySpend = Number(summary.monthlyTotal) > 0;
 
+  const todaySpend = useMemo(() => {
+    const now = new Date();
+    return (history || []).reduce((sum, item) => {
+      if (!item?.date) return sum;
+      const d = new Date(item.date);
+      const isToday =
+        d.getDate() === now.getDate() &&
+        d.getMonth() === now.getMonth() &&
+        d.getFullYear() === now.getFullYear();
+      if (!isToday) return sum;
+
+      const rawCat =
+        item.category && typeof item.category === "object"
+          ? item.category.label
+          : item.category || "";
+      const desc = (item.description || "").toLowerCase();
+      const isSystem =
+        String(rawCat).toUpperCase() === "SYSTEM" ||
+        Boolean(item.targetWallet) ||
+        desc.includes("internal transfer") ||
+        desc.includes("reconciliation sync") ||
+        desc.includes("top-up allocated");
+      const isDebit = item.type === "DEBIT" || (!item.type && !item.isTopUp);
+
+      if (isSystem || !isDebit) return sum;
+      return sum + Math.abs(Number(item.amount) || 0);
+    }, 0);
+  }, [history]);
+
   return (
     <div
       style={{
@@ -192,97 +251,111 @@ const ExpenseDashboard = () => {
         "--kp-font-body": "'Nunito Sans', sans-serif",
         "--kp-font-mono": "'IBM Plex Mono', monospace",
       }}
-      className="min-h-screen bg-[var(--exp-bg)] text-[var(--exp-ink)] selection:bg-[var(--exp-accent-glow)] overflow-x-hidden pb-32 relative transition-colors duration-200"
+      className="min-h-screen bg-[var(--exp-bg)] text-[var(--exp-ink)] selection:bg-[var(--exp-accent-glow)] overflow-x-hidden pb-28 lg:pb-32 relative transition-colors duration-200"
     >
       {/* =================================================================== */}
-      {/* WARM EDITORIAL HEADER BAND                                          */}
+      {/* MOBILE HOME (HERO + MONOGRAM DOCK) (< lg)                           */}
       {/* =================================================================== */}
-      <header className="relative z-10 w-full bg-[var(--exp-surface)] border-b border-[var(--exp-border)]">
-        <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-14 py-6 sm:py-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          {/* Left: Unified Upright Heading Block */}
-          <div className="flex flex-col justify-center min-w-0">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--exp-ink-muted)] mb-2">
-              <span className="uppercase tracking-[0.16em] text-[10px] font-bold text-[var(--exp-accent-text)]">
-                Kharcha Paani
-              </span>
-              <span className="text-[var(--exp-border-subtle)]">•</span>
-              <span className="inline-flex items-center gap-1.5 text-[var(--exp-ink-muted)]">
-                <CalendarDays
-                  size={12}
-                  className="text-[var(--exp-accent-text)]"
-                />
-                <span>{currentMonthName}</span>
+      <section className="lg:hidden relative z-10 w-full px-4 pt-3.5">
+        <MobileAccountsShowcase
+          mode="DOCK"
+          wallets={wallets}
+          cashWallets={cashWallets}
+          virtualWallets={virtualWallets}
+          totalCash={totalCash}
+          monthlyTotal={summary.monthlyTotal}
+          todaySpend={todaySpend}
+          currentMonthName={currentMonthName}
+          shortMonthName={shortMonthName}
+          filteredWalletId={filteredWalletId}
+          onCardClick={handleCardClick}
+          onFilterWallet={handleFilterWallet}
+          onClearFilter={() => setFilteredWalletId(null)}
+          onQuickExpense={handleQuickExpense}
+          onQuickTopUp={handleQuickTopUp}
+          onQuickTransfer={handleQuickTransfer}
+        />
+      </section>
+
+      {/* =================================================================== */}
+      {/* DESKTOP SAAS HEADER BAR (lg+)                                       */}
+      {/* =================================================================== */}
+      <header className="hidden lg:block relative z-10 w-full bg-[var(--exp-surface)] border-b border-[var(--exp-border)]">
+        <div className="w-full max-w-5xl mx-auto px-6 lg:px-8 py-5 flex items-center justify-between gap-8">
+          {/* Left: Aligned Metrics */}
+          <div className="flex items-center gap-10">
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--exp-ink-muted)]">
+                <span>Cash in hand</span>
+                <span className="text-[var(--exp-border-subtle)]">•</span>
+                <span className="inline-flex items-center gap-1 normal-case tracking-normal font-medium">
+                  <CalendarDays
+                    size={12}
+                    className="text-[var(--exp-accent-text)]"
+                  />
+                  {currentMonthName}
+                </span>
+              </div>
+              <span className="mt-1 text-[30px] font-bold tracking-tight leading-none text-[var(--exp-ink)] tabular-nums">
+                ₹{formatINR(totalCash)}
               </span>
             </div>
 
-            <h1
-              style={{ fontFamily: "'Lora', serif" }}
-              className="text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight leading-none text-[var(--exp-ink)]"
-            >
-              Overview
-            </h1>
+            <div className="w-px h-10 bg-[var(--exp-border)] shrink-0" />
 
-            <p className="mt-2.5 text-xs sm:text-sm font-medium text-[var(--exp-ink-muted)] max-w-xl">
-              Cash reserves, active accounts, and monthly spending in one ledger.
-            </p>
-          </div>
-
-          {/* Right: Architectural Typographic Ledger Figures */}
-          <div className="flex items-center gap-6 sm:gap-11 pt-4 lg:pt-0 border-t lg:border-t-0 border-[var(--exp-border)]">
-            {/* Metric 1: Monthly Spend */}
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--exp-ink-muted)]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--exp-ink-muted)]">
                 Spent ({shortMonthName})
               </span>
-              <div className="mt-1.5 flex items-baseline gap-1">
-                <span
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="text-base sm:text-lg font-semibold text-[var(--exp-ink-muted)]"
-                >
-                  ₹
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className="text-[30px] font-bold tracking-tight leading-none text-[var(--exp-ink)] tabular-nums">
+                  ₹{formatINR(summary.monthlyTotal)}
                 </span>
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className={`text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-tight leading-none tabular-nums ${
-                    hasMonthlySpend
-                      ? "text-[var(--exp-ink)]"
-                      : "text-[var(--exp-ink-muted)]"
-                  }`}
-                >
-                  {formatINR(summary.monthlyTotal)}
-                </span>
+                {todaySpend > 0 && (
+                  <span className="text-xs font-medium text-[var(--exp-ink-muted)] tabular-nums">
+                    · ₹{formatINR(todaySpend)} today
+                  </span>
+                )}
               </div>
-              <span className="mt-1.5 text-[11px] font-medium text-[var(--exp-ink-muted)]">
-                {hasMonthlySpend ? "All channels combined" : "No spend logged yet"}
-              </span>
             </div>
+          </div>
 
-            {/* Vertical Ledger Rule */}
-            <div className="w-px h-13 bg-[var(--exp-border)] shrink-0" />
+          {/* Right: Unified Quick Actions + Insights */}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleQuickExpense}
+              className="h-9.5 px-4 rounded-lg bg-[var(--exp-ink)] text-[var(--exp-ink-inverse)] flex items-center gap-1.5 text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <Plus size={15} strokeWidth={2.4} />
+              <span>Spend</span>
+            </button>
 
-            {/* Metric 2: Physical Cash In Hand (Anchored with Subtle Botanical Accent) */}
-            <div className="flex flex-col pl-3.5 border-l-2 border-[var(--exp-accent)]">
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--exp-ink-muted)]">
-                Cash In Hand
-              </span>
-              <div className="mt-1.5 flex items-baseline gap-1">
-                <span
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="text-base sm:text-lg font-semibold text-[var(--exp-accent-text)] opacity-70"
-                >
-                  ₹
-                </span>
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="text-2xl sm:text-3xl lg:text-[38px] font-bold text-[var(--exp-accent-text)] tracking-tight leading-none tabular-nums"
-                >
-                  {formatINR(totalCash)}
-                </span>
-              </div>
-              <span className="mt-1.5 text-[11px] font-medium text-[var(--exp-ink-muted)]">
-                Across {cashWallets.length} cash wallets
-              </span>
-            </div>
+            <button
+              type="button"
+              onClick={handleQuickTopUp}
+              className="h-9.5 px-3.5 rounded-lg bg-[var(--exp-bg)] border border-[var(--exp-border)] text-[var(--exp-ink)] flex items-center gap-1.5 text-xs font-semibold hover:bg-[var(--exp-surface-alt)]/60 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <ArrowDownLeft size={15} strokeWidth={2} />
+              <span>Top Up</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleQuickTransfer}
+              className="h-9.5 px-3.5 rounded-lg bg-[var(--exp-bg)] border border-[var(--exp-border)] text-[var(--exp-ink)] flex items-center gap-1.5 text-xs font-semibold hover:bg-[var(--exp-surface-alt)]/60 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <ArrowRightLeft size={14} strokeWidth={2} />
+              <span>Transfer</span>
+            </button>
+
+            <Link
+              to="/expenses/analytics"
+              className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--exp-accent-text)] hover:text-[var(--exp-accent-hover)] transition-colors"
+            >
+              <span>Insights</span>
+              <ArrowUpRight size={14} strokeWidth={2.2} />
+            </Link>
           </div>
         </div>
       </header>
@@ -290,18 +363,20 @@ const ExpenseDashboard = () => {
       {/* =================================================================== */}
       {/* WORKSPACE CONTAINER                                                 */}
       {/* =================================================================== */}
-      <main className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-14 pt-6 sm:pt-9">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-11 2xl:gap-14 items-start">
-          <WalletGridSection
-            cashWallets={cashWallets}
-            virtualWallets={virtualWallets}
-            totalCash={totalCash}
-            selectedWalletId={filteredWalletId}
-            onCardClick={handleCardClick}
-            onFilterWallet={handleFilterWallet}
-          />
+      <main className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 lg:pt-7">
+        <div className="flex flex-col gap-5 lg:gap-7">
+          <div className="hidden lg:block">
+            <WalletGridSection
+              cashWallets={cashWallets}
+              virtualWallets={virtualWallets}
+              totalCash={totalCash}
+              selectedWalletId={filteredWalletId}
+              onCardClick={handleCardClick}
+              onFilterWallet={handleFilterWallet}
+            />
+          </div>
 
-          <div ref={ledgerRef} className="lg:col-span-7 w-full min-w-0 scroll-mt-4">
+          <div ref={ledgerRef} className="w-full min-w-0 scroll-mt-4">
             <TransactionLedger
               recentHistory={displayedHistory}
               wallets={wallets}
@@ -322,6 +397,10 @@ const ExpenseDashboard = () => {
         }}
         wallet={selectedWallet}
         wallets={wallets}
+        isFiltered={Boolean(
+          selectedWallet && filteredWalletId === selectedWallet._id
+        )}
+        onToggleFilter={() => handleFilterWallet(selectedWallet)}
         onOpenExpense={() => handleTriggerAction("EXPENSE", selectedWallet)}
         onOpenTopUp={() => handleTriggerAction("TOPUP", selectedWallet)}
         onOpenTransfer={() => handleTriggerAction("TRANSFER", selectedWallet)}

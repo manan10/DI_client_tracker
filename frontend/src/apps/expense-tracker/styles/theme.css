@@ -22,3 +22,102 @@
   --exp-border: #E2E0D8;
   --exp-border-subtle: #D6D3C9;
 }
+
+@media (min-width: 1024px) {
+  body[data-kp-sidebar="true"] {
+    padding-left: 15rem;
+  }
+}
+
+/* Smooth Page & Auth Transitions */
+@keyframes kpPageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kpSectionEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kpFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes kpProgressSlide {
+  0% {
+    width: 0%;
+  }
+  65% {
+    width: 78%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.kp-page-enter {
+  animation: kpPageEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.kp-page-enter > div > *,
+.kp-stagger > * {
+  animation: kpSectionEnter 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.kp-page-enter > div > *:nth-child(1),
+.kp-stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.kp-page-enter > div > *:nth-child(2),
+.kp-stagger > *:nth-child(2) {
+  animation-delay: 65ms;
+}
+
+.kp-page-enter > div > *:nth-child(3),
+.kp-stagger > *:nth-child(3) {
+  animation-delay: 130ms;
+}
+
+.kp-page-enter > div > *:nth-child(4),
+.kp-stagger > *:nth-child(4) {
+  animation-delay: 195ms;
+}
+
+.kp-fade-in {
+  animation: kpFadeIn 220ms ease-out both;
+}
+
+.kp-progress-bar {
+  animation: kpProgressSlide 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-page-enter,
+  .kp-page-enter > div > *,
+  .kp-stagger > * {
+    animation: kpFadeIn 180ms ease-out both;
+    animation-delay: 0ms;
+    will-change: auto;
+  }
+}

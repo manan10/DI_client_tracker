@@ -35,9 +35,9 @@ const HistoryFilterBar = ({
   const virtualWallets = wallets.filter((w) => w.isVirtual);
 
   return (
-    <div className="flex flex-row items-center gap-2.5 max-w-2xl w-full relative z-15">
+    <div className="flex flex-row items-center gap-2.5 w-full relative z-15">
       {/* Search Input Box */}
-      <div className="flex-1 relative bg-[var(--exp-surface)] rounded-xl border border-[var(--exp-border)] hover:border-[var(--exp-accent)] shadow-2xs focus-within:border-[var(--exp-accent)] focus-within:ring-2 focus-within:ring-[var(--exp-accent-glow)] transition-all flex items-center h-11">
+      <div className="flex-1 relative bg-[var(--exp-surface)] rounded-lg border border-[var(--exp-border)] hover:border-[var(--exp-ink-muted)]/50 focus-within:border-[var(--exp-accent)] transition-all flex items-center h-10">
         <Search
           size={15}
           className="text-[var(--exp-ink-muted)] ml-3.5 shrink-0"
@@ -68,10 +68,10 @@ const HistoryFilterBar = ({
         <button
           type="button"
           onClick={() => setIsWalletOpen(!isWalletOpen)}
-          className={`h-11 px-3.5 flex items-center justify-between gap-2.5 bg-[var(--exp-surface)] border rounded-xl shadow-2xs transition-all cursor-pointer outline-none ${
+          className={`h-10 px-3 flex items-center justify-between gap-2 bg-[var(--exp-surface)] border rounded-lg transition-all cursor-pointer outline-none ${
             isWalletOpen
-              ? "border-[var(--exp-accent)] ring-2 ring-[var(--exp-accent-glow)]"
-              : "border-[var(--exp-border)] hover:border-[var(--exp-accent)]"
+              ? "border-[var(--exp-accent)]"
+              : "border-[var(--exp-border)] hover:border-[var(--exp-ink-muted)]/50"
           }`}
         >
           <div className="flex items-center gap-2 truncate">

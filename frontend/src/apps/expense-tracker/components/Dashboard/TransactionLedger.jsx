@@ -102,47 +102,34 @@ const TransactionLedger = ({
       className="w-full flex flex-col pt-4 lg:pt-0 min-w-0"
     >
       {/* Top Section Sub-Heading */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--exp-border)] mb-3.5">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--exp-border)] mb-2.5 lg:mb-3.5">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-1 h-3.5 rounded-full bg-[var(--exp-accent)] shrink-0" />
-          <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--exp-ink)] truncate">
+          <h3 className="text-[13px] font-bold text-[var(--exp-ink)] whitespace-nowrap">
             Recent Transactions
           </h3>
-          <span
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-            className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-[var(--exp-surface-alt)] text-[var(--exp-ink)] shrink-0"
-          >
-            {visibleHistory.length}
-          </span>
         </div>
 
-        {/* Right Controls: System Noise Toggle + Full Archive Link */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Right Controls: Spend Only Toggle + See All */}
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setHideSystem((prev) => !prev)}
-            className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer touch-manipulation ${
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer touch-manipulation ${
               hideSystem
                 ? "bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)]"
                 : "bg-[var(--exp-surface-alt)] text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)]"
             }`}
             title="Toggle internal transfers and reconciliation sync entries"
           >
-            {hideSystem ? "Spend Only" : "All Types"}
+            {hideSystem ? "Spend only" : "All types"}
           </button>
 
           <Link
             to="/expenses/history"
-            className="group inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--exp-accent-text)] hover:text-[var(--exp-accent-hover)] transition-colors shrink-0 py-0.5"
+            className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-[var(--exp-accent-text)] hover:text-[var(--exp-accent-hover)] transition-colors shrink-0 py-0.5"
           >
-            <span className="underline decoration-[var(--exp-accent)]/40 underline-offset-4 group-hover:decoration-[var(--exp-accent)]">
-              All Records
-            </span>
-            <MoveUpRight
-              size={12}
-              strokeWidth={2.5}
-              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
+            <span>See all</span>
+            <MoveUpRight size={13} strokeWidth={2.2} />
           </Link>
         </div>
       </div>

@@ -2,8 +2,7 @@ import React, { useMemo, useState } from "react";
 import {
   Building2,
   QrCode,
-  ShieldCheck,
-  KeyRound,
+  Archive,
   Filter,
   X,
 } from "lucide-react";
@@ -38,6 +37,11 @@ const formatWalletTitle = (name = "") => {
     .join(" ");
 };
 
+const shortWalletName = (name = "") => {
+  const clean = formatWalletTitle(name);
+  return clean.replace(/'s\s+Wallet/i, "").replace(/\s+Wallet/i, "");
+};
+
 const WalletGridSection = ({
   cashWallets = [],
   virtualWallets = [],
@@ -46,7 +50,8 @@ const WalletGridSection = ({
   onCardClick,
   onFilterWallet,
 }) => {
-  const [activeTab, setActiveTab] = useState("ALL");
+  const [activeTab, setActiveTab] = useState("CASH");
+  const [showAllMobile, setShowAllMobile] = useState(false);
 
   // 1. Separate Primary Drawer from Regular Cash Wallets
   const { drawerWallet, regularCashWallets } = useMemo(() => {
@@ -115,8 +120,8 @@ const WalletGridSection = ({
   const digitalCount = upiWallets.length + bankWallets.length;
   const totalCount = cashCount + digitalCount;
 
-  const showCash = activeTab === "ALL" || activeTab === "CASH";
-  const showDigital = activeTab === "ALL" || activeTab === "DIGITAL";
+  const showCash = activeTab === "CASH";
+  const showDigital = activeTab === "DIGITAL";
   const digitalCombined = [...upiWallets, ...bankWallets];
 
   const computedTotalCash =
@@ -131,42 +136,81 @@ const WalletGridSection = ({
   const isDrawerFiltered =
     drawerWallet && selectedWalletId === drawerWallet._id;
 
+  const mobileWallets = useMemo(() => {
+    const items = [];
+    if (showCash && drawerWallet) {
+      items.push({ wallet: drawerWallet, kind: "PRIMARY", sharePct: drawerSharePct });
+    }
+    if (showCash) {
+      regularCashWallets.forEach((w) => {
+        const sharePct =
+          computedTotalCash > 0
+            ? Math.round(((w.balance || 0) / computedTotalCash) * 100)
+            : 0;
+        items.push({ wallet: w, kind: "CASH", sharePct });
+      });
+    }
+    if (showDigital) {
+      upiWallets.forEach((w) => items.push({ wallet: w, kind: "UPI", sharePct: 0 }));
+      bankWallets.forEach((w) => items.push({ wallet: w, kind: "BANK", sharePct: 0 }));
+    }
+    return items;
+  }, [
+    showCash,
+    showDigital,
+    drawerWallet,
+    drawerSharePct,
+    regularCashWallets,
+    computedTotalCash,
+    upiWallets,
+    bankWallets,
+  ]);
+
   return (
     <aside
       style={{ fontFamily: "'Nunito Sans', sans-serif" }}
-      className="lg:col-span-5 lg:sticky lg:top-24 w-full flex flex-col gap-3.5 relative z-10 select-none min-w-0"
+      className="w-full flex flex-col gap-3.5 relative z-10 select-none min-w-0"
     >
       {/* ─────────────────────────────────────────────────────────────
-          1. CLEAN SECTION HEADER & SAGE SEGMENTED TABS
+          1. CLEAN SECTION HEADER & UNDERLINE TABS
          ───────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--exp-border)]">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="w-1 h-3.5 rounded-full bg-[var(--exp-accent)] shrink-0" />
-          <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--exp-ink)] truncate">
-            Wallets &amp; Channels
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--exp-border)]">
+        <div className="flex items-center gap-2 min-w-0 pb-2">
+          <h2 className="text-[13px] font-bold text-[var(--exp-ink)] truncate">
+            Wallets
           </h2>
         </div>
 
-        {/* Soft Borderless Segmented Pill with Botanical Sage Active Tab */}
-        <div className="inline-flex items-center p-0.5 rounded-lg bg-[var(--exp-surface-alt)] shrink-0">
+        <div className="flex items-center gap-4 shrink-0">
           {[
-            { id: "ALL", label: `All (${totalCount})` },
-            { id: "CASH", label: `Cash (${cashCount})` },
-            { id: "DIGITAL", label: `Digital (${digitalCount})` },
+            { id: "CASH", label: "Cash", count: cashCount },
+            { id: "DIGITAL", label: "Digital", count: digitalCount },
           ].map((tab) => {
-            const isSelected = activeTab === tab.id;
+            const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold transition-all cursor-pointer touch-manipulation ${
-                  isSelected
-                    ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)] shadow-2xs"
-                    : "text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)]"
+                className={`relative pb-2 text-[12px] inline-flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation ${
+                  isActive
+                    ? "font-bold text-[var(--exp-ink)]"
+                    : "font-medium text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)]"
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[10.5px] tabular-nums px-1.5 py-0.5 rounded-md leading-none ${
+                    isActive
+                      ? "bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)] font-bold"
+                      : "bg-[var(--exp-surface-alt)] text-[var(--exp-ink-muted)] font-semibold"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+                {isActive && (
+                  <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[var(--exp-accent)]" />
+                )}
               </button>
             );
           })}
@@ -174,367 +218,168 @@ const WalletGridSection = ({
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          2. DE-BOXED EDITORIAL TREASURY SHEET (EDGE-TO-EDGE ON MOBILE)
+          2A. MOBILE COMPACT INLINE PILLS (< lg)
          ───────────────────────────────────────────────────────────── */}
-      <div className="-mx-4 sm:mx-0 sm:w-full rounded-none sm:rounded-2xl bg-[var(--exp-surface)] border-y border-x-0 sm:border border-[var(--exp-border)] sm:shadow-2xs overflow-hidden flex flex-col divide-y divide-[var(--exp-border-subtle)]">
-        {/* A. PRIMARY RESERVE ROW (INTEGRATED BOTTOM PROGRESS TRACK, ZERO CLUTTER) */}
-        {showCash && drawerWallet && (
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => onCardClick(drawerWallet)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onCardClick(drawerWallet);
-              }
-            }}
-            className={`group relative w-full text-left px-4 py-4.5 sm:px-5 sm:py-4.5 min-h-[76px] transition-colors duration-150 cursor-pointer touch-manipulation flex items-center justify-between gap-3 ${
-              isDrawerFiltered
-                ? "bg-[var(--exp-accent-glow)]"
-                : "bg-[var(--exp-surface)] hover:bg-[var(--exp-surface-alt)]/60"
-            }`}
-          >
-            {/* Active Left Spine */}
-            {isDrawerFiltered && (
-              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[var(--exp-accent)]" />
-            )}
+      <div className="lg:hidden flex flex-col gap-2">
+        {mobileWallets.length > 0 ? (
+          <>
+            <div className="flex flex-wrap gap-1.5">
+              {(showAllMobile || mobileWallets.length <= 8
+                ? mobileWallets
+                : mobileWallets.slice(0, 8)
+              ).map(({ wallet: w, kind }) => {
+                const displayName = formatWalletTitle(w.walletName);
+                const isFiltered = selectedWalletId === w._id;
+                const isCash = kind === "PRIMARY" || kind === "CASH";
 
-            <div className="flex items-center gap-3.5 flex-1 min-w-0">
-              <div
-                className={`w-10 h-10 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                  isDrawerFiltered
-                    ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)]"
-                    : "bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)]"
-                }`}
-              >
-                <ShieldCheck size={18} />
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3
-                    style={{ fontFamily: "'Lora', serif" }}
-                    className={`text-[15px] sm:text-base font-bold tracking-tight transition-colors truncate ${
-                      isDrawerFiltered
-                        ? "text-[var(--exp-accent-text)]"
-                        : "text-[var(--exp-ink)] group-hover:text-[var(--exp-accent-text)]"
+                return (
+                  <button
+                    key={w._id}
+                    type="button"
+                    onClick={() => onCardClick(w)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-left transition-colors cursor-pointer touch-manipulation ${
+                      isFiltered
+                        ? "bg-[var(--exp-accent-glow)] border-[var(--exp-accent)] text-[var(--exp-accent-text)]"
+                        : "bg-[var(--exp-surface)] border-[var(--exp-border)] text-[var(--exp-ink)] active:bg-[var(--exp-surface-alt)]/60"
                     }`}
                   >
-                    {formatWalletTitle(drawerWallet.walletName)}
-                  </h3>
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)] shrink-0">
-                    <KeyRound size={9} />
-                    Primary
-                  </span>
-                </div>
-
-                <p className="text-[11px] text-[var(--exp-ink-muted)] font-medium mt-0.5 truncate">
-                  Central cash reserve
-                </p>
-              </div>
-            </div>
-
-            {/* Balance + Ghost Filter Icon */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <div className="text-right">
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="text-base sm:text-xl font-bold text-[var(--exp-ink)] tabular-nums tracking-tight block leading-none"
-                >
-                  ₹{formatINR(drawerWallet.balance)}
-                </span>
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="text-[10px] font-semibold text-[var(--exp-ink-muted)] block mt-1 tabular-nums"
-                >
-                  {drawerSharePct}% share
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onFilterWallet(drawerWallet);
-                }}
-                title={
-                  isDrawerFiltered
-                    ? "Clear filter"
-                    : `Filter ledger to ${formatWalletTitle(drawerWallet.walletName)}`
-                }
-                aria-label={
-                  isDrawerFiltered
-                    ? "Clear filter"
-                    : `Filter ledger to ${formatWalletTitle(drawerWallet.walletName)}`
-                }
-                className={`w-8 h-8 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer touch-manipulation shrink-0 ${
-                  isDrawerFiltered
-                    ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)]"
-                    : "text-[var(--exp-ink-muted)] hover:bg-[var(--exp-accent-glow)] hover:text-[var(--exp-accent-text)]"
-                }`}
-              >
-                {isDrawerFiltered ? (
-                  <X size={14} strokeWidth={2.5} />
-                ) : (
-                  <Filter size={13} />
-                )}
-              </button>
-            </div>
-
-            {/* Architectural Bottom Share Track */}
-            <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[var(--exp-border-subtle)]">
-              <div
-                style={{ width: `${Math.max(drawerSharePct, 3)}%` }}
-                className="h-full bg-[var(--exp-accent)] transition-all duration-300"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* B. POCKET CASH WALLETS (BOTANICAL SAGE-TINTED SECTION STRIP) */}
-        {showCash && regularCashWallets.length > 0 && (
-          <div className="flex flex-col divide-y divide-[var(--exp-border-subtle)]">
-            <div className="px-4 sm:px-5 py-2.5 border-b border-[var(--exp-border)] flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--exp-accent-text)]">
-              <span>Pocket Wallets ({regularCashWallets.length})</span>
-              <span>Balance</span>
-            </div>
-
-            {regularCashWallets.map((w) => {
-              const displayName = formatWalletTitle(w.walletName);
-              const initial = displayName.charAt(0).toUpperCase() || "W";
-
-              const sharePct =
-                computedTotalCash > 0
-                  ? Math.round(((w.balance || 0) / computedTotalCash) * 100)
-                  : 0;
-
-              const isFiltered = selectedWalletId === w._id;
-
-              return (
-                <div
-                  key={w._id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onCardClick(w)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onCardClick(w);
-                    }
-                  }}
-                  className={`group relative w-full text-left px-4 py-4 sm:px-5 sm:py-3.5 min-h-[64px] transition-colors cursor-pointer touch-manipulation flex items-center justify-between gap-3 ${
-                    isFiltered
-                      ? "bg-[var(--exp-accent-glow)]"
-                      : "hover:bg-[var(--exp-surface-alt)]/50"
-                  }`}
-                >
-                  {isFiltered && (
-                    <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[var(--exp-accent)]" />
-                  )}
-
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div
-                      style={{ fontFamily: "'Lora', serif" }}
-                      className={`w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs font-bold transition-colors shrink-0 ${
-                        isFiltered
-                          ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)]"
-                          : "bg-[var(--exp-surface-alt)] text-[var(--exp-ink)] group-hover:bg-[var(--exp-accent-glow)] group-hover:text-[var(--exp-accent-text)]"
-                      }`}
-                    >
-                      {initial}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <span
-                        style={{ fontFamily: "'Lora', serif" }}
-                        className={`text-sm font-bold tracking-tight transition-colors block truncate ${
-                          isFiltered
-                            ? "text-[var(--exp-accent-text)]"
-                            : "text-[var(--exp-ink)] group-hover:text-[var(--exp-accent-text)]"
-                        }`}
-                      >
-                        {displayName}
-                      </span>
-
-                      <div className="mt-1.5 h-1 w-full max-w-[150px] rounded-full bg-[var(--exp-surface-alt)] overflow-hidden">
-                        <div
-                          style={{ width: `${Math.max(sharePct, 4)}%` }}
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            isFiltered
-                              ? "bg-[var(--exp-accent)]"
-                              : "bg-[var(--exp-accent)]/65 group-hover:bg-[var(--exp-accent)]"
-                          }`}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Balance + Ghost Filter Icon */}
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <div className="text-right">
-                      <span
-                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                        className="text-[15px] sm:text-base font-bold tabular-nums tracking-tight text-[var(--exp-ink)] block leading-none"
-                      >
+                    <span className="text-[12px] font-medium truncate max-w-[130px]">
+                      {displayName}
+                    </span>
+                    {isCash && (
+                      <span className="text-[12px] font-bold tabular-nums">
                         ₹{formatINR(w.balance)}
                       </span>
+                    )}
+                    {isFiltered && (
                       <span
-                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                        className="text-[10px] font-medium text-[var(--exp-ink-muted)] block mt-1 tabular-nums"
-                      >
-                        {sharePct}% share
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onFilterWallet(w);
-                      }}
-                      title={
-                        isFiltered
-                          ? "Clear filter"
-                          : `Filter ledger to ${displayName}`
-                      }
-                      aria-label={
-                        isFiltered
-                          ? "Clear filter"
-                          : `Filter ledger to ${displayName}`
-                      }
-                      className={`w-8 h-8 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer touch-manipulation shrink-0 ${
-                        isFiltered
-                          ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)]"
-                          : "text-[var(--exp-ink-muted)] hover:bg-[var(--exp-accent-glow)] hover:text-[var(--exp-accent-text)]"
-                      }`}
-                    >
-                      {isFiltered ? (
-                        <X size={14} strokeWidth={2.5} />
-                      ) : (
-                        <Filter size={13} />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* C. DE-BOXED DIGITAL CHANNELS (BOTANICAL SAGE-TINTED SECTION STRIP) */}
-        {showDigital && (
-          <div className="flex flex-col bg-[var(--exp-bg)]/40">
-            <div className="px-4 sm:px-5 py-2.5 border-b border-[var(--exp-border)] flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--exp-accent-text)]">
-              <span>Digital Channels ({digitalCombined.length})</span>
-              <span>Tap to Log</span>
-            </div>
-
-            {digitalCombined.length > 0 ? (
-              <div className="flex flex-col divide-y divide-[var(--exp-border-subtle)] sm:divide-y-0 sm:p-3 sm:grid sm:grid-cols-2 sm:gap-2">
-                {digitalCombined.map((w) => {
-                  const isUpi = w.channelKind === "UPI";
-                  const isFiltered = selectedWalletId === w._id;
-                  const displayName = formatWalletTitle(w.walletName);
-
-                  return (
-                    <div
-                      key={w._id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => onCardClick(w)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onCardClick(w);
-                        }
-                      }}
-                      className={`group relative w-full flex items-center justify-between gap-2 px-4 py-3.5 sm:px-3 sm:py-2.5 min-h-[56px] sm:min-h-0 sm:rounded-xl transition-all duration-150 cursor-pointer touch-manipulation text-left min-w-0 ${
-                        isFiltered
-                          ? "bg-[var(--exp-accent-glow)] ring-1 ring-[var(--exp-accent)]"
-                          : "bg-[var(--exp-surface)] hover:bg-[var(--exp-surface-alt)]/70"
-                      }`}
-                    >
-                      {isFiltered && (
-                        <div className="sm:hidden absolute left-0 top-0 bottom-0 w-1.5 bg-[var(--exp-accent)]" />
-                      )}
-
-                      <div className="flex items-center gap-3 sm:gap-2.5 min-w-0">
-                        <div
-                          className={`w-8 h-8 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                            isFiltered
-                              ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)]"
-                              : "bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)]"
-                          }`}
-                        >
-                          {isUpi ? (
-                            <QrCode size={14} className="sm:w-3.5 sm:h-3.5" />
-                          ) : (
-                            <Building2 size={14} className="sm:w-3.5 sm:h-3.5" />
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <span
-                            style={{ fontFamily: "'Lora', serif" }}
-                            className={`text-sm sm:text-xs font-bold tracking-tight transition-colors block truncate ${
-                              isFiltered
-                                ? "text-[var(--exp-accent-text)]"
-                                : "text-[var(--exp-ink)] group-hover:text-[var(--exp-accent-text)]"
-                            }`}
-                          >
-                            {displayName}
-                          </span>
-                          <span className="text-[10px] sm:text-[9px] font-semibold uppercase tracking-wider text-[var(--exp-ink-muted)] block leading-none mt-1 sm:mt-0.5">
-                            {isUpi ? "UPI Handle" : "Bank Account"}
-                          </span>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={(e) => {
                           e.stopPropagation();
                           onFilterWallet(w);
                         }}
-                        title={
-                          isFiltered
-                            ? "Clear filter"
-                            : `Filter ledger to ${displayName}`
-                        }
-                        aria-label={
-                          isFiltered
-                            ? "Clear filter"
-                            : `Filter ledger to ${displayName}`
-                        }
-                        className={`w-8 h-8 sm:w-6.5 sm:h-6.5 rounded-lg flex items-center justify-center transition-all cursor-pointer touch-manipulation shrink-0 ${
-                          isFiltered
-                            ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)]"
-                            : "text-[var(--exp-ink-muted)] hover:bg-[var(--exp-accent-glow)] hover:text-[var(--exp-accent-text)]"
-                        }`}
+                        aria-label={`Clear filter for ${displayName}`}
+                        className="ml-0.5 text-[var(--exp-accent-text)]"
                       >
-                        {isFiltered ? (
-                          <X size={13} strokeWidth={2.5} />
-                        ) : (
-                          <Filter size={12} />
-                        )}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="py-6 text-center text-xs font-medium text-[var(--exp-ink-muted)]">
-                No UPI or Bank channels added yet
+                        <X size={12} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {mobileWallets.length > 8 && (
+              <button
+                type="button"
+                onClick={() => setShowAllMobile((prev) => !prev)}
+                className="self-start text-[11.5px] font-semibold text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] transition-colors cursor-pointer touch-manipulation"
+              >
+                {showAllMobile
+                  ? "Show fewer"
+                  : `+${mobileWallets.length - 8} more`}
+              </button>
+            )}
+          </>
+        ) : (
+          <div className="rounded-lg py-4 px-4 text-center text-xs font-medium text-[var(--exp-ink-muted)] bg-[var(--exp-surface)] border border-[var(--exp-border)]">
+            No accounts in this category.
+          </div>
+        )}
+      </div>
+
+      {/* ─────────────────────────────────────────────────────────────
+          2B. DESKTOP MONOGRAM DOCK (lg+)
+         ───────────────────────────────────────────────────────────── */}
+      <div className="hidden lg:block pt-1">
+        {showCash && (
+          <div className="grid grid-cols-6 xl:grid-cols-8 gap-3">
+            {[
+              ...(drawerWallet ? [{ ...drawerWallet, isPrimary: true }] : []),
+              ...regularCashWallets,
+            ].map((w) => {
+              const isFiltered = selectedWalletId === w._id;
+              const label = shortWalletName(w.walletName);
+              return (
+                <button
+                  key={w._id}
+                  type="button"
+                  onClick={() => onCardClick(w)}
+                  className="flex flex-col items-center gap-1.5 group cursor-pointer min-w-0 py-1"
+                >
+                  <span
+                    className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
+                      isFiltered
+                        ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)] ring-2 ring-[var(--exp-accent)] ring-offset-2 ring-offset-[var(--exp-bg)]"
+                        : w.isPrimary
+                        ? "bg-[var(--exp-accent-glow)] border border-[var(--exp-accent)]/30 text-[var(--exp-accent-text)] group-hover:scale-105"
+                        : "bg-[var(--exp-surface)] border border-[var(--exp-border)] text-[var(--exp-ink)] group-hover:border-[var(--exp-ink-muted)]/40 group-active:scale-95"
+                    }`}
+                  >
+                    {w.isPrimary ? (
+                      <Archive size={18} />
+                    ) : (
+                      <span className="text-sm font-bold">
+                        {label.charAt(0).toUpperCase() || "W"}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[12px] font-semibold text-[var(--exp-ink)] truncate w-full text-center">
+                    {label}
+                  </span>
+                  <span className="text-[11px] font-medium text-[var(--exp-ink-muted)] tabular-nums leading-none">
+                    ₹{formatINR(w.balance)}
+                  </span>
+                </button>
+              );
+            })}
+
+            {!drawerWallet && regularCashWallets.length === 0 && (
+              <div className="col-span-full py-8 text-center text-xs font-medium text-[var(--exp-ink-muted)]">
+                No cash wallets configured yet.
               </div>
             )}
           </div>
         )}
 
-        {/* Empty State */}
-        {totalCount === 0 && (
-          <div className="py-10 px-4 text-center text-xs font-medium text-[var(--exp-ink-muted)]">
-            No wallets configured yet.
+        {showDigital && (
+          <div className="grid grid-cols-6 xl:grid-cols-8 gap-3">
+            {digitalCombined.length > 0 ? (
+              digitalCombined.map((w) => {
+                const isUpi = w.channelKind === "UPI";
+                const isFiltered = selectedWalletId === w._id;
+                const label = shortWalletName(w.walletName);
+                return (
+                  <button
+                    key={w._id}
+                    type="button"
+                    onClick={() => onCardClick(w)}
+                    className="flex flex-col items-center gap-1.5 group cursor-pointer min-w-0 py-1"
+                  >
+                    <span
+                      className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
+                        isFiltered
+                          ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)] ring-2 ring-[var(--exp-accent)] ring-offset-2 ring-offset-[var(--exp-bg)]"
+                          : "bg-[var(--exp-surface)] border border-[var(--exp-border)] text-[var(--exp-ink)] group-hover:border-[var(--exp-ink-muted)]/40 group-active:scale-95"
+                      }`}
+                    >
+                      {isUpi ? <QrCode size={17} /> : <Building2 size={17} />}
+                    </span>
+                    <span className="text-[12px] font-semibold text-[var(--exp-ink)] truncate w-full text-center">
+                      {label}
+                    </span>
+                    <span className="text-[10.5px] font-medium text-[var(--exp-ink-muted)] leading-none">
+                      {isUpi ? "UPI" : "Bank"}
+                    </span>
+                  </button>
+                );
+              })
+            ) : (
+              <div className="col-span-full py-8 text-center text-xs font-medium text-[var(--exp-ink-muted)]">
+                No UPI or Bank channels added yet.
+              </div>
+            )}
           </div>
         )}
       </div>

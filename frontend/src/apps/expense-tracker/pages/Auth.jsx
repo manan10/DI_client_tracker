@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "../../../shared/hooks/useAuth";
 import { useApi } from "../../../shared/hooks/useApi";
+import AuthTransitionOverlay from "../components/AuthTransitionOverlay";
 
 const ACCOUNT_BACKDROP_URL =
   "https://images.unsplash.com/photo-1580519542036-c47de6196ba5?auto=format&fit=crop&w=2000&q=80";
@@ -510,7 +511,7 @@ const KharchaForm = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full h-11 rounded-xl text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 shadow-sm bg-[#15803D] hover:bg-[#166534] text-white"
+              className="w-full h-11 rounded-xl text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 shadow-sm bg-[#2D5A43] hover:bg-[#234735] lg:bg-[#15803D] lg:hover:bg-[#166534] text-white"
             >
               {submitting ? (
                 <>
@@ -644,7 +645,7 @@ const KharchaForm = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 rounded-xl text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 shadow-sm bg-[#15803D] hover:bg-[#166534] text-white"
+                className="w-full h-11 rounded-xl text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 shadow-sm bg-[#2D5A43] hover:bg-[#234735] lg:bg-[#15803D] lg:hover:bg-[#166534] text-white"
               >
                 {submitting ? (
                   <>
@@ -771,7 +772,7 @@ const KharchaForm = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full h-11 rounded-xl text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 shadow-sm bg-[#15803D] hover:bg-[#166534] text-white"
+              className="w-full h-11 rounded-xl text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 shadow-sm bg-[#2D5A43] hover:bg-[#234735] lg:bg-[#15803D] lg:hover:bg-[#166534] text-white"
             >
               {submitting ? (
                 <>
@@ -821,6 +822,9 @@ const KharchaAuth = () => {
   const { request } = useApi();
   const navigate = useNavigate();
 
+  const [loginTransition, setLoginTransition] = useState(null);
+  const transitionTimerRef = useRef(null);
+
   const targetHome = "/expenses";
 
   const handleNavigation = useCallback(() => {
@@ -828,16 +832,26 @@ const KharchaAuth = () => {
   }, [navigate, targetHome]);
 
   useEffect(() => {
-    if (!loading && isAuthenticated) {
+    return () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loginTransition && !loading && isAuthenticated) {
       handleNavigation();
     }
-  }, [loading, isAuthenticated, handleNavigation]);
+  }, [loginTransition, loading, isAuthenticated, handleNavigation]);
 
   const handleAuthSuccess = (authRes) => {
     if (authRes?.token && authRes?.user) {
-      login(authRes.user, authRes.token);
-      toast.success(`Welcome back, ${authRes.user.name}!`);
-      handleNavigation();
+      setLoginTransition({ name: authRes.user.name || "" });
+      transitionTimerRef.current = setTimeout(() => {
+        login(authRes.user, authRes.token);
+        handleNavigation();
+      }, 750);
     }
   };
 
@@ -873,6 +887,11 @@ const KharchaAuth = () => {
       style={{ fontFamily: bodyFont }}
       className="h-[100dvh] w-full flex flex-col justify-end lg:justify-center items-center relative p-0 lg:p-8 overflow-hidden bg-[#F5F4F0] text-[#1C1917] selection:bg-[#15803D] selection:text-white"
     >
+      <AuthTransitionOverlay
+        isVisible={Boolean(loginTransition)}
+        mode="login"
+        userName={loginTransition?.name || ""}
+      />
       {/* Light, Balanced Currency Backdrop */}
       <div
         aria-hidden="true"
@@ -975,10 +994,12 @@ const KharchaAuth = () => {
 
                 {/* Center Engraved Title & Pledge */}
                 <div className="relative z-10 my-5">
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-11 h-11 rounded-full border-2 border-[#143326]/35 bg-[#FAF9F6]/70 flex items-center justify-center shrink-0">
-                      <ReceiptIndianRupee size={20} className="text-[#143326]" />
-                    </div>
+                  <div className="flex items-center gap-3.5 mb-2">
+                    <img
+                      src="/kharcha-icon-192.png"
+                      alt="Kharcha Paani"
+                      className="w-13 h-13 rounded-2xl object-cover shrink-0 ring-1 ring-[#143326]/20 shadow-sm"
+                    />
                     <div>
                       <h1
                         style={{ fontFamily: serifFont }}
@@ -1070,16 +1091,12 @@ const KharchaAuth = () => {
       <div className="lg:hidden relative z-10 w-full h-[100dvh] flex flex-col justify-between overflow-hidden">
         {/* Big, Centered High-Contrast Hero Card over Currency Backdrop */}
         <div className="flex-1 flex flex-col items-center justify-center px-5 py-4 text-center">
-          <div className="w-full max-w-sm rounded-2xl bg-[#FAF9F6]/92 backdrop-blur-md border border-[#15803D]/30 px-5 py-4 shadow-lg">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#143326] mb-2.5">
-              <ReceiptIndianRupee size={11} className="text-emerald-300" />
-              <span
-                style={{ fontFamily: monoFont }}
-                className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-emerald-100"
-              >
-                Family Khata • ₹ INR
-              </span>
-            </div>
+          <div className="w-full max-w-sm rounded-2xl bg-[#FAF9F6]/92 backdrop-blur-md border border-[#2D5A43]/25 px-5 py-5 shadow-lg">
+            <img
+              src="/kharcha-icon-192.png"
+              alt="Kharcha Paani"
+              className="w-12 h-12 rounded-2xl object-cover mx-auto mb-3 ring-1 ring-[#143326]/15 shadow-sm"
+            />
 
             <h1
               style={{ fontFamily: serifFont }}
@@ -1096,7 +1113,7 @@ const KharchaAuth = () => {
 
         {/* Bottom-Anchored Ruled Account Sheet */}
         <div className="w-full max-w-md mx-auto mt-auto">
-          <div className="rounded-t-3xl rounded-b-none pt-1.5 px-1.5 pb-0 shadow-[0_-16px_50px_rgba(20,51,38,0.5)] bg-gradient-to-r from-[#15803D] via-amber-500 to-[#143326]">
+          <div className="rounded-t-3xl rounded-b-none pt-1 px-1 pb-0 shadow-[0_-16px_50px_rgba(20,51,38,0.35)] bg-gradient-to-r from-[#2D5A43]/70 via-[#416D56]/60 to-[#1E3A2C]/70">
             <div className="rounded-t-[20px] rounded-b-none bg-[#FAF9F6] p-5 pb-6 sm:p-6 sm:pb-8 max-h-[73dvh] overflow-y-auto">
               <KharchaForm
                 serifFont={serifFont}

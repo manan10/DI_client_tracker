@@ -26,11 +26,10 @@ const TimelineTrendChart = ({
   return (
     <div className="w-full flex flex-col min-w-0">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-2.5 border-b border-[var(--exp-border)] mb-3.5 gap-3 min-w-0">
+      <div className="flex items-center justify-between pb-2 border-b border-[var(--exp-border)] mb-3 gap-2 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-1 h-3.5 rounded-full bg-[var(--exp-accent)] shrink-0" />
-          <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--exp-ink)] truncate">
-            6-Month Spending Trend
+          <h3 className="text-[13px] font-bold text-[var(--exp-ink)] truncate">
+            6-Month Trend
           </h3>
           {isTrendLoading && (
             <Activity
@@ -41,17 +40,17 @@ const TimelineTrendChart = ({
         </div>
 
         {/* Category Filter Popover */}
-        <div className="relative w-full sm:w-auto min-w-0" ref={dropdownRef}>
+        <div className="relative shrink-0" ref={dropdownRef}>
           <button
             type="button"
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="inline-flex items-center gap-2 py-1 px-2.5 rounded-lg border border-[var(--exp-border)] hover:border-[var(--exp-accent)] bg-[var(--exp-surface)] text-[11px] font-bold text-[var(--exp-ink)] transition-colors outline-none cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg border border-[var(--exp-border)] hover:border-[var(--exp-ink-muted)]/50 bg-[var(--exp-surface)] text-[11px] font-semibold text-[var(--exp-ink)] transition-colors outline-none cursor-pointer"
           >
             <Filter
               size={11}
               className="text-[var(--exp-accent-text)] shrink-0"
             />
-            <span className="truncate max-w-[140px]">{trendCategory}</span>
+            <span className="truncate max-w-[130px]">{trendCategory}</span>
             <ChevronDown
               size={12}
               className={`text-[var(--exp-ink-muted)] transition-transform duration-200 shrink-0 ${
@@ -121,14 +120,11 @@ const TimelineTrendChart = ({
         </div>
       </div>
 
-      {/* Editorial Chart Sheet */}
-      <div className="-mx-4 sm:mx-0 sm:w-full flex-1 flex flex-col justify-between rounded-none sm:rounded-2xl bg-[var(--exp-surface)] border-y border-x-0 sm:border border-[var(--exp-border)] sm:shadow-2xs p-5 sm:p-6">
+      {/* Chart Card */}
+      <div className="w-full flex-1 flex flex-col justify-between rounded-xl bg-[var(--exp-surface)] border border-[var(--exp-border)] p-4 sm:p-5">
         <p className="text-xs font-medium text-[var(--exp-ink-muted)] mb-2">
-          Showing trailing 6 months for{" "}
-          <span
-            style={{ fontFamily: "'Lora', serif" }}
-            className="font-bold text-[var(--exp-ink)]"
-          >
+          Trailing 6 months for{" "}
+          <span className="font-bold text-[var(--exp-ink)]">
             {trendCategory}
           </span>
         </p>
@@ -159,19 +155,16 @@ const TimelineTrendChart = ({
                 key={i}
                 className="flex flex-col items-center w-full group relative z-20 h-full justify-end"
               >
-                {/* Floating Tooltip with Clean Number Formatting */}
-                <div
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="absolute -top-7 opacity-0 group-hover:opacity-100 transition-opacity bg-[var(--exp-ink)] text-[var(--exp-ink-inverse)] text-[11px] font-bold px-2 py-0.5 rounded-md shadow-sm pointer-events-none whitespace-nowrap z-30 tabular-nums"
-                >
+                {/* Floating Tooltip */}
+                <div className="absolute -top-7 opacity-0 group-hover:opacity-100 transition-opacity bg-[var(--exp-ink)] text-[var(--exp-ink-inverse)] text-[11px] font-semibold px-2 py-0.5 rounded-md shadow-sm pointer-events-none whitespace-nowrap z-30 tabular-nums">
                   ₹{formatINR(d.amount)}
                 </div>
 
                 {/* Minimalist Bar */}
                 <div
-                  className={`w-full max-w-[42px] transition-all duration-700 ease-out rounded-t-lg cursor-pointer ${
+                  className={`w-full max-w-[38px] transition-all duration-500 ease-out rounded-t-md cursor-pointer ${
                     isCurrentMonth
-                      ? "bg-[var(--exp-accent)] shadow-2xs"
+                      ? "bg-[var(--exp-accent)]"
                       : "bg-[var(--exp-surface-alt)] hover:opacity-80"
                   }`}
                   style={{ height: `${heightPercent}%`, minHeight: "6px" }}
@@ -179,10 +172,9 @@ const TimelineTrendChart = ({
 
                 {/* Month Label */}
                 <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className={`text-[10.5px] font-bold uppercase tracking-wider mt-2.5 truncate max-w-full ${
+                  className={`text-[10.5px] font-semibold mt-2 truncate max-w-full ${
                     isCurrentMonth
-                      ? "text-[var(--exp-accent-text)]"
+                      ? "text-[var(--exp-accent-text)] font-bold"
                       : "text-[var(--exp-ink-muted)]"
                   }`}
                 >

@@ -10,6 +10,7 @@ import {
   Landmark,
   Smartphone,
   ShieldCheck,
+  Filter,
 } from "lucide-react";
 
 const formatINR = (amount) => {
@@ -26,6 +27,8 @@ const WalletActionModal = ({
   onOpenTopUp,
   onOpenTransfer,
   onOpenReconcile,
+  isFiltered = false,
+  onToggleFilter,
 }) => {
   const isCash = !wallet?.isVirtual;
 
@@ -96,37 +99,31 @@ const WalletActionModal = ({
     >
       {/* Dimmed Backdrop */}
       <div
-        className="fixed inset-0 bg-stone-950/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-stone-950/40 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full sm:max-w-md bg-white dark:bg-[#1A1C20] border-t sm:border border-stone-200/90 dark:border-white/[0.08] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
-        {/* Subtle Sage Top Accent */}
-        <div className="absolute top-0 inset-x-0 h-1 bg-emerald-700 dark:bg-[#4EA885]" />
-
+      <div className="relative w-full sm:max-w-md bg-[var(--exp-surface)] border-t sm:border border-[var(--exp-border)] rounded-t-2xl sm:rounded-xl shadow-xl overflow-hidden z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
         {/* Header Strip */}
-        <div className="px-5 py-4 pt-5 border-b border-stone-200/80 dark:border-white/[0.07] bg-[#FAF9F6] dark:bg-[#16181C] flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-[var(--exp-border)] bg-[var(--exp-bg)]/50 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0 pr-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-700/10 dark:bg-[#4EA885]/15 text-emerald-700 dark:text-[#68C19D] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)] flex items-center justify-center shrink-0">
               {isCash ? (
                 wallet.isGeneralPool ? (
-                  <Landmark size={18} />
+                  <Landmark size={17} />
                 ) : (
-                  <Wallet size={18} />
+                  <Wallet size={17} />
                 )
               ) : (
-                <Smartphone size={18} />
+                <Smartphone size={17} />
               )}
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-700 dark:text-[#68C19D]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-accent-text)]">
                 {isCash ? "Cash Wallet" : "Digital Channel"}
               </span>
-              <h3
-                style={{ fontFamily: "'Lora', serif" }}
-                className="text-base sm:text-lg font-bold tracking-tight text-stone-950 dark:text-stone-50 truncate leading-tight"
-              >
+              <h3 className="text-[15px] font-bold tracking-tight text-[var(--exp-ink)] truncate leading-tight">
                 {wallet.walletName}
               </h3>
             </div>
@@ -135,60 +132,46 @@ const WalletActionModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-white/[0.06] transition-colors cursor-pointer outline-none"
+            className="p-1.5 rounded-lg text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:bg-[var(--exp-surface-alt)] transition-colors cursor-pointer outline-none"
             aria-label="Close action menu"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
         {/* Balance Status Banner */}
-        <div className="px-5 py-3.5 bg-stone-50/70 dark:bg-white/[0.02] border-b border-stone-200/70 dark:border-white/[0.06] flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
+        <div className="px-5 py-3 bg-[var(--exp-surface)] border-b border-[var(--exp-border-subtle)]/70 flex items-center justify-between">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--exp-ink-muted)]">
             Current Balance
           </span>
-          <span
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-            className="text-xl font-bold tabular-nums tracking-tight text-emerald-700 dark:text-[#68C19D]"
-          >
-            {isCash ? `₹${formatINR(wallet.balance)}` : "Digital Sync"}
+          <span className="text-lg font-bold tabular-nums tracking-tight text-[var(--exp-ink)]">
+            {isCash ? `₹${formatINR(wallet.balance)}` : "Linked"}
           </span>
         </div>
 
         {/* Action Menu List */}
-        <div className="p-3 flex flex-col gap-1" role="menu">
+        <div className="p-2.5 flex flex-col gap-0.5" role="menu">
           {/* Action 1: Expense */}
           <button
             type="button"
             role="menuitem"
             onClick={() => handleAction(onOpenExpense)}
-            className="w-full flex items-center gap-3.5 p-3 rounded-xl hover:bg-rose-700/[0.06] dark:hover:bg-[#E88D96]/[0.08] transition-all text-left cursor-pointer group outline-none"
+            className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-[var(--exp-surface-alt)]/60 transition-colors text-left cursor-pointer group outline-none"
           >
-            <div className="w-10 h-10 rounded-xl bg-rose-700/[0.08] dark:bg-[#E88D96]/15 text-rose-700 dark:text-[#F09BA3] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <ReceiptIndianRupee size={18} strokeWidth={2.2} />
+            <div className="w-9 h-9 rounded-lg bg-rose-700/10 text-rose-700 flex items-center justify-center shrink-0">
+              <ReceiptIndianRupee size={17} strokeWidth={2.1} />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="text-sm font-bold text-stone-950 dark:text-stone-50"
-                >
-                  Add Expense
-                </span>
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="text-[9.5px] font-bold text-stone-400 dark:text-stone-500 border border-stone-200 dark:border-white/10 px-1.5 py-0.2 rounded"
-                >
-                  1
-                </span>
-              </div>
-              <div className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+              <span className="text-[13.5px] font-semibold text-[var(--exp-ink)] block">
+                Add Expense
+              </span>
+              <div className="text-[11px] font-medium text-[var(--exp-ink-muted)]">
                 Record direct spending from this account
               </div>
             </div>
             <ChevronRight
-              size={16}
-              className="text-stone-300 dark:text-stone-600 group-hover:text-rose-700 dark:group-hover:text-[#F09BA3] transition-colors"
+              size={15}
+              className="text-[var(--exp-ink-muted)] opacity-50 group-hover:opacity-100 transition-opacity"
             />
           </button>
 
@@ -197,33 +180,22 @@ const WalletActionModal = ({
             type="button"
             role="menuitem"
             onClick={() => handleAction(onOpenTopUp)}
-            className="w-full flex items-center gap-3.5 p-3 rounded-xl hover:bg-emerald-700/[0.06] dark:hover:bg-[#4EA885]/[0.1] transition-all text-left cursor-pointer group outline-none"
+            className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-[var(--exp-surface-alt)]/60 transition-colors text-left cursor-pointer group outline-none"
           >
-            <div className="w-10 h-10 rounded-xl bg-emerald-700/10 dark:bg-[#4EA885]/15 text-emerald-700 dark:text-[#68C19D] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <ArrowDownToLine size={18} strokeWidth={2.2} />
+            <div className="w-9 h-9 rounded-lg bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)] flex items-center justify-center shrink-0">
+              <ArrowDownToLine size={17} strokeWidth={2.1} />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="text-sm font-bold text-stone-950 dark:text-stone-50"
-                >
-                  Top-Up Wallet
-                </span>
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="text-[9.5px] font-bold text-stone-400 dark:text-stone-500 border border-stone-200 dark:border-white/10 px-1.5 py-0.2 rounded"
-                >
-                  2
-                </span>
-              </div>
-              <div className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+              <span className="text-[13.5px] font-semibold text-[var(--exp-ink)] block">
+                Top-Up Wallet
+              </span>
+              <div className="text-[11px] font-medium text-[var(--exp-ink-muted)]">
                 Deposit or allocate funds into account
               </div>
             </div>
             <ChevronRight
-              size={16}
-              className="text-stone-300 dark:text-stone-600 group-hover:text-emerald-700 dark:group-hover:text-[#68C19D] transition-colors"
+              size={15}
+              className="text-[var(--exp-ink-muted)] opacity-50 group-hover:opacity-100 transition-opacity"
             />
           </button>
 
@@ -232,72 +204,90 @@ const WalletActionModal = ({
             type="button"
             role="menuitem"
             onClick={() => handleAction(onOpenTransfer)}
-            className="w-full flex items-center gap-3.5 p-3 rounded-xl hover:bg-stone-100/80 dark:hover:bg-white/[0.05] transition-all text-left cursor-pointer group outline-none"
+            className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-[var(--exp-surface-alt)]/60 transition-colors text-left cursor-pointer group outline-none"
           >
-            <div className="w-10 h-10 rounded-xl bg-stone-100 dark:bg-white/[0.06] text-stone-700 dark:text-stone-200 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <ArrowRightLeft size={18} strokeWidth={2.2} />
+            <div className="w-9 h-9 rounded-lg bg-[var(--exp-bg)] border border-[var(--exp-border)] text-[var(--exp-ink)] flex items-center justify-center shrink-0">
+              <ArrowRightLeft size={16} strokeWidth={2.1} />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="text-sm font-bold text-stone-950 dark:text-stone-50"
-                >
-                  Internal Transfer
-                </span>
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="text-[9.5px] font-bold text-stone-400 dark:text-stone-500 border border-stone-200 dark:border-white/10 px-1.5 py-0.2 rounded"
-                >
-                  3
-                </span>
-              </div>
-              <div className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+              <span className="text-[13.5px] font-semibold text-[var(--exp-ink)] block">
+                Internal Transfer
+              </span>
+              <div className="text-[11px] font-medium text-[var(--exp-ink-muted)]">
                 Move funds between cash wallets
               </div>
             </div>
             <ChevronRight
-              size={16}
-              className="text-stone-300 dark:text-stone-600 group-hover:text-stone-700 dark:group-hover:text-stone-200 transition-colors"
+              size={15}
+              className="text-[var(--exp-ink-muted)] opacity-50 group-hover:opacity-100 transition-opacity"
             />
           </button>
 
-          {/* Action 4: Reconcile / Synchronized Status */}
+          {/* Action 4: Reconcile */}
           {isCash ? (
             <button
               type="button"
               role="menuitem"
               onClick={() => handleAction(onOpenReconcile)}
-              className="w-full flex items-center gap-3.5 p-3 rounded-xl hover:bg-amber-700/[0.06] dark:hover:bg-amber-400/[0.08] transition-all text-left cursor-pointer group outline-none"
+              className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-[var(--exp-surface-alt)]/60 transition-colors text-left cursor-pointer group outline-none"
             >
-              <div className="w-10 h-10 rounded-xl bg-amber-700/10 dark:bg-amber-400/15 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <RefreshCw size={18} strokeWidth={2.2} />
+              <div className="w-9 h-9 rounded-lg bg-amber-700/10 text-amber-700 flex items-center justify-center shrink-0">
+                <RefreshCw size={16} strokeWidth={2.1} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span
-                    style={{ fontFamily: "'Lora', serif" }}
-                    className="text-sm font-bold text-stone-950 dark:text-stone-50"
-                  >
-                    Reconcile Cash
-                  </span>
-                  <span
-                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                    className="text-[9.5px] font-bold text-stone-400 dark:text-stone-500 border border-stone-200 dark:border-white/10 px-1.5 py-0.2 rounded"
-                  >
-                    4
-                  </span>
-                </div>
-                <div className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                <span className="text-[13.5px] font-semibold text-[var(--exp-ink)] block">
+                  Reconcile Cash
+                </span>
+                <div className="text-[11px] font-medium text-[var(--exp-ink-muted)]">
                   Audit physical cash and log adjustments
                 </div>
               </div>
               <ChevronRight
-                size={16}
-                className="text-stone-300 dark:text-stone-600 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors"
+                size={15}
+                className="text-[var(--exp-ink-muted)] opacity-50 group-hover:opacity-100 transition-opacity"
               />
             </button>
-          ) : (
+          ) : null}
+
+          {/* Action 5: Filter Transactions */}
+          {onToggleFilter && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => handleAction(onToggleFilter)}
+              className={`w-full flex items-center gap-3 p-2.5 rounded-lg transition-colors text-left cursor-pointer group outline-none ${
+                isFiltered
+                  ? "bg-[var(--exp-accent-glow)]"
+                  : "hover:bg-[var(--exp-surface-alt)]/60"
+              }`}
+            >
+              <div
+                className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                  isFiltered
+                    ? "bg-[var(--exp-accent)] text-[var(--exp-ink-inverse)]"
+                    : "bg-[var(--exp-bg)] border border-[var(--exp-border)] text-[var(--exp-ink)]"
+                }`}
+              >
+                <Filter size={16} strokeWidth={2.1} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[13.5px] font-semibold text-[var(--exp-ink)] block">
+                  {isFiltered ? "Clear Transaction Filter" : "Filter Transactions"}
+                </span>
+                <div className="text-[11px] font-medium text-[var(--exp-ink-muted)]">
+                  {isFiltered
+                    ? "Show all recent transactions on Home"
+                    : "Show only recent entries for this account"}
+                </div>
+              </div>
+              <ChevronRight
+                size={15}
+                className="text-[var(--exp-ink-muted)] opacity-50 group-hover:opacity-100 transition-opacity"
+              />
+            </button>
+          )}
+
+          {!isCash && (
             <div className="mx-1 my-1 p-3 bg-[#FAF9F6] dark:bg-[#16181C] rounded-xl flex items-center gap-2.5 text-stone-500 dark:text-stone-400 border border-stone-200/70 dark:border-white/[0.06]">
               <ShieldCheck
                 size={16}

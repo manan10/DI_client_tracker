@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useApi } from "../../../shared/hooks/useApi";
 import { useAuth } from "../../../shared/hooks/useAuth";
 import ExpenseTrackerNavbar from "../components/ExpenseTrackerNavbar";
@@ -34,6 +34,8 @@ const initialTransferState = {
 const ExpenseTrackerLayout = () => {
   const { request, loading } = useApi();
   const { user } = useAuth();
+  const location = useLocation();
+  const isDashboardMobile = location.pathname === "/expenses";
 
   const [wallets, setWallets] = useState([]);
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
@@ -141,28 +143,32 @@ const ExpenseTrackerLayout = () => {
       <ExpenseTrackerNavbar />
 
       <div className="flex-1 pb-24 md:pb-0">
-        <Outlet
-          context={{
-            fetchWallets,
-            wallets,
-            refreshKey,
-            setIsExpenseModalOpen,
-            setIsTopUpModalOpen,
-            setIsTransferModalOpen,
-            setExpenseData,
-            setTopUpData,
-            setTransferData,
-          }}
-        />
+        <div key={location.pathname} className="kp-page-enter">
+          <Outlet
+            context={{
+              fetchWallets,
+              wallets,
+              refreshKey,
+              setIsExpenseModalOpen,
+              setIsTopUpModalOpen,
+              setIsTransferModalOpen,
+              setExpenseData,
+              setTopUpData,
+              setTransferData,
+            }}
+          />
+        </div>
       </div>
 
-      <div className="fixed bottom-24 md:bottom-10 right-5 md:right-10 z-40">
-        <FloatingActions
-          onOpenExpense={handleOpenExpenseFromFab}
-          onOpenTopUp={handleOpenTopUpFromFab}
-          onOpenTransfer={handleOpenTransferFromFab}
-        />
-      </div>
+      {!isDashboardMobile && (
+        <div className="fixed bottom-24 md:bottom-10 right-5 md:right-10 z-40">
+          <FloatingActions
+            onOpenExpense={handleOpenExpenseFromFab}
+            onOpenTopUp={handleOpenTopUpFromFab}
+            onOpenTransfer={handleOpenTransferFromFab}
+          />
+        </div>
+      )}
 
       <ExpenseModal
         isOpen={isExpenseModalOpen}

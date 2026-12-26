@@ -5,7 +5,6 @@ import { useApi } from "../../../shared/hooks/useApi";
 import ExpenseModal from "../components/Dashboard/ExpenseModal";
 import HistoryHeader from "../components/History/HistoryHeader";
 import HistoryFilterBar from "../components/History/HistoryFilterBar";
-import HistorySummaryCard from "../components/History/HistorySummaryCard";
 import HistoryTimelineStream from "../components/History/HistoryTimelineStream";
 import VoidConfirmModal from "../components/History/VoidConfirmModal";
 
@@ -324,7 +323,7 @@ const ExpenseHistory = () => {
       }}
       className="min-h-screen bg-[var(--exp-bg)] text-[var(--exp-ink)] selection:bg-[var(--exp-accent-glow)] overflow-x-hidden pb-32 relative transition-colors duration-200"
     >
-      {/* 1. Warm Editorial Header Band with Period Picker & Month Totals */}
+      {/* 1. Scoped Summary Header with Period Picker */}
       <HistoryHeader
         selectedMonth={selectedMonth}
         setSelectedMonth={setSelectedMonth}
@@ -332,11 +331,12 @@ const ExpenseHistory = () => {
         setSelectedYear={setSelectedYear}
         months={months}
         years={years}
-        monthTotalOutflow={periodHeaderMetrics.monthTotalOutflow}
-        monthTotalInflow={periodHeaderMetrics.monthTotalInflow}
+        periodSpent={selectionSummary.periodSpent}
+        periodAdded={selectionSummary.periodTopUp}
+        scopeLabel={currentWalletObj?.walletName || "All Accounts"}
       />
 
-      <main className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-14 pt-6 sm:pt-9 flex flex-col gap-5 sm:gap-6">
+      <main className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 lg:pt-6 flex flex-col gap-4 lg:gap-5">
         {/* 2. Filter Bar: Search & Account Channel */}
         <HistoryFilterBar
           searchQuery={searchQuery}
@@ -347,18 +347,11 @@ const ExpenseHistory = () => {
           currentWalletObj={currentWalletObj}
         />
 
-        {/* 3. Unified Wallet & Scoped Period Summary Card */}
-        <HistorySummaryCard
-          currentWalletObj={currentWalletObj}
-          selectedMonthName={months[selectedMonth]}
-          selectedYear={selectedYear}
-          selectionSummary={selectionSummary}
-        />
-
-        {/* 4. Fluid Timeline Stream */}
+        {/* 3. Unified Timeline Stream */}
         <HistoryTimelineStream
           loading={loading}
           transactionsCount={selectionSummary.txCount}
+          periodSpent={selectionSummary.periodSpent}
           groupedTransactions={groupedTransactions}
           expandedId={expandedId}
           onToggleRow={toggleRow}

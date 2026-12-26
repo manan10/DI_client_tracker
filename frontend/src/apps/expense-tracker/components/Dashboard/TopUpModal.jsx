@@ -95,14 +95,14 @@ const TopUpModalContent = ({
     >
       {/* Dimmed Backdrop */}
       <div
-        className="fixed inset-0 bg-stone-950/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-stone-950/40 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
         onClick={handleClose}
       />
 
       {/* Modal Viewport */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#1A1C20] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden border-t sm:border border-stone-200/90 dark:border-white/[0.08] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg bg-[var(--exp-surface)] rounded-t-2xl sm:rounded-xl shadow-xl flex flex-col max-h-[90vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
         {/* HEADER / NAVIGATION COMMAND BAR */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-stone-200/80 dark:border-white/[0.07] bg-[#FAF9F6] dark:bg-[#16181C] shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[var(--exp-border)] bg-[var(--exp-bg)]/50 shrink-0">
           <div
             className="flex items-center gap-3 min-w-0"
             role="tablist"

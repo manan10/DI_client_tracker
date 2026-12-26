@@ -17,6 +17,7 @@ import { renderPublicSiteRoutes } from "./apps/public-site/routes";
 import PublicRouteTransition from "./apps/public-site/components/PublicRouteTransition";
 import { renderClientTrackerRoutes } from "./apps/client-tracker/routes";
 import { renderExpenseTrackerRoutes } from "./apps/expense-tracker/routes";
+import KharchaSplash from "./apps/expense-tracker/components/KharchaSplash";
 import { renderTvRankerRoutes } from "./apps/tv-ranker/routes";
 import { renderSousChefRoutes } from "./apps/sous-chef/routes";
 import { renderBookTrackerRoutes } from "./apps/book-tracker/routes";
@@ -174,6 +175,8 @@ function App() {
       <Toaster position="top-right" richColors expand={true} />
       <Router>
         <ScrollToTop />
+        {(isExpenseTrackerStandalone ||
+          window.location.pathname.startsWith("/expenses")) && <KharchaSplash />}
         {!isStandalone && <PublicRouteTransition />}
         <div className="min-h-screen bg-gray-50">
           <Suspense fallback={<PageLoader />}>

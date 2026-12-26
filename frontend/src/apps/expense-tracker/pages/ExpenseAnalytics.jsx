@@ -190,12 +190,9 @@ const ExpenseAnalytics = () => {
         style={{ fontFamily: "'Nunito Sans', sans-serif" }}
         className="fixed inset-0 bg-[var(--exp-bg)] z-50 flex flex-col items-center justify-center p-6"
       >
-        <div className="animate-spin rounded-full h-8 w-8 border-2 border-[var(--exp-border)] border-t-[var(--exp-accent)] mb-4" />
-        <p
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          className="text-xs font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] text-center"
-        >
-          Loading Analytics...
+        <div className="animate-spin rounded-full h-7 w-7 border-2 border-[var(--exp-border)] border-t-[var(--exp-accent)] mb-3" />
+        <p className="text-xs font-semibold text-[var(--exp-ink-muted)] text-center">
+          Loading analytics...
         </p>
       </div>
     );
@@ -209,29 +206,25 @@ const ExpenseAnalytics = () => {
         "--kp-font-body": "'Nunito Sans', sans-serif",
         "--kp-font-mono": "'IBM Plex Mono', monospace",
       }}
-      className="min-h-screen bg-[var(--exp-bg)] text-[var(--exp-ink)] selection:bg-[var(--exp-accent-glow)] text-left transition-colors duration-200 pb-32"
+      className="min-h-screen bg-[var(--exp-bg)] text-[var(--exp-ink)] selection:bg-[var(--exp-accent-glow)] text-left transition-colors duration-200 pb-32 kp-page-enter"
     >
-      {/* Section 1: Warm Editorial Header Band & Period Switcher */}
+      {/* Section 1: Unified Header & Month Totals */}
       <AnalyticsHeader
         selectedDate={selectedDate}
         onChangeMonth={changeMonth}
+        data={data}
+        onRefresh={handleForceRefresh}
+        isRefreshing={loading || isTrendLoading}
       />
 
-      <main className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 2xl:px-14 pt-6 sm:pt-9 space-y-8 sm:space-y-10 min-w-0">
-        {/* Section 2: Macro Metrics & Account Outflows */}
+      <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 lg:pt-7 space-y-6 lg:space-y-7 min-w-0">
+        {/* Section 2: Account Outflows */}
         <section className="w-full">
-          <AnalyticsHero
-            data={data}
-            loading={loading}
-            selectedMonth={selectedDate.getMonth()}
-            selectedYear={selectedDate.getFullYear()}
-            onRefresh={handleForceRefresh}
-            isRefreshing={loading || isTrendLoading}
-          />
+          <AnalyticsHero data={data} loading={loading} />
         </section>
 
-        {/* Section 3: Deep Ledger Analysis (Continuous Grid) */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-11 2xl:gap-14 items-stretch min-w-0">
+        {/* Section 3: Category Breakdown & 6-Month Trend */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch min-w-0">
           <CategoryDistribution
             categories={activeCategories}
             totalSpend={totalSpend}
