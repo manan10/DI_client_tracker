@@ -180,7 +180,7 @@ const MobileAccountsShowcase = ({
           <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
             Cash in hand
           </span>
-          <span className="mt-1 text-[26px] font-bold tracking-tight leading-none text-[var(--exp-ink)] tabular-nums block truncate">
+          <span className="mt-1 text-[22px] sm:text-[26px] font-bold tracking-tight leading-none text-[var(--exp-ink)] tabular-nums block">
             ₹{formatINR(totalCash)}
           </span>
         </div>
@@ -189,16 +189,14 @@ const MobileAccountsShowcase = ({
           <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
             Spent ({shortMonthName})
           </span>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-[26px] font-bold tracking-tight leading-none text-[var(--exp-ink)] tabular-nums truncate">
-              ₹{formatINR(monthlyTotal)}
+          <span className="mt-1 text-[22px] sm:text-[26px] font-bold tracking-tight leading-none text-[var(--exp-ink)] tabular-nums block">
+            ₹{formatINR(monthlyTotal)}
+          </span>
+          {todaySpend > 0 && (
+            <span className="mt-1 text-[11px] font-medium text-[var(--exp-ink-muted)] tabular-nums block">
+              ₹{formatINR(todaySpend)} today
             </span>
-            {todaySpend > 0 && (
-              <span className="text-[11px] font-medium text-[var(--exp-ink-muted)] tabular-nums truncate">
-                · ₹{formatINR(todaySpend)} today
-              </span>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
@@ -475,8 +473,8 @@ const MobileAccountsShowcase = ({
                       {label}
                     </span>
                     {isCash && (
-                      <span className="text-[10px] font-medium text-[var(--exp-ink-muted)] tabular-nums leading-none">
-                        {formatCompactINR(w.balance)}
+                      <span className="text-[10px] font-medium text-[var(--exp-ink-muted)] tabular-nums leading-none whitespace-nowrap">
+                        ₹{formatINR(w.balance)}
                       </span>
                     )}
                   </button>

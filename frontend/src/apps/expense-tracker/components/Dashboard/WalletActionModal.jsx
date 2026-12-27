@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   ReceiptIndianRupee,
@@ -92,7 +93,7 @@ const WalletActionModal = ({
     }
   };
 
-  return (
+  return createPortal(
     <div
       style={{ fontFamily: "'Nunito Sans', sans-serif" }}
       className="fixed inset-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
@@ -300,7 +301,8 @@ const WalletActionModal = ({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
