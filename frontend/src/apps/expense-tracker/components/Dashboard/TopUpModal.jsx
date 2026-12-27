@@ -1,20 +1,33 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Check,
   Wallet,
-  ArrowRight,
-  ArrowLeft,
   AlertCircle,
-  Landmark,
-  DownloadCloud,
+  Archive,
+  ChevronRight,
+  ChevronLeft,
+  Search,
+  PenLine,
   Box,
+  DownloadCloud,
+  Loader2,
 } from "lucide-react";
+import { useAuth } from "../../../../shared/hooks/useAuth";
+import { useVisualViewportModal } from "../../hooks/useVisualViewportModal";
+
+const QUICK_AMOUNTS = [50, 100, 500, 1000];
+
+const formatINR = (val) =>
+  new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
+    Number(val) || 0
+  );
 
 const formatDisplayAmount = (val) => {
   if (!val) return "";
   const number = String(val).replace(/[^0-9]/g, "");
-  return new Intl.NumberFormat("en-IN").format(number);
+  return number ? new Intl.NumberFormat("en-IN").format(number) : "";
 };
 
 const TopUpModalContent = ({
@@ -25,52 +38,99 @@ const TopUpModalContent = ({
   onSubmit,
   loading,
 }) => {
-  const [step, setStep] = useState(topUpData?.targetWallet ? 2 : 1);
+  const { user } = useAuth();
+  const { containerStyle, sheetStyle } = useVisualViewportModal(true);
+
+  const [view, setView] = useState("main"); // "main" | "wallet"
+  const [walletSearch, setWalletSearch] = useState("");
   const [localError, setLocalError] = useState("");
   const amountInputRef = useRef(null);
-  const commentsInputRef = useRef(null);
 
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, []);
-
-  useEffect(() => {
-    if (step === 2 && amountInputRef.current) {
-      if (window.innerWidth >= 768) {
-        amountInputRef.current.focus();
-      }
+  const cashWallets = useMemo(() => {
+    const cash = [...(wallets || []).filter((w) => !w.isVirtual)];
+    const drawerIdx = cash.findIndex((w) => {
+      const n = (w.walletName || "").toLowerCase();
+      return (
+        w.isGeneralPool ||
+        n.includes("drawer") ||
+        n.includes("tijori") ||
+        n.includes("cash box") ||
+        n.includes("safe")
+      );
+    });
+    if (drawerIdx > 0) {
+      const [drawer] = cash.splice(drawerIdx, 1);
+      cash.unshift(drawer);
     }
-  }, [step]);
+    return cash;
+  }, [wallets]);
+
+  // Default to logged-in user's own cash wallet if none pre-selected
+  useEffect(() => {
+    if (topUpData?.targetWallet || cashWallets.length === 0) return;
+
+    const currentUserId = user?._id || user?.id;
+    const firstName = user?.name
+      ? user.name.trim().split(/\s+/)[0].toLowerCase()
+      : "";
+
+    const owned =
+      (currentUserId &&
+        cashWallets.find(
+          (w) =>
+            !w.isGeneralPool &&
+            (w.user?._id || w.user)?.toString() === currentUserId.toString()
+        )) ||
+      (firstName &&
+        cashWallets.find(
+          (w) =>
+            !w.isGeneralPool &&
+            (w.walletName || "").toLowerCase().includes(firstName)
+        )) ||
+      cashWallets[0];
+
+    if (owned?._id) {
+      setTopUpData((prev) => ({ ...prev, targetWallet: owned._id }));
+    }
+  }, [topUpData?.targetWallet, cashWallets, user, setTopUpData]);
+
+  useEffect(() => {
+    if (view === "main" && amountInputRef.current && window.innerWidth >= 768) {
+      amountInputRef.current.focus();
+    }
+  }, [view]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        if (!loading) setOpen(false);
+      if (e.key === "Escape" && !loading) {
+        if (view !== "main") setView("main");
+        else setOpen(false);
       }
     };
-
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [loading, setOpen]);
+  }, [loading, setOpen, view]);
+
+  const displayedWallets = useMemo(() => {
+    const q = walletSearch.trim().toLowerCase();
+    if (!q) return cashWallets;
+    return cashWallets.filter((w) =>
+      (w.walletName || "").toLowerCase().includes(q)
+    );
+  }, [cashWallets, walletSearch]);
 
   const currentWallet = wallets.find((w) => w._id === topUpData.targetWallet);
+  const isTargetDrawer = Boolean(
+    currentWallet?.isGeneralPool ||
+      (currentWallet?.walletName || "").toLowerCase().includes("drawer")
+  );
+  const effectiveIsExternal = isTargetDrawer ? true : Boolean(topUpData.isExternal);
+  const topUpAmount = Number(topUpData.amount || 0);
+  const canSubmit =
+    !loading && topUpAmount > 0 && Boolean(topUpData.targetWallet);
 
   const handleClose = () => {
-    if (loading) return;
-    setOpen(false);
-  };
-
-  const nextStep = () => {
-    setLocalError("");
-    setStep((prev) => prev + 1);
-  };
-
-  const prevStep = () => {
-    setLocalError("");
-    setStep((prev) => prev - 1);
+    if (!loading) setOpen(false);
   };
 
   const handleAmountChange = (e) => {
@@ -78,8 +138,14 @@ const TopUpModalContent = ({
     setTopUpData((prev) => ({ ...prev, amount: rawValue }));
   };
 
+  const handleAddQuickAmount = (delta) => {
+    const next = topUpAmount + delta;
+    setTopUpData((prev) => ({ ...prev, amount: String(next) }));
+  };
+
   const handleFinalSubmit = async (e) => {
     if (e) e.preventDefault();
+    if (!canSubmit) return;
     setLocalError("");
     try {
       await onSubmit(e);
@@ -88,10 +154,22 @@ const TopUpModalContent = ({
     }
   };
 
-  return (
+  const renderWalletIcon = (w) => {
+    if (!w) return <Wallet size={16} />;
+    const name = (w.walletName || "").toLowerCase();
+    if (w.isGeneralPool || name.includes("drawer") || name.includes("tijori")) {
+      return <Archive size={16} />;
+    }
+    return <Wallet size={16} />;
+  };
+
+  return createPortal(
     <div
-      style={{ fontFamily: "'Nunito Sans', sans-serif" }}
-      className="fixed inset-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
+      style={{
+        fontFamily: "'Nunito Sans', sans-serif",
+        ...containerStyle,
+      }}
+      className="fixed inset-x-0 top-0 bottom-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
     >
       {/* Dimmed Backdrop */}
       <div
@@ -99,362 +177,340 @@ const TopUpModalContent = ({
         onClick={handleClose}
       />
 
-      {/* Modal Viewport */}
-      <div className="relative w-full max-w-lg bg-[var(--exp-surface)] rounded-t-2xl sm:rounded-xl shadow-xl flex flex-col max-h-[90vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
-        {/* HEADER / NAVIGATION COMMAND BAR */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[var(--exp-border)] bg-[var(--exp-bg)]/50 shrink-0">
-          <div
-            className="flex items-center gap-3 min-w-0"
-            role="tablist"
-            aria-label="Top-up Steps"
-          >
-            {[1, 2, 3].map((s) => (
-              <button
-                key={s}
-                type="button"
-                role="tab"
-                aria-selected={step === s}
-                disabled={step < s || loading}
-                onClick={() => setStep(s)}
-                className={`flex items-center gap-2 transition-all outline-none rounded-md ${
-                  step === s ? "opacity-100" : "opacity-40 hover:opacity-75"
-                } ${step < s ? "cursor-not-allowed" : "cursor-pointer"}`}
-              >
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                    step >= s
-                      ? "bg-emerald-700 dark:bg-[#4EA885] text-white dark:text-[#121315]"
-                      : "bg-stone-200 dark:bg-white/[0.08] text-stone-500 dark:text-stone-400"
-                  }`}
-                >
-                  {s}
-                </span>
-                {step === s && (
-                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-900 dark:text-stone-100">
-                    {s === 1 && "Select Wallet"}
-                    {s === 2 && "Amount"}
-                    {s === 3 && "Review"}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+      {/* Modal / Bottom Sheet */}
+      <div
+        style={sheetStyle}
+        className="relative w-full max-w-lg bg-[var(--exp-surface)] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col sm:max-h-[85vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
+      >
+        {/* Mobile Grab Handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
+          <span className="w-9 h-1 rounded-full bg-[var(--exp-border-subtle)]" />
+        </div>
+
+        {/* HEADER */}
+        <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--exp-border)]/70 shrink-0">
+          {view === "main" ? (
+            <span className="text-[13px] font-bold tracking-tight text-[var(--exp-ink)]">
+              Top Up Wallet
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setView("main");
+                setWalletSearch("");
+              }}
+              className="inline-flex items-center gap-1.5 -ml-1 text-xs font-bold text-[var(--exp-ink)] hover:text-[var(--exp-accent-text)] transition-colors cursor-pointer"
+            >
+              <ChevronLeft size={16} />
+              <span>Select Destination Wallet</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={handleClose}
-            className="p-1.5 hover:bg-stone-200/60 dark:hover:bg-white/[0.06] rounded-lg transition-colors text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 active:scale-95 outline-none cursor-pointer"
+            className="p-1.5 -mr-1 rounded-lg text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:bg-[var(--exp-surface-alt)]/60 transition-colors cursor-pointer outline-none"
             aria-label="Close modal"
           >
-            <X size={16} strokeWidth={2.5} />
+            <X size={16} strokeWidth={2.4} />
           </button>
         </div>
 
-        {/* SCROLLABLE WORKSPACE */}
-        <div className="flex-1 overflow-y-auto no-scrollbar p-5 sm:p-6 pb-8 sm:pb-6">
-          {localError && (
-            <div className="mb-5 flex items-start gap-2.5 p-3 bg-rose-700/[0.08] dark:bg-[#E88D96]/15 border border-rose-700/20 dark:border-[#E88D96]/25 rounded-xl animate-in fade-in slide-in-from-top-2">
-              <AlertCircle
-                size={14}
-                className="text-rose-700 dark:text-[#F09BA3] shrink-0 mt-0.5"
-              />
-              <p className="text-xs font-semibold text-rose-700 dark:text-[#F09BA3] leading-snug">
-                {localError}
-              </p>
-            </div>
-          )}
+        {/* VIEW 1: MAIN FORM */}
+        {view === "main" && (
+          <form
+            onSubmit={handleFinalSubmit}
+            className="flex-1 flex flex-col min-h-0"
+          >
+            <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
+              {localError && (
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-700/10 border border-rose-700/20 text-rose-700">
+                  <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                  <p className="text-xs font-semibold leading-snug">
+                    {localError}
+                  </p>
+                </div>
+              )}
 
-          {/* STEP 1: SELECT DESTINATION WALLET */}
-          {step === 1 && (
-            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-150">
-              <div className="text-left mb-2">
-                <h2
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="text-lg font-bold tracking-tight text-stone-950 dark:text-stone-50"
-                >
-                  Select Wallet
-                </h2>
-                <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">
-                  Choose the destination account to receive funds.
-                </p>
+              {/* Open Hero Amount */}
+              <div className="pt-2 pb-1 text-center">
+                <div className="inline-flex items-baseline justify-center gap-0.5">
+                  <span className="text-2xl font-bold text-[var(--exp-ink-muted)]">
+                    ₹
+                  </span>
+                  <input
+                    ref={amountInputRef}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={formatDisplayAmount(topUpData.amount)}
+                    onChange={handleAmountChange}
+                    onWheel={(e) => e.target.blur()}
+                    style={{
+                      width: `${
+                        Math.max(
+                          (formatDisplayAmount(topUpData.amount) || "0").length,
+                          1
+                        ) + 0.35
+                      }ch`,
+                    }}
+                    className="min-w-[1.2ch] max-w-[10ch] bg-transparent text-left text-[42px] leading-none font-extrabold tracking-tight tabular-nums text-[var(--exp-ink)] outline-none placeholder:text-[var(--exp-ink-muted)]/35"
+                  />
+                </div>
+
+                <div className="mt-3.5 flex items-center justify-center gap-1.5 flex-wrap">
+                  {QUICK_AMOUNTS.map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => handleAddQuickAmount(amt)}
+                      className="px-2.5 py-1 rounded-full bg-[var(--exp-bg)] border border-[var(--exp-border)] text-[11px] font-bold text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:border-[var(--exp-ink)]/30 active:scale-95 transition-all cursor-pointer touch-manipulation tabular-nums"
+                    >
+                      +₹{formatINR(amt)}
+                    </button>
+                  ))}
+                  {topUpAmount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTopUpData((prev) => ({ ...prev, amount: "" }))
+                      }
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold text-rose-700 hover:bg-rose-700/10 transition-colors cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="flex flex-col gap-2">
-                {wallets
-                  .filter((w) => !w.isVirtual)
-                  .map((w) => {
-                    const isSelected = topUpData.targetWallet === w._id;
-                    return (
-                      <button
-                        key={w._id}
-                        type="button"
-                        onClick={() => {
-                          setTopUpData((prev) => ({
-                            ...prev,
-                            targetWallet: w._id,
-                          }));
-                          nextStep();
-                        }}
-                        className={`flex items-center justify-between p-3.5 rounded-xl border transition-all text-left outline-none cursor-pointer ${
-                          isSelected
-                            ? "border-emerald-700/60 dark:border-[#4EA885]/60 bg-emerald-50/75 dark:bg-[#4EA885]/[0.14]"
-                            : w.isGeneralPool
-                            ? "bg-[#FAF9F6] dark:bg-[#1F2227] border-stone-200/90 dark:border-white/[0.08] hover:border-emerald-700/50 dark:hover:border-[#4EA885]/50"
-                            : "bg-white dark:bg-[#1A1C20] border-stone-200/80 dark:border-white/[0.07] hover:border-emerald-700/50 dark:hover:border-[#4EA885]/50"
+              {/* Unified Grouped Details Card */}
+              <div className="rounded-2xl border border-[var(--exp-border)] bg-[var(--exp-bg)]/80 divide-y divide-[var(--exp-border-subtle)]/70">
+                {/* Row 1: Destination Wallet */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWalletSearch("");
+                    setView("wallet");
+                  }}
+                  className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--exp-surface-alt)]/35 active:bg-[var(--exp-surface-alt)]/55 transition-colors cursor-pointer touch-manipulation rounded-t-2xl"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-9 h-9 rounded-xl bg-[var(--exp-surface)] border border-[var(--exp-border)] text-[var(--exp-accent-text)] flex items-center justify-center shrink-0">
+                      {renderWalletIcon(currentWallet)}
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                        Destination Wallet
+                      </span>
+                      <span className="text-[13.5px] font-bold text-[var(--exp-ink)] truncate block">
+                        {currentWallet?.walletName || "Select wallet"}
+                      </span>
+                      {currentWallet && (
+                        <span className="text-[11px] text-[var(--exp-ink-muted)] tabular-nums block">
+                          Balance: ₹{formatINR(currentWallet.balance)}
+                          {topUpAmount > 0 &&
+                            ` → ₹${formatINR(
+                              (currentWallet.balance || 0) + topUpAmount
+                            )}`}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 text-xs font-semibold text-[var(--exp-accent-text)] shrink-0">
+                    <span>Change</span>
+                    <ChevronRight size={14} />
+                  </div>
+                </button>
+
+                {/* Row 2: Funding Source */}
+                {isTargetDrawer ? (
+                  <div className="w-full px-3.5 py-3 flex items-center gap-3 text-left">
+                    <span className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 bg-[var(--exp-accent-glow)] border-[var(--exp-accent)]/25 text-[var(--exp-accent-text)]">
+                      <DownloadCloud size={15} />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                        Funding Source
+                      </span>
+                      <span className="text-[13.5px] font-bold text-[var(--exp-ink)] truncate block">
+                        New Cash
+                      </span>
+                      <span className="text-[11px] text-[var(--exp-ink-muted)] truncate block">
+                        Adds cash directly into {currentWallet?.walletName}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTopUpData((prev) => ({
+                        ...prev,
+                        isExternal: !prev.isExternal,
+                      }))
+                    }
+                    className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--exp-surface-alt)]/35 active:bg-[var(--exp-surface-alt)]/55 transition-colors cursor-pointer touch-manipulation"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+                          effectiveIsExternal
+                            ? "bg-[var(--exp-accent-glow)] border-[var(--exp-accent)]/25 text-[var(--exp-accent-text)]"
+                            : "bg-[var(--exp-surface)] border-[var(--exp-border)] text-[var(--exp-ink)]"
                         }`}
                       >
-                        <div className="flex items-center gap-3 overflow-hidden min-w-0">
-                          <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                              w.isGeneralPool
-                                ? "bg-emerald-700/12 dark:bg-[#4EA885]/18 text-emerald-700 dark:text-[#68C19D]"
-                                : "bg-stone-100 dark:bg-white/[0.06] text-stone-600 dark:text-stone-300"
-                            }`}
-                          >
-                            {w.isGeneralPool ? (
-                              <Landmark size={16} />
-                            ) : (
-                              <Wallet size={16} />
-                            )}
-                          </div>
-                          <div className="flex flex-col min-w-0">
-                            <span
-                              style={{ fontFamily: "'Lora', serif" }}
-                              className="text-sm font-bold truncate text-stone-950 dark:text-stone-50"
-                            >
-                              {w.walletName}
-                            </span>
-                            {w.isGeneralPool && (
-                              <span className="text-[9.5px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#68C19D] mt-0.5">
-                                Primary Reserve
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <span
-                          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                          className="text-sm font-bold tabular-nums shrink-0 pl-3 text-stone-700 dark:text-stone-300"
-                        >
-                          ₹{w.balance?.toLocaleString("en-IN") || 0}
+                        {effectiveIsExternal ? (
+                          <DownloadCloud size={15} />
+                        ) : (
+                          <Box size={15} />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                          Funding Source
                         </span>
-                      </button>
-                    );
-                  })}
-              </div>
-            </div>
-          )}
+                        <span className="text-[13.5px] font-bold text-[var(--exp-ink)] truncate block">
+                          {effectiveIsExternal
+                            ? "Outside / New Cash"
+                            : "Allocate from The Drawer"}
+                        </span>
+                        <span className="text-[11px] text-[var(--exp-ink-muted)] truncate block">
+                          {effectiveIsExternal
+                            ? "Fresh cash — doesn't deduct from The Drawer"
+                            : "Moves cash from The Drawer to this wallet"}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg bg-[var(--exp-surface)] border border-[var(--exp-border)] text-[11px] font-bold text-[var(--exp-accent-text)] shrink-0">
+                      Switch
+                    </span>
+                  </button>
+                )}
 
-          {/* STEP 2: AMOUNT AND SOURCE CLASSIFICATION */}
-          {step === 2 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-150">
-              <div className="flex items-center gap-2.5 mb-2">
-                <button
-                  type="button"
-                  onClick={prevStep}
-                  className="p-1.5 -ml-1 text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/[0.06] transition-colors outline-none rounded-lg cursor-pointer"
-                  title="Back to Wallet Selection"
-                >
-                  <ArrowLeft size={16} />
-                </button>
-                <div className="flex flex-col min-w-0">
-                  <h2
-                    style={{ fontFamily: "'Lora', serif" }}
-                    className="text-lg font-bold tracking-tight text-stone-950 dark:text-stone-50 leading-tight"
-                  >
-                    Top-Up Details
-                  </h2>
-                  <p className="text-[10.5px] font-bold text-emerald-700 dark:text-[#68C19D] uppercase tracking-wider truncate mt-0.5">
-                    Target: {currentWallet?.walletName}
-                  </p>
-                </div>
-              </div>
-
-              {/* Segmented Source Selector */}
-              <div className="bg-stone-200/70 dark:bg-white/[0.06] p-1 rounded-xl flex gap-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setTopUpData((prev) => ({ ...prev, isExternal: false }))
-                  }
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-2 rounded-lg text-[10.5px] sm:text-xs font-bold uppercase tracking-wider transition-all outline-none cursor-pointer ${
-                    !topUpData.isExternal
-                      ? "bg-white dark:bg-[#262930] text-emerald-700 dark:text-[#68C19D] shadow-2xs"
-                      : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200"
-                  }`}
-                >
-                  <Box size={14} /> Internal Source
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setTopUpData((prev) => ({ ...prev, isExternal: true }))
-                  }
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-2 rounded-lg text-[10.5px] sm:text-xs font-bold uppercase tracking-wider transition-all outline-none cursor-pointer ${
-                    topUpData.isExternal
-                      ? "bg-white dark:bg-[#262930] text-emerald-700 dark:text-[#68C19D] shadow-2xs"
-                      : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200"
-                  }`}
-                >
-                  <DownloadCloud size={14} /> External Source
-                </button>
-              </div>
-
-              {/* Amount Input */}
-              <div className="relative border-b border-stone-200 dark:border-white/[0.09] focus-within:border-emerald-700 dark:focus-within:border-[#4EA885] transition-colors pt-2">
-                <span
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="absolute left-0 bottom-3 text-2xl font-bold text-stone-400 dark:text-stone-500"
-                >
-                  ₹
-                </span>
-                <input
-                  ref={amountInputRef}
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="0"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="w-full bg-transparent pb-3 pl-7 text-3xl sm:text-4xl font-bold tabular-nums text-stone-950 dark:text-stone-50 outline-none placeholder:text-stone-300 dark:placeholder:text-stone-700"
-                  value={formatDisplayAmount(topUpData.amount)}
-                  onChange={handleAmountChange}
-                  onKeyDown={(e) => {
-                    if (
-                      e.key === "Enter" &&
-                      topUpData.amount &&
-                      Number(topUpData.amount) > 0
-                    ) {
-                      e.preventDefault();
-                      nextStep();
-                    } else if (e.key === "Backspace" && !topUpData.amount) {
-                      prevStep();
-                    }
-                  }}
-                />
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="button"
-                  disabled={!topUpData.amount || Number(topUpData.amount) <= 0}
-                  onClick={nextStep}
-                  className="w-full bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-950 h-12 rounded-xl font-bold uppercase text-xs tracking-wider flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-30 transition-all shadow-2xs outline-none cursor-pointer"
-                >
-                  Proceed to Review <ArrowRight size={14} strokeWidth={2.5} />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3: REVIEW & CONFIRM */}
-          {step === 3 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-150">
-              <div className="flex items-center gap-2.5 mb-2">
-                <button
-                  type="button"
-                  onClick={prevStep}
-                  disabled={loading}
-                  className="p-1.5 -ml-1 text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/[0.06] transition-colors outline-none rounded-lg disabled:opacity-50 cursor-pointer"
-                  title="Back to Details"
-                >
-                  <ArrowLeft size={16} />
-                </button>
-                <h2
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="text-lg font-bold tracking-tight text-stone-950 dark:text-stone-50 leading-tight"
-                >
-                  Review Top-Up
-                </h2>
-              </div>
-
-              {/* Receipt Summary Card */}
-              <div className="p-4 sm:p-5 bg-[#FAF9F6] dark:bg-[#16181C] rounded-2xl border border-stone-200/80 dark:border-white/[0.07] relative overflow-hidden">
-                <div className="absolute top-0 right-0 px-3 py-1 rounded-bl-xl text-[9.5px] font-bold uppercase tracking-[0.12em] text-white dark:text-[#121315] bg-emerald-700 dark:bg-[#4EA885]">
-                  {topUpData.isExternal ? "External" : "Internal"}
-                </div>
-
-                <div className="flex justify-between items-end border-b border-stone-200/80 dark:border-white/[0.07] pb-3.5 mt-3 sm:mt-1">
-                  <div className="space-y-0.5 text-left pr-2 min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400">
-                      Wallet
-                    </p>
-                    <p
-                      style={{ fontFamily: "'Lora', serif" }}
-                      className="text-sm font-bold text-stone-950 dark:text-stone-50 truncate"
-                    >
-                      {currentWallet?.walletName}
-                    </p>
-                  </div>
-                  <p
-                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                    className="text-2xl sm:text-3xl font-bold tabular-nums tracking-tight shrink-0 text-emerald-700 dark:text-[#68C19D]"
-                  >
-                    +₹{Number(topUpData.amount).toLocaleString("en-IN")}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between text-[11px] font-semibold text-stone-500 dark:text-stone-400 pt-3">
-                  <span>Projected Balance after Top-Up</span>
-                  <span
-                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                    className="tabular-nums font-bold text-stone-800 dark:text-stone-200"
-                  >
-                    ₹
-                    {(
-                      (currentWallet?.balance || 0) + Number(topUpData.amount)
-                    ).toLocaleString("en-IN")}
+                <div className="px-3.5 py-3 flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-[var(--exp-surface)] border border-[var(--exp-border)] text-[var(--exp-ink-muted)] flex items-center justify-center shrink-0">
+                    <PenLine size={15} />
                   </span>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                      Note
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Add a note (optional)"
+                      value={topUpData.description || ""}
+                      onChange={(e) =>
+                        setTopUpData((prev) => ({
+                          ...prev,
+                          description: e.target.value,
+                        }))
+                      }
+                      className="w-full bg-transparent text-[13px] font-medium text-[var(--exp-ink)] placeholder:text-[var(--exp-ink-muted)]/70 outline-none mt-0.5"
+                    />
+                  </div>
                 </div>
               </div>
+            </div>
 
-              <div className="space-y-1.5 pt-1 text-left">
-                <label className="text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-[0.12em]">
-                  Comments (Optional)
-                </label>
-                <textarea
-                  ref={commentsInputRef}
-                  rows="2"
-                  placeholder="Add details regarding this top-up..."
-                  className="w-full bg-white dark:bg-[#16181C] p-3 rounded-xl text-sm text-stone-900 dark:text-stone-100 outline-none border border-stone-200/90 dark:border-white/[0.08] focus:ring-2 focus:ring-emerald-700/15 dark:focus:ring-[#4EA885]/20 focus:border-emerald-700 dark:focus:border-[#4EA885] transition-all no-scrollbar placeholder:text-stone-400 dark:placeholder:text-stone-500"
-                  value={topUpData.description}
-                  onChange={(e) =>
-                    setTopUpData((prev) => ({
-                      ...prev,
-                      description: e.target.value,
-                    }))
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      handleFinalSubmit(e);
-                    } else if (e.key === "Backspace" && !topUpData.description) {
-                      prevStep();
-                    }
-                  }}
+            {/* Sticky Footer */}
+            <div className="px-5 py-3.5 border-t border-[var(--exp-border)] bg-[var(--exp-surface)] shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
+              <button
+                type="submit"
+                disabled={!canSubmit}
+                className="w-full h-11.5 rounded-xl bg-[var(--exp-accent)] hover:bg-[var(--exp-accent-hover)] text-white font-bold text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-35 transition-all cursor-pointer touch-manipulation shadow-sm"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" />
+                    <span>Adding Funds...</span>
+                  </>
+                ) : (
+                  <span>
+                    Confirm Top-Up
+                    {topUpAmount > 0 ? ` • ₹${formatINR(topUpAmount)}` : ""}
+                  </span>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* VIEW 2: SLIDE-OVER WALLET PICKER */}
+        {view === "wallet" && (
+          <div className="flex-1 flex flex-col min-h-0 animate-in fade-in slide-in-from-right-4 duration-150">
+            <div className="px-5 pt-3.5 pb-2.5 border-b border-[var(--exp-border-subtle)]/70 shrink-0">
+              <div className="relative">
+                <Search
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--exp-ink-muted)]"
+                />
+                <input
+                  type="text"
+                  placeholder="Search wallets..."
+                  value={walletSearch}
+                  onChange={(e) => setWalletSearch(e.target.value)}
+                  className="w-full h-9 pl-9 pr-3 rounded-xl bg-[var(--exp-bg)] border border-[var(--exp-border)] text-xs font-medium text-[var(--exp-ink)] placeholder:text-[var(--exp-ink-muted)]/70 outline-none focus:border-[var(--exp-accent)]"
                 />
               </div>
-
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={handleFinalSubmit}
-                  disabled={loading}
-                  className="w-full bg-emerald-700 hover:bg-emerald-800 dark:bg-[#4EA885] dark:hover:bg-[#68C19D] text-white dark:text-[#121315] h-12 rounded-xl font-bold uppercase text-xs tracking-wider shadow-2xs active:scale-[0.98] flex items-center justify-center gap-2 transition-all disabled:opacity-50 outline-none cursor-pointer"
-                >
-                  {loading ? (
-                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white dark:border-stone-900/30 dark:border-t-stone-900" />
-                  ) : (
-                    <>
-                      Complete Top-Up <Check size={16} strokeWidth={3} />
-                    </>
-                  )}
-                </button>
-              </div>
             </div>
-          )}
-        </div>
+
+            <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-1.5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              {displayedWallets.length > 0 ? (
+                displayedWallets.map((w) => {
+                  const selected = topUpData.targetWallet === w._id;
+                  return (
+                    <button
+                      key={w._id}
+                      type="button"
+                      onClick={() => {
+                        setTopUpData((prev) => ({
+                          ...prev,
+                          targetWallet: w._id,
+                        }));
+                        setView("main");
+                        setWalletSearch("");
+                      }}
+                      className={`w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left transition-all cursor-pointer touch-manipulation ${
+                        selected
+                          ? "bg-[var(--exp-accent-glow)] border-[var(--exp-accent)]/35 text-[var(--exp-ink)]"
+                          : "bg-[var(--exp-bg)] border-[var(--exp-border)] hover:bg-[var(--exp-surface-alt)]/40 text-[var(--exp-ink)]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-8.5 h-8.5 rounded-lg bg-[var(--exp-surface)] border border-[var(--exp-border)] flex items-center justify-center shrink-0">
+                          {renderWalletIcon(w)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold truncate">
+                            {w.walletName}
+                          </p>
+                          <p className="text-[11px] text-[var(--exp-ink-muted)] tabular-nums">
+                            ₹{formatINR(w.balance)}
+                          </p>
+                        </div>
+                      </div>
+                      {selected && (
+                        <Check
+                          size={16}
+                          strokeWidth={2.5}
+                          className="text-[var(--exp-accent-text)] shrink-0"
+                        />
+                      )}
+                    </button>
+                  );
+                })
+              ) : (
+                <p className="py-8 text-center text-xs text-[var(--exp-ink-muted)]">
+                  No wallets match "{walletSearch}".
+                </p>
+              )}
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -476,7 +532,6 @@ const TopUpModal = ({
           ? `topup-${topUpData.targetWallet}`
           : "topup-blank"
       }
-      isOpen={isOpen}
       setOpen={setOpen}
       wallets={wallets}
       topUpData={topUpData}

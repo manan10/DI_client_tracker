@@ -1,13 +1,25 @@
 import React, { useState, useEffect, useRef } from "react";
-import { X, Scale, AlertCircle, RefreshCw } from "lucide-react";
+import { createPortal } from "react-dom";
+import { X, Scale, AlertCircle, RefreshCw, Loader2 } from "lucide-react";
+import { useVisualViewportModal } from "../../hooks/useVisualViewportModal";
+
+const QUICK_DELTAS = [50, 100, 500];
+
+const formatINR = (val) =>
+  new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
+    Number(val) || 0
+  );
 
 const formatDisplayAmount = (val) => {
   if (val === "" || val === undefined) return "";
   const number = String(val).replace(/[^0-9]/g, "");
-  return new Intl.NumberFormat("en-IN").format(number);
+  return number ? new Intl.NumberFormat("en-IN").format(number) : "";
 };
 
 const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
+  const { containerStyle, sheetStyle } = useVisualViewportModal(
+    Boolean(isOpen && wallet)
+  );
   const [actualAmount, setActualAmount] = useState(
     String(wallet?.balance ?? 0)
   );
@@ -15,25 +27,24 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
   const amountInputRef = useRef(null);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      if (window.innerWidth >= 768 && amountInputRef.current) {
-        amountInputRef.current.focus();
-      }
-    } else {
-      document.body.style.overflow = "unset";
+    if (isOpen && window.innerWidth >= 768 && amountInputRef.current) {
+      amountInputRef.current.focus();
     }
-
-    return () => {
-      document.body.style.overflow = "unset";
-    };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && !loading) setOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, loading, setOpen]);
 
   if (!isOpen || !wallet) return null;
 
   const handleClose = () => {
-    if (loading) return;
-    setOpen(false);
+    if (!loading) setOpen(false);
   };
 
   const handleAmountChange = (e) => {
@@ -58,10 +69,13 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
   const isMissingCash = difference < 0;
   const isBalanced = difference === 0;
 
-  return (
+  return createPortal(
     <div
-      style={{ fontFamily: "'Nunito Sans', sans-serif" }}
-      className="fixed inset-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
+      style={{
+        fontFamily: "'Nunito Sans', sans-serif",
+        ...containerStyle,
+      }}
+      className="fixed inset-x-0 top-0 bottom-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
     >
       {/* Backdrop */}
       <div
@@ -69,30 +83,38 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
         onClick={handleClose}
       />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-md bg-[var(--exp-surface)] rounded-t-2xl sm:rounded-xl shadow-xl flex flex-col overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
-        {/* COMMAND HEADER */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--exp-border)] bg-[var(--exp-bg)]/50 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-amber-700/10 flex items-center justify-center text-amber-700">
-              <Scale size={14} strokeWidth={2.2} />
-            </div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--exp-ink)]">
+      {/* Modal / Bottom Sheet */}
+      <form
+        onSubmit={handleFinalSubmit}
+        style={sheetStyle}
+        className="relative w-full max-w-md bg-[var(--exp-surface)] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col sm:max-h-[85vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
+      >
+        {/* Mobile Grab Handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
+          <span className="w-9 h-1 rounded-full bg-[var(--exp-border-subtle)]" />
+        </div>
+
+        {/* HEADER */}
+        <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--exp-border)]/70 shrink-0">
+          <div className="flex items-center gap-2">
+            <Scale size={14} className="text-amber-700" strokeWidth={2.3} />
+            <span className="text-[13px] font-bold tracking-tight text-[var(--exp-ink)]">
               Reconcile Cash
             </span>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            className="p-1.5 hover:bg-[var(--exp-surface-alt)] rounded-lg transition-colors text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] outline-none cursor-pointer"
+            className="p-1.5 -mr-1 rounded-lg text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:bg-[var(--exp-surface-alt)]/60 transition-colors cursor-pointer outline-none"
+            aria-label="Close modal"
           >
-            <X size={16} strokeWidth={2.2} />
+            <X size={16} strokeWidth={2.4} />
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
           {localError && (
-            <div className="flex items-start gap-2 p-3 bg-rose-700/10 border border-rose-700/20 rounded-lg">
+            <div className="flex items-start gap-2 p-3 bg-rose-700/10 border border-rose-700/20 rounded-xl">
               <AlertCircle size={14} className="text-rose-700 shrink-0 mt-0.5" />
               <p className="text-xs font-semibold text-rose-700 leading-snug">
                 {localError}
@@ -100,39 +122,74 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
             </div>
           )}
 
-          <div className="text-left space-y-0.5">
-            <h2 className="text-base font-bold tracking-tight text-[var(--exp-ink)] truncate">
+          {/* Wallet Context */}
+          <div className="text-center space-y-0.5">
+            <h2 className="text-sm font-bold text-[var(--exp-ink)] truncate">
               {wallet.walletName}
             </h2>
-            <p className="text-[11.5px] font-medium text-[var(--exp-ink-muted)]">
+            <p className="text-[11px] font-medium text-[var(--exp-ink-muted)]">
               Ledger Balance:{" "}
               <span className="font-bold tabular-nums text-[var(--exp-ink)]">
-                ₹{currentBalance.toLocaleString("en-IN")}
+                ₹{formatINR(currentBalance)}
               </span>
             </p>
           </div>
 
-          <div className="relative border-b border-[var(--exp-border)] focus-within:border-[var(--exp-accent)] transition-colors pt-4">
-            <p className="text-[10.5px] font-bold text-[var(--exp-ink-muted)] uppercase tracking-wider absolute top-0 left-0">
+          {/* Open Hero Physical Balance Input */}
+          <div className="pt-1 pb-1 text-center">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block mb-2">
               Actual Physical Balance
-            </p>
-            <span className="absolute left-0 bottom-2.5 text-2xl font-bold text-[var(--exp-ink-muted)]">
-              ₹
             </span>
-            <input
-              ref={amountInputRef}
-              type="text"
-              inputMode="numeric"
-              className="w-full bg-transparent pb-2.5 pl-6 text-3xl font-bold tabular-nums text-[var(--exp-ink)] outline-none placeholder:text-[var(--exp-ink-muted)]/40"
-              value={formatDisplayAmount(actualAmount)}
-              onChange={handleAmountChange}
-              placeholder="0"
-            />
+            <div className="inline-flex items-baseline justify-center gap-0.5">
+              <span className="text-2xl font-bold text-[var(--exp-ink-muted)]">
+                ₹
+              </span>
+              <input
+                ref={amountInputRef}
+                type="text"
+                inputMode="numeric"
+                placeholder="0"
+                value={formatDisplayAmount(actualAmount)}
+                onChange={handleAmountChange}
+                onWheel={(e) => e.target.blur()}
+                style={{
+                  width: `${
+                    Math.max(
+                      (formatDisplayAmount(actualAmount) || "0").length,
+                      1
+                    ) + 0.35
+                  }ch`,
+                }}
+                className="min-w-[1.2ch] max-w-[10ch] bg-transparent text-left text-[42px] leading-none font-extrabold tracking-tight tabular-nums text-[var(--exp-ink)] outline-none placeholder:text-[var(--exp-ink-muted)]/35"
+              />
+            </div>
+
+            <div className="mt-3.5 flex items-center justify-center gap-1.5 flex-wrap">
+              {QUICK_DELTAS.map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => setActualAmount(String(newBalance + amt))}
+                  className="px-2.5 py-1 rounded-full bg-[var(--exp-bg)] border border-[var(--exp-border)] text-[11px] font-bold text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:border-[var(--exp-ink)]/30 active:scale-95 transition-all cursor-pointer touch-manipulation tabular-nums"
+                >
+                  +₹{formatINR(amt)}
+                </button>
+              ))}
+              {!isBalanced && (
+                <button
+                  type="button"
+                  onClick={() => setActualAmount(String(currentBalance))}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-semibold text-[var(--exp-accent-text)] hover:bg-[var(--exp-accent-glow)] transition-colors cursor-pointer"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Dynamic Difference Display */}
+          {/* Dynamic Difference Card */}
           <div
-            className={`flex items-center justify-between p-3.5 rounded-lg border transition-all ${
+            className={`flex items-center justify-between px-4 py-3 rounded-2xl border transition-all ${
               isBalanced
                 ? "bg-[var(--exp-bg)] border-[var(--exp-border)]"
                 : isMissingCash
@@ -172,19 +229,24 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
               {isBalanced
                 ? "₹0"
                 : isMissingCash
-                ? `-₹${Math.abs(difference).toLocaleString("en-IN")}`
-                : `+₹${Math.abs(difference).toLocaleString("en-IN")}`}
+                ? `-₹${formatINR(Math.abs(difference))}`
+                : `+₹${formatINR(Math.abs(difference))}`}
             </span>
           </div>
+        </div>
 
+        {/* Sticky Footer */}
+        <div className="px-5 py-3.5 border-t border-[var(--exp-border)] bg-[var(--exp-surface)] shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
           <button
-            type="button"
+            type="submit"
             disabled={loading || isBalanced || actualAmount === ""}
-            onClick={handleFinalSubmit}
-            className="w-full bg-[var(--exp-ink)] text-[var(--exp-ink-inverse)] h-10.5 rounded-lg font-semibold text-xs flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-40 outline-none transition-all cursor-pointer"
+            className="w-full h-11.5 rounded-xl bg-[var(--exp-ink)] text-[var(--exp-ink-inverse)] font-bold text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] disabled:opacity-35 transition-all cursor-pointer touch-manipulation shadow-sm"
           >
             {loading ? (
-              <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white" />
+              <>
+                <Loader2 size={15} className="animate-spin" />
+                <span>Saving...</span>
+              </>
             ) : (
               <>
                 <span>Save Adjustment</span>
@@ -193,8 +255,9 @@ const ReconcileModal = ({ isOpen, setOpen, wallet, onSubmit, loading }) => {
             )}
           </button>
         </div>
-      </div>
-    </div>
+      </form>
+    </div>,
+    document.body
   );
 };
 

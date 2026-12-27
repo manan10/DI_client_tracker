@@ -1,18 +1,33 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Check,
   Wallet,
-  ArrowRight,
-  ArrowLeft,
   AlertCircle,
-  Landmark,
+  Archive,
+  ChevronRight,
+  ChevronLeft,
+  Search,
+  PenLine,
+  ArrowRightLeft,
+  AlertTriangle,
+  Loader2,
 } from "lucide-react";
+import { useAuth } from "../../../../shared/hooks/useAuth";
+import { useVisualViewportModal } from "../../hooks/useVisualViewportModal";
+
+const QUICK_AMOUNTS = [50, 100, 500, 1000];
+
+const formatINR = (val) =>
+  new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
+    Number(val) || 0
+  );
 
 const formatDisplayAmount = (val) => {
   if (!val) return "";
   const number = String(val).replace(/[^0-9]/g, "");
-  return new Intl.NumberFormat("en-IN").format(number);
+  return number ? new Intl.NumberFormat("en-IN").format(number) : "";
 };
 
 const TransferModalContent = ({
@@ -23,36 +38,78 @@ const TransferModalContent = ({
   onSubmit,
   loading,
 }) => {
-  const [step, setStep] = useState(1);
+  const { user } = useAuth();
+  const { containerStyle, sheetStyle } = useVisualViewportModal(true);
+
+  const [view, setView] = useState("main"); // "main" | "source" | "target"
+  const [walletSearch, setWalletSearch] = useState("");
   const [localError, setLocalError] = useState("");
   const amountInputRef = useRef(null);
-  const commentsInputRef = useRef(null);
 
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, []);
-
-  useEffect(() => {
-    if (step === 3 && amountInputRef.current) {
-      if (window.innerWidth >= 768) {
-        amountInputRef.current.focus();
-      }
+  const cashWallets = useMemo(() => {
+    const cash = [...(wallets || []).filter((w) => !w.isVirtual)];
+    const drawerIdx = cash.findIndex((w) => {
+      const n = (w.walletName || "").toLowerCase();
+      return (
+        w.isGeneralPool ||
+        n.includes("drawer") ||
+        n.includes("tijori") ||
+        n.includes("cash box") ||
+        n.includes("safe")
+      );
+    });
+    if (drawerIdx > 0) {
+      const [drawer] = cash.splice(drawerIdx, 1);
+      cash.unshift(drawer);
     }
-  }, [step]);
+    return cash;
+  }, [wallets]);
+
+  // Default origin wallet to user's own cash wallet if none pre-selected
+  useEffect(() => {
+    if (transferData?.sourceWallet || cashWallets.length === 0) return;
+
+    const currentUserId = user?._id || user?.id;
+    const firstName = user?.name
+      ? user.name.trim().split(/\s+/)[0].toLowerCase()
+      : "";
+
+    const owned =
+      (currentUserId &&
+        cashWallets.find(
+          (w) =>
+            !w.isGeneralPool &&
+            (w.user?._id || w.user)?.toString() === currentUserId.toString()
+        )) ||
+      (firstName &&
+        cashWallets.find(
+          (w) =>
+            !w.isGeneralPool &&
+            (w.walletName || "").toLowerCase().includes(firstName)
+        )) ||
+      cashWallets[0];
+
+    if (owned?._id) {
+      setTransferData((prev) => ({ ...prev, sourceWallet: owned._id }));
+    }
+  }, [transferData?.sourceWallet, cashWallets, user, setTransferData]);
+
+  useEffect(() => {
+    if (view === "main" && amountInputRef.current && window.innerWidth >= 768) {
+      amountInputRef.current.focus();
+    }
+  }, [view]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        if (!loading) setOpen(false);
+      if (e.key === "Escape" && !loading) {
+        if (view !== "main") setView("main");
+        else setOpen(false);
       }
     };
-
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [loading, setOpen]);
+  }, [loading, setOpen, view]);
 
   const sourceWalletObj = wallets.find(
     (w) => w._id === transferData.sourceWallet
@@ -61,19 +118,33 @@ const TransferModalContent = ({
     (w) => w._id === transferData.targetWallet
   );
 
+  const displayedWallets = useMemo(() => {
+    const base =
+      view === "target"
+        ? cashWallets.filter((w) => w._id !== transferData.sourceWallet)
+        : cashWallets;
+    const q = walletSearch.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((w) => (w.walletName || "").toLowerCase().includes(q));
+  }, [cashWallets, view, transferData.sourceWallet, walletSearch]);
+
+  const transferAmount = Number(transferData.amount || 0);
+  const sourceBalance = Number(sourceWalletObj?.balance || 0);
+  const isInsufficient =
+    Boolean(sourceWalletObj) &&
+    transferAmount > 0 &&
+    transferAmount > sourceBalance;
+
+  const canSubmit =
+    !loading &&
+    transferAmount > 0 &&
+    Boolean(transferData.sourceWallet) &&
+    Boolean(transferData.targetWallet) &&
+    transferData.sourceWallet !== transferData.targetWallet &&
+    !isInsufficient;
+
   const handleClose = () => {
-    if (loading) return;
-    setOpen(false);
-  };
-
-  const nextStep = () => {
-    setLocalError("");
-    setStep((prev) => prev + 1);
-  };
-
-  const prevStep = () => {
-    setLocalError("");
-    setStep((prev) => prev - 1);
+    if (!loading) setOpen(false);
   };
 
   const handleAmountChange = (e) => {
@@ -81,8 +152,14 @@ const TransferModalContent = ({
     setTransferData((prev) => ({ ...prev, amount: rawValue }));
   };
 
+  const handleAddQuickAmount = (delta) => {
+    const next = transferAmount + delta;
+    setTransferData((prev) => ({ ...prev, amount: String(next) }));
+  };
+
   const handleFinalSubmit = async (e) => {
     if (e) e.preventDefault();
+    if (!canSubmit) return;
     setLocalError("");
     try {
       await onSubmit(e);
@@ -91,10 +168,22 @@ const TransferModalContent = ({
     }
   };
 
-  return (
+  const renderWalletIcon = (w) => {
+    if (!w) return <Wallet size={16} />;
+    const name = (w.walletName || "").toLowerCase();
+    if (w.isGeneralPool || name.includes("drawer") || name.includes("tijori")) {
+      return <Archive size={16} />;
+    }
+    return <Wallet size={16} />;
+  };
+
+  return createPortal(
     <div
-      style={{ fontFamily: "'Nunito Sans', sans-serif" }}
-      className="fixed inset-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
+      style={{
+        fontFamily: "'Nunito Sans', sans-serif",
+        ...containerStyle,
+      }}
+      className="fixed inset-x-0 top-0 bottom-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
     >
       {/* Dimmed Backdrop */}
       <div
@@ -102,97 +191,289 @@ const TransferModalContent = ({
         onClick={handleClose}
       />
 
-      {/* Modal Viewport */}
-      <div className="relative w-full max-w-lg bg-[var(--exp-surface)] rounded-t-2xl sm:rounded-xl shadow-xl flex flex-col max-h-[90vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
-        {/* HEADER / NAVIGATION COMMAND BAR */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[var(--exp-border)] bg-[var(--exp-bg)]/50 shrink-0">
-          <div
-            className="flex items-center gap-3 min-w-0"
-            role="tablist"
-            aria-label="Transfer Steps"
-          >
-            {[1, 2, 3].map((s) => (
-              <button
-                key={s}
-                type="button"
-                role="tab"
-                aria-selected={step === s}
-                disabled={step < s || loading}
-                onClick={() => setStep(s)}
-                className={`flex items-center gap-2 transition-all outline-none rounded-md ${
-                  step === s ? "opacity-100" : "opacity-40 hover:opacity-75"
-                } ${step < s ? "cursor-not-allowed" : "cursor-pointer"}`}
-              >
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                    step >= s
-                      ? "bg-emerald-700 dark:bg-[#4EA885] text-white dark:text-[#121315]"
-                      : "bg-stone-200 dark:bg-white/[0.08] text-stone-500 dark:text-stone-400"
-                  }`}
-                >
-                  {s}
-                </span>
-                {step === s && (
-                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-900 dark:text-stone-100">
-                    {s === 1 && "Source"}
-                    {s === 2 && "Target"}
-                    {s === 3 && "Details"}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+      {/* Modal / Bottom Sheet */}
+      <div
+        style={sheetStyle}
+        className="relative w-full max-w-lg bg-[var(--exp-surface)] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col sm:max-h-[85vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
+      >
+        {/* Mobile Grab Handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
+          <span className="w-9 h-1 rounded-full bg-[var(--exp-border-subtle)]" />
+        </div>
+
+        {/* HEADER */}
+        <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--exp-border)]/70 shrink-0">
+          {view === "main" ? (
+            <span className="text-[13px] font-bold tracking-tight text-[var(--exp-ink)]">
+              Transfer Funds
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setView("main");
+                setWalletSearch("");
+              }}
+              className="inline-flex items-center gap-1.5 -ml-1 text-xs font-bold text-[var(--exp-ink)] hover:text-[var(--exp-accent-text)] transition-colors cursor-pointer"
+            >
+              <ChevronLeft size={16} />
+              <span>
+                {view === "source"
+                  ? "Select From Wallet"
+                  : "Select Destination Wallet"}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={handleClose}
-            className="p-1.5 hover:bg-stone-200/60 dark:hover:bg-white/[0.06] rounded-lg transition-colors text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 active:scale-95 outline-none cursor-pointer"
+            className="p-1.5 -mr-1 rounded-lg text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:bg-[var(--exp-surface-alt)]/60 transition-colors cursor-pointer outline-none"
             aria-label="Close modal"
           >
-            <X size={16} strokeWidth={2.5} />
+            <X size={16} strokeWidth={2.4} />
           </button>
         </div>
 
-        {/* SCROLLABLE WORKSPACE */}
-        <div className="flex-1 overflow-y-auto no-scrollbar p-5 sm:p-6 pb-8 sm:pb-6">
-          {localError && (
-            <div className="mb-5 flex items-start gap-2.5 p-3 bg-rose-700/[0.08] dark:bg-[#E88D96]/15 border border-rose-700/20 dark:border-[#E88D96]/25 rounded-xl animate-in fade-in slide-in-from-top-2">
-              <AlertCircle
-                size={14}
-                className="text-rose-700 dark:text-[#F09BA3] shrink-0 mt-0.5"
-              />
-              <p className="text-xs font-semibold text-rose-700 dark:text-[#F09BA3] leading-snug">
-                {localError}
-              </p>
-            </div>
-          )}
+        {/* VIEW 1: MAIN FORM */}
+        {view === "main" && (
+          <form
+            onSubmit={handleFinalSubmit}
+            className="flex-1 flex flex-col min-h-0"
+          >
+            <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
+              {localError && (
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-700/10 border border-rose-700/20 text-rose-700">
+                  <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                  <p className="text-xs font-semibold leading-snug">
+                    {localError}
+                  </p>
+                </div>
+              )}
 
-          {/* STEP 1: SELECT SOURCE WALLET */}
-          {step === 1 && (
-            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-150">
-              <div className="text-left mb-2">
-                <h2
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="text-lg font-bold tracking-tight text-stone-950 dark:text-stone-50"
-                >
-                  Select Origin Wallet
-                </h2>
-                <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">
-                  Select the wallet from which you want to transfer funds.
-                </p>
+              {/* Open Hero Amount */}
+              <div className="pt-2 pb-1 text-center">
+                <div className="inline-flex items-baseline justify-center gap-0.5">
+                  <span className="text-2xl font-bold text-[var(--exp-ink-muted)]">
+                    ₹
+                  </span>
+                  <input
+                    ref={amountInputRef}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={formatDisplayAmount(transferData.amount)}
+                    onChange={handleAmountChange}
+                    onWheel={(e) => e.target.blur()}
+                    style={{
+                      width: `${
+                        Math.max(
+                          (formatDisplayAmount(transferData.amount) || "0")
+                            .length,
+                          1
+                        ) + 0.35
+                      }ch`,
+                    }}
+                    className="min-w-[1.2ch] max-w-[10ch] bg-transparent text-left text-[42px] leading-none font-extrabold tracking-tight tabular-nums text-[var(--exp-ink)] outline-none placeholder:text-[var(--exp-ink-muted)]/35"
+                  />
+                </div>
+
+                <div className="mt-3.5 flex items-center justify-center gap-1.5 flex-wrap">
+                  {QUICK_AMOUNTS.map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => handleAddQuickAmount(amt)}
+                      className="px-2.5 py-1 rounded-full bg-[var(--exp-bg)] border border-[var(--exp-border)] text-[11px] font-bold text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:border-[var(--exp-ink)]/30 active:scale-95 transition-all cursor-pointer touch-manipulation tabular-nums"
+                    >
+                      +₹{formatINR(amt)}
+                    </button>
+                  ))}
+                  {transferAmount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTransferData((prev) => ({ ...prev, amount: "" }))
+                      }
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold text-rose-700 hover:bg-rose-700/10 transition-colors cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="flex flex-col gap-2">
-                {wallets
-                  .filter((w) => !w.isVirtual)
-                  .map((w) => {
-                    const isSelected = transferData.sourceWallet === w._id;
-                    return (
-                      <button
-                        key={w._id}
-                        type="button"
-                        onClick={() => {
+              {/* Unified Grouped Details Card */}
+              <div className="rounded-2xl border border-[var(--exp-border)] bg-[var(--exp-bg)]/80 divide-y divide-[var(--exp-border-subtle)]/70">
+                {/* Row 1: From Wallet */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWalletSearch("");
+                    setView("source");
+                  }}
+                  className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--exp-surface-alt)]/35 active:bg-[var(--exp-surface-alt)]/55 transition-colors cursor-pointer touch-manipulation rounded-t-2xl"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-9 h-9 rounded-xl bg-[var(--exp-surface)] border border-[var(--exp-border)] text-[var(--exp-ink)] flex items-center justify-center shrink-0">
+                      {renderWalletIcon(sourceWalletObj)}
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                        From Wallet
+                      </span>
+                      <span className="text-[13.5px] font-bold text-[var(--exp-ink)] truncate block">
+                        {sourceWalletObj?.walletName || "Select origin"}
+                      </span>
+                      {sourceWalletObj && (
+                        <span className="text-[11px] text-[var(--exp-ink-muted)] tabular-nums block">
+                          Balance: ₹{formatINR(sourceBalance)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 text-xs font-semibold text-[var(--exp-accent-text)] shrink-0">
+                    <span>Change</span>
+                    <ChevronRight size={14} />
+                  </div>
+                </button>
+
+                {/* Row 2: To Wallet */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWalletSearch("");
+                    setView("target");
+                  }}
+                  className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--exp-surface-alt)]/35 active:bg-[var(--exp-surface-alt)]/55 transition-colors cursor-pointer touch-manipulation"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
+                        targetWalletObj
+                          ? "bg-[var(--exp-accent-glow)] border-[var(--exp-accent)]/25 text-[var(--exp-accent-text)]"
+                          : "bg-[var(--exp-surface)] border-[var(--exp-border)] text-[var(--exp-ink-muted)]"
+                      }`}
+                    >
+                      <ArrowRightLeft size={15} />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                        To Wallet
+                      </span>
+                      {targetWalletObj ? (
+                        <>
+                          <span className="text-[13.5px] font-bold text-[var(--exp-ink)] truncate block">
+                            {targetWalletObj.walletName}
+                          </span>
+                          <span className="text-[11px] text-[var(--exp-ink-muted)] tabular-nums block">
+                            Balance: ₹{formatINR(targetWalletObj.balance)}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-[13.5px] font-semibold text-[var(--exp-ink-muted)] block">
+                          Choose destination...
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <ChevronRight
+                    size={16}
+                    className="text-[var(--exp-ink-muted)] shrink-0"
+                  />
+                </button>
+
+                {/* Row 3: Note */}
+                <div className="px-3.5 py-3 flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-[var(--exp-surface)] border border-[var(--exp-border)] text-[var(--exp-ink-muted)] flex items-center justify-center shrink-0">
+                    <PenLine size={15} />
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                      Note
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Add a note (optional)"
+                      value={transferData.description || ""}
+                      onChange={(e) =>
+                        setTransferData((prev) => ({
+                          ...prev,
+                          description: e.target.value,
+                        }))
+                      }
+                      className="w-full bg-transparent text-[13px] font-medium text-[var(--exp-ink)] placeholder:text-[var(--exp-ink-muted)]/70 outline-none mt-0.5"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {isInsufficient && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-700/10 border border-rose-700/20 text-rose-700 text-xs font-semibold">
+                  <AlertTriangle size={14} className="shrink-0" />
+                  <span>
+                    Insufficient balance in {sourceWalletObj?.walletName} (₹
+                    {formatINR(sourceBalance)} available)
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Sticky Footer */}
+            <div className="px-5 py-3.5 border-t border-[var(--exp-border)] bg-[var(--exp-surface)] shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
+              <button
+                type="submit"
+                disabled={!canSubmit}
+                className="w-full h-11.5 rounded-xl bg-[var(--exp-accent)] hover:bg-[var(--exp-accent-hover)] text-white font-bold text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-35 transition-all cursor-pointer touch-manipulation shadow-sm"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" />
+                    <span>Transferring...</span>
+                  </>
+                ) : (
+                  <span>
+                    Complete Transfer
+                    {transferAmount > 0 ? ` • ₹${formatINR(transferAmount)}` : ""}
+                  </span>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* VIEW 2 & 3: SLIDE-OVER WALLET PICKER */}
+        {(view === "source" || view === "target") && (
+          <div className="flex-1 flex flex-col min-h-0 animate-in fade-in slide-in-from-right-4 duration-150">
+            <div className="px-5 pt-3.5 pb-2.5 border-b border-[var(--exp-border-subtle)]/70 shrink-0">
+              <div className="relative">
+                <Search
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--exp-ink-muted)]"
+                />
+                <input
+                  type="text"
+                  placeholder="Search wallets..."
+                  value={walletSearch}
+                  onChange={(e) => setWalletSearch(e.target.value)}
+                  className="w-full h-9 pl-9 pr-3 rounded-xl bg-[var(--exp-bg)] border border-[var(--exp-border)] text-xs font-medium text-[var(--exp-ink)] placeholder:text-[var(--exp-ink-muted)]/70 outline-none focus:border-[var(--exp-accent)]"
+                />
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-1.5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              {displayedWallets.length > 0 ? (
+                displayedWallets.map((w) => {
+                  const selected =
+                    view === "source"
+                      ? transferData.sourceWallet === w._id
+                      : transferData.targetWallet === w._id;
+                  return (
+                    <button
+                      key={w._id}
+                      type="button"
+                      onClick={() => {
+                        if (view === "source") {
                           setTransferData((prev) => ({
                             ...prev,
                             sourceWallet: w._id,
@@ -201,291 +482,55 @@ const TransferModalContent = ({
                                 ? ""
                                 : prev.targetWallet,
                           }));
-                          nextStep();
-                        }}
-                        className={`flex items-center justify-between p-3.5 rounded-xl border transition-all text-left outline-none cursor-pointer ${
-                          isSelected
-                            ? "border-emerald-700/60 dark:border-[#4EA885]/60 bg-emerald-50/75 dark:bg-[#4EA885]/[0.14]"
-                            : w.isGeneralPool
-                            ? "bg-[#FAF9F6] dark:bg-[#1F2227] border-stone-200/90 dark:border-white/[0.08] hover:border-emerald-700/50 dark:hover:border-[#4EA885]/50"
-                            : "bg-white dark:bg-[#1A1C20] border-stone-200/80 dark:border-white/[0.07] hover:border-emerald-700/50 dark:hover:border-[#4EA885]/50"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 overflow-hidden min-w-0">
-                          <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                              w.isGeneralPool
-                                ? "bg-emerald-700/12 dark:bg-[#4EA885]/18 text-emerald-700 dark:text-[#68C19D]"
-                                : "bg-stone-100 dark:bg-white/[0.06] text-stone-600 dark:text-stone-300"
-                            }`}
-                          >
-                            {w.isGeneralPool ? (
-                              <Landmark size={16} />
-                            ) : (
-                              <Wallet size={16} />
-                            )}
-                          </div>
-                          <div className="flex flex-col min-w-0">
-                            <span
-                              style={{ fontFamily: "'Lora', serif" }}
-                              className="text-sm font-bold truncate text-stone-950 dark:text-stone-50"
-                            >
-                              {w.walletName}
-                            </span>
-                            {w.isGeneralPool && (
-                              <span className="text-[9.5px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#68C19D] mt-0.5">
-                                Primary Reserve
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <span
-                          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                          className="text-sm font-bold tabular-nums shrink-0 pl-3 text-stone-700 dark:text-stone-300"
-                        >
-                          ₹{w.balance?.toLocaleString("en-IN") || 0}
-                        </span>
-                      </button>
-                    );
-                  })}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2: SELECT DESTINATION TARGET WALLET */}
-          {step === 2 && (
-            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-150">
-              <div className="flex items-center gap-2.5 mb-2">
-                <button
-                  type="button"
-                  onClick={prevStep}
-                  className="p-1.5 -ml-1 text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/[0.06] transition-colors outline-none rounded-lg cursor-pointer"
-                  title="Back to Origin Wallet"
-                >
-                  <ArrowLeft size={16} />
-                </button>
-                <div className="flex flex-col min-w-0">
-                  <h2
-                    style={{ fontFamily: "'Lora', serif" }}
-                    className="text-lg font-bold tracking-tight text-stone-950 dark:text-stone-50 leading-tight"
-                  >
-                    Select Destination Wallet
-                  </h2>
-                  <p className="text-[10.5px] font-bold text-emerald-700 dark:text-[#68C19D] uppercase tracking-wider truncate mt-0.5">
-                    From: {sourceWalletObj?.walletName}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                {wallets
-                  .filter(
-                    (w) => !w.isVirtual && w._id !== transferData.sourceWallet
-                  )
-                  .map((w) => {
-                    const isSelected = transferData.targetWallet === w._id;
-                    return (
-                      <button
-                        key={w._id}
-                        type="button"
-                        onClick={() => {
+                        } else {
                           setTransferData((prev) => ({
                             ...prev,
                             targetWallet: w._id,
                           }));
-                          nextStep();
-                        }}
-                        className={`flex items-center justify-between p-3.5 rounded-xl border transition-all text-left outline-none cursor-pointer ${
-                          isSelected
-                            ? "border-emerald-700/60 dark:border-[#4EA885]/60 bg-emerald-50/75 dark:bg-[#4EA885]/[0.14]"
-                            : w.isGeneralPool
-                            ? "bg-[#FAF9F6] dark:bg-[#1F2227] border-stone-200/90 dark:border-white/[0.08] hover:border-emerald-700/50 dark:hover:border-[#4EA885]/50"
-                            : "bg-white dark:bg-[#1A1C20] border-stone-200/80 dark:border-white/[0.07] hover:border-emerald-700/50 dark:hover:border-[#4EA885]/50"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 overflow-hidden min-w-0">
-                          <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                              w.isGeneralPool
-                                ? "bg-emerald-700/12 dark:bg-[#4EA885]/18 text-emerald-700 dark:text-[#68C19D]"
-                                : "bg-stone-100 dark:bg-white/[0.06] text-stone-600 dark:text-stone-300"
-                            }`}
-                          >
-                            {w.isGeneralPool ? (
-                              <Landmark size={16} />
-                            ) : (
-                              <Wallet size={16} />
-                            )}
-                          </div>
-                          <div className="flex flex-col min-w-0">
-                            <span
-                              style={{ fontFamily: "'Lora', serif" }}
-                              className="text-sm font-bold truncate text-stone-950 dark:text-stone-50"
-                            >
-                              {w.walletName}
-                            </span>
-                          </div>
-                        </div>
-
-                        <span
-                          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                          className="text-sm font-bold tabular-nums shrink-0 pl-3 text-stone-700 dark:text-stone-300"
-                        >
-                          ₹{w.balance?.toLocaleString("en-IN") || 0}
+                        }
+                        setView("main");
+                        setWalletSearch("");
+                      }}
+                      className={`w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left transition-all cursor-pointer touch-manipulation ${
+                        selected
+                          ? "bg-[var(--exp-accent-glow)] border-[var(--exp-accent)]/35 text-[var(--exp-ink)]"
+                          : "bg-[var(--exp-bg)] border-[var(--exp-border)] hover:bg-[var(--exp-surface-alt)]/40 text-[var(--exp-ink)]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-8.5 h-8.5 rounded-lg bg-[var(--exp-surface)] border border-[var(--exp-border)] flex items-center justify-center shrink-0">
+                          {renderWalletIcon(w)}
                         </span>
-                      </button>
-                    );
-                  })}
-                {wallets.filter(
-                  (w) => !w.isVirtual && w._id !== transferData.sourceWallet
-                ).length === 0 && (
-                  <div className="p-6 text-center text-stone-400 text-xs font-bold uppercase tracking-wider border border-dashed border-stone-200 dark:border-white/10 rounded-xl">
-                    No matching target wallets available
-                  </div>
-                )}
-              </div>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold truncate">
+                            {w.walletName}
+                          </p>
+                          <p className="text-[11px] text-[var(--exp-ink-muted)] tabular-nums">
+                            ₹{formatINR(w.balance)}
+                          </p>
+                        </div>
+                      </div>
+                      {selected && (
+                        <Check
+                          size={16}
+                          strokeWidth={2.5}
+                          className="text-[var(--exp-accent-text)] shrink-0"
+                        />
+                      )}
+                    </button>
+                  );
+                })
+              ) : (
+                <p className="py-8 text-center text-xs text-[var(--exp-ink-muted)]">
+                  No wallets match "{walletSearch}".
+                </p>
+              )}
             </div>
-          )}
-
-          {/* STEP 3: AMOUNT & DETAILS */}
-          {step === 3 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-150">
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={prevStep}
-                  className="p-1.5 -ml-1 text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-white/[0.06] transition-colors outline-none rounded-lg cursor-pointer"
-                  title="Back to Target Wallet"
-                >
-                  <ArrowLeft size={16} />
-                </button>
-                <h2
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="text-lg font-bold tracking-tight text-stone-950 dark:text-stone-50 leading-tight"
-                >
-                  Transfer Details
-                </h2>
-              </div>
-
-              {/* Amount Input */}
-              <div className="relative border-b border-stone-200 dark:border-white/[0.09] focus-within:border-emerald-700 dark:focus-within:border-[#4EA885] transition-colors pt-2">
-                <span
-                  style={{ fontFamily: "'Lora', serif" }}
-                  className="absolute left-0 bottom-3 text-2xl font-bold text-stone-400 dark:text-stone-500"
-                >
-                  ₹
-                </span>
-                <input
-                  ref={amountInputRef}
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="0"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className="w-full bg-transparent pb-3 pl-7 text-3xl sm:text-4xl font-bold tabular-nums text-stone-950 dark:text-stone-50 outline-none placeholder:text-stone-300 dark:placeholder:text-stone-700"
-                  value={formatDisplayAmount(transferData.amount)}
-                  onChange={handleAmountChange}
-                  onKeyDown={(e) => {
-                    if (
-                      e.key === "Enter" &&
-                      transferData.amount &&
-                      Number(transferData.amount) > 0
-                    ) {
-                      e.preventDefault();
-                      handleFinalSubmit(e);
-                    } else if (e.key === "Backspace" && !transferData.amount) {
-                      prevStep();
-                    }
-                  }}
-                />
-              </div>
-
-              {/* Pathway Visualizer */}
-              <div className="flex items-center justify-between p-3.5 bg-[#FAF9F6] dark:bg-[#16181C] rounded-xl border border-stone-200/80 dark:border-white/[0.07]">
-                <div className="flex-1 min-w-0 pr-2">
-                  <p className="text-[9.5px] font-bold text-stone-400 uppercase tracking-[0.12em] mb-0.5">
-                    From
-                  </p>
-                  <p
-                    style={{ fontFamily: "'Lora', serif" }}
-                    className="text-xs font-bold text-stone-950 dark:text-stone-50 truncate"
-                  >
-                    {sourceWalletObj?.walletName}
-                  </p>
-                </div>
-                <div className="shrink-0 w-8 h-8 rounded-full bg-white dark:bg-[#1A1C20] border border-stone-200/80 dark:border-white/[0.08] flex items-center justify-center text-emerald-700 dark:text-[#68C19D] shadow-2xs">
-                  <ArrowRight size={14} strokeWidth={2.2} />
-                </div>
-                <div className="flex-1 min-w-0 pl-2 text-right">
-                  <p className="text-[9.5px] font-bold text-stone-400 uppercase tracking-[0.12em] mb-0.5">
-                    To
-                  </p>
-                  <p
-                    style={{ fontFamily: "'Lora', serif" }}
-                    className="text-xs font-bold text-stone-950 dark:text-stone-50 truncate"
-                  >
-                    {targetWalletObj?.walletName}
-                  </p>
-                </div>
-              </div>
-
-              {/* Comments Input */}
-              <div className="space-y-1.5 pt-1 text-left">
-                <label className="text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-[0.12em]">
-                  Comments (Optional)
-                </label>
-                <textarea
-                  ref={commentsInputRef}
-                  rows="2"
-                  placeholder="Add transfer notes..."
-                  className="w-full bg-white dark:bg-[#16181C] p-3 rounded-xl text-sm text-stone-900 dark:text-stone-100 outline-none border border-stone-200/90 dark:border-white/[0.08] focus:ring-2 focus:ring-emerald-700/15 dark:focus:ring-[#4EA885]/20 focus:border-emerald-700 dark:focus:border-[#4EA885] transition-all no-scrollbar placeholder:text-stone-400 dark:placeholder:text-stone-500"
-                  value={transferData.description}
-                  onChange={(e) =>
-                    setTransferData((prev) => ({
-                      ...prev,
-                      description: e.target.value,
-                    }))
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      handleFinalSubmit(e);
-                    } else if (
-                      e.key === "Backspace" &&
-                      !transferData.description
-                    ) {
-                      prevStep();
-                    }
-                  }}
-                />
-              </div>
-
-              {/* Submission Button */}
-              <div className="pt-1">
-                <button
-                  type="button"
-                  disabled={
-                    !transferData.amount ||
-                    Number(transferData.amount) <= 0 ||
-                    loading
-                  }
-                  onClick={handleFinalSubmit}
-                  className="w-full h-12 bg-emerald-700 hover:bg-emerald-800 dark:bg-[#4EA885] dark:hover:bg-[#68C19D] text-white dark:text-[#121315] rounded-xl font-bold uppercase text-xs tracking-wider flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-45 transition-all outline-none shadow-2xs cursor-pointer"
-                >
-                  {loading ? (
-                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white dark:border-stone-900/30 dark:border-t-stone-900" />
-                  ) : (
-                    <>
-                      Complete Transfer <Check size={16} strokeWidth={3} />
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -502,9 +547,7 @@ const TransferModal = ({
 
   return (
     <TransferModalContent
-      key={
-        isOpen ? transferData?.sourceWallet || "transfer-default" : "closed"
-      }
+      key={isOpen ? transferData?.sourceWallet || "transfer-default" : "closed"}
       setOpen={setOpen}
       wallets={wallets}
       transferData={transferData}
