@@ -1,16 +1,37 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { X, AlertCircle } from "lucide-react";
+import { createPortal } from "react-dom";
+import {
+  X,
+  AlertCircle,
+  Search,
+  ChevronRight,
+  ChevronLeft,
+  ChevronDown,
+  Plus,
+  Check,
+  Archive,
+  QrCode,
+  Building2,
+  Wallet,
+  Tag,
+  AlertTriangle,
+  Loader2,
+  PenLine,
+} from "lucide-react";
 import { useApi } from "../../../../shared/hooks/useApi";
+import { useAuth } from "../../../../shared/hooks/useAuth";
 
-import { Step1WalletSelect } from "./ExpenseModalSteps/Step1WalletSelect";
-import { Step2AmountInput } from "./ExpenseModalSteps/Step2AmountInput";
-import { Step3CategorySelect } from "./ExpenseModalSteps/Step3CategorySelect";
-import { Step4ReviewConfirm } from "./ExpenseModalSteps/Step4ReviewConfirm";
+const QUICK_AMOUNTS = [50, 100, 500, 1000];
+
+const formatINR = (val) =>
+  new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
+    Number(val) || 0
+  );
 
 const formatDisplayAmount = (val) => {
   if (!val) return "";
   const number = val.toString().replace(/[^0-9]/g, "");
-  return new Intl.NumberFormat("en-IN").format(number);
+  return number ? new Intl.NumberFormat("en-IN").format(number) : "";
 };
 
 const ExpenseModalContent = ({
@@ -22,44 +43,95 @@ const ExpenseModalContent = ({
   loading,
 }) => {
   const { request } = useApi();
+  const { user } = useAuth();
   const isEditMode = Boolean(expenseData?._id);
 
-  // Exact step determination:
-  // 1. Edit mode -> Step 4
-  // 2. Preselected wallet (from card click) -> Step 2
-  // 3. Floating action / no wallet -> Step 1
-  const [step, setStep] = useState(() => {
-    if (isEditMode) return 4;
-    if (expenseData?.sourceWallet) return 2;
-    return 1;
-  });
+  // "main" | "wallet" | "category"
+  const [view, setView] = useState("main");
 
-  const [activeTab, setActiveTab] = useState(() => {
+  // Wallet picker state
+  const [walletTab, setWalletTab] = useState(() => {
     if (!expenseData?.sourceWallet) return "cash";
     const current = wallets.find((w) => w._id === expenseData.sourceWallet);
-    return current?.isVirtual ? "online" : "cash";
+    return current?.isVirtual ? "digital" : "cash";
   });
+  const [walletSearch, setWalletSearch] = useState("");
 
+  // Category combobox & picker state
   const [categoryTree, setCategoryTree] = useState([]);
+  const [categoryQuery, setCategoryQuery] = useState("");
+  const [isCatDropdownOpen, setIsCatDropdownOpen] = useState(false);
   const [selectedParent, setSelectedParent] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [localError, setLocalError] = useState("");
-
-  const amountInputRef = useRef(null);
-
-  // Inline Category Creation State
   const [isAddingParent, setIsAddingParent] = useState(false);
   const [newParentName, setNewParentName] = useState("");
   const [isAddingSub, setIsAddingSub] = useState(false);
   const [newSubName, setNewSubName] = useState("");
 
-  const filteredWallets = useMemo(
-    () => ({
-      cash: wallets?.filter((w) => !w.isVirtual) || [],
-      online: wallets?.filter((w) => w.isVirtual) || [],
-    }),
-    [wallets],
-  );
+  const [localError, setLocalError] = useState("");
+  const amountInputRef = useRef(null);
+  const categoryBoxRef = useRef(null);
+
+  const { cashWallets, digitalWallets, orderedWallets } = useMemo(() => {
+    const cash = [...(wallets || []).filter((w) => !w.isVirtual)];
+    const digital = [...(wallets || []).filter((w) => w.isVirtual)];
+    const drawerIdx = cash.findIndex((w) => {
+      const n = (w.walletName || "").toLowerCase();
+      return (
+        w.isGeneralPool ||
+        n.includes("drawer") ||
+        n.includes("tijori") ||
+        n.includes("cash box") ||
+        n.includes("safe")
+      );
+    });
+    if (drawerIdx > 0) {
+      const [drawer] = cash.splice(drawerIdx, 1);
+      cash.unshift(drawer);
+    }
+    return {
+      cashWallets: cash,
+      digitalWallets: digital,
+      orderedWallets: [...cash, ...digital],
+    };
+  }, [wallets]);
+
+  // Default to the logged-in user's own cash wallet when opened via common button
+  useEffect(() => {
+    if (isEditMode || expenseData?.sourceWallet || orderedWallets.length === 0)
+      return;
+
+    const currentUserId = user?._id || user?.id;
+    const firstName = user?.name
+      ? user.name.trim().split(/\s+/)[0].toLowerCase()
+      : "";
+
+    const ownedCashWallet =
+      (currentUserId &&
+        cashWallets.find(
+          (w) =>
+            !w.isGeneralPool &&
+            (w.user?._id || w.user)?.toString() === currentUserId.toString()
+        )) ||
+      (firstName &&
+        cashWallets.find(
+          (w) =>
+            !w.isGeneralPool &&
+            (w.walletName || "").toLowerCase().includes(firstName)
+        )) ||
+      cashWallets[0] ||
+      orderedWallets[0];
+
+    if (ownedCashWallet?._id) {
+      setExpenseData((prev) => ({ ...prev, sourceWallet: ownedCashWallet._id }));
+    }
+  }, [
+    isEditMode,
+    expenseData?.sourceWallet,
+    orderedWallets,
+    cashWallets,
+    user,
+    setExpenseData,
+  ]);
 
   // Lock body scroll
   useEffect(() => {
@@ -69,26 +141,42 @@ const ExpenseModalContent = ({
     };
   }, []);
 
-  // Smart Auto-Focus on Step 2
+  // Auto-focus amount on desktop when on main view
   useEffect(() => {
-    if (step === 2 && amountInputRef.current) {
-      if (window.innerWidth >= 768) {
-        amountInputRef.current.focus();
-      }
+    if (view === "main" && amountInputRef.current && window.innerWidth >= 768) {
+      amountInputRef.current.focus();
     }
-  }, [step]);
+  }, [view]);
 
-  // Global Keyboard Shortcuts
+  // Close category dropdown on outside click
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        if (!loading) setOpen(false);
+    if (!isCatDropdownOpen) return;
+    const handleOutside = (e) => {
+      if (categoryBoxRef.current && !categoryBoxRef.current.contains(e.target)) {
+        setIsCatDropdownOpen(false);
       }
     };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [isCatDropdownOpen]);
 
+  // Escape to close
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && !loading) {
+        if (isCatDropdownOpen) {
+          setIsCatDropdownOpen(false);
+        } else if (view !== "main") {
+          setView("main");
+          setSelectedParent(null);
+        } else {
+          setOpen(false);
+        }
+      }
+    };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [loading, setOpen]);
+  }, [loading, setOpen, view, isCatDropdownOpen]);
 
   const loadCategories = useCallback(async () => {
     try {
@@ -99,60 +187,124 @@ const ExpenseModalContent = ({
         .map((parent) => ({
           ...parent,
           subCategories: (parent.subCategories || []).sort((a, b) =>
-            a.label.localeCompare(b.label),
+            a.label.localeCompare(b.label)
           ),
         }));
       setCategoryTree(sortedTree);
-
-      setSelectedParent((prev) => {
-        if (!prev) return null;
-        const updatedParent = sortedTree.find((p) => p._id === prev._id);
-        return updatedParent || null;
-      });
+      setSelectedParent((prev) =>
+        prev ? sortedTree.find((p) => p._id === prev._id) || null : null
+      );
     } catch (err) {
       console.error("Failed to load category tree", err);
     }
   }, [request]);
 
   useEffect(() => {
-    let isMounted = true;
+    loadCategories();
+  }, [loadCategories]);
 
-    const fetchCategories = async () => {
-      try {
-        const res = await request("/categories/tree");
-        const rawData = res?.success ? res.data : Array.isArray(res) ? res : [];
-        const sortedTree = rawData
-          .sort((a, b) => a.label.localeCompare(b.label))
-          .map((parent) => ({
-            ...parent,
-            subCategories: (parent.subCategories || []).sort((a, b) =>
-              a.label.localeCompare(b.label),
-            ),
-          }));
+  // Flatten all subcategories for fast dropdown / typeahead
+  const flatCategories = useMemo(() => {
+    const list = [];
+    categoryTree.forEach((parent) => {
+      (parent.subCategories || []).forEach((sub) => {
+        list.push({ ...sub, parentLabel: parent.label });
+      });
+    });
+    return list.sort((a, b) => a.label.localeCompare(b.label));
+  }, [categoryTree]);
 
-        if (isMounted) {
-          setCategoryTree(sortedTree);
-        }
-      } catch (err) {
-        console.error("Failed to load category tree", err);
+  // Resolve current category metadata
+  const targetCategoryId =
+    typeof expenseData?.category === "object"
+      ? expenseData.category?._id?.toString()
+      : expenseData?.category?.toString();
+
+  const currentCategoryMeta = useMemo(() => {
+    if (!categoryTree?.length || !targetCategoryId) return null;
+    for (const parent of categoryTree) {
+      const sub = parent.subCategories?.find(
+        (s) => s._id?.toString() === targetCategoryId
+      );
+      if (sub) {
+        return {
+          _id: sub._id,
+          label: sub.label,
+          parentLabel: parent.label,
+        };
       }
-    };
+      if (parent._id?.toString() === targetCategoryId) {
+        return {
+          _id: parent._id,
+          label: parent.label,
+          parentLabel: parent.label,
+        };
+      }
+    }
+    return null;
+  }, [categoryTree, targetCategoryId]);
 
-    fetchCategories();
+  const dropdownCategories = useMemo(() => {
+    const q = categoryQuery.trim().toLowerCase();
+    if (!q) return flatCategories;
+    return flatCategories.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.parentLabel.toLowerCase().includes(q)
+    );
+  }, [categoryQuery, flatCategories]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [request]);
+  const displayedWallets = useMemo(() => {
+    const base = walletTab === "cash" ? cashWallets : digitalWallets;
+    const q = walletSearch.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((w) => (w.walletName || "").toLowerCase().includes(q));
+  }, [walletTab, cashWallets, digitalWallets, walletSearch]);
 
-  // Inline Category Handlers
+  const currentWallet = wallets.find((w) => w._id === expenseData.sourceWallet);
+  const expenseAmount = Number(expenseData.amount || 0);
+  const currentBalance = Number(currentWallet?.balance || 0);
+  const originalAmount = Number(
+    expenseData._originalAmount !== undefined
+      ? expenseData._originalAmount
+      : expenseAmount
+  );
+  const projectedBalance = isEditMode
+    ? currentBalance + (originalAmount - expenseAmount)
+    : currentBalance - expenseAmount;
+  const isOverdrawn =
+    Boolean(currentWallet) &&
+    !currentWallet.isVirtual &&
+    expenseAmount > 0 &&
+    projectedBalance < 0;
+
+  const canSubmit =
+    !loading &&
+    expenseAmount > 0 &&
+    Boolean(expenseData.sourceWallet) &&
+    Boolean(targetCategoryId);
+
+  const handleClose = () => {
+    if (!loading) setOpen(false);
+  };
+
+  const handleAmountChange = (e) => {
+    const rawValue = e.target.value.replace(/[^0-9]/g, "");
+    setExpenseData((prev) => ({ ...prev, amount: rawValue }));
+  };
+
+  const handleAddQuickAmount = (delta) => {
+    const next = (Number(expenseData.amount) || 0) + delta;
+    setExpenseData((prev) => ({ ...prev, amount: String(next) }));
+  };
+
   const handleCreateParent = async () => {
     if (!newParentName.trim()) {
       setIsAddingParent(false);
       return;
     }
     const res = await request("/categories", "POST", {
-      label: newParentName,
+      label: newParentName.trim(),
       color: "#64748b",
       icon: "Folder",
     });
@@ -171,7 +323,7 @@ const ExpenseModalContent = ({
       return;
     }
     const res = await request(`/categories/${selectedParent._id}/sub`, "POST", {
-      label: newSubName,
+      label: newSubName.trim(),
     });
     if (res?.success) {
       await loadCategories();
@@ -182,29 +334,11 @@ const ExpenseModalContent = ({
     }
   };
 
-  const handleClose = () => {
-    if (loading) return;
-    setOpen(false);
-  };
-
-  const nextStep = () => {
-    setLocalError("");
-    setStep((prev) => prev + 1);
-  };
-
-  const prevStep = () => {
-    setLocalError("");
-    setStep((prev) => prev - 1);
-  };
-
-  const handleAmountChange = (e) => {
-    const rawValue = e.target.value.replace(/[^0-9]/g, "");
-    setExpenseData((prev) => ({ ...prev, amount: rawValue }));
-  };
-
   const handleFinalSubmit = async (e) => {
     if (e) e.preventDefault();
+    if (!canSubmit) return;
     setLocalError("");
+
     try {
       await onSubmit(e);
     } catch (err) {
@@ -212,55 +346,40 @@ const ExpenseModalContent = ({
     }
   };
 
-  const filteredResults = useMemo(() => {
-    if (!searchQuery || !categoryTree) return [];
-    const results = [];
-    categoryTree.forEach((parent) => {
-      parent.subCategories?.forEach((sub) => {
-        if (sub.label.toLowerCase().includes(searchQuery.toLowerCase())) {
-          results.push({ ...sub, parentLabel: parent.label });
-        }
-      });
-    });
-    return results.sort((a, b) => a.label.localeCompare(b.label));
-  }, [searchQuery, categoryTree]);
-
-  // Resolves category metadata directly without triggering compiler memoization bailouts
-  const targetCategoryId =
-    typeof expenseData?.category === "object"
-      ? expenseData.category?._id?.toString()
-      : expenseData?.category?.toString();
-
-  let currentCategoryMeta = null;
-  if (categoryTree?.length && targetCategoryId) {
-    for (const parent of categoryTree) {
-      const sub = parent.subCategories?.find(
-        (s) => s._id?.toString() === targetCategoryId,
-      );
-      if (sub) {
-        currentCategoryMeta = {
-          parentLabel: parent.label,
-          subLabel: sub.label,
-          color: parent.color,
-          icon: parent.icon,
-        };
-        break;
-      }
-      if (parent._id?.toString() === targetCategoryId) {
-        currentCategoryMeta = {
-          parentLabel: parent.label,
-          subLabel: parent.label,
-          color: parent.color,
-          icon: parent.icon,
-        };
-        break;
-      }
+  const renderWalletIcon = (w) => {
+    if (!w) return <Wallet size={16} />;
+    const name = (w.walletName || "").toLowerCase();
+    if (w.isGeneralPool || name.includes("drawer") || name.includes("tijori")) {
+      return <Archive size={16} />;
     }
-  }
+    if (w.isVirtual) {
+      return name.includes("upi") ? (
+        <QrCode size={16} />
+      ) : (
+        <Building2 size={16} />
+      );
+    }
+    return <Wallet size={16} />;
+  };
 
-  const currentWallet = wallets.find((w) => w._id === expenseData.sourceWallet);
+  const handleHeaderBack = () => {
+    if (view === "category" && selectedParent) {
+      setSelectedParent(null);
+      setIsAddingSub(false);
+    } else {
+      setView("main");
+      setWalletSearch("");
+      setSelectedParent(null);
+    }
+  };
 
-  return (
+  const categoryDisplayValue = isCatDropdownOpen
+    ? categoryQuery
+    : currentCategoryMeta
+    ? currentCategoryMeta.label
+    : categoryQuery;
+
+  return createPortal(
     <div
       style={{ fontFamily: "'Nunito Sans', sans-serif" }}
       className="fixed inset-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
@@ -271,142 +390,564 @@ const ExpenseModalContent = ({
         onClick={handleClose}
       />
 
-      {/* Modal Viewport */}
-      <div className="relative w-full max-w-2xl bg-[var(--exp-surface)] rounded-t-2xl sm:rounded-xl shadow-xl flex flex-col h-[85vh] sm:h-auto sm:max-h-[85vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
-        {/* COMMAND HEADER / STEP NAVIGATION */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[var(--exp-border)] bg-[var(--exp-bg)]/50 shrink-0">
-          <div className="flex items-center gap-3 min-w-0" role="tablist" aria-label="Expense Steps">
-            {[1, 2, 3, 4].map((s) => (
-              <button
-                key={s}
-                type="button"
-                role="tab"
-                aria-selected={step === s}
-                disabled={(step < s && !isEditMode) || loading}
-                onClick={() => setStep(s)}
-                className={`flex items-center gap-2 transition-all outline-none rounded-md ${
-                  step === s ? "opacity-100" : "opacity-40 hover:opacity-75"
-                } ${step < s && !isEditMode ? "cursor-not-allowed" : "cursor-pointer"}`}
-              >
-                <span
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                    step >= s
-                      ? "bg-emerald-700 dark:bg-[#4EA885] text-white dark:text-[#121315]"
-                      : "bg-stone-200 dark:bg-white/[0.08] text-stone-500 dark:text-stone-400"
-                  }`}
-                >
-                  {s}
-                </span>
-                {step === s && (
-                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-900 dark:text-stone-100">
-                    {s === 1
-                      ? "Select Wallet"
-                      : s === 2
-                      ? "Add Amount"
-                      : s === 3
-                      ? "Select Group"
-                      : "Details"}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+      {/* Modal / Bottom Sheet */}
+      <div className="relative w-full max-w-lg bg-[var(--exp-surface)] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90dvh] sm:max-h-[85vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
+        {/* Mobile Grab Handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
+          <span className="w-9 h-1 rounded-full bg-[var(--exp-border-subtle)]" />
+        </div>
+
+        {/* HEADER */}
+        <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--exp-border)]/70 shrink-0">
+          {view === "main" ? (
+            <span className="text-[13px] font-bold tracking-tight text-[var(--exp-ink)]">
+              {isEditMode ? "Edit Expense" : "Log Expense"}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={handleHeaderBack}
+              className="inline-flex items-center gap-1.5 -ml-1 text-xs font-bold text-[var(--exp-ink)] hover:text-[var(--exp-accent-text)] transition-colors cursor-pointer"
+            >
+              <ChevronLeft size={16} />
+              <span>
+                {view === "wallet"
+                  ? "Select Wallet"
+                  : selectedParent
+                  ? selectedParent.label
+                  : "All Categories"}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={handleClose}
-            className="p-1.5 hover:bg-stone-200/60 dark:hover:bg-white/[0.06] rounded-lg transition-colors text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 active:scale-95 outline-none cursor-pointer"
+            className="p-1.5 -mr-1 rounded-lg text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:bg-[var(--exp-surface-alt)]/60 transition-colors cursor-pointer outline-none"
             aria-label="Close modal"
           >
-            <X size={16} strokeWidth={2.5} />
+            <X size={16} strokeWidth={2.4} />
           </button>
         </div>
 
-        {/* SCROLLABLE WORKSPACE */}
-        <div className="flex-1 overflow-y-auto no-scrollbar p-5 sm:p-6 pb-8 sm:pb-6">
-          {localError && (
-            <div className="mb-5 flex items-start gap-2.5 p-3 bg-rose-700/[0.08] dark:bg-[#E88D96]/15 border border-rose-700/20 dark:border-[#E88D96]/25 rounded-xl animate-in fade-in slide-in-from-top-2">
-              <AlertCircle size={14} className="text-rose-700 dark:text-[#F09BA3] shrink-0 mt-0.5" />
-              <p className="text-xs font-semibold text-rose-700 dark:text-[#F09BA3] leading-snug">
-                {localError}
-              </p>
+        {/* =============================================================== */}
+        {/* VIEW 1: CLEAN SUMMARY FORM                                      */}
+        {/* =============================================================== */}
+        {view === "main" && (
+          <form
+            onSubmit={handleFinalSubmit}
+            className="flex-1 flex flex-col min-h-0"
+          >
+            <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
+              {localError && (
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-700/10 border border-rose-700/20 text-rose-700">
+                  <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                  <p className="text-xs font-semibold leading-snug">
+                    {localError}
+                  </p>
+                </div>
+              )}
+
+              {/* Open Hero Amount (No Outer Box) */}
+              <div className="pt-2 pb-1 text-center">
+                <div className="inline-flex items-baseline justify-center gap-0.5">
+                  <span className="text-2xl font-bold text-[var(--exp-ink-muted)]">
+                    ₹
+                  </span>
+                  <input
+                    ref={amountInputRef}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={formatDisplayAmount(expenseData.amount)}
+                    onChange={handleAmountChange}
+                    onWheel={(e) => e.target.blur()}
+                    style={{
+                      width: `${Math.max(
+                        (formatDisplayAmount(expenseData.amount) || "0").length,
+                        1
+                      ) + 0.35}ch`,
+                    }}
+                    className="min-w-[1.2ch] max-w-[10ch] bg-transparent text-left text-[42px] leading-none font-extrabold tracking-tight tabular-nums text-[var(--exp-ink)] outline-none placeholder:text-[var(--exp-ink-muted)]/35"
+                  />
+                </div>
+
+                <div className="mt-3.5 flex items-center justify-center gap-1.5 flex-wrap">
+                  {QUICK_AMOUNTS.map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => handleAddQuickAmount(amt)}
+                      className="px-2.5 py-1 rounded-full bg-[var(--exp-bg)] border border-[var(--exp-border)] text-[11px] font-bold text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:border-[var(--exp-ink)]/30 active:scale-95 transition-all cursor-pointer touch-manipulation tabular-nums"
+                    >
+                      +₹{formatINR(amt)}
+                    </button>
+                  ))}
+                  {expenseAmount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpenseData((prev) => ({ ...prev, amount: "" }))
+                      }
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold text-rose-700 hover:bg-rose-700/10 transition-colors cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Unified Grouped Details Card */}
+              <div className="rounded-2xl border border-[var(--exp-border)] bg-[var(--exp-bg)]/80 divide-y divide-[var(--exp-border-subtle)]/70">
+                {/* Row 1: Paid From */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCatDropdownOpen(false);
+                    setWalletSearch("");
+                    setWalletTab(currentWallet?.isVirtual ? "digital" : "cash");
+                    setView("wallet");
+                  }}
+                  className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--exp-surface-alt)]/35 active:bg-[var(--exp-surface-alt)]/55 transition-colors cursor-pointer touch-manipulation rounded-t-2xl"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-9 h-9 rounded-xl bg-[var(--exp-surface)] border border-[var(--exp-border)] text-[var(--exp-ink)] flex items-center justify-center shrink-0">
+                      {renderWalletIcon(currentWallet)}
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                        Paid From
+                      </span>
+                      <span className="text-[13.5px] font-bold text-[var(--exp-ink)] truncate block">
+                        {currentWallet?.walletName || "Select wallet"}
+                      </span>
+                      {currentWallet && !currentWallet.isVirtual && (
+                        <span className="text-[11px] text-[var(--exp-ink-muted)] tabular-nums block">
+                          Balance: ₹{formatINR(currentWallet.balance)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 text-xs font-semibold text-[var(--exp-accent-text)] shrink-0">
+                    <span>Change</span>
+                    <ChevronRight size={14} />
+                  </div>
+                </button>
+
+                {/* Row 2: Typeable Category Combobox + Dropdown */}
+                <div className="relative" ref={categoryBoxRef}>
+                  <div className="px-3.5 py-3 flex items-center gap-3">
+                    <span
+                      className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+                        currentCategoryMeta
+                          ? "bg-[var(--exp-accent-glow)] border-[var(--exp-accent)]/25 text-[var(--exp-accent-text)]"
+                          : "bg-[var(--exp-surface)] border-[var(--exp-border)] text-[var(--exp-ink-muted)]"
+                      }`}
+                    >
+                      <Tag size={15} />
+                    </span>
+
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                        Category
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="Type or choose category..."
+                        value={categoryDisplayValue}
+                        onFocus={() => {
+                          setCategoryQuery("");
+                          setIsCatDropdownOpen(true);
+                        }}
+                        onChange={(e) => {
+                          setCategoryQuery(e.target.value);
+                          setIsCatDropdownOpen(true);
+                        }}
+                        className="w-full bg-transparent text-[13.5px] font-bold text-[var(--exp-ink)] placeholder:font-semibold placeholder:text-[var(--exp-ink-muted)]/75 outline-none mt-0.5"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      {(currentCategoryMeta || categoryQuery) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCategoryQuery("");
+                            setExpenseData((prev) => ({
+                              ...prev,
+                              category: "",
+                            }));
+                            setIsCatDropdownOpen(true);
+                          }}
+                          className="p-1 rounded-md text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] hover:bg-[var(--exp-surface-alt)]/60 cursor-pointer"
+                          aria-label="Clear category"
+                        >
+                          <X size={13} />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setIsCatDropdownOpen((prev) => !prev)}
+                        className="p-1 rounded-md text-[var(--exp-ink-muted)] hover:text-[var(--exp-ink)] cursor-pointer"
+                        aria-label="Toggle category list"
+                      >
+                        <ChevronDown
+                          size={15}
+                          className={`transition-transform ${
+                            isCatDropdownOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Dropdown List */}
+                  {isCatDropdownOpen && (
+                    <div className="mx-3 mb-3 rounded-xl border border-[var(--exp-border)] bg-[var(--exp-surface)] shadow-lg overflow-hidden">
+                      <div className="max-h-48 overflow-y-auto divide-y divide-[var(--exp-border-subtle)]/50">
+                        {dropdownCategories.length > 0 ? (
+                          dropdownCategories.map((item) => {
+                            const active = targetCategoryId === item._id;
+                            return (
+                              <button
+                                key={item._id}
+                                type="button"
+                                onClick={() => {
+                                  setExpenseData((prev) => ({
+                                    ...prev,
+                                    category: item._id,
+                                  }));
+                                  setCategoryQuery("");
+                                  setIsCatDropdownOpen(false);
+                                }}
+                                className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer touch-manipulation ${
+                                  active
+                                    ? "bg-[var(--exp-accent-glow)] text-[var(--exp-accent-text)]"
+                                    : "hover:bg-[var(--exp-surface-alt)]/50 text-[var(--exp-ink)]"
+                                }`}
+                              >
+                                <span className="text-xs font-bold truncate">
+                                  {item.label}
+                                </span>
+                                <span className="text-[11px] text-[var(--exp-ink-muted)] shrink-0">
+                                  {item.parentLabel}
+                                </span>
+                              </button>
+                            );
+                          })
+                        ) : (
+                          <div className="p-4 text-center space-y-2.5">
+                            <p className="text-xs text-[var(--exp-ink-muted)]">
+                              No categories match "{categoryQuery}".
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsCatDropdownOpen(false);
+                                setSelectedParent(null);
+                                setView("category");
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--exp-bg)] border border-[var(--exp-border)] text-xs font-bold text-[var(--exp-accent-text)] hover:bg-[var(--exp-surface-alt)]/50 cursor-pointer"
+                            >
+                              <span>Browse all categories</span>
+                              <ChevronRight size={13} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Row 3: Optional Note */}
+                <div className="px-3.5 py-3 flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-[var(--exp-surface)] border border-[var(--exp-border)] text-[var(--exp-ink-muted)] flex items-center justify-center shrink-0">
+                    <PenLine size={15} />
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)] block">
+                      Note
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Add a note (optional)"
+                      value={expenseData.description || ""}
+                      onChange={(e) =>
+                        setExpenseData((prev) => ({
+                          ...prev,
+                          description: e.target.value,
+                        }))
+                      }
+                      className="w-full bg-transparent text-[13px] font-medium text-[var(--exp-ink)] placeholder:text-[var(--exp-ink-muted)]/70 outline-none mt-0.5"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {isOverdrawn && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-800 text-xs font-semibold">
+                  <AlertTriangle size={14} className="shrink-0" />
+                  <span>
+                    Exceeds {currentWallet?.walletName} balance by ₹
+                    {formatINR(Math.abs(projectedBalance))}
+                  </span>
+                </div>
+              )}
             </div>
-          )}
 
-          {/* STEP 1: SELECT WALLET */}
-          {step === 1 && (
-            <Step1WalletSelect
-              isEditMode={isEditMode}
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              filteredWallets={filteredWallets}
-              expenseData={expenseData}
-              setExpenseData={setExpenseData}
-              onSelectWallet={() => (isEditMode ? setStep(4) : nextStep())}
-            />
-          )}
+            {/* Sticky Footer */}
+            <div className="px-5 py-3.5 border-t border-[var(--exp-border)] bg-[var(--exp-surface)] shrink-0 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
+              <button
+                type="submit"
+                disabled={!canSubmit}
+                className="w-full h-11.5 rounded-xl bg-[var(--exp-ink)] text-[var(--exp-ink-inverse)] font-bold text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] disabled:opacity-35 transition-all cursor-pointer touch-manipulation shadow-sm"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  <span>
+                    {isEditMode ? "Update Expense" : "Save Expense"}
+                    {expenseAmount > 0 ? ` • ₹${formatINR(expenseAmount)}` : ""}
+                  </span>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
 
-          {/* STEP 2: EXPENSE AMOUNT */}
-          {step === 2 && (
-            <Step2AmountInput
-              isEditMode={isEditMode}
-              currentWallet={currentWallet}
-              expenseData={expenseData}
-              amountInputRef={amountInputRef}
-              formatDisplayAmount={formatDisplayAmount}
-              handleAmountChange={handleAmountChange}
-              onPrev={() => {
-                setExpenseData((prev) => ({ ...prev, sourceWallet: "" }));
-                setStep(1);
-              }}
-              onNext={() => (isEditMode ? setStep(4) : nextStep())}
-            />
-          )}
+        {/* =============================================================== */}
+        {/* VIEW 2: SLIDE-OVER WALLET PICKER (15+ WALLETS FRIENDLY)         */}
+        {/* =============================================================== */}
+        {view === "wallet" && (
+          <div className="flex-1 flex flex-col min-h-0 animate-in fade-in slide-in-from-right-4 duration-150">
+            <div className="px-5 pt-3.5 pb-2.5 space-y-2.5 border-b border-[var(--exp-border-subtle)]/70 shrink-0">
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-[var(--exp-bg)] border border-[var(--exp-border)]">
+                {[
+                  { id: "cash", label: `Cash (${cashWallets.length})` },
+                  { id: "digital", label: `Digital (${digitalWallets.length})` },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setWalletTab(t.id)}
+                    className={`py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      walletTab === t.id
+                        ? "bg-[var(--exp-surface)] text-[var(--exp-ink)] shadow-2xs"
+                        : "text-[var(--exp-ink-muted)]"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
 
-          {/* STEP 3: CATEGORY & GROUP SELECTION */}
-          {step === 3 && (
-            <Step3CategorySelect
-              categoryTree={categoryTree}
-              selectedParent={selectedParent}
-              setSelectedParent={setSelectedParent}
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              filteredResults={filteredResults}
-              expenseData={expenseData}
-              setExpenseData={setExpenseData}
-              currentWallet={currentWallet}
-              onSelectCategory={() => (isEditMode ? setStep(4) : nextStep())}
-              onPrev={prevStep}
-              isAddingParent={isAddingParent}
-              setIsAddingParent={setIsAddingParent}
-              newParentName={newParentName}
-              setNewParentName={setNewParentName}
-              handleCreateParent={handleCreateParent}
-              isAddingSub={isAddingSub}
-              setIsAddingSub={setIsAddingSub}
-              newSubName={newSubName}
-              setNewSubName={setNewSubName}
-              handleCreateSub={handleCreateSub}
-            />
-          )}
+              <div className="relative">
+                <Search
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--exp-ink-muted)]"
+                />
+                <input
+                  type="text"
+                  placeholder="Search wallets..."
+                  value={walletSearch}
+                  onChange={(e) => setWalletSearch(e.target.value)}
+                  className="w-full h-9 pl-9 pr-3 rounded-xl bg-[var(--exp-bg)] border border-[var(--exp-border)] text-xs font-medium text-[var(--exp-ink)] placeholder:text-[var(--exp-ink-muted)]/70 outline-none focus:border-[var(--exp-accent)]"
+                />
+              </div>
+            </div>
 
-          {/* STEP 4: REVIEW & CONFIRM */}
-          {step === 4 && (
-            <Step4ReviewConfirm
-              isEditMode={isEditMode}
-              currentCategoryMeta={currentCategoryMeta}
-              currentWallet={currentWallet}
-              expenseData={expenseData}
-              setExpenseData={setExpenseData}
-              handleFinalSubmit={handleFinalSubmit}
-              loading={loading}
-              onPrev={() => setStep(isEditMode ? 1 : 3)}
-            />
-          )}
-        </div>
+            <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-1.5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              {displayedWallets.length > 0 ? (
+                displayedWallets.map((w) => {
+                  const selected = expenseData.sourceWallet === w._id;
+                  return (
+                    <button
+                      key={w._id}
+                      type="button"
+                      onClick={() => {
+                        setExpenseData((prev) => ({
+                          ...prev,
+                          sourceWallet: w._id,
+                        }));
+                        setView("main");
+                        setWalletSearch("");
+                      }}
+                      className={`w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left transition-all cursor-pointer touch-manipulation ${
+                        selected
+                          ? "bg-[var(--exp-accent-glow)] border-[var(--exp-accent)]/35 text-[var(--exp-ink)]"
+                          : "bg-[var(--exp-bg)] border-[var(--exp-border)] hover:bg-[var(--exp-surface-alt)]/40 text-[var(--exp-ink)]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-8.5 h-8.5 rounded-lg bg-[var(--exp-surface)] border border-[var(--exp-border)] flex items-center justify-center shrink-0">
+                          {renderWalletIcon(w)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold truncate">
+                            {w.walletName}
+                          </p>
+                          <p className="text-[11px] text-[var(--exp-ink-muted)] tabular-nums">
+                            {w.isVirtual
+                              ? "Digital Account"
+                              : `₹${formatINR(w.balance)}`}
+                          </p>
+                        </div>
+                      </div>
+                      {selected && (
+                        <Check
+                          size={16}
+                          strokeWidth={2.5}
+                          className="text-[var(--exp-accent-text)] shrink-0"
+                        />
+                      )}
+                    </button>
+                  );
+                })
+              ) : (
+                <p className="py-8 text-center text-xs text-[var(--exp-ink-muted)]">
+                  No wallets match "{walletSearch}".
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* =============================================================== */}
+        {/* VIEW 3: ALL CATEGORIES FALLBACK BROWSER                         */}
+        {/* =============================================================== */}
+        {view === "category" && (
+          <div className="flex-1 overflow-y-auto no-scrollbar p-5 space-y-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] animate-in fade-in slide-in-from-right-4 duration-150">
+            {selectedParent ? (
+              <>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)]">
+                    {selectedParent.subCategories?.length || 0} items
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingSub((p) => !p)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[var(--exp-accent-text)] cursor-pointer"
+                  >
+                    <Plus size={13} />
+                    <span>New Entry</span>
+                  </button>
+                </div>
+
+                {isAddingSub && (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Subcategory name..."
+                      value={newSubName}
+                      onChange={(e) => setNewSubName(e.target.value)}
+                      className="flex-1 h-9 px-3 rounded-xl bg-[var(--exp-bg)] border border-[var(--exp-border)] text-xs outline-none focus:border-[var(--exp-accent)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCreateSub}
+                      className="px-3.5 h-9 rounded-xl bg-[var(--exp-accent)] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Add
+                    </button>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  {(selectedParent.subCategories || []).map((sub) => {
+                    const active = targetCategoryId === sub._id;
+                    return (
+                      <button
+                        key={sub._id}
+                        type="button"
+                        onClick={() => {
+                          setExpenseData((prev) => ({
+                            ...prev,
+                            category: sub._id,
+                          }));
+                          setCategoryQuery("");
+                          setView("main");
+                          setSelectedParent(null);
+                        }}
+                        className={`px-3.5 py-2.5 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer touch-manipulation ${
+                          active
+                            ? "bg-[var(--exp-accent)] text-white border-[var(--exp-accent)]"
+                            : "bg-[var(--exp-bg)] text-[var(--exp-ink)] border-[var(--exp-border)] hover:bg-[var(--exp-surface-alt)]/40"
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--exp-ink-muted)]">
+                    Category Groups
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingParent((p) => !p)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[var(--exp-accent-text)] cursor-pointer"
+                  >
+                    <Plus size={13} />
+                    <span>New Group</span>
+                  </button>
+                </div>
+
+                {isAddingParent && (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Group name..."
+                      value={newParentName}
+                      onChange={(e) => setNewParentName(e.target.value)}
+                      className="flex-1 h-9 px-3 rounded-xl bg-[var(--exp-bg)] border border-[var(--exp-border)] text-xs outline-none focus:border-[var(--exp-accent)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCreateParent}
+                      className="px-3.5 h-9 rounded-xl bg-[var(--exp-accent)] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Add
+                    </button>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {categoryTree.map((parent) => (
+                    <button
+                      key={parent._id}
+                      type="button"
+                      onClick={() => setSelectedParent(parent)}
+                      className="px-3.5 py-3 rounded-xl bg-[var(--exp-bg)] border border-[var(--exp-border)] flex items-center justify-between text-left hover:bg-[var(--exp-surface-alt)]/40 cursor-pointer touch-manipulation"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-xs font-bold text-[var(--exp-ink)] block truncate">
+                          {parent.label}
+                        </span>
+                        <span className="text-[10.5px] text-[var(--exp-ink-muted)]">
+                          {parent.subCategories?.length || 0} items
+                        </span>
+                      </div>
+                      <ChevronRight
+                        size={14}
+                        className="text-[var(--exp-ink-muted)] shrink-0"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
