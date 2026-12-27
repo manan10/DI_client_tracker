@@ -23,6 +23,30 @@ import { useAuth } from "../../../../shared/hooks/useAuth";
 
 const QUICK_AMOUNTS = [50, 100, 500, 1000];
 
+const ACRONYMS = new Set(["UPI", "EMI", "TV", "AC", "LPG", "ATM", "OTT", "DTH"]);
+const SMALL_WORDS = new Set(["and", "or", "of", "for", "in", "on", "to", "the", "a"]);
+
+const formatCategoryLabel = (raw = "") => {
+  if (!raw) return "";
+  return String(raw)
+    .trim()
+    .split(/\s+/)
+    .map((token, idx) =>
+      token
+        .split("/")
+        .map((part) => {
+          if (!part) return "";
+          const upper = part.toUpperCase();
+          if (ACRONYMS.has(upper)) return upper;
+          const lower = part.toLowerCase();
+          if (idx > 0 && SMALL_WORDS.has(lower)) return lower;
+          return lower.charAt(0).toUpperCase() + lower.slice(1);
+        })
+        .join("/")
+    )
+    .join(" ");
+};
+
 const formatINR = (val) =>
   new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
     Number(val) || 0
@@ -68,6 +92,10 @@ const ExpenseModalContent = ({
   const [newSubName, setNewSubName] = useState("");
 
   const [localError, setLocalError] = useState("");
+  const [viewportBox, setViewportBox] = useState(() => ({
+    height: typeof window !== "undefined" ? window.visualViewport?.height || window.innerHeight : null,
+    offsetTop: typeof window !== "undefined" ? window.visualViewport?.offsetTop || 0 : 0,
+  }));
   const amountInputRef = useRef(null);
   const categoryBoxRef = useRef(null);
 
@@ -133,11 +161,32 @@ const ExpenseModalContent = ({
     setExpenseData,
   ]);
 
-  // Lock body scroll
+  // Lock body scroll & sync with mobile visualViewport (prevents keyboard jump)
   useEffect(() => {
     document.body.style.overflow = "hidden";
+
+    const vv = window.visualViewport;
+    if (!vv) {
+      return () => {
+        document.body.style.overflow = "unset";
+      };
+    }
+
+    const syncViewport = () => {
+      setViewportBox({
+        height: vv.height,
+        offsetTop: vv.offsetTop,
+      });
+    };
+
+    syncViewport();
+    vv.addEventListener("resize", syncViewport);
+    vv.addEventListener("scroll", syncViewport);
+
     return () => {
       document.body.style.overflow = "unset";
+      vv.removeEventListener("resize", syncViewport);
+      vv.removeEventListener("scroll", syncViewport);
     };
   }, []);
 
@@ -183,13 +232,17 @@ const ExpenseModalContent = ({
       const res = await request("/categories/tree");
       const rawData = res?.success ? res.data : Array.isArray(res) ? res : [];
       const sortedTree = rawData
-        .sort((a, b) => a.label.localeCompare(b.label))
         .map((parent) => ({
           ...parent,
-          subCategories: (parent.subCategories || []).sort((a, b) =>
-            a.label.localeCompare(b.label)
-          ),
-        }));
+          label: formatCategoryLabel(parent.label),
+          subCategories: (parent.subCategories || [])
+            .map((sub) => ({
+              ...sub,
+              label: formatCategoryLabel(sub.label),
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label)),
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label));
       setCategoryTree(sortedTree);
       setSelectedParent((prev) =>
         prev ? sortedTree.find((p) => p._id === prev._id) || null : null
@@ -379,10 +432,22 @@ const ExpenseModalContent = ({
     ? currentCategoryMeta.label
     : categoryQuery;
 
+  const isMobileViewport =
+    typeof window !== "undefined" && window.innerWidth < 640;
+
   return createPortal(
     <div
-      style={{ fontFamily: "'Nunito Sans', sans-serif" }}
-      className="fixed inset-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
+      style={{
+        fontFamily: "'Nunito Sans', sans-serif",
+        ...(isMobileViewport && viewportBox.height
+          ? {
+              height: `${viewportBox.height}px`,
+              top: `${viewportBox.offsetTop}px`,
+              bottom: "auto",
+            }
+          : {}),
+      }}
+      className="fixed inset-x-0 top-0 bottom-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 text-left"
     >
       {/* Dimmed Backdrop */}
       <div
@@ -391,7 +456,14 @@ const ExpenseModalContent = ({
       />
 
       {/* Modal / Bottom Sheet */}
-      <div className="relative w-full max-w-lg bg-[var(--exp-surface)] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90dvh] sm:max-h-[85vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
+      <div
+        style={
+          isMobileViewport && viewportBox.height
+            ? { maxHeight: `${Math.max(viewportBox.height - 16, 260)}px` }
+            : undefined
+        }
+        className="relative w-full max-w-lg bg-[var(--exp-surface)] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col sm:max-h-[85vh] overflow-hidden border-t sm:border border-[var(--exp-border)] z-10 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
+      >
         {/* Mobile Grab Handle */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
           <span className="w-9 h-1 rounded-full bg-[var(--exp-border-subtle)]" />
