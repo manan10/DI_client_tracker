@@ -431,7 +431,7 @@ const BlogManager = ({ lang = "en" }) => {
               <button
                 type="button"
                 onClick={handleNewArticle}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-md bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-md bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 text-white text-xs font-semibold active:scale-95 transition-all touch-manipulation cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add New Article</span>
@@ -440,7 +440,7 @@ const BlogManager = ({ lang = "en" }) => {
           </div>
 
           {/* Status Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             {[
               { id: "ALL", label: `All (${blogs.length})` },
               {
@@ -462,7 +462,7 @@ const BlogManager = ({ lang = "en" }) => {
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] font-semibold shrink-0 border transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-full sm:rounded-md text-[11px] font-semibold shrink-0 border transition-all touch-manipulation active:scale-95 cursor-pointer ${
                     isSelected
                       ? "bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-500"
                       : "bg-white dark:bg-[#16161A] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 border-slate-200 dark:border-white/[0.08] hover:border-sky-400 dark:hover:border-sky-400/50"
@@ -500,7 +500,7 @@ const BlogManager = ({ lang = "en" }) => {
             </button>
           </div>
         ) : (
-          <div className="bg-transparent sm:bg-white dark:sm:bg-[#16161A] border-y sm:border border-slate-200 dark:border-white/[0.09] sm:dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-none sm:rounded-md divide-y divide-slate-200/80 dark:divide-white/[0.06] overflow-hidden">
+          <div className="bg-white dark:bg-[#121620] sm:dark:bg-[#16161A] border border-slate-200/85 sm:border-slate-200 dark:border-white/[0.08] sm:dark:border-white/[0.09] sm:dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-xl sm:rounded-md px-3.5 sm:px-0 divide-y divide-slate-200/80 dark:divide-white/[0.06] overflow-hidden shadow-2xs">
             {filteredBlogs.map((blog, index) => {
               const loc = blog.content?.[lang] || blog.content?.en || {};
               const isPublished = blog.status === "PUBLISHED";
@@ -508,7 +508,7 @@ const BlogManager = ({ lang = "en" }) => {
               return (
                 <div
                   key={blog._id}
-                  className="px-1 sm:px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors"
+                  className="sm:px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors"
                 >
                   {/* Left: Number + Title + Metadata */}
                   <div className="space-y-1.5 min-w-0 flex-1">

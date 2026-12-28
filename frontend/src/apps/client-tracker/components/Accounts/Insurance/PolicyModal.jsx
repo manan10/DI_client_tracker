@@ -8,6 +8,7 @@ import {
   HeartPulse,
   Car,
 } from "lucide-react";
+import { useVisualViewportModal } from "../../../../../shared/hooks/useVisualViewportModal";
 import { POLICY_TYPES, INITIAL_FORM } from "./policyConstants";
 
 const getInitialFormData = (editingPolicy) => {
@@ -69,6 +70,7 @@ const getInitialFormData = (editingPolicy) => {
 };
 
 const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
+  const { containerStyle, sheetStyle } = useVisualViewportModal(true);
   const [formData, setFormData] = useState(() =>
     getInitialFormData(editingPolicy)
   );
@@ -171,16 +173,27 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
     "text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 block mb-1.5";
 
   return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-5xl rounded-lg border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] shadow-2xl overflow-hidden my-auto flex flex-col">
+    <div
+      style={containerStyle}
+      className="fixed inset-0 z-100 flex items-end sm:items-center justify-center bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs p-0 sm:p-6 overflow-y-auto"
+    >
+      <div
+        style={sheetStyle}
+        className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-5xl rounded-t-[24px] sm:rounded-lg border-t sm:border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92dvh] sm:max-h-[90vh]"
+      >
+        {/* Mobile Drag Handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-slate-50/80 dark:bg-[#111114] shrink-0">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#111114] shrink-0">
-          <div className="flex items-center gap-3.5">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#111114] shrink-0">
+          <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-500/20">
-              <Shield size={20} strokeWidth={2.2} />
+              <Shield size={18} strokeWidth={2.2} />
             </div>
             <div>
-              <h3 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
                 {editingPolicy ? (
                   <>
                     Edit{" "}
@@ -214,7 +227,7 @@ const PolicyModalContent = ({ onClose, onSave, editingPolicy, saving }) => {
         {/* Form Body */}
         <form
           onSubmit={handleSubmit}
-          className="p-6 sm:p-7 space-y-7 max-h-[78vh] overflow-y-auto custom-scrollbar"
+          className="p-4 sm:p-7 space-y-6 sm:space-y-7 flex-1 overflow-y-auto custom-scrollbar"
         >
           {/* Section 1: Policy Details */}
           <div className="space-y-4">

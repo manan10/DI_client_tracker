@@ -1072,50 +1072,69 @@ const KycChecklists = () => {
   };
 
   return (
-    <div className="kyc-sora-root w-full space-y-6">
+    <div className="kyc-sora-root w-full space-y-4 lg:space-y-6">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .kyc-sora-root,
-        .kyc-sora-root h1,
-        .kyc-sora-root h2,
-        .kyc-sora-root h3,
-        .kyc-sora-root p,
-        .kyc-sora-root span,
-        .kyc-sora-root button,
-        .kyc-sora-root input,
-        .kyc-sora-root label,
-        .kyc-sora-root th,
-        .kyc-sora-root td,
-        .kyc-sora-root a {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+        .kyc-sora-root * {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .kyc-sora-root .font-mono,
+        .kyc-sora-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 
-      {/* SUBORDINATE TAB HEADER */}
-      <TabHeader
-        kicker="Onboarding & Compliance"
-        title="KYC & Document"
-        accent="Checklists"
-        description="Generate multilingual document checklists for Individual, Minor, HUF, NRI, Corporate, and Transmission requests."
-        actions={
-          <div className="inline-flex items-center rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-0.5">
-            {LANGUAGES.map((item) => (
-              <button
-                key={item.code}
-                type="button"
-                onClick={() => setLang(item.code)}
-                className={`px-3 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
-                  lang === item.code
-                    ? "bg-sky-600 dark:bg-zinc-100 text-white dark:text-zinc-950"
-                    : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        }
-      />
+      {/* MOBILE COMPACT HEADER + LANGUAGE SWITCHER (< lg) */}
+      <div className="lg:hidden flex items-center justify-between gap-2 select-none">
+        <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+          {CHECKLIST_CATEGORIES.length} Checklist Types
+        </span>
+        <div className="inline-flex items-center rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-[#F6F8FA] dark:bg-[#121620] p-0.5 shrink-0">
+          {LANGUAGES.map((item) => (
+            <button
+              key={item.code}
+              type="button"
+              onClick={() => setLang(item.code)}
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors touch-manipulation cursor-pointer ${
+                lang === item.code
+                  ? "bg-white dark:bg-[#1B2230] text-sky-700 dark:text-sky-400 shadow-2xs"
+                  : "text-slate-500 dark:text-slate-400"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* DESKTOP SUBORDINATE TAB HEADER (>= lg) */}
+      <div className="hidden lg:block">
+        <TabHeader
+          kicker="Onboarding & Compliance"
+          title="KYC & Document"
+          accent="Checklists"
+          description="Generate multilingual document checklists for Individual, Minor, HUF, NRI, Corporate, and Transmission requests."
+          actions={
+            <div className="inline-flex items-center rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-0.5">
+              {LANGUAGES.map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setLang(item.code)}
+                  className={`px-3 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                    lang === item.code
+                      ? "bg-sky-600 dark:bg-zinc-100 text-white dark:text-zinc-950"
+                      : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          }
+        />
+      </div>
 
       {/* =================================================================== */}
       {/* EXPLICIT FLEX MASTER-DETAIL WORKSPACE (LEFT RAIL + FLEX-1 CONTENT)  */}
@@ -1137,7 +1156,7 @@ const KycChecklists = () => {
 
           <div
             role="tablist"
-            className="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0"
+            className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar lg:overflow-visible pb-1 lg:pb-0"
           >
             {CHECKLIST_CATEGORIES.map((cat) => {
               const Icon = cat.icon;
@@ -1153,7 +1172,7 @@ const KycChecklists = () => {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setSelectedCategoryId(cat.id)}
-                  className={`shrink-0 lg:shrink w-auto lg:w-full px-3.5 py-2.5 rounded-md border text-left transition-all cursor-pointer outline-none flex items-center justify-between gap-2.5 ${
+                  className={`shrink-0 lg:shrink w-auto lg:w-full px-3.5 py-2.5 rounded-xl lg:rounded-md border text-left transition-all touch-manipulation active:scale-[0.98] cursor-pointer outline-none flex items-center justify-between gap-2.5 ${
                     isSelected
                       ? "bg-sky-50/90 dark:bg-sky-400/[0.08] border-sky-600 dark:border-sky-400/50 border-l-[3px]"
                       : "bg-white hover:bg-slate-50 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] border-slate-200 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
@@ -1210,7 +1229,7 @@ const KycChecklists = () => {
           {/* TOP ACTION BAR: CLIENT PICKER & EXPORT CONTROLS */}
           <div
             ref={dropdownRef}
-            className="bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-md p-4"
+            className="bg-white dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-xl lg:rounded-md p-3.5 sm:p-4"
           >
             <div className="flex flex-col xl:flex-row xl:items-center gap-3">
               {/* Searchable CRM Client / Prospect Input */}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { X, Search, Check, CornerDownRight } from 'lucide-react';
+import { useVisualViewportModal } from "../../../../../../../shared/hooks/useVisualViewportModal";
 
 const LedgerSearchModal = ({
   isOpen,
@@ -12,6 +13,7 @@ const LedgerSearchModal = ({
 }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const listRef = useRef(null);
+  const { containerStyle, sheetStyle } = useVisualViewportModal(isOpen);
 
   // Track previous search query to reset index during render phase (avoids useEffect setState warning)
   const [prevSearchQuery, setPrevSearchQuery] = useState(searchQuery);
@@ -108,8 +110,17 @@ const LedgerSearchModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 dark:bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-xl rounded-lg shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border border-slate-200 dark:border-white/[0.11] flex flex-col max-h-[80vh] overflow-hidden">
+    <div
+      style={containerStyle}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 dark:bg-black/75 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150"
+    >
+      <div
+        style={sheetStyle}
+        className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-xl rounded-t-[24px] sm:rounded-lg shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border-t sm:border border-slate-200 dark:border-white/[0.11] flex flex-col max-h-[85dvh] sm:max-h-[80vh] overflow-hidden"
+      >
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-slate-50 dark:bg-white/[0.025] shrink-0">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+        </div>
         
         {/* Modal Header */}
         <div className="p-4 bg-slate-50 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between shrink-0">
@@ -117,7 +128,7 @@ const LedgerSearchModal = ({
             <span className="text-[9px] font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-widest flex items-center gap-1">
               <CornerDownRight size={11} /> Smart Ledger Search Palette
             </span>
-            <p className="text-xs font-bold sora-font uppercase truncate text-slate-900 dark:text-zinc-100">
+            <p className="text-xs font-bold tracking-tight uppercase truncate text-slate-900 dark:text-zinc-100">
               {activeTx?.narration || "Select Master Ledger"}
             </p>
           </div>

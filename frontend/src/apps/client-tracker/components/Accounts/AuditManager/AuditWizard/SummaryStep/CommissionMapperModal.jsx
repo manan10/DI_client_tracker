@@ -286,13 +286,13 @@ const CommissionMapperModal = ({
       {/* Backdrop */}
       <div className="fixed inset-0 z-200 flex items-end lg:items-center justify-center lg:p-6 bg-slate-900/60 dark:bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
         {/* MODAL WRAPPER */}
-        <div className="bg-slate-50 dark:bg-[#09090B] w-full h-full lg:max-w-[95vw] xl:max-w-7xl rounded-t-lg lg:rounded-lg border-t lg:border border-slate-200 dark:border-white/[0.11] shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] flex flex-col lg:h-[90vh] lg:max-h-[90vh] overflow-hidden text-[12px] animate-in slide-in-from-bottom-4 lg:zoom-in-95 duration-300">
+        <div className="bg-slate-50 dark:bg-[#09090B] w-full h-full lg:max-w-[95vw] xl:max-w-7xl rounded-t-[24px] lg:rounded-lg border-t lg:border border-slate-200 dark:border-white/[0.11] shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] flex flex-col lg:h-[90vh] lg:max-h-[90vh] overflow-hidden text-[12px] animate-in slide-in-from-bottom-4 lg:zoom-in-95 duration-300">
           {/* HEADER */}
           <div className="px-5 lg:px-8 py-5 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] shrink-0 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-31.25 h-31.25 bg-sky-500/5 dark:bg-sky-500/10 blur-[120px] rounded-full pointer-events-none" />
 
             <div className="space-y-1 z-10">
-              <h3 className="text-sm lg:text-lg font-bold sora-font uppercase tracking-widest text-slate-800 dark:text-zinc-100 flex items-center gap-3">
+              <h3 className="text-sm lg:text-lg font-bold tracking-tight uppercase text-slate-800 dark:text-zinc-100 flex items-center gap-3">
                 <div className="p-2 bg-sky-50 dark:bg-sky-400/[0.08] text-sky-600 dark:text-sky-400 rounded-md">
                   <Layers size={20} strokeWidth={2.5} />
                 </div>

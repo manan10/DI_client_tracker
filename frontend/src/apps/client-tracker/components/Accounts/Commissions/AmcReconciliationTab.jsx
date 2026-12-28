@@ -197,7 +197,7 @@ const AmcReconciliationTab = ({ selectedFY }) => {
               FY {selectedFY}
             </span>
           </div>
-          <h3 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
             Monthly AMC{" "}
             <span className="font-normal text-sky-600 dark:text-sky-300">
               Comparison
@@ -212,7 +212,7 @@ const AmcReconciliationTab = ({ selectedFY }) => {
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-400 block">
             Total FY Brokerage
           </span>
-          <span className="sora-font text-xl sm:text-2xl font-bold text-sky-600 dark:text-sky-300 tabular-nums block mt-0.5">
+          <span className="text-xl sm:text-2xl font-bold tracking-tight text-sky-600 dark:text-sky-300 tabular-nums block mt-0.5">
             {formatINR(grandTotal)}
           </span>
           <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 block mt-0.5">
@@ -259,8 +259,74 @@ const AmcReconciliationTab = ({ selectedFY }) => {
             </span>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-350">
+          <>
+            {/* MOBILE AMC ACCORDION LIST (< lg) */}
+            <div className="lg:hidden divide-y divide-slate-100 dark:divide-white/[0.06]">
+              {rows.length === 0 ? (
+                <div className="py-12 text-center text-slate-500 dark:text-zinc-400 text-xs">
+                  No commission records found for FY {selectedFY}.
+                </div>
+              ) : (
+                rows.map((row) => {
+                  const isExpanded = !!expandedAmcs[row.name];
+                  const hasSubRows = (row.arnSubRows || []).length > 0;
+                  return (
+                    <div key={row.name} className="bg-white dark:bg-[#13141A]">
+                      <button
+                        type="button"
+                        onClick={() => hasSubRows && toggleExpand(row.name)}
+                        className="w-full p-3.5 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-white/[0.03] transition-colors cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold text-slate-900 dark:text-zinc-100 truncate">
+                            {row.name}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                            {hasSubRows
+                              ? `${row.arnSubRows.length} ARN${row.arnSubRows.length === 1 ? "" : "s"} • Tap for split`
+                              : "No ARN breakdown"}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-sm font-bold text-sky-600 dark:text-sky-300 tabular-nums">
+                            {formatINR(row.rowTotal)}
+                          </p>
+                        </div>
+                      </button>
+
+                      {isExpanded && hasSubRows && (
+                        <div className="px-3.5 pb-3.5 pt-1 space-y-2 bg-slate-50/70 dark:bg-[#0D0E12] border-t border-slate-100 dark:border-white/[0.06]">
+                          {row.arnSubRows.map((sub, idx) => (
+                            <div
+                              key={idx}
+                              className="p-2.5 rounded-xl bg-white dark:bg-[#13141A] border border-slate-200/70 dark:border-white/[0.08] flex items-center justify-between gap-2"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                                  {sub.nickname || sub.arnCode || "ARN"}
+                                </p>
+                                {sub.arnCode && (
+                                  <p className="text-[10px] font-mono text-slate-500 dark:text-zinc-400">
+                                    {sub.arnCode}
+                                  </p>
+                                )}
+                              </div>
+                              <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 tabular-nums shrink-0">
+                                {formatINR(sub.rowTotal)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* DESKTOP RECONCILIATION MATRIX TABLE (lg+) */}
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-350">
               <thead>
                 <tr className="bg-slate-50/90 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                   <th className="py-3.5 px-5 sticky left-0 bg-slate-50 dark:bg-[#111114] z-20 border-r border-slate-200/80 dark:border-white/[0.08] min-w-60">
@@ -530,6 +596,7 @@ const AmcReconciliationTab = ({ selectedFY }) => {
               )}
             </table>
           </div>
+          </>
         )}
       </div>
     </section>

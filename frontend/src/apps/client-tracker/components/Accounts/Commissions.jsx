@@ -165,80 +165,125 @@ const Commissions = () => {
   }
 
   return (
-    <div className="w-full space-y-6 animate-in fade-in duration-300">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
-        .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-      `}</style>
+    <div
+      className="w-full space-y-4 lg:space-y-6 animate-in fade-in duration-300 pb-20 lg:pb-0"
+      style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+    >
+      {/* MOBILE FISCAL YEAR & SYNC BAR (< lg) */}
+      <div className="lg:hidden flex items-center justify-between gap-2.5">
+        <div className="flex items-center bg-white dark:bg-[#13141A] border border-slate-200/80 dark:border-white/[0.08] rounded-xl p-0.5">
+          <button
+            type="button"
+            onClick={handlePrevYear}
+            disabled={isFirstYear || refreshing}
+            className={`p-1.5 rounded-lg text-slate-600 dark:text-zinc-400 active:scale-95 transition-all cursor-pointer ${
+              isFirstYear ? "opacity-30 cursor-not-allowed" : ""
+            }`}
+            aria-label="Previous Fiscal Year"
+          >
+            <ChevronLeft size={16} strokeWidth={2.2} />
+          </button>
 
-      {/* 1. SUBORDINATE TAB HEADER WITH FISCAL YEAR & SYNC CONTROLS */}
-      <TabHeader
-        kicker="Trail & Brokerage Payouts"
-        title="Commissions &"
-        accent="Payouts"
-        description="Track mutual fund brokerage, compare entity yields, and audit monthly payouts across AMCs."
-        actions={
-          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-            {/* Fiscal Year Stepper */}
-            <div className="flex items-center bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg p-1">
-              <button
-                type="button"
-                onClick={handlePrevYear}
-                disabled={isFirstYear || refreshing}
-                className={`p-1.5 rounded-md text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer ${
-                  isFirstYear ? "opacity-30 cursor-not-allowed" : ""
-                }`}
-                title="Previous Fiscal Year"
-              >
-                <ChevronLeft size={16} strokeWidth={2.2} />
-              </button>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-zinc-100 tabular-nums select-none">
+            <Calendar size={13} className="text-sky-600 dark:text-sky-400" />
+            <span>FY {selectedFY}</span>
+          </div>
 
-              <div className="flex items-center gap-2 px-3 py-1 text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 font-mono select-none">
-                <Calendar
-                  size={14}
-                  className="text-sky-600 dark:text-sky-400"
-                />
-                <span>FY {selectedFY}</span>
+          <button
+            type="button"
+            onClick={handleNextYear}
+            disabled={isLastYear || refreshing}
+            className={`p-1.5 rounded-lg text-slate-600 dark:text-zinc-400 active:scale-95 transition-all cursor-pointer ${
+              isLastYear ? "opacity-30 cursor-not-allowed" : ""
+            }`}
+            aria-label="Next Fiscal Year"
+          >
+            <ChevronRight size={16} strokeWidth={2.2} />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => fetchMasterData(true)}
+          disabled={refreshing}
+          className="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#13141A] text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/[0.08] rounded-xl text-xs font-semibold active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
+        >
+          <RefreshCcw
+            size={13}
+            className={refreshing ? "animate-spin text-sky-500" : "text-slate-500 dark:text-zinc-400"}
+          />
+          <span>{refreshing ? "Syncing" : "Sync"}</span>
+        </button>
+      </div>
+
+      {/* 1. DESKTOP TAB HEADER WITH FISCAL YEAR & SYNC CONTROLS (lg+) */}
+      <div className="hidden lg:block">
+        <TabHeader
+          kicker="Trail & Brokerage Payouts"
+          title="Commissions &"
+          accent="Payouts"
+          description="Track mutual fund brokerage, compare entity yields, and audit monthly payouts across AMCs."
+          actions={
+            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+              {/* Fiscal Year Stepper */}
+              <div className="flex items-center bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] rounded-lg p-1">
+                <button
+                  type="button"
+                  onClick={handlePrevYear}
+                  disabled={isFirstYear || refreshing}
+                  className={`p-1.5 rounded-md text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer ${
+                    isFirstYear ? "opacity-30 cursor-not-allowed" : ""
+                  }`}
+                  title="Previous Fiscal Year"
+                >
+                  <ChevronLeft size={16} strokeWidth={2.2} />
+                </button>
+
+                <div className="flex items-center gap-2 px-3 py-1 text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 font-mono select-none">
+                  <Calendar
+                    size={14}
+                    className="text-sky-600 dark:text-sky-400"
+                  />
+                  <span>FY {selectedFY}</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleNextYear}
+                  disabled={isLastYear || refreshing}
+                  className={`p-1.5 rounded-md text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer ${
+                    isLastYear ? "opacity-30 cursor-not-allowed" : ""
+                  }`}
+                  title="Next Fiscal Year"
+                >
+                  <ChevronRight size={16} strokeWidth={2.2} />
+                </button>
               </div>
 
+              {/* Sync Button */}
               <button
                 type="button"
-                onClick={handleNextYear}
-                disabled={isLastYear || refreshing}
-                className={`p-1.5 rounded-md text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer ${
-                  isLastYear ? "opacity-30 cursor-not-allowed" : ""
+                onClick={() => fetchMasterData(true)}
+                disabled={refreshing}
+                className={`inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#16161A] text-slate-800 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:border-sky-500/50 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] hover:text-sky-600 dark:hover:text-sky-300 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  refreshing ? "opacity-70 cursor-not-allowed" : ""
                 }`}
-                title="Next Fiscal Year"
+                title="Refresh commission records"
               >
-                <ChevronRight size={16} strokeWidth={2.2} />
+                <RefreshCcw
+                  size={14}
+                  className={
+                    refreshing
+                      ? "animate-spin text-sky-500"
+                      : "text-slate-500 dark:text-zinc-400"
+                  }
+                />
+                <span>{refreshing ? "Syncing..." : "Sync Feed"}</span>
               </button>
             </div>
-
-            {/* Sync Button */}
-            <button
-              type="button"
-              onClick={() => fetchMasterData(true)}
-              disabled={refreshing}
-              className={`inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#16161A] text-slate-800 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:border-sky-500/50 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] hover:text-sky-600 dark:hover:text-sky-300 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                refreshing ? "opacity-70 cursor-not-allowed" : ""
-              }`}
-              title="Refresh commission records"
-            >
-              <RefreshCcw
-                size={14}
-                className={
-                  refreshing
-                    ? "animate-spin text-sky-500"
-                    : "text-slate-500 dark:text-zinc-400"
-                }
-              />
-              <span>{refreshing ? "Syncing..." : "Sync Feed"}</span>
-            </button>
-          </div>
-        }
-      />
+          }
+        />
+      </div>
 
       {/* 2. SUB-VIEW TAB NAVIGATION STRIP */}
       <div className="w-full border-b border-slate-200 dark:border-white/[0.08]">
@@ -336,7 +381,7 @@ const Commissions = () => {
                     </div>
                     <div className="min-w-0 flex flex-col">
                       <div className="flex items-center gap-2.5">
-                        <h3 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight truncate">
+                        <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight truncate">
                           {selectedARN.nickname}
                         </h3>
                         <span className="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-white dark:bg-[#09090B] text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.11]">
@@ -381,7 +426,7 @@ const Commissions = () => {
                   className="mx-auto text-slate-400 mb-2.5"
                   size={28}
                 />
-                <p className="sora-font text-sm font-bold text-slate-800 dark:text-zinc-200">
+                <p className="text-sm font-bold tracking-tight text-slate-800 dark:text-zinc-200">
                   No ARN Selected
                 </p>
                 <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -397,6 +442,18 @@ const Commissions = () => {
           <AmcReconciliationTab selectedFY={selectedFY} />
         )}
       </div>
+
+      {/* MOBILE FLOATING LOG COMMISSION BUTTON (< lg) */}
+      {viewMode === "workspaces" && selectedARN && (
+        <button
+          type="button"
+          onClick={() => setIsFormOpen(true)}
+          aria-label="Log Monthly Commission"
+          className="lg:hidden fixed bottom-24 right-4 z-40 w-13 h-13 rounded-full bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/30 flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+        >
+          <Plus size={22} strokeWidth={2.5} />
+        </button>
+      )}
 
       {/* 4. FORM MODAL */}
       {selectedARN && (

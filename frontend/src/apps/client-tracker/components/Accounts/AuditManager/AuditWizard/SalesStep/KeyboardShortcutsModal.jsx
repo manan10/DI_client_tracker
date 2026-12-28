@@ -15,13 +15,16 @@ const KeyboardShortcutsModal = ({ isOpen, onClose }) => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 dark:bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-md rounded-lg shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border border-slate-200 dark:border-white/[0.11] p-5 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 dark:bg-black/75 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-md rounded-t-[24px] sm:rounded-lg shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border-t sm:border border-slate-200 dark:border-white/[0.11] p-5 space-y-4">
+        <div className="sm:hidden flex justify-center -mt-1">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+        </div>
         
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-3">
           <div className="flex items-center gap-2 text-slate-900 dark:text-zinc-100">
             <Keyboard size={16} className="text-sky-500 dark:text-sky-400" />
-            <h3 className="sora-font text-sm font-bold uppercase tracking-wider">Sales Keyboard Shortcuts</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider">Sales Keyboard Shortcuts</h3>
           </div>
           <button 
             type="button"

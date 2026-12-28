@@ -79,7 +79,7 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
   });
 
   return (
-    <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden">
+    <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-2xl md:rounded-lg overflow-hidden">
       {/* DESKTOP TABLE */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[800px]">
@@ -108,7 +108,7 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
                       <User size={15} />
                     </div>
                     <div>
-                      <p className="sora-font font-bold text-slate-900 dark:text-zinc-100 capitalize group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">
+                      <p className="font-bold tracking-tight text-slate-900 dark:text-zinc-100 capitalize group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">
                         {m.person.toLowerCase()}
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
@@ -220,7 +220,7 @@ const MemberSummaryGrid = ({ peopleList, policies, onSelectPerson }) => {
                   <User size={13} />
                 </div>
                 <div>
-                  <h4 className="sora-font text-xs font-bold capitalize text-slate-900 dark:text-zinc-100">
+                  <h4 className="text-[13px] font-bold tracking-tight capitalize text-slate-900 dark:text-zinc-100">
                     {m.person.toLowerCase()}
                   </h4>
                   <span className="text-[11px] text-slate-500 dark:text-zinc-400">

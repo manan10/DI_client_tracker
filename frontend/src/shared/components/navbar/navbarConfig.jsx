@@ -79,7 +79,7 @@ export const NAVBAR_CONFIGS = {
     switcherLabel: "CRM Portal",
     initialsMode: "single",
     defaultInitials: "U",
-    mobileMaxItems: 5,
+    mobileMaxItems: 4,
     inlineStyleCss: `
       @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
       .navbar-sora,

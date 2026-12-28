@@ -40,13 +40,14 @@ const HomeHeader = ({
   );
 
   return (
-    <header className="border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0D1017]">
-      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 py-5 lg:py-6 space-y-4">
+    <header className="lg:border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0D1017]">
+      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 pt-3 pb-2.5 lg:py-6 space-y-2.5 lg:space-y-4">
         {/* Primary Command Row */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-6">
           <div className="flex items-center justify-between gap-3 min-w-0">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[11px] text-slate-400">
+            <div className="min-w-0 flex-1">
+              {/* Desktop-only meta line */}
+              <div className="hidden lg:flex items-center gap-2 text-[11px] text-slate-400">
                 <button
                   type="button"
                   onClick={() =>
@@ -65,31 +66,37 @@ const HomeHeader = ({
                 <span className="truncate">{todayFormatted}</span>
               </div>
 
-              <h1 className="text-xl sm:text-2xl lg:text-[26px] font-bold tracking-tight text-slate-900 dark:text-white mt-0.5 leading-snug">
-                {firstName ? (
-                  <>
-                    {getGreeting()},{" "}
-                    <span className="font-normal text-sky-700 dark:text-sky-400">
-                      {firstName}
-                    </span>
-                  </>
-                ) : (
-                  "Advisory Workspace"
-                )}
-              </h1>
-            </div>
+              <div className="flex items-center justify-between gap-2 lg:block">
+                <h1 className="text-lg sm:text-xl lg:text-[26px] font-bold tracking-tight text-slate-900 dark:text-white lg:mt-0.5 leading-snug truncate">
+                  {firstName ? (
+                    <>
+                      {getGreeting()},{" "}
+                      <span className="font-normal text-sky-700 dark:text-sky-400">
+                        {firstName}
+                      </span>
+                    </>
+                  ) : (
+                    "Advisory Workspace"
+                  )}
+                </h1>
 
-            <button
-              type="button"
-              onClick={onRefresh}
-              className="lg:hidden p-2 rounded-[3px] border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#141821] text-slate-500 dark:text-slate-300 hover:border-sky-400 hover:text-sky-700 transition-colors cursor-pointer shrink-0"
-              title="Refresh workspace"
-            >
-              <RefreshCw
-                size={14}
-                className={isRefreshing ? "animate-spin text-sky-500" : ""}
-              />
-            </button>
+                {/* Mobile compact Tally status pill */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate("/accounts", { state: { activeTab: "audit" } })
+                  }
+                  className="lg:hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] text-[10px] font-semibold text-slate-600 dark:text-slate-300 shrink-0 touch-manipulation active:scale-95 transition-transform cursor-pointer"
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      isTallyOnline ? "bg-emerald-500" : "bg-rose-500"
+                    }`}
+                  />
+                  <span>Tally</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:shrink-0">
@@ -148,8 +155,8 @@ const HomeHeader = ({
           </div>
         </div>
 
-        {/* Desk Quick Links Bar */}
-        <div className="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex items-center gap-3">
+        {/* Desk Quick Links Bar (Desktop only — mobile uses Desk Modules & bottom nav) */}
+        <div className="hidden lg:flex pt-3 border-t border-slate-100 dark:border-white/[0.06] items-center gap-3">
           <span className="hidden sm:inline text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-slate-400 shrink-0">
             Quick Links
           </span>

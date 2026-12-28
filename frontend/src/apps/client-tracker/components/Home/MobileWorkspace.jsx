@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ResponsiveContainer,
@@ -12,7 +12,6 @@ import {
 import {
   Plus,
   MessageSquarePlus,
-  FilePlus2,
   ListTodo,
   Check,
   ArrowUpRight,
@@ -23,6 +22,8 @@ import {
   Activity,
   ChevronRight,
   PieChart,
+  RefreshCw,
+  Search,
 } from "lucide-react";
 import {
   SectionHeader,
@@ -35,9 +36,33 @@ import {
   getFollowUpDateMeta,
   getTaskStatusMeta,
 } from "./homeUtils";
+import UniversalSearch from "./UniversalSearch";
+import MobileQuickActions from "./MobileQuickActions";
+import { useVisualViewportModal } from "../../../../shared/hooks/useVisualViewportModal";
+
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+};
+
+const formatSubmissionType = (type) => {
+  if (!type) return "Order";
+  return type
+    .toLowerCase()
+    .split("_")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join("-");
+};
 
 const MobileWorkspace = ({
+  firstName,
+  isTallyOnline = false,
+  marketIndices = [],
   isLoading,
+  isRefreshing = false,
+  onRefresh,
   stats,
   wealthInsights,
   submissionStats,
@@ -56,6 +81,27 @@ const MobileWorkspace = ({
   const [mobileTab, setMobileTab] = useState("orders");
   const [activityFilter, setActivityFilter] = useState("All");
   const [mobileInspectItem, setMobileInspectItem] = useState(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [expandedTabs, setExpandedTabs] = useState({});
+  const [pullDistance, setPullDistance] = useState(0);
+
+  const pullStartYRef = useRef(null);
+  const swipeStartRef = useRef(null);
+  const { containerStyle, sheetStyle } = useVisualViewportModal(
+    Boolean(mobileInspectItem)
+  );
+  const { containerStyle: searchContainerStyle } =
+    useVisualViewportModal(isSearchOpen);
+
+  const isMarketOpen = useMemo(() => {
+    const primary =
+      marketIndices.find((m) => m.symbol === "^BSESN" || m.symbol === "^NSEI") ||
+      marketIndices[0];
+    return primary?.marketState === "REGULAR";
+  }, [marketIndices]);
+
+  const toggleExpanded = (tabKey) =>
+    setExpandedTabs((prev) => ({ ...prev, [tabKey]: !prev[tabKey] }));
 
   const filteredInteractions = useMemo(
     () =>
@@ -99,14 +145,142 @@ const MobileWorkspace = ({
     },
   ];
 
+  const handlePullTouchStart = (e) => {
+    if (window.scrollY <= 2 && e.touches.length === 1) {
+      pullStartYRef.current = e.touches[0].clientY;
+    } else {
+      pullStartYRef.current = null;
+    }
+  };
+
+  const handlePullTouchMove = (e) => {
+    if (pullStartYRef.current === null || isRefreshing) return;
+    const dy = e.touches[0].clientY - pullStartYRef.current;
+    if (dy > 0 && window.scrollY <= 2) {
+      setPullDistance(Math.min(72, Math.round(dy * 0.45)));
+    } else {
+      setPullDistance(0);
+    }
+  };
+
+  const handlePullTouchEnd = () => {
+    if (pullDistance >= 52 && onRefresh && !isRefreshing) {
+      onRefresh();
+    }
+    pullStartYRef.current = null;
+    setPullDistance(0);
+  };
+
+  const handleTabSwipeStart = (e) => {
+    if (e.touches.length === 1) {
+      swipeStartRef.current = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+      };
+    }
+  };
+
+  const handleTabSwipeEnd = (e) => {
+    if (!swipeStartRef.current || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].clientX - swipeStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const currentIndex = mobileTabs.findIndex((t) => t.id === mobileTab);
+    if (currentIndex === -1) return;
+
+    if (dx < 0 && currentIndex < mobileTabs.length - 1) {
+      setMobileTab(mobileTabs[currentIndex + 1].id);
+    } else if (dx > 0 && currentIndex > 0) {
+      setMobileTab(mobileTabs[currentIndex - 1].id);
+    }
+  };
+
+  const allSubmissions = submissionStats.recent || [];
+  const visibleSubmissions = expandedTabs.orders
+    ? allSubmissions
+    : allSubmissions.slice(0, 6);
+  const visibleFollowUps = expandedTabs.followups
+    ? followUps
+    : followUps.slice(0, 6);
+  const visibleInteractions = expandedTabs.activity
+    ? filteredInteractions
+    : filteredInteractions.slice(0, 6);
+  const visibleTasks = expandedTabs.tasks
+    ? activeTasks
+    : activeTasks.slice(0, 6);
+
   return (
     <>
-      <div className="lg:hidden px-4 sm:px-6 pt-5 pb-28 space-y-4">
+      <div
+        onTouchStart={handlePullTouchStart}
+        onTouchMove={handlePullTouchMove}
+        onTouchEnd={handlePullTouchEnd}
+        className="lg:hidden px-4 sm:px-6 pt-5 pb-[calc(8.5rem+env(safe-area-inset-bottom))] space-y-4"
+      >
+        {/* Pull-to-refresh Indicator */}
+        {(pullDistance > 10 || isRefreshing) && (
+          <div
+            style={{
+              height: isRefreshing ? 32 : Math.max(24, pullDistance * 0.5),
+            }}
+            className="flex items-center justify-center gap-2 text-[11px] font-mono text-sky-700 dark:text-sky-400 transition-all overflow-hidden select-none"
+          >
+            <RefreshCw
+              size={13}
+              className={isRefreshing ? "animate-spin" : ""}
+              style={
+                !isRefreshing
+                  ? { transform: `rotate(${pullDistance * 4}deg)` }
+                  : undefined
+              }
+            />
+            <span>
+              {isRefreshing
+                ? "Refreshing..."
+                : pullDistance >= 52
+                ? "Release to refresh"
+                : "Pull to refresh"}
+            </span>
+          </div>
+        )}
+
+        {/* 0. Compact Mobile Search + Tally Status Row */}
+        <div className="flex items-center gap-2.5 select-none">
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen(true)}
+            aria-label="Search investor by name or PAN"
+            className="flex-1 h-10 px-3.5 rounded-xl bg-[#F6F8FA] dark:bg-[#121620] border border-slate-200/85 dark:border-white/[0.08] flex items-center gap-2.5 text-slate-400 dark:text-slate-400 active:scale-[0.99] transition-transform touch-manipulation cursor-pointer text-left min-w-0"
+          >
+            <Search size={15} strokeWidth={2.2} className="shrink-0" />
+            <span className="text-xs font-medium truncate">
+              Search investor by Name or PAN...
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/accounts", { state: { activeTab: "audit" } })
+            }
+            className="h-10 px-3 rounded-xl bg-[#F6F8FA] dark:bg-[#121620] border border-slate-200/85 dark:border-white/[0.08] inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 touch-manipulation active:scale-95 transition-transform cursor-pointer shrink-0"
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                isTallyOnline ? "bg-emerald-500" : "bg-rose-500"
+              }`}
+            />
+            <span>Tally</span>
+          </button>
+        </div>
+
         {/* 1. Managed Book & Operational Summary Card */}
-        <div className="bg-[#F6F8FA] dark:bg-[#121620] border border-slate-200/90 dark:border-white/[0.08] rounded-[4px] p-4 space-y-3.5 shadow-2xs">
+        <div className="bg-[#F6F8FA] dark:bg-[#121620] border border-slate-200/90 dark:border-white/[0.08] rounded-xl p-4 space-y-3.5 shadow-2xs select-none">
           <div
             onClick={() => navigate("/directory")}
-            className="flex items-start justify-between gap-3 cursor-pointer"
+            className="flex items-start justify-between gap-3 cursor-pointer touch-manipulation active:opacity-80 transition-opacity"
           >
             <div>
               <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-slate-400 block">
@@ -157,96 +331,106 @@ const MobileWorkspace = ({
           </div>
         </div>
 
-        {/* 2. Primary Thumb-Reach Action Bar (3 Balanced Triggers) */}
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={onOpenInteraction}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-[4px] bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-slate-950 text-xs font-semibold shadow-2xs active:scale-[0.98] transition-all cursor-pointer"
-          >
-            <MessageSquarePlus size={14} strokeWidth={2.2} />
-            <span>Log Call</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenSubmission}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-[4px] border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141821] text-slate-800 dark:text-slate-100 text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer"
-          >
-            <FilePlus2
-              size={14}
-              className="text-sky-700 dark:text-sky-400 shrink-0"
-            />
-            <span>Submission</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenTask}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-[4px] border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141821] text-slate-800 dark:text-slate-100 text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer"
-          >
-            <ListTodo
-              size={14}
-              className="text-indigo-600 dark:text-indigo-400 shrink-0"
-            />
-            <span>Task</span>
-          </button>
-        </div>
-
-        {/* 3. Zero-Scroll Equal-Width 5-Tab Segmented Switcher */}
-        <div className="space-y-4 pt-1">
-          <div className="grid grid-cols-5 gap-1 p-1 rounded-[4px] bg-slate-100 dark:bg-[#121620] border border-slate-200/80 dark:border-white/[0.08]">
-            {mobileTabs.map((t) => {
-              const Icon = t.icon;
-              const isActive = mobileTab === t.id;
+        {/* 1.5 Clean Borderless Market Ticker Line */}
+        {marketIndices.length > 0 && (
+          <div className="flex items-center overflow-x-auto no-scrollbar divide-x divide-slate-200/80 dark:divide-white/[0.08] py-0.5 select-none">
+            {marketIndices.map((idx, i) => {
+              const isUp = (idx.change ?? 0) >= 0;
+              const pct = Number(idx.changePercent ?? 0).toFixed(2);
+              const price = `${idx.prefix || ""}${Number(
+                idx.price || 0
+              ).toLocaleString("en-IN", {
+                minimumFractionDigits: idx.decimals ?? 2,
+                maximumFractionDigits: idx.decimals ?? 2,
+              })}`;
               return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setMobileTab(t.id)}
-                  className={`relative flex flex-col items-center justify-center py-2 px-1 rounded-[3px] transition-all cursor-pointer ${
-                    isActive
-                      ? "bg-white dark:bg-[#1B2230] text-slate-900 dark:text-white shadow-2xs border border-slate-200/70 dark:border-white/[0.1]"
-                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent"
+                <div
+                  key={idx.symbol}
+                  className={`inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+                    i === 0 ? "pr-3.5" : "px-3.5"
                   }`}
                 >
-                  <div className="relative flex items-center justify-center">
-                    <Icon
-                      size={14}
-                      strokeWidth={isActive ? 2.3 : 1.9}
-                      className={
-                        isActive
-                          ? "text-sky-700 dark:text-sky-400"
-                          : "text-slate-400"
-                      }
-                    />
-                    {t.alert && (
-                      <span className="absolute -top-0.5 -right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500" />
-                    )}
-                  </div>
-                  <span className="text-[10px] font-semibold mt-1 leading-none truncate max-w-full">
-                    {t.label}
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                    {idx.label}
                   </span>
-                  {t.count !== null && (
-                    <span
-                      className={`font-mono text-[9px] mt-0.5 leading-none ${
-                        t.alert
-                          ? "text-rose-600 dark:text-rose-400 font-bold"
-                          : isActive
-                          ? "text-sky-700 dark:text-sky-400 font-semibold"
-                          : "text-slate-400"
-                      }`}
-                    >
-                      {t.count}
-                    </span>
-                  )}
-                </button>
+                  <span className="tabular-nums text-[11px] font-bold text-slate-900 dark:text-white">
+                    {price}
+                  </span>
+                  <span
+                    className={`tabular-nums text-[10px] font-semibold ${
+                      isUp
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-rose-600 dark:text-rose-400"
+                    }`}
+                  >
+                    {isUp ? "+" : ""}
+                    {pct}%
+                  </span>
+                </div>
               );
             })}
           </div>
+        )}
 
-          {/* Active Tab Workspace */}
-          <div>
+        {/* 2. Sticky Equal-Width 5-Tab Segmented Switcher */}
+        <div className="space-y-3">
+          <div className="sticky top-16 sm:top-[68px] z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 bg-white/95 dark:bg-[#0D1017]/95 backdrop-blur-md select-none">
+            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#121620] border border-slate-200/80 dark:border-white/[0.08]">
+              {mobileTabs.map((t) => {
+                const Icon = t.icon;
+                const isActive = mobileTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setMobileTab(t.id)}
+                    className={`relative flex flex-col items-center justify-center py-2 px-1 rounded-lg transition-all cursor-pointer touch-manipulation active:scale-95 ${
+                      isActive
+                        ? "bg-white dark:bg-[#1B2230] text-slate-900 dark:text-white shadow-2xs border border-slate-200/70 dark:border-white/[0.1]"
+                        : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent"
+                    }`}
+                  >
+                    <div className="relative flex items-center justify-center">
+                      <Icon
+                        size={15}
+                        strokeWidth={isActive ? 2.3 : 1.9}
+                        className={
+                          isActive
+                            ? "text-sky-700 dark:text-sky-400"
+                            : "text-slate-400"
+                        }
+                      />
+                      {t.alert && (
+                        <span className="absolute -top-0.5 -right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500" />
+                      )}
+                    </div>
+                    <span className="text-[10px] font-semibold mt-1 leading-none truncate max-w-full">
+                      {t.label}
+                    </span>
+                    {t.count !== null && (
+                      <span
+                        className={`font-mono text-[9px] mt-0.5 leading-none ${
+                          t.alert
+                            ? "text-rose-600 dark:text-rose-400 font-bold"
+                            : isActive
+                            ? "text-sky-700 dark:text-sky-400 font-semibold"
+                            : "text-slate-400"
+                        }`}
+                      >
+                        {t.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Active Tab Workspace (Swipeable) */}
+          <div
+            onTouchStart={handleTabSwipeStart}
+            onTouchEnd={handleTabSwipeEnd}
+          >
             {mobileTab === "orders" && (
               <section>
                 <SectionHeader
@@ -281,8 +465,8 @@ const MobileWorkspace = ({
                     </button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
-                    {submissionStats.recent.slice(0, 6).map((sub) => {
+                  <div className="bg-white dark:bg-[#121620] border border-slate-200/80 dark:border-white/[0.08] rounded-xl px-3.5 divide-y divide-slate-100 dark:divide-white/[0.06] shadow-2xs">
+                    {visibleSubmissions.map((sub) => {
                       const name =
                         toTitleCase(sub.client?.name || sub.clientName) ||
                         "Client Submission";
@@ -291,7 +475,7 @@ const MobileWorkspace = ({
                         <div
                           key={sub._id}
                           onClick={() => navigate("/tasks")}
-                          className="group flex items-center justify-between gap-3 py-3 border-l-2 border-l-transparent hover:border-l-sky-600 hover:bg-slate-50/90 dark:hover:bg-white/[0.025] px-2.5 -mx-2.5 transition-all cursor-pointer"
+                          className="group flex items-center justify-between gap-3 py-3.5 active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors touch-manipulation cursor-pointer"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="w-8 h-8 rounded-[3px] bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center text-[10px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
@@ -302,7 +486,9 @@ const MobileWorkspace = ({
                                 {name}
                               </span>
                               <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate mt-0.5">
-                                {sub.schemeName || sub.type || "Transaction"}
+                                {sub.schemeName ||
+                                  formatSubmissionType(sub.type) ||
+                                  "Transaction"}
                               </span>
                             </div>
                           </div>
@@ -313,7 +499,7 @@ const MobileWorkspace = ({
                                 ? `₹${Number(sub.amount).toLocaleString(
                                     "en-IN"
                                   )}`
-                                : sub.type || "Order"}
+                                : formatSubmissionType(sub.type)}
                             </span>
                             <span
                               className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-[2px] border font-mono text-[9px] font-semibold uppercase ${statusMeta.badge}`}
@@ -325,6 +511,17 @@ const MobileWorkspace = ({
                         </div>
                       );
                     })}
+                    {allSubmissions.length > 6 && (
+                      <button
+                        type="button"
+                        onClick={() => toggleExpanded("orders")}
+                        className="w-full py-3 text-xs font-semibold text-sky-700 dark:text-sky-400 active:bg-slate-50 dark:active:bg-white/[0.03] touch-manipulation cursor-pointer"
+                      >
+                        {expandedTabs.orders
+                          ? "Show less"
+                          : `Show all (${allSubmissions.length})`}
+                      </button>
+                    )}
                   </div>
                 )}
               </section>
@@ -354,8 +551,8 @@ const MobileWorkspace = ({
                     <span>All follow-ups cleared.</span>
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
-                    {followUps.slice(0, 6).map((item) => {
+                  <div className="bg-white dark:bg-[#121620] border border-slate-200/80 dark:border-white/[0.08] rounded-xl px-3.5 divide-y divide-slate-100 dark:divide-white/[0.06] shadow-2xs">
+                    {visibleFollowUps.map((item) => {
                       const clientName =
                         toTitleCase(item.client?.name) || "Unknown Client";
                       const clientId =
@@ -375,7 +572,7 @@ const MobileWorkspace = ({
                               clientId,
                             })
                           }
-                          className="group flex items-start justify-between gap-3 py-3 border-l-2 border-l-transparent hover:border-l-amber-500 hover:bg-slate-50/90 dark:hover:bg-white/[0.025] px-2.5 -mx-2.5 transition-all cursor-pointer"
+                          className="group flex items-start justify-between gap-3 py-3.5 active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors touch-manipulation cursor-pointer"
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
@@ -405,15 +602,26 @@ const MobileWorkspace = ({
                               onCompleteFollowUp(e, item._id);
                               setMobileInspectItem(null);
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#161B24] text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors shrink-0 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#161B24] text-xs font-semibold text-slate-700 dark:text-slate-200 active:scale-95 active:bg-emerald-600 active:text-white active:border-emerald-600 transition-all shrink-0 touch-manipulation cursor-pointer"
                             title="Mark complete"
                           >
-                            <Check size={12} strokeWidth={2.4} />
+                            <Check size={13} strokeWidth={2.4} />
                             <span>Done</span>
                           </button>
                         </div>
                       );
                     })}
+                    {followUps.length > 6 && (
+                      <button
+                        type="button"
+                        onClick={() => toggleExpanded("followups")}
+                        className="w-full py-3 text-xs font-semibold text-sky-700 dark:text-sky-400 active:bg-slate-50 dark:active:bg-white/[0.03] touch-manipulation cursor-pointer"
+                      >
+                        {expandedTabs.followups
+                          ? "Show less"
+                          : `Show all (${followUps.length})`}
+                      </button>
+                    )}
                   </div>
                 )}
               </section>
@@ -426,17 +634,17 @@ const MobileWorkspace = ({
                   meta={`${stats.totalInteractions.toLocaleString("en-IN")} logs`}
                 />
                 <div>
-                  <div className="flex items-center gap-4 py-2.5 border-b border-slate-100 dark:border-white/[0.06] overflow-x-auto no-scrollbar">
+                  <div className="flex items-center gap-2 py-2.5 border-b border-slate-100 dark:border-white/[0.06] overflow-x-auto no-scrollbar">
                     {["All", "In-Person", "Call", "WhatsApp", "Email"].map(
                       (type) => (
                         <button
                           key={type}
                           type="button"
                           onClick={() => setActivityFilter(type)}
-                          className={`text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all touch-manipulation active:scale-95 cursor-pointer ${
                             activityFilter === type
-                              ? "text-sky-700 dark:text-sky-400 underline underline-offset-4"
-                              : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                              ? "bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950 shadow-2xs"
+                              : "bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300"
                           }`}
                         >
                           {type}
@@ -460,7 +668,7 @@ const MobileWorkspace = ({
                     </p>
                   ) : (
                     <div className="relative pl-5 ml-2.5 mt-4 border-l border-slate-200 dark:border-white/[0.1] space-y-4">
-                      {filteredInteractions.slice(0, 6).map((item) => {
+                      {visibleInteractions.map((item) => {
                         const channel = getChannelMeta(item.type);
                         const clientId =
                           item.client?._id ||
@@ -473,7 +681,7 @@ const MobileWorkspace = ({
                             onClick={() =>
                               clientId && navigate(`/client/${clientId}`)
                             }
-                            className="relative group cursor-pointer"
+                            className="relative group touch-manipulation active:opacity-75 cursor-pointer"
                           >
                             <span
                               className={`absolute -left-[29px] top-0.5 w-5 h-5 rounded-[3px] border flex items-center justify-center ${channel.nodeCls}`}
@@ -504,6 +712,17 @@ const MobileWorkspace = ({
                           </div>
                         );
                       })}
+                      {filteredInteractions.length > 6 && (
+                        <button
+                          type="button"
+                          onClick={() => toggleExpanded("activity")}
+                          className="w-full py-2.5 text-xs font-semibold text-sky-700 dark:text-sky-400 touch-manipulation cursor-pointer text-left"
+                        >
+                          {expandedTabs.activity
+                            ? "Show less"
+                            : `Show all (${filteredInteractions.length})`}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -523,14 +742,14 @@ const MobileWorkspace = ({
                     No open operations tasks.
                   </p>
                 ) : (
-                  <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
-                    {activeTasks.slice(0, 6).map((task) => {
+                  <div className="bg-white dark:bg-[#121620] border border-slate-200/80 dark:border-white/[0.08] rounded-xl px-3.5 divide-y divide-slate-100 dark:divide-white/[0.06] shadow-2xs">
+                    {visibleTasks.map((task) => {
                       const meta = getTaskStatusMeta(task.status);
                       return (
                         <div
                           key={task._id}
                           onClick={() => navigate("/tasks")}
-                          className="flex items-center justify-between gap-3 py-3 border-l-2 border-l-transparent hover:border-l-indigo-500 hover:bg-slate-50/90 dark:hover:bg-white/[0.025] px-2.5 -mx-2.5 transition-all cursor-pointer"
+                          className="flex items-center justify-between gap-3 py-3.5 active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors touch-manipulation cursor-pointer"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span
@@ -555,6 +774,17 @@ const MobileWorkspace = ({
                         </div>
                       );
                     })}
+                    {activeTasks.length > 6 && (
+                      <button
+                        type="button"
+                        onClick={() => toggleExpanded("tasks")}
+                        className="w-full py-3 text-xs font-semibold text-sky-700 dark:text-sky-400 active:bg-slate-50 dark:active:bg-white/[0.03] touch-manipulation cursor-pointer"
+                      >
+                        {expandedTabs.tasks
+                          ? "Show less"
+                          : `Show all (${activeTasks.length})`}
+                      </button>
+                    )}
                   </div>
                 )}
               </section>
@@ -637,7 +867,7 @@ const MobileWorkspace = ({
                       No client AUM data available.
                     </p>
                   ) : (
-                    <div className="divide-y divide-slate-200/70 dark:divide-white/[0.06]">
+                    <div className="bg-white dark:bg-[#121620] border border-slate-200/80 dark:border-white/[0.08] rounded-xl px-3.5 divide-y divide-slate-200/70 dark:divide-white/[0.06] shadow-2xs">
                       {wealthInsights.topClients.map((client) => {
                         const tier =
                           TIER_STYLES[client.category] || TIER_STYLES.Silver;
@@ -652,7 +882,7 @@ const MobileWorkspace = ({
                           <div
                             key={client._id}
                             onClick={() => navigate(`/client/${client._id}`)}
-                            className="flex items-center justify-between gap-3 py-2.5 px-2 -mx-2 cursor-pointer"
+                            className="flex items-center justify-between gap-3 py-3 active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors touch-manipulation cursor-pointer"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div
@@ -685,9 +915,10 @@ const MobileWorkspace = ({
                               <button
                                 type="button"
                                 onClick={(e) => onQuickLogForClient(e, client)}
-                                className="p-1 rounded-[2px] border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#161B24] text-slate-500"
+                                aria-label={`Log interaction for ${toTitleCase(client.name)}`}
+                                className="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#161B24] text-slate-600 dark:text-slate-300 active:scale-95 active:border-sky-500 transition-all touch-manipulation cursor-pointer"
                               >
-                                <MessageSquarePlus size={12} />
+                                <MessageSquarePlus size={15} />
                               </button>
                             </div>
                           </div>
@@ -731,14 +962,55 @@ const MobileWorkspace = ({
         </div>
       </div>
 
+      {/* Mobile Spotlight Search Overlay */}
+      {isSearchOpen && (
+        <div
+          style={searchContainerStyle}
+          className="fixed inset-0 z-50 lg:hidden bg-white/98 dark:bg-[#0D1017]/98 backdrop-blur-md flex flex-col px-4 pt-4 pb-[env(safe-area-inset-bottom)] animate-in fade-in duration-150"
+        >
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <span className="text-xs font-mono font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              Find Investor
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(false)}
+              aria-label="Close search"
+              className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/[0.08] flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-95 touch-manipulation cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <UniversalSearch
+            autoFocus
+            onSelectCallback={() => setIsSearchOpen(false)}
+          />
+        </div>
+      )}
+
+      {/* Mobile Thumb-Zone Quick Actions FAB */}
+      <MobileQuickActions
+        onOpenInteraction={onOpenInteraction}
+        onOpenSubmission={onOpenSubmission}
+        onOpenTask={onOpenTask}
+      />
+
       {/* Mobile Follow-Up Bottom Sheet */}
       {mobileInspectItem && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 lg:hidden">
+        <div
+          style={containerStyle}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-xs lg:hidden animate-in fade-in duration-150"
+        >
           <div
             className="fixed inset-0"
             onClick={() => setMobileInspectItem(null)}
           />
-          <div className="relative z-10 w-full bg-white dark:bg-[#121620] border-t border-slate-200 dark:border-white/[0.1] p-5 pb-8 space-y-4">
+          <div
+            style={sheetStyle}
+            className="relative z-10 w-full bg-white dark:bg-[#121620] border-t border-slate-200 dark:border-white/[0.1] rounded-t-2xl px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] space-y-4 shadow-2xl animate-in slide-in-from-bottom duration-200 overflow-y-auto"
+          >
+            <div className="w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto" />
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="text-[11px] font-mono text-amber-700 dark:text-amber-300">
@@ -755,12 +1027,13 @@ const MobileWorkspace = ({
               <button
                 type="button"
                 onClick={() => setMobileInspectItem(null)}
-                className="p-1.5 rounded-[2px] bg-slate-100 dark:bg-white/[0.06] text-slate-500"
+                aria-label="Close follow-up details"
+                className="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-500 active:scale-95 touch-manipulation cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-white/[0.03] p-3.5 rounded-[2px] border border-slate-200/80 dark:border-white/[0.06]">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-white/[0.03] p-3.5 rounded-xl border border-slate-200/80 dark:border-white/[0.06]">
               {mobileInspectItem.summary}
             </p>
             <div className="grid grid-cols-2 gap-2.5">
@@ -772,7 +1045,7 @@ const MobileWorkspace = ({
                     setMobileInspectItem(null);
                     navigate(`/client/${id}`);
                   }}
-                  className="py-2.5 px-4 rounded-[3px] bg-slate-100 dark:bg-white/[0.08] text-slate-900 dark:text-white text-xs font-semibold"
+                  className="py-3 px-4 rounded-xl bg-slate-100 dark:bg-white/[0.08] text-slate-900 dark:text-white text-xs font-semibold active:scale-[0.98] touch-manipulation cursor-pointer"
                 >
                   Open Client
                 </button>
@@ -783,7 +1056,9 @@ const MobileWorkspace = ({
                   onCompleteFollowUp(e, mobileInspectItem.id);
                   setMobileInspectItem(null);
                 }}
-                className="py-2.5 px-4 rounded-[3px] bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+                className={`py-3 px-4 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98] touch-manipulation cursor-pointer ${
+                  !mobileInspectItem.clientId ? "col-span-2" : ""
+                }`}
               >
                 <Check size={14} strokeWidth={2.4} />
                 <span>Mark Done</span>

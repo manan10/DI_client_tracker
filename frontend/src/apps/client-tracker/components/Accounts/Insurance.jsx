@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { useApi } from "../../../../shared/hooks/useApi";
 import TabHeader from "../../../../shared/components/TabHeader";
 
@@ -192,20 +192,18 @@ const Insurance = () => {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
-        .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-      `}</style>
-
-      {/* COMPLEMENTARY TAB HEADER */}
-      <TabHeader
-        title="Insurance"
-        accent="Holdings"
-        description="Overview of active life, health, motor, and pension policies across the family."
-      />
+    <div
+      className="space-y-4 lg:space-y-6 animate-in fade-in duration-300 pb-20 lg:pb-0"
+      style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+    >
+      {/* COMPLEMENTARY TAB HEADER (Desktop Only) */}
+      <div className="hidden lg:block">
+        <TabHeader
+          title="Insurance"
+          accent="Holdings"
+          description="Overview of active life, health, motor, and pension policies across the family."
+        />
+      </div>
 
       {/* 1. DYNAMIC MEMBER-SCOPED KPIS */}
       <InsuranceExecutiveKPIs
@@ -254,6 +252,19 @@ const Insurance = () => {
           onDeletePolicy={handleDeletePolicy}
         />
       )}
+
+      {/* MOBILE FLOATING ADD POLICY BUTTON (< lg) */}
+      <button
+        type="button"
+        onClick={() => {
+          setEditingPolicy(null);
+          setIsModalOpen(true);
+        }}
+        aria-label="Add Policy"
+        className="lg:hidden fixed bottom-24 right-4 z-40 w-13 h-13 rounded-full bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/30 flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+      >
+        <Plus size={22} strokeWidth={2.5} />
+      </button>
 
       {/* 4. POLICY MODAL */}
       <PolicyModal

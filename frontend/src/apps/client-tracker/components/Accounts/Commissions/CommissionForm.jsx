@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { useApi } from "../../../../../shared/hooks/useApi";
+import { useVisualViewportModal } from "../../../../../shared/hooks/useVisualViewportModal";
 import ManualEntryTab from "./ManualEntryTab";
 import StatementUploadTab from "./StatementUploadTab";
 
@@ -43,6 +44,7 @@ const CommissionForm = ({
   saving,
 }) => {
   const { request } = useApi();
+  const { containerStyle, sheetStyle } = useVisualViewportModal(isOpen);
 
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
@@ -272,17 +274,26 @@ const CommissionForm = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-9999 flex justify-end bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full h-dvh sm:w-135 lg:w-215 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300 border-l border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
+    <div
+      style={containerStyle}
+      className="fixed inset-0 z-9999 flex items-end sm:items-stretch justify-end bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200"
+    >
+      <div
+        style={sheetStyle}
+        className="w-full max-h-[92dvh] sm:max-h-none sm:h-dvh sm:w-135 lg:w-215 rounded-t-[24px] sm:rounded-none bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:slide-in-from-right duration-300 border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]"
+      >
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-slate-50/80 dark:bg-[#111114] shrink-0">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+        </div>
         {/* 1. TOP DRAWER HEADER */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center bg-slate-50/80 dark:bg-[#111114] shrink-0">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center bg-slate-50/80 dark:bg-[#111114] shrink-0">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <Landmark size={18} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="sora-font text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight truncate">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight truncate">
                   {arnName}
                 </h2>
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-white dark:bg-[#09090B] text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.11] shrink-0">

@@ -7,6 +7,7 @@ import {
   ChevronDown, Settings, FileText, Database, Calendar, Hash, ArrowRight
 } from 'lucide-react';
 import { useApi } from "../../../../../shared/hooks/useApi";
+import { useVisualViewportModal } from "../../../../../shared/hooks/useVisualViewportModal";
 import { toast } from 'sonner';
 
 // Custom Dropdown Sub-Component
@@ -71,6 +72,7 @@ const CustomSelect = ({ label, value, options, onChange, placeholder = "Select..
 
 const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete }) => {
   const { request, loading: apiLoading } = useApi();
+  const { containerStyle, sheetStyle } = useVisualViewportModal(isOpen);
   const [submission, setSubmission] = useState(null);
   const [activeTab, setActiveTab] = useState('CHECKLIST'); 
   const [newStep, setNewStep] = useState("");
@@ -288,20 +290,37 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
   const isDateKey = newMetaKey.toLowerCase().includes('date');
 
   return (
-    <>
+    <div className="submission-detail-root">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        .submission-detail-root,
+        .submission-detail-root *,
         .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .submission-detail-root .font-mono,
+        .submission-detail-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 
-      <div className="fixed inset-0 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs z-2000 transition-opacity" onClick={onClose} />
+      <div
+        style={containerStyle}
+        className="fixed inset-0 z-2000 flex items-end sm:items-stretch justify-end"
+      >
+        <div
+          className="fixed inset-0 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs transition-opacity"
+          onClick={onClose}
+        />
 
-      <div className="fixed inset-y-0 right-0 w-full sm:max-w-xl md:max-w-3xl bg-slate-50 dark:bg-[#09090B] shadow-2xl z-2001 flex flex-col border-l border-slate-200 dark:border-white/[0.11] animate-in slide-in-from-right duration-300 overflow-hidden">
-
+        <div
+          style={sheetStyle}
+          className="relative z-10 w-full sm:max-w-xl md:max-w-3xl h-[92dvh] sm:h-full bg-slate-50 dark:bg-[#09090B] shadow-2xl flex flex-col border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] rounded-t-2xl sm:rounded-none animate-in slide-in-from-bottom sm:slide-in-from-right duration-300 overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0"
+        >
         {/* HEADER */}
-        <div className="bg-white dark:bg-[#111114] px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center shrink-0">
+        <div className="bg-white dark:bg-[#111114] px-4 sm:px-6 pt-2.5 sm:pt-4 pb-3.5 sm:pb-4 border-b border-slate-200 dark:border-white/[0.08] shrink-0">
+          <div className="sm:hidden w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mb-3" />
+          <div className="flex justify-between items-center">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border bg-sky-50 dark:bg-sky-400/[0.08] border-sky-200/80 dark:border-sky-400/35 text-sky-600 dark:text-sky-400">
               {isNFT ? <Settings size={19} strokeWidth={2} /> : <Landmark size={19} strokeWidth={2} />}
@@ -327,29 +346,33 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-md text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+            aria-label="Close submission details"
+            className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] active:scale-95 transition-all touch-manipulation cursor-pointer shrink-0"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
+          </div>
         </div>
 
         {/* WORKSPACE NAVIGATION TABS */}
-        <div className="flex px-6 bg-white dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] gap-2 overflow-x-auto no-scrollbar">
+        <div className="grid grid-cols-3 sm:flex px-2 sm:px-6 bg-white dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] sm:gap-2 shrink-0">
           {[
-            { id: 'CHECKLIST', label: 'Checklist & Status', icon: CheckCircle2 },
-            { id: 'LOGISTICS', label: isNFT ? 'Details & Information' : 'Logistics & Payment', icon: isNFT ? FileText : CreditCard },
-            { id: 'ACTIVITY', label: 'Activity Feed', icon: MessageCircle }
+            { id: 'CHECKLIST', label: 'Checklist & Status', shortLabel: 'Checklist', icon: CheckCircle2 },
+            { id: 'LOGISTICS', label: isNFT ? 'Details & Information' : 'Logistics & Payment', shortLabel: isNFT ? 'Details' : 'Logistics', icon: isNFT ? FileText : CreditCard },
+            { id: 'ACTIVITY', label: 'Activity Feed', shortLabel: 'Activity', icon: MessageCircle }
           ].map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 transition-colors shrink-0 cursor-pointer ${
+              className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 text-xs font-semibold border-b-2 transition-colors shrink-0 touch-manipulation cursor-pointer ${
                 activeTab === tab.id
                   ? 'border-sky-600 text-sky-600 dark:text-sky-300 dark:border-sky-400'
                   : 'border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
-              <tab.icon size={14} /> {tab.label}
+              <tab.icon size={14} className="shrink-0" />
+              <span className="sm:hidden truncate">{tab.shortLabel}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
             </button>
           ))}
         </div>
@@ -781,13 +804,13 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
             <div className="flex gap-2.5 pt-2">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 py-2 bg-slate-100 dark:bg-[#16161A] border border-transparent dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-700 dark:text-zinc-300 rounded-lg text-xs font-semibold hover:bg-slate-200 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
+                className="flex-1 py-2.5 bg-slate-100 dark:bg-[#16161A] border border-transparent dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-slate-700 dark:text-zinc-300 rounded-xl sm:rounded-lg text-xs font-semibold hover:bg-slate-200 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] active:scale-95 transition-all touch-manipulation cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
-                className="flex-1 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl sm:rounded-lg text-xs font-semibold active:scale-95 transition-all touch-manipulation cursor-pointer"
               >
                 Delete
               </button>
@@ -795,7 +818,8 @@ const SubmissionDetail = ({ submissionId, isOpen, onClose, onUpdate, onDelete })
           </div>
         </div>
       )}
-    </>
+      </div>
+    </div>
   );
 };
 

@@ -255,7 +255,7 @@ const RiskResultReport = ({
                       borderRadius: "6px",
                       fontSize: "12px",
                       border: "1px solid #cbd5e1",
-                      fontFamily: "'Sora', sans-serif"
+                      fontFamily: "'Plus Jakarta Sans', sans-serif"
                     }}
                   />
                 </PieChart>

@@ -12,16 +12,73 @@ const InsurancePersonTabs = ({
   onOpenAddModal,
 }) => {
   return (
-    <div className="w-full space-y-4 pt-1">
-      {/* 1. TOP HEADER & SEARCH CONTROLS */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+    <div className="w-full space-y-3 lg:space-y-4 pt-1">
+      {/* MOBILE SEARCH & HORIZONTAL MEMBER PILLS (< lg) */}
+      <div className="lg:hidden space-y-2.5">
+        <div className="relative">
+          <Search
+            size={15}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+          />
+          <input
+            type="text"
+            placeholder="Search policy, insurer, vehicle..."
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="w-full pl-9 pr-3.5 py-2.5 bg-white dark:bg-[#13141A] border border-slate-200/80 dark:border-white/[0.1] rounded-xl text-[13px] font-medium text-slate-900 dark:text-zinc-100 outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-colors placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button
+            type="button"
+            onClick={() => onSelectPerson("ALL")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              selectedPerson === "ALL"
+                ? "bg-slate-900 dark:bg-sky-500 text-white shadow-xs"
+                : "bg-white dark:bg-[#13141A] text-slate-600 dark:text-zinc-400 border border-slate-200/80 dark:border-white/[0.08]"
+            }`}
+          >
+            <span>All</span>
+            <span className="text-[10px] opacity-75 tabular-nums">{policies.length}</span>
+          </button>
+
+          {peopleList.map((person) => {
+            const count = policies.filter(
+              (p) =>
+                getNormalizedPersonName(p.policyHolder).toLowerCase() ===
+                person.toLowerCase()
+            ).length;
+            const isActive = selectedPerson === person;
+
+            return (
+              <button
+                key={person}
+                type="button"
+                onClick={() => onSelectPerson(person)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer capitalize ${
+                  isActive
+                    ? "bg-slate-900 dark:bg-sky-500 text-white shadow-xs"
+                    : "bg-white dark:bg-[#13141A] text-slate-600 dark:text-zinc-400 border border-slate-200/80 dark:border-white/[0.08]"
+                }`}
+              >
+                <span>{person.toLowerCase()}</span>
+                <span className="text-[10px] opacity-75 tabular-nums">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* DESKTOP HEADER & SEARCH CONTROLS (lg+) */}
+      <div className="hidden lg:flex sm:items-center justify-between gap-3.5">
         {/* Section Title */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-2 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-500/20 shrink-0">
             <Umbrella size={18} strokeWidth={2} />
           </div>
           <div>
-            <h2 className="sora-font text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Family{" "}
               <span className="font-normal text-sky-600 dark:text-sky-300">
                 Policies
@@ -60,8 +117,8 @@ const InsurancePersonTabs = ({
         </div>
       </div>
 
-      {/* 2. MEMBER TABS RAIL */}
-      <div className="border-b border-slate-200 dark:border-white/[0.08]">
+      {/* 2. DESKTOP MEMBER TABS RAIL (lg+) */}
+      <div className="hidden lg:block border-b border-slate-200 dark:border-white/[0.08]">
         {/* Mobile View (< sm): Dropdown */}
         <div className="sm:hidden w-full relative pb-3">
           <div className="relative">

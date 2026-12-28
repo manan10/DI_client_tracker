@@ -10,7 +10,7 @@ const toTitleCase = (str) =>
         .replace(/\b\w/g, (char) => char.toUpperCase())
     : "";
 
-const UniversalSearch = () => {
+const UniversalSearch = ({ autoFocus = false, onSelectCallback }) => {
   const [clients, setClients] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -47,8 +47,11 @@ const UniversalSearch = () => {
     };
 
     document.addEventListener("keydown", handleKeyDown);
+    if (autoFocus) {
+      setTimeout(() => inputRef.current?.focus(), 60);
+    }
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [request]);
+  }, [request, autoFocus]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -72,6 +75,7 @@ const UniversalSearch = () => {
     navigate(`/client/${client._id}`);
     setSearchTerm("");
     setIsOpen(false);
+    if (onSelectCallback) onSelectCallback();
   };
 
   return (

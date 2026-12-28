@@ -8,6 +8,7 @@ import {
   ReceiptText, ArrowRight, Zap, RefreshCw
 } from "lucide-react";
 import { useApi } from "../../../../../shared/hooks/useApi";
+import { useVisualViewportModal } from "../../../../../shared/hooks/useVisualViewportModal";
 import { toast } from "sonner";
 
 // --- CUSTOM HIGH-CONTRAST CALENDAR COMPONENT ---
@@ -125,6 +126,7 @@ const CustomDatePicker = ({ value, onChange }) => {
 
 const NewSubmission = ({ isOpen, onClose, onCreated }) => {
   const { request } = useApi();
+  const { containerStyle, sheetStyle } = useVisualViewportModal(isOpen);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [clients, setClients] = useState([]);
@@ -269,7 +271,10 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-2000 flex justify-end">
+    <div
+      style={containerStyle}
+      className="fixed inset-0 z-2000 flex items-end sm:items-stretch justify-end"
+    >
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
         .sora-font {
@@ -284,7 +289,11 @@ const NewSubmission = ({ isOpen, onClose, onCreated }) => {
       />
 
       {/* Drawer Container */}
-      <div className="relative w-full sm:max-w-xl md:max-w-2xl bg-slate-50 dark:bg-[#09090B] h-full shadow-2xl flex flex-col border-l border-slate-200 dark:border-white/[0.11] animate-in slide-in-from-right duration-300 z-10 overflow-hidden">
+      <div
+        style={sheetStyle}
+        className="relative w-full sm:max-w-xl md:max-w-2xl bg-slate-50 dark:bg-[#09090B] h-[92dvh] sm:h-full shadow-2xl flex flex-col border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] rounded-t-2xl sm:rounded-none animate-in slide-in-from-bottom sm:slide-in-from-right duration-300 z-10 overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0"
+      >
+        <div className="sm:hidden w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mt-2.5 shrink-0" />
 
         {/* TOP BAR / COMMAND HEADER */}
         <div className="px-6 md:px-7 py-4 flex justify-between items-center border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114]">

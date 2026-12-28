@@ -647,68 +647,111 @@ const RiskProfiler = () => {
   };
 
   return (
-    <div className="risk-sora-root w-full space-y-6">
+    <div className="risk-sora-root w-full space-y-4 lg:space-y-6">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .risk-sora-root,
-        .risk-sora-root h1,
-        .risk-sora-root h2,
-        .risk-sora-root h3,
-        .risk-sora-root p,
-        .risk-sora-root span,
-        .risk-sora-root button,
-        .risk-sora-root input,
-        .risk-sora-root label,
-        .risk-sora-root th,
-        .risk-sora-root td,
-        .risk-sora-root a {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+        .risk-sora-root * {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .risk-sora-root .font-mono,
+        .risk-sora-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 
-      {/* SUBORDINATE TAB HEADER */}
-      <TabHeader
-        kicker="SEBI Suitability Profiling"
-        title="Risk"
-        accent="Profiler"
-        description="Assess an investor in office or send and review remote self-assessment links."
-        actions={
-          <div className="flex flex-wrap items-center gap-2.5">
-            {view !== "hub" && (
-              <button
-                type="button"
-                onClick={handleReturnToHub}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                <span>
-                  {view === "inspect" && inspectedRecord?.source !== "crm"
-                    ? "Back to Submissions"
-                    : "Back to Risk Profiler"}
-                </span>
-              </button>
-            )}
+      {/* MOBILE COMPACT ACTION & LANGUAGE BAR (< lg) */}
+      <div className="lg:hidden flex items-center justify-between gap-2 select-none">
+        {view !== "hub" ? (
+          <button
+            type="button"
+            onClick={handleReturnToHub}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-[#F6F8FA] dark:bg-[#121620] text-xs font-semibold text-slate-700 dark:text-slate-200 active:scale-95 transition-transform touch-manipulation cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+            <span>
+              {view === "inspect" && inspectedRecord?.source !== "crm"
+                ? "Submissions"
+                : "Back"}
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setView("directory");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-[#F6F8FA] dark:bg-[#121620] text-xs font-semibold text-sky-700 dark:text-sky-400 active:scale-95 transition-transform touch-manipulation cursor-pointer"
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>Clients ({clients.length})</span>
+          </button>
+        )}
 
-            {/* Language Switcher */}
-            <div className="inline-flex items-center rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-0.5">
-              {LANGUAGES.map((item) => (
+        <div className="inline-flex items-center rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-[#F6F8FA] dark:bg-[#121620] p-0.5 shrink-0">
+          {LANGUAGES.map((item) => (
+            <button
+              key={item.code}
+              type="button"
+              onClick={() => setLang(item.code)}
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors touch-manipulation cursor-pointer ${
+                lang === item.code
+                  ? "bg-white dark:bg-[#1B2230] text-sky-700 dark:text-sky-400 shadow-2xs"
+                  : "text-slate-500 dark:text-slate-400"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* DESKTOP SUBORDINATE TAB HEADER (>= lg) */}
+      <div className="hidden lg:block">
+        <TabHeader
+          kicker="SEBI Suitability Profiling"
+          title="Risk"
+          accent="Profiler"
+          description="Assess an investor in office or send and review remote self-assessment links."
+          actions={
+            <div className="flex flex-wrap items-center gap-2.5">
+              {view !== "hub" && (
                 <button
-                  key={item.code}
                   type="button"
-                  onClick={() => setLang(item.code)}
-                  className={`px-3 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
-                    lang === item.code
-                      ? "bg-sky-600 dark:bg-zinc-100 text-white dark:text-zinc-950"
-                      : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-                  }`}
+                  onClick={handleReturnToHub}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
                 >
-                  {item.label}
+                  <ArrowLeft className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                  <span>
+                    {view === "inspect" && inspectedRecord?.source !== "crm"
+                      ? "Back to Submissions"
+                      : "Back to Risk Profiler"}
+                  </span>
                 </button>
-              ))}
+              )}
+
+              {/* Language Switcher */}
+              <div className="inline-flex items-center rounded-md border border-slate-300 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-0.5">
+                {LANGUAGES.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => setLang(item.code)}
+                    className={`px-3 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                      lang === item.code
+                        ? "bg-sky-600 dark:bg-zinc-100 text-white dark:text-zinc-950"
+                        : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        }
-      />
+          }
+        />
+      </div>
 
       {/* ===================================================================== */}
       {/* VIEW 1: HUB (INVESTOR SETUP + REMOTE SUBMISSIONS LEDGER)              */}
@@ -741,7 +784,7 @@ const RiskProfiler = () => {
           )}
 
           {/* Investor Setup Form */}
-          <div className="py-2 max-w-2xl space-y-6">
+          <div className="p-4 lg:p-0 lg:py-2 max-w-2xl space-y-5 lg:space-y-6 bg-[#F6F8FA] lg:bg-transparent dark:bg-[#121620] lg:dark:bg-transparent border border-slate-200/85 lg:border-0 dark:border-white/[0.08] rounded-xl lg:rounded-none">
             <div className="space-y-2" ref={dropdownRef}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-200">
@@ -874,7 +917,7 @@ const RiskProfiler = () => {
                 type="button"
                 onClick={handleStartProfiling}
                 disabled={!canStart}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-md text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                className="w-full sm:w-auto px-5 py-3 lg:py-2.5 rounded-xl lg:rounded-md text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 text-white flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed touch-manipulation cursor-pointer shrink-0"
               >
                 {selectedClient && hasSavedClientAnswers
                   ? "Start New Reassessment"
@@ -893,7 +936,7 @@ const RiskProfiler = () => {
                   type="button"
                   disabled={!canStart || generatingLink}
                   onClick={() => handleGenerateRemoteLink(true)}
-                  className="py-2.5 px-3.5 rounded-md text-xs font-semibold bg-white hover:bg-sky-50/70 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-800 dark:text-zinc-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
+                  className="py-3 lg:py-2.5 px-3.5 rounded-xl lg:rounded-md text-xs font-semibold bg-white hover:bg-sky-50/70 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-800 dark:text-zinc-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-40 touch-manipulation cursor-pointer"
                 >
                   {generatingLink ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600" />
@@ -907,7 +950,7 @@ const RiskProfiler = () => {
                   type="button"
                   disabled={!canStart || generatingLink}
                   onClick={() => handleGenerateRemoteLink(false)}
-                  className="py-2.5 px-3.5 rounded-md text-xs font-semibold bg-white hover:bg-sky-50/70 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-800 dark:text-zinc-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
+                  className="py-3 lg:py-2.5 px-3.5 rounded-xl lg:rounded-md text-xs font-semibold bg-white hover:bg-sky-50/70 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] text-slate-800 dark:text-zinc-300 border border-slate-300 dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-40 touch-manipulation cursor-pointer"
                 >
                   <Link2 className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                   Copy Form Link Only
@@ -1033,7 +1076,7 @@ const RiskProfiler = () => {
                           key={opt.value}
                           type="button"
                           onClick={() => handleSelectOption(q.id, opt.value)}
-                          className={`w-full text-left px-3.5 py-2.5 rounded-md border text-xs flex items-start justify-between gap-3 transition-colors cursor-pointer ${
+                          className={`w-full text-left px-3.5 py-3 lg:py-2.5 rounded-xl lg:rounded-md border text-xs flex items-start justify-between gap-3 active:scale-[0.99] transition-all touch-manipulation cursor-pointer ${
                             isSelected
                               ? "bg-sky-600 dark:bg-sky-400/[0.08] border-sky-600 dark:border-sky-400/35 text-white dark:text-zinc-100 font-semibold"
                               : "bg-white hover:bg-slate-50 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] dark:hover:from-[#1F1F26] dark:hover:to-[#151519] border-slate-200 dark:border-white/[0.11] dark:hover:border-white/[0.22] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] text-slate-700 dark:text-zinc-200 font-medium"

@@ -5,6 +5,7 @@ import {
   Layers
 } from "lucide-react";
 import { useApi } from "../../../../../shared/hooks/useApi";
+import { useVisualViewportModal } from "../../../../../shared/hooks/useVisualViewportModal";
 import { toast } from "sonner";
 
 const PRIORITIES = [
@@ -18,6 +19,7 @@ const CATEGORIES = ["Ops", "Advisory", "Compliance", "Banking", "Documentation"]
 
 const NewTicketPanel = ({ isOpen, onClose, onCreated }) => {
   const { request } = useApi();
+  const { containerStyle, sheetStyle } = useVisualViewportModal(isOpen);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [clients, setClients] = useState([]);
@@ -85,7 +87,10 @@ const NewTicketPanel = ({ isOpen, onClose, onCreated }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div
+      style={containerStyle}
+      className="fixed inset-0 z-50 flex items-end sm:items-stretch justify-end"
+    >
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
         .sora-font {
@@ -100,7 +105,11 @@ const NewTicketPanel = ({ isOpen, onClose, onCreated }) => {
       />
 
       {/* Drawer Panel */}
-      <div className="relative w-full max-w-xl bg-slate-50 dark:bg-[#09090B] h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 ease-out border-l border-slate-200 dark:border-white/[0.11]">
+      <div
+        style={sheetStyle}
+        className="relative w-full max-w-xl bg-slate-50 dark:bg-[#09090B] h-[90dvh] sm:h-full shadow-2xl flex flex-col animate-in slide-in-from-bottom sm:slide-in-from-right duration-300 ease-out border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] rounded-t-2xl sm:rounded-none overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0"
+      >
+        <div className="sm:hidden w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mt-2.5 shrink-0" />
 
         {/* Header */}
         <div className="px-6 md:px-7 py-4 border-b border-slate-200 dark:border-white/[0.08] shrink-0 flex items-center justify-between bg-white dark:bg-[#111114]">

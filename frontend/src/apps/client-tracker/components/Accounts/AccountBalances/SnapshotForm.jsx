@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useVisualViewportModal } from "../../../../../shared/hooks/useVisualViewportModal";
 import {
   X,
   Calendar as CalendarIcon,
@@ -253,6 +254,7 @@ const SnapshotForm = ({
 }) => {
   const drawerRef = useRef(null);
   const groupRefs = useRef({});
+  const { containerStyle, sheetStyle } = useVisualViewportModal(isOpen);
 
   const toIndianCSV = (val) => {
     if (val === undefined || val === null || val === "") return "";
@@ -329,23 +331,35 @@ const SnapshotForm = ({
 
   return (
     /* BACKDROP */
-    <div className="fixed inset-0 z-9999 flex justify-end bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs transition-all">
-      {/* RIGHT SIDE DRAWER (Preserving large desktop width) */}
+    <div
+      style={containerStyle}
+      className="snapshot-root fixed inset-0 z-9999 flex items-end sm:items-stretch justify-end bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs transition-all"
+    >
+      {/* RIGHT SIDE DRAWER (Desktop) / BOTTOM SHEET (Mobile) */}
       <div
         ref={drawerRef}
         role="dialog"
         aria-modal="true"
-        className="w-full h-dvh sm:w-212.5 lg:w-237.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-[100%] sm:slide-in-from-bottom-0 sm:slide-in-from-right-[100%] duration-300 sm:border-l border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]"
+        style={sheetStyle}
+        className="w-full h-[92dvh] sm:h-dvh sm:w-212.5 lg:w-237.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-t-2xl sm:rounded-none shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-[100%] sm:slide-in-from-bottom-0 sm:slide-in-from-right-[100%] duration-300 border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] pb-[env(safe-area-inset-bottom)] sm:pb-0"
       >
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+          .snapshot-root,
+          .snapshot-root *,
           .sora-font {
-            font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          }
+          .snapshot-root .font-mono,
+          .snapshot-root .tabular-nums {
+            font-variant-numeric: tabular-nums;
           }
         `}</style>
 
         {/* --- HEADER --- */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center bg-slate-50/80 dark:bg-[#111114] shrink-0">
+        <div className="px-4 sm:px-6 pt-2.5 sm:pt-4 pb-3.5 sm:pb-4 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#111114] shrink-0">
+          <div className="sm:hidden w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mb-3" />
+          <div className="flex justify-between items-center">
           <div className="flex items-center gap-3.5">
             <div
               className={`p-2 rounded-lg border ${
@@ -409,6 +423,7 @@ const SnapshotForm = ({
                 className="text-slate-500 group-hover:text-slate-900 dark:text-zinc-400 dark:group-hover:text-zinc-100 transition-colors"
               />
             </button>
+          </div>
           </div>
         </div>
 

@@ -21,30 +21,27 @@ const MarketingHub = () => {
   const [lang, setLang] = useState("en");
 
   return (
-    <div className="mkt-sora-root w-full space-y-4 sm:space-y-5">
+    <div className="mkt-sora-root w-full space-y-3.5 sm:space-y-5">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .mkt-sora-root,
-        .mkt-sora-root h1,
-        .mkt-sora-root h2,
-        .mkt-sora-root h3,
-        .mkt-sora-root p,
-        .mkt-sora-root span,
-        .mkt-sora-root button,
-        .mkt-sora-root input,
-        .mkt-sora-root textarea,
-        .mkt-sora-root select,
-        .mkt-sora-root label {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+        .mkt-sora-root * {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .mkt-sora-root .font-mono,
+        .mkt-sora-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 
-      <TabHeader
-        kicker="Brand & Content Engine"
-        title="Marketing"
-        accent="Studio"
-        description="Generate branded visual posters & multilingual WhatsApp insights from industry topics or your own supplied data."
-      />
+      <div className="hidden lg:block">
+        <TabHeader
+          kicker="Brand & Content Engine"
+          title="Marketing"
+          accent="Studio"
+          description="Generate branded visual posters & multilingual WhatsApp insights from industry topics or your own supplied data."
+        />
+      </div>
 
       {/* Unified Sub-Navigation Tabs + Language Switcher */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-white/[0.08]">
@@ -79,7 +76,7 @@ const MarketingHub = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveView(tab.id)}
-                className={`relative inline-flex items-center gap-1.5 py-2.5 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-px ${
+                className={`relative inline-flex items-center gap-1.5 py-2.5 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-px touch-manipulation ${
                   isActive
                     ? "border-sky-600 dark:border-sky-400 text-sky-700 dark:text-sky-300"
                     : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
@@ -100,14 +97,14 @@ const MarketingHub = () => {
         </nav>
 
         {/* Secondary Language Switcher */}
-        <div className="inline-flex items-center rounded-md border border-slate-200 dark:border-white/[0.09] bg-slate-50/80 dark:bg-[#16161A] p-0.5 mb-1.5 shrink-0">
+        <div className="inline-flex items-center rounded-xl sm:rounded-md border border-slate-200 dark:border-white/[0.09] bg-slate-50/80 dark:bg-[#16161A] p-0.5 mb-1.5 shrink-0">
           <Globe className="hidden md:block w-3 h-3 text-slate-400 ml-1.5 mr-1" />
           {LANGUAGES.map((item) => (
             <button
               key={item.code}
               type="button"
               onClick={() => setLang(item.code)}
-              className={`px-2 sm:px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1 rounded-lg sm:rounded text-[11px] font-semibold transition-colors touch-manipulation cursor-pointer ${
                 lang === item.code
                   ? "bg-sky-600 dark:bg-sky-500 text-white shadow-2xs"
                   : "text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"

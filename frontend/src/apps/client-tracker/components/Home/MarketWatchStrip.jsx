@@ -110,13 +110,23 @@ const MarketWatchStrip = ({
 
   return (
     <>
-      <section className="border-b border-slate-200/90 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#11151E] transition-colors duration-200">
-        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 py-3.5 md:py-4">
-          <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-5">
-            {/* Pinned Status & Controls */}
-            <div className="flex items-center justify-between md:justify-start gap-3 shrink-0 pb-2.5 md:pb-0 border-b md:border-b-0 md:pr-5 md:border-r border-slate-200/80 dark:border-white/[0.1]">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
+      <section className="md:border-b border-slate-200/90 dark:border-white/[0.08] bg-white md:bg-[#F8FAFC] dark:bg-[#0D1017] md:dark:bg-[#11151E] transition-colors duration-200">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 py-1.5 md:py-4">
+          <div className="flex items-center gap-2 md:gap-5 px-2.5 py-1.5 md:p-0 rounded-xl md:rounded-none bg-[#F6F8FA] md:bg-transparent dark:bg-[#121620] md:dark:bg-transparent border border-slate-200/80 md:border-0 dark:border-white/[0.08]">
+            {/* Mobile Compact Market Status Dot */}
+            {marketIndices.length > 0 && (
+              <span
+                className={`md:hidden w-2 h-2 rounded-full shrink-0 ${
+                  isMarketOpen ? "bg-emerald-500" : "bg-slate-400"
+                }`}
+                title={isMarketOpen ? "Market Open" : "Market Closed"}
+              />
+            )}
+
+            {/* Desktop Pinned Status & Controls */}
+            <div className="hidden md:flex items-center justify-start gap-2.5 shrink-0 pr-5 border-r border-slate-200/80 dark:border-white/[0.1]">
+              <div className="min-w-0 flex items-center md:block gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[11px] font-bold uppercase tracking-[0.09em] text-slate-900 dark:text-white leading-tight">
                     Market Watch
                   </span>
@@ -138,8 +148,8 @@ const MarketWatchStrip = ({
                   )}
                 </div>
                 {marketUpdatedAt && (
-                  <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 block leading-tight mt-0.5">
-                    Updated{" "}
+                  <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 block leading-tight md:mt-0.5">
+                    <span className="hidden md:inline">Updated </span>
                     {new Date(marketUpdatedAt).toLocaleTimeString("en-IN", {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -154,8 +164,9 @@ const MarketWatchStrip = ({
                   type="button"
                   onClick={onRefetch}
                   disabled={isMarketRefreshing}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] border border-slate-300/90 dark:border-white/[0.12] bg-white dark:bg-[#161B24] hover:border-slate-400 dark:hover:border-white/25 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer disabled:opacity-60 shadow-2xs"
+                  className="hidden md:inline-flex items-center justify-center px-2.5 py-1.5 rounded-[3px] border border-slate-300/90 dark:border-white/[0.12] bg-white dark:bg-[#161B24] hover:border-slate-400 dark:hover:border-white/25 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer disabled:opacity-60 shadow-2xs"
                   title="Refetch live market indices"
+                  aria-label="Refetch live market indices"
                 >
                   <RefreshCw
                     size={12}
@@ -168,8 +179,9 @@ const MarketWatchStrip = ({
                 <button
                   type="button"
                   onClick={() => setIsWatchlistOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] border border-slate-300/90 dark:border-white/[0.12] bg-white dark:bg-[#161B24] hover:border-slate-400 dark:hover:border-white/25 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-2xs"
+                  className="inline-flex items-center justify-center w-8 h-7 md:w-auto md:h-auto md:px-2.5 md:py-1.5 rounded-lg md:rounded-[3px] border border-slate-300/90 dark:border-white/[0.12] bg-white dark:bg-[#161B24] hover:border-slate-400 dark:hover:border-white/25 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-2xs touch-manipulation active:scale-95"
                   title="Customize market watchlist"
+                  aria-label="Customize market watchlist"
                 >
                   <SlidersHorizontal size={12} />
                 </button>
@@ -184,7 +196,7 @@ const MarketWatchStrip = ({
                   onClick={() => scrollTrack("left")}
                   disabled={!canScrollLeft}
                   aria-label="Scroll market indices left"
-                  className="p-1.5 rounded-[3px] border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161B24] text-slate-600 dark:text-slate-300 hover:border-slate-400 dark:hover:border-white/25 disabled:opacity-30 disabled:pointer-events-none transition-colors shrink-0 cursor-pointer"
+                  className="hidden md:inline-flex p-1.5 rounded-[3px] border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161B24] text-slate-600 dark:text-slate-300 hover:border-slate-400 dark:hover:border-white/25 disabled:opacity-30 disabled:pointer-events-none transition-colors shrink-0 cursor-pointer"
                 >
                   <ChevronLeft size={14} />
                 </button>
@@ -240,30 +252,42 @@ const MarketWatchStrip = ({
                   onClick={() => scrollTrack("right")}
                   disabled={!canScrollRight}
                   aria-label="Scroll market indices right"
-                  className="p-1.5 rounded-[3px] border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161B24] text-slate-600 dark:text-slate-300 hover:border-slate-400 dark:hover:border-white/25 disabled:opacity-30 disabled:pointer-events-none transition-colors shrink-0 cursor-pointer"
+                  className="hidden md:inline-flex p-1.5 rounded-[3px] border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161B24] text-slate-600 dark:text-slate-300 hover:border-slate-400 dark:hover:border-white/25 disabled:opacity-30 disabled:pointer-events-none transition-colors shrink-0 cursor-pointer"
                 >
                   <ChevronRight size={14} />
                 </button>
               </div>
             ) : (
-              <span className="text-xs font-mono text-slate-400">
+              <span className="text-xs font-mono text-slate-400 flex-1 truncate">
                 {isMarketRefreshing
                   ? "Fetching live market indices..."
                   : "Market indices unavailable"}
               </span>
             )}
+
+            {/* Mobile Compact Customize Button */}
+            <button
+              type="button"
+              onClick={() => setIsWatchlistOpen(true)}
+              className="md:hidden inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white dark:bg-[#161B24] border border-slate-200/80 dark:border-white/[0.1] text-slate-500 dark:text-slate-300 shrink-0 touch-manipulation active:scale-95 cursor-pointer"
+              title="Customize market watchlist"
+              aria-label="Customize market watchlist"
+            >
+              <SlidersHorizontal size={12} />
+            </button>
           </div>
         </div>
       </section>
 
       {/* Market Watchlist Customization Modal */}
       {isWatchlistOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs">
           <div
             className="fixed inset-0"
             onClick={() => setIsWatchlistOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-lg bg-white dark:bg-[#121620] border border-slate-200 dark:border-white/[0.1] rounded-[4px] shadow-2xl overflow-hidden">
+          <div className="relative z-10 w-full max-w-lg bg-white dark:bg-[#121620] border-t sm:border border-slate-200 dark:border-white/[0.1] rounded-t-2xl sm:rounded-[4px] shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0">
+            <div className="sm:hidden w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mt-3" />
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-white/[0.08]">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">

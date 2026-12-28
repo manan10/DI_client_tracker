@@ -25,6 +25,7 @@ import ConfirmationModal from "../components/ClientDetail/ConfirmationModal";
 import ClientDocumentManager from "../components/ClientDetail/ClientDocumentManager";
 import ClientProfileHeader from "../components/ClientDetail/ClientProfileHeader";
 import AuditTrail from "../components/ClientDetail/AuditTrail";
+import MobileClientDetail from "../components/ClientDetail/MobileClientDetail";
 
 // Enterprise Tier Badging with clean, vivid styling
 const TierBadge = ({ category }) => {
@@ -285,12 +286,49 @@ const ClientDetail = () => {
   }
 
   return (
-    <>
-      <WorkspaceShell
-        navbar={null}
-        customHeader={<ClientProfileHeader client={client} />}
-        mainClassName="w-full max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 -mt-4 relative z-20 pb-28"
-      >
+    <div className="client-detail-root">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        .client-detail-root,
+        .client-detail-root *,
+        .sora-font {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .client-detail-root .font-mono,
+        .client-detail-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
+        }
+      `}</style>
+
+      {/* MOBILE-FIRST STANDALONE CLIENT DETAIL (< lg) */}
+      <MobileClientDetail
+        client={client}
+        familyMembers={familyMembers}
+        familyHead={familyHead}
+        children={children}
+        totalFamilyAum={totalFamilyAum}
+        clientShare={clientShare}
+        combinedInteractions={combinedInteractions}
+        auditScope={auditScope}
+        setAuditScope={setAuditScope}
+        filterDate={filterDate}
+        setFilterDate={setFilterDate}
+        onOpenInteraction={() => setIsInteractionModalOpen(true)}
+        onEditInteraction={(log) => {
+          setEditingInteraction(log);
+          setIsInteractionModalOpen(true);
+        }}
+        onDeleteInteraction={initiateDelete}
+        onRefresh={refreshClientData}
+      />
+
+      {/* DESKTOP WORKSPACE (>= lg) */}
+      <div className="hidden lg:block">
+        <WorkspaceShell
+          navbar={null}
+          customHeader={<ClientProfileHeader client={client} />}
+          mainClassName="w-full max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 -mt-4 relative z-20 pb-28"
+        >
         {/* UNIFIED PAGE SURFACE CONTAINER */}
         <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg shadow-lg shadow-slate-900/5 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] overflow-hidden">
           {/* ======================================================== */}
@@ -702,6 +740,7 @@ const ClientDetail = () => {
           </div>
         </div>
       </WorkspaceShell>
+      </div>
 
       {/* GLOBAL MODALS */}
       <InteractionModal
@@ -726,7 +765,7 @@ const ClientDetail = () => {
         title="Delete Interaction Entry"
         message="Are you sure you want to permanently remove this interaction log? This will also update the client's last met record."
       />
-    </>
+    </div>
   );
 };
 

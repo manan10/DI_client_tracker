@@ -5,10 +5,13 @@ const ShortcutsModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 dark:bg-black/75 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-sm rounded-lg shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border border-slate-200 dark:border-white/[0.11] p-4 space-y-3">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 dark:bg-black/75 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150">
+      <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] w-full max-w-sm rounded-t-[24px] sm:rounded-lg shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] border-t sm:border border-slate-200 dark:border-white/[0.11] p-5 space-y-3">
+        <div className="sm:hidden flex justify-center -mt-1 pb-1">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+        </div>
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-2">
-          <span className="text-xs font-bold sora-font uppercase tracking-wider text-slate-900 dark:text-zinc-100">Keyboard Hotkeys</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-zinc-100">Keyboard Hotkeys</span>
           <button type="button" onClick={onClose} className="text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 cursor-pointer">
             <X size={14} />
           </button>

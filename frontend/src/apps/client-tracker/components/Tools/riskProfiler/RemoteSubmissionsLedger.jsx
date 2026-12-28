@@ -175,7 +175,150 @@ const RemoteSubmissionsLedger = ({
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto border border-slate-200 dark:border-white/[0.11] rounded-md dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
+        <>
+          {/* MOBILE CARD LIST (< md) */}
+          <div className="md:hidden bg-white dark:bg-[#121620] border border-slate-200/85 dark:border-white/[0.08] rounded-xl px-3.5 divide-y divide-slate-100 dark:divide-white/[0.06] shadow-2xs">
+            {filteredInvites.map((inv) => {
+              const isCompleted = inv.status === "completed";
+              const isBusy = processingId === inv._id;
+              const linkedClient = inv.clientId;
+              const snap = inv.resultSnapshot;
+
+              return (
+                <div key={inv._id} className="py-3.5 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[13px] font-semibold text-slate-900 dark:text-white truncate">
+                          {inv.investorName}
+                        </span>
+                        {linkedClient && (
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-400/[0.08] dark:text-sky-200 dark:border-sky-400/35">
+                            <UserCheck className="w-2.5 h-2.5" />
+                            CRM
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        {inv.pan || "Walk-in Prospect"} · {inv.lang?.toUpperCase()} ·{" "}
+                        {isCompleted
+                          ? `Recd ${formatDate(inv.completedAt)}`
+                          : `Sent ${formatDate(inv.createdAt)}`}
+                      </p>
+                    </div>
+
+                    {!isCompleted ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/35 shrink-0">
+                        <Clock className="w-2.5 h-2.5" />
+                        Pending
+                      </span>
+                    ) : inv.isReviewed ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-white/[0.05] dark:text-zinc-300 dark:border-white/[0.1] shrink-0">
+                        <CheckCheck className="w-2.5 h-2.5 text-cyan-600 dark:text-cyan-400" />
+                        {inv.syncedToCrm ? "Synced" : "Reviewed"}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-100 text-sky-800 border border-sky-300 dark:bg-sky-400/[0.12] dark:text-sky-200 dark:border-sky-400/35 shrink-0">
+                        <CheckCircle2 className="w-2.5 h-2.5" />
+                        Received
+                      </span>
+                    )}
+                  </div>
+
+                  {isCompleted && snap && (
+                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      Result:{" "}
+                      <span className="font-bold text-sky-700 dark:text-sky-400">
+                        {snap.riskTier || snap.riskProfile}
+                      </span>{" "}
+                      <span className="tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
+                        ({snap.riskScore}/100)
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2 flex-wrap pt-0.5">
+                    {!isCompleted ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyLink(inv.token)}
+                          className="flex-1 py-2 px-3 rounded-lg bg-[#F6F8FA] dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 touch-manipulation cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" />
+                          Copy
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleResendWhatsapp(inv)}
+                          className="flex-1 py-2 px-3 rounded-lg bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-500/30 text-sky-700 dark:text-sky-300 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 touch-manipulation cursor-pointer"
+                        >
+                          <Share2 className="w-3 h-3" />
+                          Remind
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onInspectInvite(inv)}
+                          className="flex-1 py-2 px-3 rounded-lg bg-[#F6F8FA] dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 touch-manipulation cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                          Inspect
+                        </button>
+
+                        {linkedClient && !inv.syncedToCrm && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              runAction(inv._id, () => onSyncAndComplete(inv))
+                            }
+                            className="flex-1 py-2 px-3 rounded-lg bg-sky-600 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 touch-manipulation cursor-pointer disabled:opacity-50"
+                          >
+                            <Database className="w-3 h-3" />
+                            Sync CRM
+                          </button>
+                        )}
+
+                        {!inv.isReviewed && (!linkedClient || inv.syncedToCrm) && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              runAction(inv._id, () =>
+                                onToggleReviewed(inv._id, true)
+                              )
+                            }
+                            className="flex-1 py-2 px-3 rounded-lg bg-cyan-600 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 touch-manipulation cursor-pointer disabled:opacity-50"
+                          >
+                            <CheckCheck className="w-3.5 h-3.5" />
+                            Complete
+                          </button>
+                        )}
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() =>
+                        runAction(inv._id, () => onDeleteInvite(inv._id))
+                      }
+                      aria-label="Delete record"
+                      className="w-9 h-8 rounded-lg bg-[#F6F8FA] dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] text-slate-400 hover:text-rose-600 flex items-center justify-center active:scale-95 touch-manipulation cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* DESKTOP TABLE (>= md) */}
+          <div className="hidden md:block overflow-x-auto border border-slate-200 dark:border-white/[0.11] rounded-md dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
           <table className="w-full text-left border-collapse whitespace-nowrap">
             <thead>
               <tr className="bg-slate-50 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
@@ -363,6 +506,7 @@ const RemoteSubmissionsLedger = ({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

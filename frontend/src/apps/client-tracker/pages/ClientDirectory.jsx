@@ -20,11 +20,13 @@ import WorkspaceShell from "../../../shared/components/WorkspaceShell";
 import DirectoryFilters from "../components/Directory/DirectoryFilters";
 import TierSummary from "../components/Directory/TierSummary";
 import ClientTableContainer from "../components/Directory/ClientTableContainer";
+import MobileDirectory from "../components/Directory/MobileDirectory";
 import InteractionModal from "../components/Shared/InteractionModal";
 
 // Hooks
 import { useApi } from "../../../shared/hooks/useApi";
 import { useClientData } from "../hooks/useClientData";
+import { useVisualViewportModal } from "../../../shared/hooks/useVisualViewportModal";
 
 const ClientDirectory = () => {
   const [clients, setClients] = useState([]);
@@ -57,6 +59,8 @@ const ClientDirectory = () => {
 
   const navigate = useNavigate();
   const { request, loading } = useApi();
+  const { containerStyle: createContainerStyle, sheetStyle: createSheetStyle } =
+    useVisualViewportModal(isCreateDrawerOpen);
 
   const fetchDirectoryData = async () => {
     try {
@@ -292,94 +296,135 @@ const ClientDirectory = () => {
   };
 
   return (
-    <div className="w-full overflow-x-hidden">
+    <div className="directory-root w-full overflow-x-clip bg-white dark:bg-[#0D1017] text-slate-900 dark:text-slate-100">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        .directory-root,
+        .directory-root *,
         .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .directory-root .font-mono,
+        .directory-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 
-      <WorkspaceShell
-        navbar={null}
-        badge="Portfolio Registry"
-        badgeIcon={Users}
-        title="Client"
-        accent="Directory"
-        description={`Managing ${totalRecords} active family wealth portfolios`}
-        rightSlot={
-          <button
-            type="button"
-            onClick={() => setIsCreateDrawerOpen(true)}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-500 dark:bg-sky-500/90 dark:hover:bg-sky-500 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] text-white rounded-lg text-xs font-semibold tracking-wide transition-all active:scale-[0.99] shrink-0 cursor-pointer shadow-xs"
-          >
-            <UserPlus size={15} strokeWidth={2.5} />
-            <span>Register Client</span>
-          </button>
-        }
-      >
-        <div className="space-y-3.5 sm:space-y-5 animate-in fade-in duration-300 w-full min-w-0">
-          {/* 1. Unified Compact AUM & Tier Intelligence Strip */}
-          {thresholds && allFamilies.length > 0 && (
-            <TierSummary
-              families={allFamilies}
-              activeTier={filterTier}
-              thresholds={thresholds}
-              onTierSelect={(tier) => {
-                setFilterTier(tier);
+      {/* MOBILE-FIRST STANDALONE DIRECTORY (< lg) */}
+      <MobileDirectory
+        allFamilies={allFamilies}
+        filteredFamilies={filteredFamilies}
+        loading={loading}
+        searchTerm={searchTerm}
+        filterTier={filterTier}
+        quickFilter={quickFilter}
+        sortConfig={sortConfig}
+        counts={chipCounts}
+        onSearchChange={(v) => {
+          setSearchTerm(v);
+          setCurrentPage(1);
+        }}
+        onTierChange={(v) => {
+          setFilterTier(v);
+          setCurrentPage(1);
+        }}
+        onQuickFilterChange={(chipId) => {
+          setQuickFilter(chipId);
+          setCurrentPage(1);
+        }}
+        onSortChange={(nextSort) => {
+          setSortConfig(nextSort);
+          setCurrentPage(1);
+        }}
+        onClientClick={handleClientClick}
+        onQuickLog={(client) => setQuickLogClient(client)}
+        onOpenCreate={() => setIsCreateDrawerOpen(true)}
+        onExportCsv={handleExportCsv}
+      />
+
+      {/* DESKTOP WORKSPACE (>= lg) */}
+      <div className="hidden lg:block">
+        <WorkspaceShell
+          navbar={null}
+          badge="Portfolio Registry"
+          badgeIcon={Users}
+          title="Client"
+          accent="Directory"
+          description={`Managing ${totalRecords} active family wealth portfolios`}
+          rightSlot={
+            <button
+              type="button"
+              onClick={() => setIsCreateDrawerOpen(true)}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-500 dark:bg-sky-500/90 dark:hover:bg-sky-500 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] text-white rounded-lg text-xs font-semibold tracking-wide transition-all active:scale-[0.99] shrink-0 cursor-pointer shadow-xs"
+            >
+              <UserPlus size={15} strokeWidth={2.5} />
+              <span>Register Client</span>
+            </button>
+          }
+        >
+          <div className="space-y-3.5 sm:space-y-5 animate-in fade-in duration-300 w-full min-w-0">
+            {/* 1. Unified Compact AUM & Tier Intelligence Strip */}
+            {thresholds && allFamilies.length > 0 && (
+              <TierSummary
+                families={allFamilies}
+                activeTier={filterTier}
+                thresholds={thresholds}
+                onTierSelect={(tier) => {
+                  setFilterTier(tier);
+                  setCurrentPage(1);
+                }}
+              />
+            )}
+
+            {/* 2. Search, Sort, Export & Quick Filter Chips */}
+            <DirectoryFilters
+              searchTerm={searchTerm}
+              selectedTierValue={filterTier}
+              quickFilter={quickFilter}
+              sortConfig={sortConfig}
+              counts={chipCounts}
+              selectedCount={selectedIds.size}
+              onSearchChange={(v) => {
+                setSearchTerm(v);
                 setCurrentPage(1);
               }}
+              onTierChange={(v) => {
+                setFilterTier(v);
+                setCurrentPage(1);
+              }}
+              onQuickFilterChange={(chipId) => {
+                setQuickFilter(chipId);
+                setCurrentPage(1);
+              }}
+              onSortChange={(nextSort) => {
+                setSortConfig(nextSort);
+                setCurrentPage(1);
+              }}
+              onExportCsv={handleExportCsv}
             />
-          )}
 
-          {/* 2. Search, Sort, Export & Quick Filter Chips */}
-          <DirectoryFilters
-            searchTerm={searchTerm}
-            selectedTierValue={filterTier}
-            quickFilter={quickFilter}
-            sortConfig={sortConfig}
-            counts={chipCounts}
-            selectedCount={selectedIds.size}
-            onSearchChange={(v) => {
-              setSearchTerm(v);
-              setCurrentPage(1);
-            }}
-            onTierChange={(v) => {
-              setFilterTier(v);
-              setCurrentPage(1);
-            }}
-            onQuickFilterChange={(chipId) => {
-              setQuickFilter(chipId);
-              setCurrentPage(1);
-            }}
-            onSortChange={(nextSort) => {
-              setSortConfig(nextSort);
-              setCurrentPage(1);
-            }}
-            onExportCsv={handleExportCsv}
-          />
-
-          {/* 3. Actionable Client Records Ledger */}
-          <ClientTableContainer
-            currentRecords={currentRecords}
-            totalRecords={totalRecords}
-            sortConfig={sortConfig}
-            requestSort={requestSort}
-            handleClientClick={handleClientClick}
-            loading={loading}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-            recordsPerPage={recordsPerPage}
-            setRecordsPerPage={setRecordsPerPage}
-            indexOfFirstRecord={indexOfFirstRecord}
-            indexOfLastRecord={indexOfLastRecord}
-            selectedIds={selectedIds}
-            onToggleSelect={handleToggleSelect}
-            onToggleSelectAllPage={handleToggleSelectAllPage}
-            onQuickLog={(client) => setQuickLogClient(client)}
-          />
-        </div>
-      </WorkspaceShell>
+            {/* 3. Actionable Client Records Ledger */}
+            <ClientTableContainer
+              currentRecords={currentRecords}
+              totalRecords={totalRecords}
+              sortConfig={sortConfig}
+              requestSort={requestSort}
+              handleClientClick={handleClientClick}
+              loading={loading}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              recordsPerPage={recordsPerPage}
+              setRecordsPerPage={setRecordsPerPage}
+              indexOfFirstRecord={indexOfFirstRecord}
+              indexOfLastRecord={indexOfLastRecord}
+              selectedIds={selectedIds}
+              onToggleSelect={handleToggleSelect}
+              onToggleSelectAllPage={handleToggleSelectAllPage}
+              onQuickLog={(client) => setQuickLogClient(client)}
+            />
+          </div>
+        </WorkspaceShell>
+      </div>
 
       {/* QUICK INTERACTION MODAL (1-Click Log Touch from Directory) */}
       {quickLogClient && (
@@ -394,13 +439,19 @@ const ClientDirectory = () => {
 
       {/* RESPONSIVE SLIDE-OVER (Desktop) / BOTTOM SHEET (Mobile) FOR NEW CLIENT */}
       {isCreateDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end">
+        <div
+          style={createContainerStyle}
+          className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end"
+        >
           <div
             className="fixed inset-0 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs transition-opacity"
             onClick={handleCloseDrawer}
           />
 
-          <div className="relative w-full sm:max-w-md bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] rounded-t-lg sm:rounded-none shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] z-10 flex flex-col max-h-[92vh] sm:max-h-screen animate-in slide-in-from-bottom sm:slide-in-from-right duration-200">
+          <div
+            style={createSheetStyle}
+            className="relative w-full sm:max-w-md bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] rounded-t-2xl sm:rounded-none shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] z-10 flex flex-col max-h-[92dvh] sm:max-h-screen animate-in slide-in-from-bottom sm:slide-in-from-right duration-200 pb-[env(safe-area-inset-bottom)] sm:pb-0"
+          >
             {/* Mobile Drag Handle */}
             <div className="sm:hidden flex justify-center pt-2 pb-1">
               <div className="w-9 h-1 rounded-full bg-slate-300 dark:bg-white/[0.15]" />

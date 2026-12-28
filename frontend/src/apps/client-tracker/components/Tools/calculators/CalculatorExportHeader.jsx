@@ -95,7 +95,7 @@ const CalculatorExportHeader = ({
           <div className="min-w-0">
             <h2
               className="text-base sm:text-2xl lg:text-[26px] font-bold text-slate-900 dark:text-zinc-100 tracking-tight leading-tight truncate"
-              style={{ fontFamily: "'Sora', -apple-system, BlinkMacSystemFont, sans-serif" }}
+              style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
             >
               {currentCalcObj.name}
             </h2>

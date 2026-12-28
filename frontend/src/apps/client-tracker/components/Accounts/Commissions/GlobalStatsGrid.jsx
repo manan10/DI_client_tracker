@@ -33,8 +33,71 @@ const GlobalStatsGrid = ({ data, loading }) => {
         </div>
       )}
 
-      {/* 4-Column Metric Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/[0.06]">
+      {/* MOBILE 2x2 KPI GRID (< lg) */}
+      <div className="grid grid-cols-2 lg:hidden divide-x divide-y divide-slate-200/70 dark:divide-white/[0.06]">
+        <div className="p-3.5 bg-sky-50/30 dark:bg-sky-500/[0.03]">
+          <div className="flex items-center justify-between gap-1.5 mb-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 truncate">
+              Total FY
+            </span>
+            <Sparkles size={13} className="text-sky-600 dark:text-sky-400 shrink-0" />
+          </div>
+          <p className="text-lg font-extrabold text-slate-900 dark:text-zinc-100 tabular-nums tracking-tight truncate">
+            ₹{formatINR(fyTotal)}
+          </p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+            All ARNs
+          </p>
+        </div>
+
+        <div className="p-3.5">
+          <div className="flex items-center justify-between gap-1.5 mb-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 truncate">
+              Active ARNs
+            </span>
+            <Building2 size={13} className="text-sky-600 dark:text-sky-400 shrink-0" />
+          </div>
+          <p className="text-lg font-extrabold text-slate-900 dark:text-zinc-100 tabular-nums tracking-tight truncate">
+            {activeARNs} <span className="text-xs font-semibold text-sky-600 dark:text-sky-300">Entities</span>
+          </p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+            Licenses
+          </p>
+        </div>
+
+        <div className="p-3.5">
+          <div className="flex items-center justify-between gap-1.5 mb-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 truncate">
+              Logged Months
+            </span>
+            <Clock size={13} className="text-cyan-600 dark:text-cyan-400 shrink-0" />
+          </div>
+          <p className="text-lg font-extrabold text-cyan-700 dark:text-cyan-300 tabular-nums tracking-tight truncate">
+            {monthsRecorded} <span className="text-xs font-medium text-slate-400">/ 12</span>
+          </p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+            Recorded
+          </p>
+        </div>
+
+        <div className="p-3.5">
+          <div className="flex items-center justify-between gap-1.5 mb-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 truncate">
+              Monthly Avg
+            </span>
+            <TrendingUp size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
+          </div>
+          <p className="text-lg font-extrabold text-slate-900 dark:text-zinc-100 tabular-nums tracking-tight truncate">
+            ₹{formatINR(avgMonthly)}
+          </p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+            Per month
+          </p>
+        </div>
+      </div>
+
+      {/* DESKTOP 4-Column Metric Strip (lg+) */}
+      <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/[0.06]">
         {/* 1. Total Commission */}
         <div className="p-4 sm:p-5 flex items-center justify-between gap-4 bg-sky-50/30 dark:bg-sky-500/[0.03]">
           <div className="min-w-0 space-y-1">
@@ -48,7 +111,7 @@ const GlobalStatsGrid = ({ data, loading }) => {
               <span className="text-sm font-bold text-sky-600 dark:text-sky-400 font-mono">
                 ₹
               </span>
-              <span className="sora-font text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums tracking-tight">
+              <span className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums tracking-tight">
                 {formatINR(fyTotal)}
               </span>
             </div>
@@ -69,7 +132,7 @@ const GlobalStatsGrid = ({ data, loading }) => {
               Active ARNs
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="sora-font text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums tracking-tight">
+              <span className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums tracking-tight">
                 {activeARNs}
               </span>
               <span className="text-xs font-semibold text-sky-600 dark:text-sky-300">
@@ -93,7 +156,7 @@ const GlobalStatsGrid = ({ data, loading }) => {
               Logged Months
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="sora-font text-2xl sm:text-3xl font-bold text-cyan-700 dark:text-cyan-300 tabular-nums tracking-tight">
+              <span className="text-2xl sm:text-3xl font-bold text-cyan-700 dark:text-cyan-300 tabular-nums tracking-tight">
                 {monthsRecorded}
               </span>
               <span className="text-xs font-medium text-slate-400 dark:text-zinc-400 font-mono">
@@ -120,7 +183,7 @@ const GlobalStatsGrid = ({ data, loading }) => {
               <span className="text-sm font-bold text-amber-600 dark:text-amber-400 font-mono">
                 ₹
               </span>
-              <span className="sora-font text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums tracking-tight truncate">
+              <span className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tabular-nums tracking-tight truncate">
                 {formatINR(avgMonthly)}
               </span>
             </div>

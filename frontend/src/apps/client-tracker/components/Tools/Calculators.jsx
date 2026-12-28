@@ -359,66 +359,62 @@ const Calculators = () => {
   return (
     <div className="calculators-sora-root w-full">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .calculators-sora-root,
-        .calculators-sora-root h1,
-        .calculators-sora-root h2,
-        .calculators-sora-root h3,
-        .calculators-sora-root p,
-        .calculators-sora-root span,
-        .calculators-sora-root button,
-        .calculators-sora-root input,
-        .calculators-sora-root label {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+        .calculators-sora-root * {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .calculators-sora-root .font-mono,
+        .calculators-sora-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
 
-      <div className={mobileHubView ? "mb-6" : "hidden lg:block lg:mb-6"}>
+      {/* DESKTOP TAB HEADER (>= lg) */}
+      <div className="hidden lg:block lg:mb-6">
         <TabHeader
           kicker="Client Planning & Modeling"
           title="Financial"
           accent="Calculators"
           description="Run SIP, Lumpsum, Capital Deployment, Retirement SWP, goal planning, loan EMI, and tax projections with instant WhatsApp, PNG, and PDF exports."
-          actions={
-            mobileHubView ? (
-              <div className="relative w-full sm:w-72 lg:hidden">
-                <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={hubSearch}
-                  onChange={(e) => setHubSearch(e.target.value)}
-                  placeholder="Search calculators..."
-                  className="w-full pl-9 pr-8 py-2 rounded-md bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus:border-sky-600 dark:focus:border-sky-400 text-xs font-medium text-slate-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 outline-none shadow-2xs"
-                />
-                {hubSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setHubSearch("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-            ) : null
-          }
         />
       </div>
 
-      {/* MOBILE / TABLET (< lg): 2-STEP TILE DIRECTORY */}
+      {/* MOBILE / TABLET (< lg): COMPACT SEARCH + 2-STEP TILE DIRECTORY */}
       {mobileHubView && (
-        <div className="lg:hidden space-y-7">
+        <div className="lg:hidden space-y-5">
+          <div className="relative">
+            <Search size={15} strokeWidth={2.2} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <input
+              type="text"
+              value={hubSearch}
+              onChange={(e) => setHubSearch(e.target.value)}
+              placeholder="Search 12 financial calculators..."
+              className="w-full h-10 pl-9.5 pr-9 rounded-xl bg-[#F6F8FA] dark:bg-[#121620] border border-slate-200/90 dark:border-white/[0.08] focus:bg-white dark:focus:bg-[#181E2B] focus:border-sky-500 text-xs font-medium text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 outline-none transition-colors"
+            />
+            {hubSearch && (
+              <button
+                type="button"
+                onClick={() => setHubSearch("")}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-slate-400 active:scale-90 touch-manipulation cursor-pointer"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+
           {SIDEBAR_GROUPS.map((group) => {
             const items = filteredCatalog.filter((c) => c.category === group.id);
             if (items.length === 0) return null;
             const GroupIcon = group.icon;
 
             return (
-              <section key={group.id} className="space-y-3.5">
-                <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-300/80 dark:border-white/[0.08]">
-                  <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${group.badgeBg}`}>
+              <section key={group.id} className="space-y-3">
+                <div className="flex items-center gap-2 pb-1.5 border-b border-slate-200/80 dark:border-white/[0.08]">
+                  <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${group.badgeBg}`}>
                     <GroupIcon size={13} strokeWidth={2.2} />
                   </div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-zinc-200">
@@ -426,7 +422,7 @@ const Calculators = () => {
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
                   {items.map((calc) => {
                     const Icon = calc.icon;
                     return (
@@ -434,9 +430,9 @@ const Calculators = () => {
                         key={calc.id}
                         type="button"
                         onClick={() => handleSelectCalculator(calc.id, { fromMobileTile: true })}
-                        className={`group bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-300/85 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] ${calc.hoverBorder} dark:hover:from-[#1F1F26] dark:hover:to-[#151519] dark:hover:border-white/[0.22] rounded-lg px-3.5 py-4.5 sm:px-4 sm:py-5 shadow-2xs hover:shadow-sm transition-all duration-150 cursor-pointer flex flex-col items-center text-center active:scale-[0.98]`}
+                        className={`group bg-white dark:bg-[#121620] border border-slate-200/90 dark:border-white/[0.08] ${calc.hoverBorder} rounded-xl px-3.5 py-4 sm:px-4 sm:py-5 shadow-2xs transition-all duration-150 touch-manipulation cursor-pointer flex flex-col items-center text-center active:scale-[0.97]`}
                       >
-                        <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-md ${calc.badgeClass} flex items-center justify-center mb-2.5 sm:mb-3 transition-colors duration-150`}>
+                        <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl ${calc.badgeClass} flex items-center justify-center mb-2.5 transition-colors duration-150`}>
                           <Icon size={20} strokeWidth={2} />
                         </div>
                         <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 leading-snug">

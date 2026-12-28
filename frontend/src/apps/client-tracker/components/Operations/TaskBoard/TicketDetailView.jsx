@@ -6,6 +6,7 @@ import {
   ChevronDown, Activity, Save, ListTodo, Shield, Tag, Sparkles
 } from "lucide-react";
 import { useApi } from "../../../../../shared/hooks/useApi";
+import { useVisualViewportModal } from "../../../../../shared/hooks/useVisualViewportModal";
 import { toast } from "sonner";
 
 // Custom Dropdown Sub-Component
@@ -58,6 +59,7 @@ const CustomSelect = ({ label, value, options, onChange, placeholder = "Select..
 
 const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
   const { request, loading } = useApi();
+  const { containerStyle, sheetStyle } = useVisualViewportModal(isOpen);
   
   const [task, setTask] = useState(initialTask);
   const [comment, setComment] = useState("");
@@ -127,22 +129,36 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div
+      style={containerStyle}
+      className="ticket-detail-root fixed inset-0 z-50 flex items-end sm:items-stretch justify-end"
+    >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        .ticket-detail-root,
+        .ticket-detail-root *,
         .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .ticket-detail-root .font-mono,
+        .ticket-detail-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs transition-opacity" onClick={onClose} />
 
       {/* Main Drawer Frame */}
-      <div className="relative w-full max-w-2xl md:max-w-3xl bg-slate-50 dark:bg-[#09090B] h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 ease-out border-l border-slate-200 dark:border-white/[0.11]">
+      <div
+        style={sheetStyle}
+        className="relative z-10 w-full max-w-2xl md:max-w-3xl bg-slate-50 dark:bg-[#09090B] h-[92dvh] sm:h-full shadow-2xl flex flex-col rounded-t-2xl sm:rounded-none animate-in slide-in-from-bottom sm:slide-in-from-right duration-300 ease-out border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0"
+      >
 
         {/* HEADER / TOOLBAR */}
-        <div className="h-16 shrink-0 flex items-center justify-between px-6 md:px-7 border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114]">
+        <div className="shrink-0 px-4 sm:px-6 md:px-7 pt-2.5 sm:pt-4 pb-3.5 sm:pb-4 border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114]">
+          <div className="sm:hidden w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mb-3" />
+          <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-sky-50 dark:bg-sky-400/[0.08] flex items-center justify-center text-sky-600 dark:text-sky-400 border border-sky-200/80 dark:border-sky-400/35">
               <Sparkles size={16} />
@@ -151,9 +167,14 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
               Ticket #{(task._id || task.id)?.slice(-6).toUpperCase()}
             </span>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
+          <button
+            onClick={onClose}
+            aria-label="Close ticket details"
+            className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] active:scale-95 transition-all touch-manipulation cursor-pointer"
+          >
             <X size={18} strokeWidth={2.2} />
           </button>
+          </div>
         </div>
 
         {/* SCROLLABLE WORKSPACE CONTAINER */}
@@ -162,7 +183,7 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
           <div className="flex flex-col lg:flex-row min-h-full">
 
             {/* LEFT PRIMARY PANE: Description, Checklist, Comments */}
-            <div className="flex-1 p-6 md:p-8 lg:border-r border-slate-200 dark:border-white/[0.08] text-left space-y-8 bg-white dark:bg-[#09090B]">
+            <div className="flex-1 p-4 sm:p-6 md:p-8 lg:border-r border-slate-200 dark:border-white/[0.08] text-left space-y-6 sm:space-y-8 bg-white dark:bg-[#09090B]">
 
               {/* Ticket Title */}
               <h1 className="sora-font text-xl md:text-2xl font-bold text-slate-900 dark:text-zinc-100 leading-snug tracking-tight">
@@ -354,7 +375,7 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
         </div>
 
         {/* FOOTER ACTIONS */}
-        <div className="px-6 md:px-7 py-4 shrink-0 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between bg-white dark:bg-[#111114]">
+        <div className="px-4 sm:px-6 md:px-7 py-3.5 sm:py-4 shrink-0 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between bg-white dark:bg-[#111114]">
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -362,14 +383,14 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
                 navigator.clipboard.writeText(msg);
                 toast.success("Copied summary to clipboard");
               }}
-              className="p-2.5 bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg text-slate-500 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
+              className="p-2.5 bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-xl sm:rounded-lg text-slate-500 dark:text-zinc-400 hover:text-sky-600 dark:hover:text-sky-300 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] active:scale-95 transition-all touch-manipulation cursor-pointer"
               title="Share Ticket"
             >
               <Share2 size={16} />
             </button>
             <button
               onClick={() => { if (confirm('Are you sure you want to delete this ticket?')) { /* Original logic */ } }}
-              className="p-2.5 bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-lg text-slate-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors cursor-pointer"
+              className="p-2.5 bg-slate-50 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-xl sm:rounded-lg text-slate-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] active:scale-95 transition-all touch-manipulation cursor-pointer"
               title="Delete Ticket"
             >
               <Trash2 size={16} />
@@ -378,7 +399,7 @@ const TicketDetailView = ({ isOpen, onClose, task: initialTask, onUpdate }) => {
 
           <button
             onClick={() => { toast.success("Task synchronized successfully"); onClose(); }}
-            className="px-6 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg font-semibold text-xs tracking-wide transition-all active:scale-[0.99] cursor-pointer"
+            className="px-6 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl sm:rounded-lg font-semibold text-xs tracking-wide transition-all active:scale-[0.98] touch-manipulation cursor-pointer"
           >
             Update Task
           </button>

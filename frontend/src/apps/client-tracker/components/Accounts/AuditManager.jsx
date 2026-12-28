@@ -26,6 +26,7 @@ import { toast } from "sonner";
 
 import TabHeader from "../../../../shared/components/TabHeader";
 import { useApi } from "../../../../shared/hooks/useApi";
+import { useVisualViewportModal } from "../../../../shared/hooks/useVisualViewportModal";
 import { tallyTemplates } from "../../utils/tallyTemplates";
 import AuditWizard from "./AuditManager/AuditWizard";
 
@@ -53,6 +54,12 @@ const AuditManager = () => {
   const [lastGlobalSync, setLastGlobalSync] = useState(
     localStorage.getItem("last_global_sync") || "Never",
   );
+  const { containerStyle: syncContainerStyle, sheetStyle: syncSheetStyle } =
+    useVisualViewportModal(syncState.isOpen);
+  const {
+    containerStyle: deleteContainerStyle,
+    sheetStyle: deleteSheetStyle,
+  } = useVisualViewportModal(Boolean(auditToDelete));
 
   const now = new Date();
   const currentMonth = now.getMonth() === 0 ? 12 : now.getMonth();
@@ -342,98 +349,137 @@ const AuditManager = () => {
       <style
         dangerouslySetInnerHTML={{
           __html: `
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
-        .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       `,
         }}
       />
 
-      <div className="w-full flex flex-col text-left min-w-0 space-y-6 animate-in fade-in duration-300">
-        {/* SUBORDINATE TAB HEADER WITH BRIDGE STATUS & START CTA */}
-        <TabHeader
-          kicker="Voucher & Ledger Sync"
-          title="Tally"
-          accent="Zone"
-          description="Sync Tally master ledgers, map bank statements, and push reconciled vouchers directly to Tally."
-          actions={
-            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-              {/* Bridge Status Badge */}
-              <div
-                className={`px-3 py-1.5 rounded-md flex items-center gap-2 border text-xs font-semibold transition-colors ${
-                  isTallyOnline
-                    ? "bg-sky-50 dark:bg-sky-500/10 border-sky-200/80 dark:border-sky-500/25 text-sky-700 dark:text-sky-300"
-                    : "bg-rose-50 dark:bg-rose-500/10 border-rose-200/80 dark:border-rose-500/25 text-rose-700 dark:text-rose-300"
+      <div
+        className="w-full flex flex-col text-left min-w-0 space-y-4 lg:space-y-6 animate-in fade-in duration-300 pb-20 lg:pb-0"
+        style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+      >
+        {/* MOBILE STATUS & REFRESH BAR (< lg) */}
+        <div className="lg:hidden flex items-center justify-between gap-2.5">
+          <div
+            className={`px-3 py-1.5 rounded-full flex items-center gap-2 border text-xs font-semibold transition-colors ${
+              isTallyOnline
+                ? "bg-sky-50 dark:bg-sky-500/10 border-sky-200/80 dark:border-sky-500/25 text-sky-700 dark:text-sky-300"
+                : "bg-rose-50 dark:bg-rose-500/10 border-rose-200/80 dark:border-rose-500/25 text-rose-700 dark:text-rose-300"
+            }`}
+          >
+            <span className="relative flex h-2 w-2">
+              {isTallyOnline && (
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+              )}
+              <span
+                className={`relative inline-flex rounded-full h-2 w-2 ${
+                  isTallyOnline ? "bg-sky-500" : "bg-rose-500"
                 }`}
-              >
-                <span className="relative flex h-2 w-2">
-                  {isTallyOnline && (
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                  )}
-                  <span
-                    className={`relative inline-flex rounded-full h-2 w-2 ${
-                      isTallyOnline ? "bg-sky-500" : "bg-rose-500"
+              />
+            </span>
+            <span className="text-[11px] font-semibold tracking-wide">
+              {isTallyOnline ? "Tally Online" : "Tally Offline"}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={refreshData}
+            disabled={syncState.isSyncing}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#13141A] text-xs font-semibold text-slate-600 dark:text-zinc-300 active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
+          >
+            <RefreshCw
+              size={13}
+              className={syncState.isSyncing ? "animate-spin text-sky-500" : ""}
+            />
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        {/* DESKTOP TAB HEADER WITH BRIDGE STATUS & START CTA (lg+) */}
+        <div className="hidden lg:block">
+          <TabHeader
+            kicker="Voucher & Ledger Sync"
+            title="Tally"
+            accent="Zone"
+            description="Sync Tally master ledgers, map bank statements, and push reconciled vouchers directly to Tally."
+            actions={
+              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                {/* Bridge Status Badge */}
+                <div
+                  className={`px-3 py-1.5 rounded-md flex items-center gap-2 border text-xs font-semibold transition-colors ${
+                    isTallyOnline
+                      ? "bg-sky-50 dark:bg-sky-500/10 border-sky-200/80 dark:border-sky-500/25 text-sky-700 dark:text-sky-300"
+                      : "bg-rose-50 dark:bg-rose-500/10 border-rose-200/80 dark:border-rose-500/25 text-rose-700 dark:text-rose-300"
+                  }`}
+                >
+                  <span className="relative flex h-2 w-2">
+                    {isTallyOnline && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                    )}
+                    <span
+                      className={`relative inline-flex rounded-full h-2 w-2 ${
+                        isTallyOnline ? "bg-sky-500" : "bg-rose-500"
+                      }`}
+                    />
+                  </span>
+                  <span className="text-[11px] font-mono font-semibold uppercase tracking-wider">
+                    {isTallyOnline ? "Bridge Online" : "Bridge Offline"}
+                  </span>
+                </div>
+
+                {/* Refresh Button */}
+                <button
+                  type="button"
+                  onClick={refreshData}
+                  disabled={syncState.isSyncing}
+                  className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-300 hover:border-sky-500/40 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors disabled:opacity-40 cursor-pointer"
+                >
+                  <RefreshCw
+                    size={13}
+                    className={`${
+                      syncState.isSyncing
+                        ? "animate-spin text-sky-500"
+                        : "group-active:rotate-180 transition-transform duration-500"
                     }`}
                   />
-                </span>
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider">
-                  {isTallyOnline ? "Bridge Online" : "Bridge Offline"}
-                </span>
+                  <span>Refresh</span>
+                </button>
+
+                {/* Start New Batch CTA */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelection({
+                      ...selection,
+                      isFreshStart: true,
+                      tallyCompanyName: null,
+                      audit: null,
+                    });
+                    setIsWizardOpen(true);
+                  }}
+                  className="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg font-semibold text-xs tracking-wide transition-all active:scale-[0.99] flex justify-center items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <Plus size={15} strokeWidth={2.5} />
+                  <span>Start New Batch</span>
+                </button>
               </div>
-
-              {/* Refresh Button */}
-              <button
-                type="button"
-                onClick={refreshData}
-                disabled={syncState.isSyncing}
-                className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-white/[0.09] bg-white dark:bg-[#16161A] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-300 hover:border-sky-500/40 dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18] transition-colors disabled:opacity-40 cursor-pointer"
-              >
-                <RefreshCw
-                  size={13}
-                  className={`${
-                    syncState.isSyncing
-                      ? "animate-spin text-sky-500"
-                      : "group-active:rotate-180 transition-transform duration-500"
-                  }`}
-                />
-                <span>Refresh</span>
-              </button>
-
-              {/* Start New Batch CTA */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSelection({
-                    ...selection,
-                    isFreshStart: true,
-                    tallyCompanyName: null,
-                    audit: null,
-                  });
-                  setIsWizardOpen(true);
-                }}
-                className="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg font-semibold text-xs tracking-wide transition-all active:scale-[0.99] flex justify-center items-center gap-1.5 shrink-0 cursor-pointer"
-              >
-                <Plus size={15} strokeWidth={2.5} />
-                <span>Start New Batch</span>
-              </button>
-            </div>
-          }
-        />
+            }
+          />
+        </div>
 
         {/* WORKSPACE CONTENT GRID */}
         <div className="flex flex-col lg:flex-row gap-6 min-w-0">
           {/* MOBILE BRIDGE ENTITIES STRIP */}
-          <div className="lg:hidden w-full bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-4 flex flex-col gap-3 shrink-0">
+          <div className="lg:hidden w-full bg-white dark:bg-[#13141A] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-3.5 flex flex-col gap-2.5 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CloudSync
                   size={15}
                   className="text-sky-600 dark:text-sky-400"
                 />
-                <h2 className="sora-font text-xs font-bold text-slate-900 dark:text-zinc-100">
+                <h2 className="text-xs font-bold tracking-tight text-slate-900 dark:text-zinc-100">
                   Open Tally Companies
                 </h2>
               </div>
@@ -700,8 +746,17 @@ const AuditManager = () => {
 
         {/* SYNC MODAL OVERLAY */}
         {syncState.isOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
-            <div className="w-full max-w-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg p-6 md:p-7 shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] space-y-5 text-center">
+          <div
+            style={syncContainerStyle}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200"
+          >
+            <div
+              style={syncSheetStyle}
+              className="w-full max-w-lg bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t sm:border border-slate-200 dark:border-white/[0.11] rounded-t-[24px] sm:rounded-lg p-5 sm:p-7 shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] space-y-4 sm:space-y-5 text-center"
+            >
+              <div className="sm:hidden flex justify-center -mt-1 pb-1">
+                <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+              </div>
               <div className="relative inline-flex mx-auto">
                 {syncState.isComplete ? (
                   <div className="w-12 h-12 rounded-lg bg-sky-600 flex items-center justify-center text-white animate-in zoom-in">
@@ -776,8 +831,17 @@ const AuditManager = () => {
 
         {/* CUSTOM DELETE CONFIRMATION MODAL */}
         {auditToDelete && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] rounded-lg p-6 max-w-sm w-full shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] animate-in zoom-in-95 space-y-4">
+          <div
+            style={deleteContainerStyle}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-200"
+          >
+            <div
+              style={deleteSheetStyle}
+              className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t sm:border border-slate-200 dark:border-white/[0.11] rounded-t-[24px] sm:rounded-lg p-5 sm:p-6 max-w-sm w-full shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] animate-in zoom-in-95 space-y-4"
+            >
+              <div className="sm:hidden flex justify-center -mt-1">
+                <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+              </div>
               <div className="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-500/10 flex items-center justify-center border border-rose-200/80 dark:border-rose-500/25 text-rose-600 dark:text-rose-400">
                 <AlertTriangle size={18} strokeWidth={2.2} />
               </div>
@@ -810,6 +874,24 @@ const AuditManager = () => {
             </div>
           </div>
         )}
+
+        {/* MOBILE FLOATING START NEW BATCH BUTTON (< lg) */}
+        <button
+          type="button"
+          onClick={() => {
+            setSelection({
+              ...selection,
+              isFreshStart: true,
+              tallyCompanyName: null,
+              audit: null,
+            });
+            setIsWizardOpen(true);
+          }}
+          aria-label="Start New Batch"
+          className="lg:hidden fixed bottom-24 right-4 z-40 w-13 h-13 rounded-full bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/30 flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+        >
+          <Plus size={22} strokeWidth={2.5} />
+        </button>
 
         {/* AUDIT WIZARD MODAL */}
         {isWizardOpen && (
@@ -1090,7 +1172,7 @@ const AuditMobileCard = ({ audit, onAction, onDelete, isOnline }) => {
   const stage = getStageDisplay();
 
   return (
-    <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-4 space-y-3">
+    <div className="bg-white dark:bg-[#13141A] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-4 space-y-3 shadow-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-1.5">
@@ -1105,7 +1187,7 @@ const AuditMobileCard = ({ audit, onAction, onDelete, isOnline }) => {
               {stage.label}
             </span>
           </div>
-          <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-zinc-100 truncate">
+          <h3 className="text-sm font-bold tracking-tight text-slate-900 dark:text-zinc-100 truncate">
             {audit?.tallyCompanyName ||
               audit?.clientName ||
               "Client Accounts"}

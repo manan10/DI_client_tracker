@@ -200,6 +200,30 @@ const Home = () => {
     return () => clearInterval(timer);
   }, [fetchMarketIndices]);
 
+  // Light desktop shortcut: press 'n' (outside inputs) to log a new interaction
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        e.target?.isContentEditable
+      ) {
+        return;
+      }
+      if (isInteractionOpen || isSubmissionOpen || isTaskOpen) return;
+      if (e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        setSelectedClient(null);
+        setIsInteractionOpen(true);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isInteractionOpen, isSubmissionOpen, isTaskOpen]);
+
   const handleCompleteFollowUp = async (e, id) => {
     if (e) e.stopPropagation();
     try {
@@ -357,10 +381,14 @@ const Home = () => {
   return (
     <div className="home-split min-h-screen flex flex-col bg-white dark:bg-[#0D1017] text-slate-900 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .home-split,
-        .home-split *:not(.font-mono) {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+        .home-split * {
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .home-split .font-mono,
+        .home-split .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
         @keyframes ticker-marquee {
           0% { transform: translate3d(0, 0, 0); }
@@ -377,30 +405,14 @@ const Home = () => {
       `}</style>
 
 
-      <HomeHeader
+      {/* MOBILE-FIRST STANDALONE WORKSPACE (< lg) */}
+      <MobileWorkspace
         firstName={firstName}
         isTallyOnline={isTallyOnline}
+        marketIndices={marketIndices}
+        isLoading={isLoading}
         isRefreshing={isRefreshing}
         onRefresh={triggerRefresh}
-        onOpenInteraction={openNewInteraction}
-        onOpenSubmission={() => setIsSubmissionOpen(true)}
-        onOpenTask={() => setIsTaskOpen(true)}
-        quickLinks={topQuickLinks}
-      />
-
-      <MarketWatchStrip
-        marketIndices={marketIndices}
-        marketUpdatedAt={marketUpdatedAt}
-        isMarketRefreshing={isMarketRefreshing}
-        watchlistSymbols={watchlistSymbols}
-        onRefetch={() => fetchMarketIndices(true)}
-        onUpdateWatchlist={updateWatchlist}
-        onResetWatchlist={handleResetWatchlist}
-      />
-
-      {/* MOBILE WORKSPACE (< lg) */}
-      <MobileWorkspace
-        isLoading={isLoading}
         stats={stats}
         wealthInsights={wealthInsights}
         submissionStats={submissionStats}
@@ -416,28 +428,51 @@ const Home = () => {
         onQuickLogForClient={handleQuickLogForClient}
       />
 
-      {/* DESKTOP SPLIT-PANE WORKSPACE (>= lg) */}
-      <div className="hidden lg:flex flex-1 w-full max-w-[1460px] mx-auto">
-        <OperationsWorkspace
-          isLoading={isLoading}
-          stats={stats}
-          submissionStats={submissionStats}
-          interactions={interactions}
-          followUps={followUps}
-          overdueCount={overdueCount}
-          activeTasks={activeTasks}
-          inProgressCount={inProgressCount}
+      {/* DESKTOP WORKSPACE (>= lg) */}
+      <div className="hidden lg:flex flex-col flex-1">
+        <HomeHeader
+          firstName={firstName}
+          isTallyOnline={isTallyOnline}
+          isRefreshing={isRefreshing}
+          onRefresh={triggerRefresh}
           onOpenInteraction={openNewInteraction}
           onOpenSubmission={() => setIsSubmissionOpen(true)}
-          onCompleteFollowUp={handleCompleteFollowUp}
+          onOpenTask={() => setIsTaskOpen(true)}
+          quickLinks={topQuickLinks}
         />
 
-        <BookOverviewRail
-          isLoading={isLoading}
-          stats={stats}
-          wealthInsights={wealthInsights}
-          onQuickLogForClient={handleQuickLogForClient}
+        <MarketWatchStrip
+          marketIndices={marketIndices}
+          marketUpdatedAt={marketUpdatedAt}
+          isMarketRefreshing={isMarketRefreshing}
+          watchlistSymbols={watchlistSymbols}
+          onRefetch={() => fetchMarketIndices(true)}
+          onUpdateWatchlist={updateWatchlist}
+          onResetWatchlist={handleResetWatchlist}
         />
+
+        <div className="flex flex-1 w-full max-w-[1460px] mx-auto">
+          <OperationsWorkspace
+            isLoading={isLoading}
+            stats={stats}
+            submissionStats={submissionStats}
+            interactions={interactions}
+            followUps={followUps}
+            overdueCount={overdueCount}
+            activeTasks={activeTasks}
+            inProgressCount={inProgressCount}
+            onOpenInteraction={openNewInteraction}
+            onOpenSubmission={() => setIsSubmissionOpen(true)}
+            onCompleteFollowUp={handleCompleteFollowUp}
+          />
+
+          <BookOverviewRail
+            isLoading={isLoading}
+            stats={stats}
+            wealthInsights={wealthInsights}
+            onQuickLogForClient={handleQuickLogForClient}
+          />
+        </div>
       </div>
 
       {/* GLOBAL MODALS */}

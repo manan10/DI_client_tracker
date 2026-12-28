@@ -489,17 +489,16 @@ const AuditWizard = ({
       <style
         dangerouslySetInnerHTML={{
           __html: `
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
-        .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
         .no-scrollbar::-webkit-scrollbar { display: none; } 
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       `,
         }}
       />
 
-      <div className="fixed inset-0 z-50 flex animate-in fade-in duration-200 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs">
+      <div
+        className="fixed inset-0 z-50 flex animate-in fade-in duration-200 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs"
+        style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+      >
         <div className="w-full h-full flex flex-col overflow-hidden text-left bg-[#F6F8FB] dark:bg-[#09090B] min-w-0">
           {/* TOP WIZARD HEADER */}
           <header className="px-4 lg:px-8 py-3.5 bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-b border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] flex flex-col gap-3 shrink-0 z-30">
@@ -510,7 +509,7 @@ const AuditWizard = ({
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="sora-font text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight truncate">
+                    <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight truncate">
                       Tally Batch{" "}
                       <span className="font-normal text-sky-600 dark:text-sky-300">
                         Wizard

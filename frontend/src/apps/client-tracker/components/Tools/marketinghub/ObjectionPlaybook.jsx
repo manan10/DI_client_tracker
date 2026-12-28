@@ -323,7 +323,7 @@ const ObjectionPlaybook = ({ lang = "en" }) => {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] font-semibold shrink-0 border transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-full sm:rounded-md text-[11px] font-semibold shrink-0 border transition-all touch-manipulation active:scale-95 cursor-pointer ${
                   isSelected
                     ? "bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-500"
                     : "bg-white dark:bg-[#16161A] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 border-slate-200 dark:border-white/[0.08] hover:border-sky-400 dark:hover:border-sky-400/50"
@@ -338,7 +338,7 @@ const ObjectionPlaybook = ({ lang = "en" }) => {
 
       {/* Custom Question + AI Answer Composer */}
       {showComposer && (
-        <div className="bg-white dark:bg-[#16161A] border border-sky-200 dark:border-sky-500/30 rounded-md p-4 sm:p-5 space-y-3.5 shadow-xs">
+        <div className="bg-white dark:bg-[#16161A] border border-sky-200 dark:border-sky-500/30 rounded-xl sm:rounded-md p-4 sm:p-5 space-y-3.5 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Wand2 className="w-4 h-4 text-sky-600 dark:text-sky-400" />

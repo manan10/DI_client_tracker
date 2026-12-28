@@ -8,6 +8,7 @@ import FolderShelf from "./FormsVault/FolderShelf";
 import DocumentLedger from "./FormsVault/DocumentLedger";
 import AddDocumentModal from "./FormsVault/AddDocumentModal";
 import AddFolderModal from "./FormsVault/AddFolderModal";
+import MobileFormsVault from "./FormsVault/MobileFormsVault";
 
 const FormsVault = () => {
   const { request, loading } = useApi();
@@ -332,16 +333,9 @@ const FormsVault = () => {
   }
 
   return (
-    <div className="w-full space-y-6 select-none font-sans text-left animate-in fade-in duration-300">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
-        .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-      `}</style>
-
-      {/* 1. Header & Category Tabs */}
-      <VaultHeader
+    <div className="w-full select-none text-left animate-in fade-in duration-300">
+      {/* MOBILE-FIRST FORMS VAULT (< lg) */}
+      <MobileFormsVault
         activeSection={activeSection}
         onSelectSection={(secId) => {
           setActiveSection(secId);
@@ -349,48 +343,75 @@ const FormsVault = () => {
           setSelectedFolderId(firstOfSec ? firstOfSec.id : null);
         }}
         folders={folders}
-        onOpenUpload={handleOpenAddModal}
-      />
-
-      {/* 2. Folders Shelf */}
-      <FolderShelf
         sectionFolders={sectionFolders}
         activeFolder={activeFolder}
         formsList={formsList}
+        currentFolderForms={currentFolderForms}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         onSelectFolder={(id) => setSelectedFolderId(id)}
         onDeleteFolder={handleDeleteFolder}
         onOpenNewFolderModal={() => setIsAddFolderModalOpen(true)}
+        onOpenUpload={handleOpenAddModal}
+        onOpenSource={handleOpenSource}
+        onOpenFallback={handleOpenFallback}
+        onEditForm={handleOpenEditModal}
       />
 
-      {/* 3. Open Physical Folder Workspace View */}
-      {sectionFolders.length > 0 ? (
-        <DocumentLedger
-          activeFolder={activeFolder}
-          currentFolderForms={currentFolderForms}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onOpenSource={handleOpenSource}
-          onOpenFallback={handleOpenFallback}
-          onEditForm={handleOpenEditModal}
+      {/* DESKTOP FORMS VAULT (>= lg) */}
+      <div className="hidden lg:block space-y-6">
+        {/* 1. Header & Category Tabs */}
+        <VaultHeader
+          activeSection={activeSection}
+          onSelectSection={(secId) => {
+            setActiveSection(secId);
+            const firstOfSec = folders.find((f) => f.section === secId);
+            setSelectedFolderId(firstOfSec ? firstOfSec.id : null);
+          }}
+          folders={folders}
+          onOpenUpload={handleOpenAddModal}
         />
-      ) : (
-        <div className="p-16 text-center bg-white dark:bg-[#111114] border border-dashed border-slate-200 dark:border-white/[0.08] rounded-lg flex flex-col items-center justify-center">
-          <FolderPlus size={30} className="text-slate-300 dark:text-zinc-600 mb-2.5" />
-          <h3 className="sora-font text-sm font-bold text-slate-800 dark:text-zinc-100">
-            No Folders in {activeSection}
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-xs mt-1">
-            Create an institution folder (e.g. HDFC, SBI, Axis) to begin indexing forms.
-          </p>
-          <button
-            type="button"
-            onClick={() => setIsAddFolderModalOpen(true)}
-            className="mt-4 px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-          >
-            Create First Folder
-          </button>
-        </div>
-      )}
+
+        {/* 2. Folders Shelf */}
+        <FolderShelf
+          sectionFolders={sectionFolders}
+          activeFolder={activeFolder}
+          formsList={formsList}
+          onSelectFolder={(id) => setSelectedFolderId(id)}
+          onDeleteFolder={handleDeleteFolder}
+          onOpenNewFolderModal={() => setIsAddFolderModalOpen(true)}
+        />
+
+        {/* 3. Open Physical Folder Workspace View */}
+        {sectionFolders.length > 0 ? (
+          <DocumentLedger
+            activeFolder={activeFolder}
+            currentFolderForms={currentFolderForms}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onOpenSource={handleOpenSource}
+            onOpenFallback={handleOpenFallback}
+            onEditForm={handleOpenEditModal}
+          />
+        ) : (
+          <div className="p-16 text-center bg-white dark:bg-[#111114] border border-dashed border-slate-200 dark:border-white/[0.08] rounded-lg flex flex-col items-center justify-center">
+            <FolderPlus size={30} className="text-slate-300 dark:text-zinc-600 mb-2.5" />
+            <h3 className="sora-font text-sm font-bold text-slate-800 dark:text-zinc-100">
+              No Folders in {activeSection}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-xs mt-1">
+              Create an institution folder (e.g. HDFC, SBI, Axis) to begin indexing forms.
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsAddFolderModalOpen(true)}
+              className="mt-4 px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+            >
+              Create First Folder
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Modals */}
       <AddDocumentModal

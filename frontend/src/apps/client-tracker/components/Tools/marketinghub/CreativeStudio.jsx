@@ -406,7 +406,7 @@ const CreativeStudio = ({ lang = "en" }) => {
         {/* LEFT COLUMN (6 COLS): DESIGN, TEXT & WHATSAPP TABS (First on mobile) */}
         <section className="lg:col-span-6 bg-transparent lg:bg-white lg:dark:bg-[#16161A] border-0 lg:border border-slate-200 dark:border-white/[0.09] lg:dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-none lg:rounded-md overflow-visible lg:overflow-hidden">
           {/* Tab Header */}
-          <div className="grid grid-cols-3 bg-slate-100/70 lg:bg-slate-50/80 dark:bg-[#09090B] border-b border-slate-200 dark:border-white/[0.08] rounded-t-md lg:rounded-none">
+          <div className="grid grid-cols-3 bg-slate-100/80 lg:bg-slate-50/80 dark:bg-[#09090B] border border-slate-200 lg:border-0 lg:border-b dark:border-white/[0.08] rounded-xl lg:rounded-none overflow-hidden">
             {[
               { id: "visuals", label: "Style & Fonts", short: "Style", icon: Palette },
               { id: "text", label: "Poster Text", short: "Text", icon: Sliders },
@@ -419,7 +419,7 @@ const CreativeStudio = ({ lang = "en" }) => {
                   key={tab.id}
                   type="button"
                   onClick={() => setEditorTab(tab.id)}
-                  className={`relative flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-1.5 sm:px-3 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`relative flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-1.5 sm:px-3 text-[11px] sm:text-xs font-semibold transition-colors touch-manipulation cursor-pointer ${
                     idx < 2
                       ? "border-r border-slate-200/80 dark:border-white/[0.06]"
                       : ""

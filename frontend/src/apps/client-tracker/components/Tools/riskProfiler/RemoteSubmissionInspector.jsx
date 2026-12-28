@@ -275,7 +275,7 @@ const RemoteSubmissionInspector = ({
                       borderRadius: "6px",
                       fontSize: "12px",
                       border: "1px solid #cbd5e1",
-                      fontFamily: "'Sora', sans-serif"
+                      fontFamily: "'Plus Jakarta Sans', sans-serif"
                     }}
                   />
                 </PieChart>
@@ -335,7 +335,40 @@ const RemoteSubmissionInspector = ({
           </span>
         </div>
 
-        <div className="overflow-x-auto border border-slate-200 dark:border-white/[0.11] rounded-md dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
+        {/* MOBILE STACKED Q&A CARDS (< md) */}
+        <div className="md:hidden bg-white dark:bg-[#121620] border border-slate-200/85 dark:border-white/[0.08] rounded-xl px-3.5 divide-y divide-slate-100 dark:divide-white/[0.06] shadow-2xs">
+          {RISK_QUESTIONS.map((q, idx) => {
+            const chosen = q.options.find((o) => o.value === submittedAnswers[q.id]);
+            const isCapacity = q.dimension === "capacity";
+            return (
+              <div key={q.id} className="py-3.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold tabular-nums text-slate-400">
+                    Q{String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider ${
+                      isCapacity
+                        ? "text-sky-700 dark:text-sky-300"
+                        : "text-amber-700 dark:text-amber-300"
+                    }`}
+                  >
+                    {isCapacity ? labels.capacityLabel : labels.toleranceLabel}
+                  </span>
+                </div>
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {q.text[lang] || q.text.en}
+                </p>
+                <p className="text-xs font-bold text-slate-900 dark:text-white">
+                  {chosen ? chosen.label[lang] || chosen.label.en : "—"}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* DESKTOP AUDIT TABLE (>= md) */}
+        <div className="hidden md:block overflow-x-auto border border-slate-200 dark:border-white/[0.11] rounded-md dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)]">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">

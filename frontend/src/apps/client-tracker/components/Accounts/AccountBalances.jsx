@@ -302,44 +302,52 @@ const AccountBalances = () => {
       : `${groupedAccounts[selectedOwner]?.name || selectedOwner}'s Balance`;
 
   return (
-    <div className="w-full space-y-6 animate-in fade-in duration-300">
+    <div className="balances-root w-full space-y-4 lg:space-y-6 animate-in fade-in duration-300">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        .balances-root,
+        .balances-root *,
         .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .balances-root .font-mono,
+        .balances-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 
-      {/* COMPLEMENTARY TAB HEADER */}
-      <TabHeader
-        kicker="Bank & Cash Ledgers"
-        title="Account"
-        accent="Balances"
-        description="Track liquid bank balances across family holders and compare historical entries."
-        actions={
-          <button
-            onClick={handleOpenNewEntry}
-            className={`w-full sm:w-auto px-4 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-2 outline-none cursor-pointer select-none shrink-0 ${
-              isEntryOpen
-                ? "bg-slate-900 text-white dark:bg-[#16161A] dark:text-zinc-100 border border-slate-700 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
-                : "bg-sky-600 hover:bg-sky-500 text-white active:scale-[0.99]"
-            }`}
-          >
-            {isEntryOpen ? (
-              <X size={15} strokeWidth={2.5} />
-            ) : (
-              <Plus size={15} strokeWidth={2.5} />
-            )}
-            <span>
-              {editingId
-                ? "Cancel Edit"
-                : isEntryOpen
-                  ? "Close Panel"
-                  : "Record Balances"}
-            </span>
-          </button>
-        }
-      />
+      {/* COMPLEMENTARY TAB HEADER (Desktop >= lg) */}
+      <div className="hidden lg:block">
+        <TabHeader
+          kicker="Bank & Cash Ledgers"
+          title="Account"
+          accent="Balances"
+          description="Track liquid bank balances across family holders and compare historical entries."
+          actions={
+            <button
+              onClick={handleOpenNewEntry}
+              className={`w-full sm:w-auto px-4 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-2 outline-none cursor-pointer select-none shrink-0 ${
+                isEntryOpen
+                  ? "bg-slate-900 text-white dark:bg-[#16161A] dark:text-zinc-100 border border-slate-700 dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:bg-[#1D1D23] dark:hover:border-white/[0.18]"
+                  : "bg-sky-600 hover:bg-sky-500 text-white active:scale-[0.99]"
+              }`}
+            >
+              {isEntryOpen ? (
+                <X size={15} strokeWidth={2.5} />
+              ) : (
+                <Plus size={15} strokeWidth={2.5} />
+              )}
+              <span>
+                {editingId
+                  ? "Cancel Edit"
+                  : isEntryOpen
+                    ? "Close Panel"
+                    : "Record Balances"}
+              </span>
+            </button>
+          }
+        />
+      </div>
 
       {/* 1. SUMMARY METRIC & HOLDER FILTER PILLS */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-white/[0.08]">
@@ -383,12 +391,12 @@ const AccountBalances = () => {
         </div>
 
         {/* Holder Filter Pills */}
-        <div className="flex items-center bg-slate-100/90 dark:bg-[#111114] p-1 rounded-lg border border-slate-200/80 dark:border-white/[0.08] overflow-x-auto max-w-full">
+        <div className="flex items-center bg-slate-100/90 dark:bg-[#121620] p-1 rounded-xl lg:rounded-lg border border-slate-200/80 dark:border-white/[0.08] overflow-x-auto no-scrollbar max-w-full">
           <button
             onClick={() => setSelectedOwner("ALL")}
-            className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg lg:rounded-md text-xs font-semibold transition-all touch-manipulation active:scale-95 cursor-pointer whitespace-nowrap ${
               selectedOwner === "ALL"
-                ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 shadow-2xs"
+                ? "bg-white dark:bg-[#1B2230] lg:dark:bg-zinc-100 text-sky-700 lg:text-sky-600 dark:text-sky-400 lg:dark:text-zinc-950 shadow-2xs"
                 : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
             }`}
           >
@@ -398,9 +406,9 @@ const AccountBalances = () => {
             <button
               key={holder.key}
               onClick={() => setSelectedOwner(holder.key)}
-              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-lg lg:rounded-md text-xs font-semibold transition-all touch-manipulation active:scale-95 cursor-pointer whitespace-nowrap ${
                 selectedOwner === holder.key
-                  ? "bg-white dark:bg-zinc-100 text-sky-600 dark:text-zinc-950 shadow-2xs"
+                  ? "bg-white dark:bg-[#1B2230] lg:dark:bg-zinc-100 text-sky-700 lg:text-sky-600 dark:text-sky-400 lg:dark:text-zinc-950 shadow-2xs"
                   : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
             >
@@ -667,6 +675,16 @@ const AccountBalances = () => {
         accountOwnerMap={accountOwnerMap}
         onEdit={startEdit}
       />
+
+      {/* Mobile Bottom-Right Record Balances FAB */}
+      <button
+        type="button"
+        onClick={handleOpenNewEntry}
+        aria-label="Record balances"
+        className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 w-13 h-13 rounded-full bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 text-white dark:text-slate-950 ring-2 ring-white/90 dark:ring-[#0D1017]/90 shadow-[0_8px_22px_rgba(2,132,199,0.38)] flex items-center justify-center active:scale-90 transition-transform touch-manipulation cursor-pointer"
+      >
+        <Plus size={22} strokeWidth={2.4} />
+      </button>
 
       {/* 4. RIGHT-DOCKED ENTRY DRAWER */}
       <SnapshotForm

@@ -53,7 +53,7 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
           size={30}
           className="mx-auto text-slate-300 dark:text-zinc-600 mb-2"
         />
-        <p className="sora-font text-sm font-bold text-slate-800 dark:text-zinc-200">
+        <p className="text-sm font-bold tracking-tight text-slate-800 dark:text-zinc-200">
           No policies found for this member
         </p>
         <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -64,9 +64,139 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
   }
 
   return (
-    <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[760px]">
+    <>
+      {/* MOBILE ACCORDION POLICY LEDGER (< lg) */}
+      <div className="lg:hidden space-y-3">
+        {groupedSections.map((group) => {
+          const isCollapsed = !!collapsedGroups[group.id];
+          const GroupIcon = group.icon;
+
+          return (
+            <div
+              key={group.id}
+              className="rounded-2xl bg-white dark:bg-[#13141A] border border-slate-200/80 dark:border-white/[0.08] overflow-hidden shadow-xs"
+            >
+              {/* Group Header */}
+              <button
+                type="button"
+                onClick={() => toggleGroupCollapse(group.id)}
+                className="w-full p-3.5 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-white/[0.03] transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className={`p-2 rounded-xl border shrink-0 ${group.color}`}>
+                    <GroupIcon size={16} strokeWidth={2.2} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-[13px] font-bold tracking-tight text-slate-900 dark:text-zinc-100 truncate">
+                        {group.label}
+                      </p>
+                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border tabular-nums ${group.badgeColor}`}>
+                        {group.items.length}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums truncate">
+                      {formatCurrency(group.totalValuation)} • {formatCurrency(group.totalPremium)}/yr
+                    </p>
+                  </div>
+                </div>
+                <ChevronDown
+                  size={16}
+                  className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                    isCollapsed ? "-rotate-90" : "rotate-0"
+                  }`}
+                />
+              </button>
+
+              {/* Group Policies List */}
+              {!isCollapsed && (
+                <div className="border-t border-slate-100 dark:border-white/[0.06] divide-y divide-slate-100 dark:divide-white/[0.06] bg-slate-50/40 dark:bg-[#0D0E12]">
+                  {group.items.map((p) => {
+                    const isDueSoon = p.isDueSoon;
+                    return (
+                      <div key={p._id} className="p-3.5 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-bold text-slate-900 dark:text-zinc-100 truncate">
+                              {p.providerName}
+                            </p>
+                            <p className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 truncate">
+                              {p.policyNumber} • {p.planName || p.policyType.replace(/_/g, " ")}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded border ${getStatusBadge(
+                              p.status
+                            )}`}
+                          >
+                            {p.status.replace(/_/g, " ")}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 py-2 px-2.5 rounded-xl bg-white dark:bg-[#13141A] border border-slate-200/70 dark:border-white/[0.06]">
+                          <div>
+                            <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400 block">
+                              {group.id === "INVESTMENT_PENSION" ? "Fund Value" : "Sum Insured"}
+                            </span>
+                            <span className="text-[13px] font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
+                              {group.id === "INVESTMENT_PENSION"
+                                ? formatCurrency(p.investmentDetails?.currentValuation || p.sumAssured)
+                                : p.sumAssured
+                                  ? formatCurrency(p.sumAssured)
+                                  : "—"}
+                            </span>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400 block">
+                              Premium ({p.premiumFrequency.toLowerCase().replace(/_/g, " ")})
+                            </span>
+                            <span className="text-[13px] font-bold text-sky-600 dark:text-sky-300 tabular-nums">
+                              {formatCurrency(p.premiumAmount)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <div className="flex items-center gap-1.5 text-slate-500 dark:text-zinc-400 min-w-0 truncate">
+                            <Calendar size={12} className={isDueSoon ? "text-amber-500 shrink-0" : "text-slate-400 shrink-0"} />
+                            <span className={`font-mono font-semibold ${isDueSoon ? "text-amber-600 dark:text-amber-400" : "text-slate-700 dark:text-zinc-300"}`}>
+                              Due {new Date(p.nextDueDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => onEditPolicy(p)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-sky-600 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 active:scale-95 transition-transform cursor-pointer"
+                            >
+                              <Edit2 size={12} />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onDeletePolicy(p)}
+                              className="p-1.5 rounded-lg text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 active:scale-95 transition-transform cursor-pointer"
+                              aria-label="Delete Policy"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* DESKTOP TABLE (lg+) */}
+      <div className="hidden lg:block bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[760px]">
           {/* Master Header */}
           <thead>
             <tr className="border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.025] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
@@ -418,6 +548,7 @@ const NestedPolicyLedger = ({ policies, onEditPolicy, onDeletePolicy }) => {
         </table>
       </div>
     </div>
+    </>
   );
 };
 

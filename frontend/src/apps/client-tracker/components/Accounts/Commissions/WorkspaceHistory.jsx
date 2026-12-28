@@ -127,7 +127,7 @@ const WorkspaceHistory = ({ arnId, fiscalYear }) => {
             <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-[#16161A] border border-slate-200 dark:border-white/[0.09] flex items-center justify-center text-slate-400 mb-2.5">
               <FileSpreadsheet size={18} />
             </div>
-            <p className="sora-font text-xs font-bold text-slate-800 dark:text-zinc-200">
+            <p className="text-xs font-bold tracking-tight text-slate-800 dark:text-zinc-200">
               No Records Found
             </p>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm">
@@ -137,28 +137,58 @@ const WorkspaceHistory = ({ arnId, fiscalYear }) => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-170">
-              <thead>
-                <tr className="bg-slate-50/90 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  <th className="px-5 py-3.5">Month</th>
-                  <th className="px-5 py-3.5 text-center">AMC Breakdown</th>
-                  <th className="px-5 py-3.5 text-right">Net Commission</th>
-                  <th className="px-5 py-3.5 text-center">Status</th>
-                  <th className="px-5 py-3.5 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs">
-                {filteredHistory.map((row) => (
-                  <HistoryRow
-                    key={row._id}
-                    row={row}
-                    onDeleteSuccess={fetchHistory}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            {/* MOBILE CARD LIST (< lg) */}
+            <div className="lg:hidden divide-y divide-slate-100 dark:divide-white/[0.06]">
+              {filteredHistory.map((row) => (
+                <div key={row._id} className="p-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-bold text-slate-900 dark:text-zinc-100 truncate">
+                      {row.accountingMonth || "—"}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums mt-0.5">
+                      {(row.entries || []).length} AMCs •{" "}
+                      <span className="text-sky-600 dark:text-sky-400 font-semibold">
+                        {row.status || "LOGGED"}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
+                      ₹
+                      {new Intl.NumberFormat("en-IN", {
+                        maximumFractionDigits: 0,
+                      }).format(Math.round(row.totalAmount || 0))}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* DESKTOP TABLE (lg+) */}
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-170">
+                <thead>
+                  <tr className="bg-slate-50/90 dark:bg-white/[0.025] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                    <th className="px-5 py-3.5">Month</th>
+                    <th className="px-5 py-3.5 text-center">AMC Breakdown</th>
+                    <th className="px-5 py-3.5 text-right">Net Commission</th>
+                    <th className="px-5 py-3.5 text-center">Status</th>
+                    <th className="px-5 py-3.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs">
+                  {filteredHistory.map((row) => (
+                    <HistoryRow
+                      key={row._id}
+                      row={row}
+                      onDeleteSuccess={fetchHistory}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

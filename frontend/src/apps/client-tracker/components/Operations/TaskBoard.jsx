@@ -25,6 +25,7 @@ import Column from "./TaskBoard/Column";
 import TaskCard from "./TaskBoard/TaskCard";
 import NewTicketPanel from "./TaskBoard/NewTicketPanel";
 import TicketDetailView from "./TaskBoard/TicketDetailView";
+import MobileTaskBoard from "./TaskBoard/MobileTaskBoard";
 
 const COLUMNS = [
   { id: "BACKLOG", title: "To Do" },
@@ -96,15 +97,20 @@ const TaskBoard = () => {
   // const pendingTasks = tasks.filter((t) => t.status === "PENDING_CLIENT" || t.status === "BACKLOG").length;
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-900 dark:text-zinc-100 transition-colors duration-300 relative">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
-        .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-      `}</style>
+    <div className="bg-transparent text-slate-900 dark:text-zinc-100 transition-colors duration-300 relative">
+      {/* MOBILE-FIRST TASK BOARD (< lg) */}
+      <MobileTaskBoard
+        tasks={tasks}
+        loading={loading}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        onSelectTask={setSelectedTask}
+        onMoveTask={moveTask}
+        onOpenCreate={() => setIsPanelOpen(true)}
+      />
 
-      <div className="w-full space-y-6 animate-in fade-in duration-300">
+      {/* DESKTOP TASK BOARD (>= lg) */}
+      <div className="hidden lg:block min-h-screen w-full space-y-6 animate-in fade-in duration-300">
         {/* COMPLEMENTARY TAB HEADER */}
         <TabHeader
           kicker="Operations Pipeline"

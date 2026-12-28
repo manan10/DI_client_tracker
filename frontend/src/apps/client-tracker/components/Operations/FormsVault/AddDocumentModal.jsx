@@ -18,6 +18,7 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { SECTIONS } from "./vaultConstants";
+import { useVisualViewportModal } from "../../../../../shared/hooks/useVisualViewportModal";
 
 const AddDocumentModal = ({
   isOpen,
@@ -31,18 +32,7 @@ const AddDocumentModal = ({
 }) => {
   const [isFolderDropdownOpen, setIsFolderDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
-
-  // Lock scroll when drawer is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen]);
+  const { containerStyle, sheetStyle } = useVisualViewportModal(isOpen);
 
   // Handle outside clicks to close the custom dropdown
   useEffect(() => {
@@ -62,11 +52,20 @@ const AddDocumentModal = ({
   const currentSelectedFolder = folders.find((f) => String(f.id) === String(formState.folderId));
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden font-sans select-none">
+    <div
+      style={containerStyle}
+      className="add-doc-root fixed inset-0 z-50 overflow-hidden select-none"
+    >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        .add-doc-root,
+        .add-doc-root *,
         .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .add-doc-root .font-mono,
+        .add-doc-root .tabular-nums {
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 
@@ -76,11 +75,16 @@ const AddDocumentModal = ({
         className="fixed inset-0 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs transition-opacity duration-200 animate-in fade-in"
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <aside className="w-screen max-w-xl bg-slate-50 dark:bg-[#09090B] border-l border-slate-200 dark:border-white/[0.11] shadow-2xl flex flex-col justify-between text-left animate-in slide-in-from-right duration-300">
+      <div className="fixed inset-0 flex items-end sm:items-stretch justify-end pointer-events-none">
+        <aside
+          style={sheetStyle}
+          className="pointer-events-auto w-full sm:max-w-xl h-[92dvh] sm:h-full bg-slate-50 dark:bg-[#09090B] border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] rounded-t-2xl sm:rounded-none shadow-2xl flex flex-col justify-between text-left animate-in slide-in-from-bottom sm:slide-in-from-right duration-300 overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0"
+        >
 
           {/* 1. TOP BANNER */}
-          <header className="px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114] flex items-center justify-between gap-4 shrink-0">
+          <header className="px-4 sm:px-6 pt-2.5 sm:pt-4 pb-3.5 sm:pb-4 border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114] shrink-0">
+            <div className="sm:hidden w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mb-3" />
+            <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
               <div
                 className={`p-2 rounded-lg flex items-center justify-center shrink-0 border ${
@@ -132,18 +136,19 @@ const AddDocumentModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-md text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-white/[0.06] active:scale-95 transition-all touch-manipulation cursor-pointer shrink-0"
               aria-label="Close Drawer"
             >
               <X size={18} strokeWidth={2.2} />
             </button>
+            </div>
           </header>
 
           {/* 2. SCROLLABLE FORM BODY */}
           <form
             id="add-document-drawer-form"
             onSubmit={onSubmit}
-            className="flex-1 overflow-y-auto px-6 py-5 space-y-5"
+            className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5"
           >
 
             {/* BOX 1: INSTITUTION & FOLDER SELECTION */}
@@ -414,7 +419,7 @@ const AddDocumentModal = ({
           </form>
 
           {/* 3. PINNED FOOTER ACTIONS */}
-          <footer className="px-6 py-4 border-t border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114] flex items-center justify-between gap-4 shrink-0">
+          <footer className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114] flex items-center justify-between gap-3 sm:gap-4 shrink-0">
             <button
               type="button"
               disabled={loading}

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useApi } from "../../../../shared/hooks/useApi";
+import { useVisualViewportModal } from "../../../../shared/hooks/useVisualViewportModal";
 import DateTimePicker from "./DateTimePicker";
 
 const CHANNELS = [
@@ -35,6 +36,7 @@ const InteractionModal = ({
   editingData,
 }) => {
   const { request, loading } = useApi();
+  const { containerStyle, sheetStyle } = useVisualViewportModal(isOpen);
   const [clients, setClients] = useState([]);
 
   // Existing States Preserved
@@ -249,18 +251,22 @@ const InteractionModal = ({
           <div className="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm transition-opacity" />
         </Transition.Child>
 
-        <div className="fixed inset-0 overflow-hidden">
-          <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full">
+        <div style={containerStyle} className="fixed inset-0 overflow-hidden">
+          <div className="pointer-events-none fixed inset-y-0 right-0 flex items-end sm:items-stretch max-w-full w-full sm:w-auto">
             <Transition.Child
               as={Fragment}
-              enter="transform transition ease-in-out duration-400"
-              enterFrom="translate-x-full"
-              enterTo="translate-x-0"
-              leave="transform transition ease-in-out duration-300"
-              leaveFrom="translate-x-0"
-              leaveTo="translate-x-full"
+              enter="transform transition ease-in-out duration-300"
+              enterFrom="translate-y-full sm:translate-y-0 sm:translate-x-full"
+              enterTo="translate-y-0 sm:translate-x-0"
+              leave="transform transition ease-in-out duration-250"
+              leaveFrom="translate-y-0 sm:translate-x-0"
+              leaveTo="translate-y-full sm:translate-y-0 sm:translate-x-full"
             >
-              <Dialog.Panel className="pointer-events-auto w-screen lg:w-[940px] xl:w-[1020px] max-w-full transform text-left align-middle transition-all bg-white dark:bg-[#09090B] shadow-2xl border-l border-slate-200 dark:border-white/[0.11] flex flex-col h-dvh">
+              <Dialog.Panel
+                style={sheetStyle}
+                className="pointer-events-auto w-screen lg:w-[940px] xl:w-[1020px] max-w-full transform text-left align-middle transition-all bg-white dark:bg-[#09090B] shadow-2xl border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-white/[0.11] rounded-t-2xl sm:rounded-none flex flex-col h-[92dvh] sm:h-dvh pb-[env(safe-area-inset-bottom)] sm:pb-0"
+              >
+                <div className="sm:hidden w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mt-2.5 shrink-0" />
                 {/* --- CLEAN ENTERPRISE HEADER --- */}
                 <div className="px-6 py-4.5 border-b border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#111114] flex justify-between items-center shrink-0">
                   <div className="flex items-center gap-3.5">
