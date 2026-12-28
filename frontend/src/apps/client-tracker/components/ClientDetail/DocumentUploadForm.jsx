@@ -45,6 +45,10 @@ const DocumentUploadForm = ({ client, onUploadSuccess, onCancel }) => {
 
   const handleUpload = async () => {
     if (!file || !client) return;
+    if (!auth || !storage) {
+      setError("Document storage is not configured in this environment.");
+      return;
+    }
 
     setUploading(true);
     setError(null);

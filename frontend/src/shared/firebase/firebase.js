@@ -12,9 +12,22 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-const app = initializeApp(firebaseConfig);
+let app = null;
+let auth = null;
+let storage = null;
 
-export const auth = getAuth(app);
-export const storage = getStorage(app);
+if (firebaseConfig.apiKey) {
+  try {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    storage = getStorage(app);
+  } catch (err) {
+    console.warn("Firebase initialization failed:", err);
+  }
+} else {
+  console.warn("Firebase disabled: VITE_FIREBASE_API_KEY is missing.");
+}
+
+export { auth, storage };
 
 export default app;
