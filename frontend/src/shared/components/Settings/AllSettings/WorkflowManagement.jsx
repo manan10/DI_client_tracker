@@ -175,7 +175,7 @@ const WorkflowManagement = () => {
                     <ListOrdered size={18} />
                   </div>
                   <div>
-                    <h3 className="sora-font text-sm font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
                       {activeConfig?.label} Checklist
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
@@ -280,7 +280,7 @@ const WorkflowManagement = () => {
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-slate-400 dark:text-zinc-500 p-12 text-center">
               <GitBranch size={32} className="mb-3 opacity-25" />
-              <p className="sora-font text-xs font-bold uppercase tracking-wider">No Task Selected</p>
+              <p className="text-xs font-bold uppercase tracking-wider">No Task Selected</p>
               <p className="text-xs mt-1 max-w-xs text-slate-500 dark:text-zinc-400">Pick a procedure from the left side to customize its checklist.</p>
             </div>
           )}
@@ -289,15 +289,18 @@ const WorkflowManagement = () => {
 
       {/* DELETE STEP CONFIRMATION MODAL */}
       {deleteIndex !== null && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-xs flex justify-center items-start p-4 sm:p-6 sm:py-16 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-xs flex justify-center items-end sm:items-center p-0 sm:p-6 animate-in fade-in duration-150">
           <div onClick={() => setDeleteIndex(null)} className="fixed inset-0" />
           
-          <div className="relative z-10 w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-6 rounded-lg shadow-xl text-center">
+          <div className="relative z-10 w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t sm:border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-5 sm:p-6 rounded-t-[24px] sm:rounded-lg shadow-xl text-center">
+            <div className="sm:hidden flex justify-center -mt-1 pb-3">
+              <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+            </div>
             <div className="w-12 h-12 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-md flex items-center justify-center mx-auto mb-3 border border-rose-200 dark:border-rose-500/20">
               <AlertTriangle size={22} strokeWidth={2.4} />
             </div>
             
-            <h3 className="sora-font text-base font-bold text-slate-900 dark:text-zinc-100">
+            <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               Delete Step #{deleteIndex + 1}?
             </h3>
             <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 mb-5">

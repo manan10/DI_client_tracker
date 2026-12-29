@@ -189,7 +189,7 @@ const AmcManagement = () => {
         <div className="bg-slate-50 dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] rounded-lg p-4 sm:p-5 space-y-4 animate-in slide-in-from-top-3">
           <div className="flex items-center gap-2 text-slate-900 dark:text-zinc-100 border-b border-slate-200 dark:border-white/[0.08] pb-3">
             <Building2 size={18} className="text-sky-600 dark:text-sky-400" />
-            <h3 className="sora-font text-xs font-bold tracking-wide">
+            <h3 className="text-xs font-bold tracking-wide">
               Company-Wide Fund House Directory
             </h3>
           </div>
@@ -403,14 +403,17 @@ const AmcManagement = () => {
       
       {/* DELETE CONFIRMATION MODAL */}
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-6 rounded-lg w-full max-w-sm shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/50 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] border-t sm:border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] p-5 sm:p-6 rounded-t-[24px] sm:rounded-lg w-full max-w-sm shadow-xl space-y-4">
+            <div className="sm:hidden flex justify-center -mt-1 pb-1">
+              <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+            </div>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-md flex items-center justify-center shrink-0 border border-rose-200 dark:border-rose-500/20">
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <h3 className="sora-font text-base font-bold text-slate-900 dark:text-zinc-100">Delete Fund House</h3>
+                <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-zinc-100">Delete Fund House</h3>
                 <p className="text-xs text-slate-500 dark:text-zinc-400">Remove from entire system</p>
               </div>
             </div>

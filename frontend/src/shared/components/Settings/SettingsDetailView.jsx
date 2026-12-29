@@ -154,7 +154,7 @@ const SettingsDetailView = ({
           </div>
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/80 dark:border-white/[0.08] gap-4">
+        <div className="hidden lg:flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/80 dark:border-white/[0.08] gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -176,7 +176,7 @@ const SettingsDetailView = ({
                 <selectedSetting.icon size={16} className={selectedSetting.color} />
               )}
             </div>
-            <h1 className="sora-font text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               {selectedSetting.label}
             </h1>
           </div>

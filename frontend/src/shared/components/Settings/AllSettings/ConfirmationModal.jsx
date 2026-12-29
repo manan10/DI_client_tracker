@@ -32,17 +32,20 @@ const ConfirmationModal = ({
       };
 
   return (
-    <div className="fixed inset-0 z-110 flex items-center justify-center p-4 antialiased text-left font-sans">
+    <div className="fixed inset-0 z-110 flex items-end sm:items-center justify-center p-0 sm:p-4 antialiased text-left font-sans">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
       />
 
-      {/* Modal Card: Crisp, clean, non-bubbly geometry */}
+      {/* Modal Card: Bottom sheet on mobile, crisp modal on desktop */}
       <div
-        className={`relative w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-xl p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] ${config.accentBorder} animate-in zoom-in-95 duration-200 z-10`}
+        className={`relative w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-[#1A1A1F] dark:to-[#121215] rounded-t-[24px] sm:rounded-xl p-5 sm:p-6 shadow-2xl border-t sm:border border-slate-200 dark:border-white/[0.11] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_10px_28px_-10px_rgba(0,0,0,0.9)] ${config.accentBorder} animate-in slide-in-from-bottom sm:zoom-in-95 duration-200 z-10`}
       >
+        <div className="sm:hidden flex justify-center -mt-1 pb-3">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+        </div>
         {/* Top Header Row with Icon and Close Button */}
         <div className="flex items-start justify-between gap-3 mb-3">
           <div

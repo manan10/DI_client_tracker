@@ -664,36 +664,79 @@ const Settings = ({ mode, hideTopBar = false, navbar = null }) => {
     );
   }
 
-  // Default / Client Tracker WorkspaceShell (Sora Architectural Edition)
+  // Default / Client Tracker: Decoupled Mobile Native Shell (< lg) + Desktop WorkspaceShell (lg+)
   return (
-    <WorkspaceShell
-      navbar={navbar || standaloneTopBar}
-      badge="System Configuration"
-      badgeIcon={SettingsIcon}
-      title="Application"
-      accent="Settings"
-      description={pageDescription}
-      rightSlot={
-        activeItem ? (
-          <button
-            type="button"
-            onClick={() => setActiveItem(null)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-slate-50 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-700 dark:text-zinc-300 border border-slate-200 transition-colors cursor-pointer"
-          >
-            <ArrowLeft size={14} className="text-sky-600 dark:text-sky-400" />
-            <span>Back to All Settings</span>
-          </button>
-        ) : null
-      }
-    >
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
-        .sora-font {
-          font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-      `}</style>
-      {settingsContent}
-    </WorkspaceShell>
+    <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+      {/* MOBILE NATIVE SETTINGS SHELL (< lg) */}
+      <div className="lg:hidden min-h-screen bg-[#F5F7FA] dark:bg-[#0B0C10] text-slate-900 dark:text-zinc-100 pb-28">
+        {navbar || standaloneTopBar}
+
+        {!activeItem ? (
+          <div className="px-4 pt-5 pb-3">
+            <h1 className="text-[22px] font-extrabold tracking-tight text-slate-900 dark:text-zinc-50 leading-tight">
+              Settings
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+              {pageDescription}
+            </p>
+          </div>
+        ) : (
+          <div className="sticky top-16 z-30 bg-[#F5F7FA]/95 dark:bg-[#0B0C10]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-white/[0.08] px-4 py-3 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveItem(null)}
+              className="w-9 h-9 rounded-xl bg-white dark:bg-[#13141A] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center text-slate-700 dark:text-zinc-200 active:scale-95 transition-transform shrink-0 cursor-pointer"
+              aria-label="Back to Settings"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <div className="min-w-0 flex items-center gap-2.5">
+              {selectedSetting?.icon && (
+                <div className={`p-1.5 rounded-lg border border-slate-200/70 dark:border-white/[0.08] shrink-0 ${selectedSetting.bgLight}`}>
+                  <selectedSetting.icon size={15} className={selectedSetting.color} />
+                </div>
+              )}
+              <div className="min-w-0">
+                <h1 className="text-sm font-bold tracking-tight text-slate-900 dark:text-zinc-100 truncate">
+                  {selectedSetting?.label}
+                </h1>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+                  {selectedSetting?.sub}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <main className="px-4 pt-3">{settingsContent}</main>
+      </div>
+
+      {/* DESKTOP WORKSPACE SHELL (lg+) */}
+      <div className="hidden lg:block">
+        <WorkspaceShell
+          navbar={navbar || standaloneTopBar}
+          badge="System Configuration"
+          badgeIcon={SettingsIcon}
+          title="Application"
+          accent="Settings"
+          description={pageDescription}
+          rightSlot={
+            activeItem ? (
+              <button
+                type="button"
+                onClick={() => setActiveItem(null)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-slate-50 dark:bg-[#16161A] dark:hover:bg-[#1D1D23] dark:border-white/[0.09] dark:hover:border-white/[0.18] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs font-semibold text-slate-700 dark:text-zinc-300 border border-slate-200 transition-colors cursor-pointer"
+              >
+                <ArrowLeft size={14} className="text-sky-600 dark:text-sky-400" />
+                <span>Back to All Settings</span>
+              </button>
+            ) : null
+          }
+        >
+          {settingsContent}
+        </WorkspaceShell>
+      </div>
+    </div>
   );
 };
 

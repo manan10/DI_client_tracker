@@ -1,10 +1,11 @@
 import React from "react";
+import { ChevronRight } from "lucide-react";
 
 /**
  * SettingsCard
  * Renders an individual interactive settings tile with responsive typography and dark-mode styling.
  */
-const SettingsCard = ({ card, variant = "default", onClick }) => {
+const SettingsCard = ({ card, variant = "default", layout = "grid", onClick }) => {
   const isExpense = variant === "expense";
 
   if (isExpense) {
@@ -39,6 +40,33 @@ const SettingsCard = ({ card, variant = "default", onClick }) => {
     );
   }
 
+  if (layout === "list") {
+    return (
+      <button
+        type="button"
+        onClick={() => onClick(card.id)}
+        className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-slate-50 dark:active:bg-white/[0.04] transition-colors cursor-pointer outline-none"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-slate-200/70 dark:border-white/[0.08] ${card.bgLight} ${card.color}`}
+          >
+            <card.icon size={17} strokeWidth={2.2} />
+          </div>
+          <div className="min-w-0">
+            <span className="text-[13px] font-bold tracking-tight text-slate-900 dark:text-zinc-100 block truncate">
+              {card.label}
+            </span>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 block truncate">
+              {card.sub}
+            </span>
+          </div>
+        </div>
+        <ChevronRight size={16} className="text-slate-400 dark:text-zinc-500 shrink-0" />
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
@@ -51,7 +79,7 @@ const SettingsCard = ({ card, variant = "default", onClick }) => {
         <card.icon size={18} strokeWidth={2.2} />
       </div>
 
-      <span className="sora-font text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-zinc-100 group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors truncate w-full">
+      <span className="text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-zinc-100 group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors truncate w-full">
         {card.label}
       </span>
       <span className="text-[11px] font-normal text-slate-500 dark:text-zinc-400 truncate w-full mt-0.5">

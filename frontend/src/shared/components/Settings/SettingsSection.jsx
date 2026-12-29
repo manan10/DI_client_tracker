@@ -44,7 +44,7 @@ const SettingsSection = ({
             <div className={`p-1.5 rounded-md border ${iconBg} ${iconColor}`}>
               <Icon size={15} />
             </div>
-            <h2 className="sora-font text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-100">
+            <h2 className="text-xs sm:text-sm font-bold tracking-tight text-slate-800 dark:text-zinc-100">
               {title}
             </h2>
           </div>
@@ -54,8 +54,27 @@ const SettingsSection = ({
         </div>
       )}
 
-      {/* Responsive Grid: 3-in-a-row on mobile, fluid up to 10 on wide viewports */}
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10 gap-2.5 sm:gap-3">
+      {/* Mobile Native Grouped List (< sm) for Default/Client Variant */}
+      {!isExpense && (
+        <div className="sm:hidden rounded-2xl bg-white dark:bg-[#13141A] border border-slate-200/80 dark:border-white/[0.08] divide-y divide-slate-100 dark:divide-white/[0.06] overflow-hidden shadow-xs">
+          {visibleCards.map((card) => (
+            <SettingsCard
+              key={card.id}
+              card={card}
+              variant={variant}
+              layout="list"
+              onClick={onCardClick}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Responsive Grid: 3-in-a-row on mobile for Expense, sm+ for Default */}
+      <div
+        className={`${
+          isExpense ? "grid grid-cols-3" : "hidden sm:grid"
+        } sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10 gap-2.5 sm:gap-3`}
+      >
         {visibleCards.map((card) => (
           <SettingsCard
             key={card.id}
