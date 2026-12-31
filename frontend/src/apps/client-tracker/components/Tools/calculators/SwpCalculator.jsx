@@ -1,13 +1,14 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
-  ArrowDownCircle,
   ShieldCheck,
   AlertTriangle,
-  Scale,
-  X,
   Lightbulb,
   TrendingUp,
   Wallet,
+  Loader2,
+  Calendar,
+  Info,
+  Layers,
 } from "lucide-react";
 import {
   AreaChart,
@@ -20,20 +21,12 @@ import {
   ReferenceLine,
 } from "recharts";
 import { formatINR, formatINRCompact } from "./mathUtils";
-import { TactileSliderInput } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
-  TwoPlanSelectorDrawer,
-  TwoPlanComparisonCards,
-  AdvisoryInsightsGrid,
-  ScheduleViewerCard,
-  FloatingLiveSummaryPill,
-  MobileLiveSummaryStrip,
-  useFloatingHeroPill,
-  AddonTogglePill,
-  StoryHeaderBar,
-  StoryHeroSection,
-  StoryChaptersTimeline,
+  CalculatorRangeStyles,
+  CleanSlider,
+  InlineToggleRow,
+  ExploreDeeperTabs,
   CalculationProofModal,
 } from "./CalculatorShared";
 
@@ -403,24 +396,38 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
   const [isCompareMode, setIsCompareMode] = useState(false);
-  const [activePlanSlot, setActivePlanSlot] = useState(1);
   const [plan1, setPlan1] = useState(DEFAULT_PLAN_1);
   const [plan2, setPlan2] = useState(DEFAULT_PLAN_2);
   const [showStepUpPanel, setShowStepUpPanel] = useState(false);
   const [showStoryMathModal, setShowStoryMathModal] = useState(false);
+  const [activeDeepTab, setActiveDeepTab] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth >= 1280 ? "chart" : null
+  );
+  const [mobileInputsOpen, setMobileInputsOpen] = useState(false);
+  const [isRecalculating, setIsRecalculating] = useState(false);
+  const recalcTimerRef = useRef(null);
 
-  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
+  const triggerRecalc = () => {
+    setIsRecalculating(true);
+    if (recalcTimerRef.current) clearTimeout(recalcTimerRef.current);
+    recalcTimerRef.current = setTimeout(() => setIsRecalculating(false), 260);
+  };
 
-  const updateCurrentPlan = (patch) => {
-    if (isCompareMode && activePlanSlot === 2) setPlan2((prev) => ({ ...prev, ...patch }));
-    else setPlan1((prev) => ({ ...prev, ...patch }));
+  const updatePlan1 = (patch) => {
+    triggerRecalc();
+    setPlan1((prev) => ({ ...prev, ...patch }));
+  };
+
+  const updatePlan2 = (patch) => {
+    triggerRecalc();
+    setPlan2((prev) => ({ ...prev, ...patch }));
   };
 
   const result1 = useMemo(() => evaluateSwpPlan(plan1), [plan1]);
   const result2 = useMemo(() => evaluateSwpPlan(plan2), [plan2]);
 
-  const result = isCompareMode && activePlanSlot === 2 ? result2 : result1;
-  const activePlanObj = isCompareMode && activePlanSlot === 2 ? plan2 : plan1;
+  const result = result1;
+  const activePlanObj = plan1;
   const { initialCorpus, monthlyWithdrawal, stepUpPct, annualReturn, years } = activePlanObj;
 
   const withdrawnPct =
@@ -720,497 +727,570 @@ const SwpCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const plan2Summary = `${formatINR(plan2.monthlyWithdrawal)}/mo • +${plan2.stepUpPct}% • ${plan2.years}y`;
   const totalDiff = result2.totalValueCreated - result1.totalValueCreated;
 
-  const compareRows = [
-    { label: t.metricDrawRate, v1: `${result1.initialAnnualRatePct}%`, v2: `${result2.initialAnnualRatePct}%`, diff: null },
-    { label: t.metricWithdrawn, v1: formatINRCompact(result1.totalWithdrawn), v2: formatINRCompact(result2.totalWithdrawn), diff: null },
-    { label: t.metricRemaining, v1: formatINRCompact(result1.finalBalance), v2: formatINRCompact(result2.finalBalance), diff: null },
-    {
-      label: t.metricTotalValue,
-      v1: formatINRCompact(result1.totalValueCreated),
-      v2: formatINRCompact(result2.totalValueCreated),
-      diff: totalDiff === 0 ? "—" : `${totalDiff > 0 ? "+" : "-"}${formatINRCompact(Math.abs(totalDiff))}`,
-      diffClass: "text-emerald-700 dark:text-emerald-300 font-extrabold",
-      highlight: true,
-    },
+  const exploreTabs = [
+    { id: "chart", label: t.viewChart || "Growth Trajectory", icon: TrendingUp },
+    { id: "table", label: t.viewTable || "Yearly Table", icon: Calendar },
+    { id: "insights", label: "Talking Points", icon: Lightbulb },
+    { id: "math", label: "How Math Works", icon: Info },
+    ...(isCompareMode ? [{ id: "compare", label: "Plan A vs Plan B", icon: Layers }] : []),
   ];
 
-  const renderCompareBtn = () => (
-    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
-      <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-300 truncate">
-        {t.withdrawalRateLabel}: {result.initialAnnualRatePct}% p.a.
-      </span>
-      <button
-        type="button"
-        onClick={() => {
-          setIsCompareMode((prev) => !prev);
-          setActivePlanSlot(1);
-        }}
-        className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-          isCompareMode
-            ? "bg-slate-800 dark:bg-zinc-100 text-white dark:text-zinc-950"
-            : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-400/[0.08]"
-        }`}
-      >
-        {isCompareMode ? <X size={12} /> : <Scale size={12} />}
-        <span>{isCompareMode ? t.exitCompareBtn : t.compareTwoPlansBtn}</span>
-      </button>
+  const renderInputControls = () => (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+          {t.withdrawalRateLabel}: {result.initialAnnualRatePct}% p.a.
+        </span>
+      </div>
+
+      <CleanSlider
+        id="swp-corpus"
+        label={t.corpusLabel}
+        value={initialCorpus}
+        min={100000}
+        max={25000000}
+        step={100000}
+        prefix="₹"
+        presets={[
+          { label: "₹25L", value: 2500000 },
+          { label: "₹50L", value: 5000000 },
+          { label: "₹1Cr", value: 10000000 },
+          { label: "₹2Cr", value: 20000000 },
+        ]}
+        onChange={(val) => updatePlan1({ initialCorpus: val })}
+      />
+
+      <CleanSlider
+        id="swp-withdrawal"
+        label={t.withdrawalLabel}
+        value={monthlyWithdrawal}
+        min={2000}
+        max={200000}
+        step={1000}
+        prefix="₹"
+        presets={[
+          { label: "₹20k", value: 20000 },
+          { label: "₹30k", value: 30000 },
+          { label: "₹50k", value: 50000 },
+          { label: "₹1L", value: 100000 },
+        ]}
+        onChange={(val) => updatePlan1({ monthlyWithdrawal: val })}
+      />
+
+      <CleanSlider
+        id="swp-return"
+        label={t.returnLabel}
+        value={annualReturn}
+        min={5}
+        max={16}
+        step={0.5}
+        suffix="% p.a."
+        presets={[
+          { label: "7.5%", value: 7.5 },
+          { label: "9%", value: 9 },
+          { label: "11%", value: 11 },
+        ]}
+        onChange={(val) => updatePlan1({ annualReturn: val })}
+      />
+
+      <CleanSlider
+        id="swp-years"
+        label={t.yearsLabel}
+        value={years}
+        min={1}
+        max={35}
+        step={1}
+        suffix={` ${t.yearsUnit}`}
+        presets={[
+          { label: "10Y", value: 10 },
+          { label: "15Y", value: 15 },
+          { label: "20Y", value: 20 },
+          { label: "25Y", value: 25 },
+        ]}
+        onChange={(val) => updatePlan1({ years: val })}
+      />
+
+      {/* Optional Add-ons */}
+      <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1">
+          {t.addonsLabel || "Optional Assumptions"}
+        </div>
+
+        <InlineToggleRow
+          label={t.addonStepUp || "Inflation Payout Step-Up"}
+          description="Increase monthly withdrawal annually to offset inflation"
+          active={showStepUpPanel || stepUpPct > 0}
+          onToggle={() => {
+            const next = !(showStepUpPanel || stepUpPct > 0);
+            setShowStepUpPanel(next);
+            updatePlan1({ stepUpPct: next ? stepUpPct || 5 : 0 });
+          }}
+        >
+          <CleanSlider
+            id="swp-stepup"
+            label={t.stepUpLabel}
+            value={stepUpPct}
+            min={0}
+            max={15}
+            step={1}
+            suffix="% / yr"
+            presets={[
+              { label: "5%", value: 5 },
+              { label: "7%", value: 7 },
+            ]}
+            onChange={(val) => updatePlan1({ stepUpPct: val })}
+          />
+        </InlineToggleRow>
+
+        <InlineToggleRow
+          label="Compare with Plan B"
+          description="Side-by-side comparison of two SWP withdrawal plans"
+          active={isCompareMode}
+          onToggle={() => {
+            const next = !isCompareMode;
+            setIsCompareMode(next);
+            if (next) {
+              updatePlan2({
+                ...plan1,
+                monthlyWithdrawal: Math.round(plan1.monthlyWithdrawal * 0.8),
+              });
+              setActiveDeepTab("compare");
+            } else if (activeDeepTab === "compare") {
+              setActiveDeepTab(null);
+            }
+            triggerRecalc();
+          }}
+        >
+          <div className="space-y-3 pt-1">
+            <div className="text-[11px] font-bold text-slate-600 dark:text-zinc-300">
+              Plan B Adjustments
+            </div>
+            <CleanSlider
+              id="swp-plan2-withdrawal"
+              label={`Plan B ${t.withdrawalLabel}`}
+              value={plan2.monthlyWithdrawal}
+              min={2000}
+              max={200000}
+              step={1000}
+              prefix="₹"
+              onChange={(val) => updatePlan2({ monthlyWithdrawal: val })}
+            />
+            <CleanSlider
+              id="swp-plan2-stepup"
+              label={`Plan B ${t.stepUpLabel}`}
+              value={plan2.stepUpPct}
+              min={0}
+              max={15}
+              step={1}
+              suffix="% / yr"
+              onChange={(val) => updatePlan2({ stepUpPct: val })}
+            />
+          </div>
+        </InlineToggleRow>
+      </div>
     </div>
   );
 
   return (
     <div className="w-full font-sans">
+      <CalculatorRangeStyles />
       <CalculationProofModal
         proof={showStoryMathModal ? unifiedStoryProof : null}
         onClose={() => setShowStoryMathModal(false)}
       />
 
-      <FloatingLiveSummaryPill
-        show={showFloatingPill}
-        onClick={scrollToHero}
-        isCompareMode={isCompareMode}
-        compareLeft={{ label: "Plan 1 Bal", value: formatINRCompact(result1.finalBalance) }}
-        compareRight={{ label: "Plan 2 Bal", value: formatINRCompact(result2.finalBalance) }}
-        title={`${t.heroTitle} (${t.yrShort} ${years})`}
-        heroValue={formatINRCompact(result.finalBalance)}
-        kpis={[
-          { label: t.totalWithdrawnLabel, value: formatINRCompact(result.totalWithdrawn) },
-          {
-            label: t.withdrawalRateLabel,
-            value: `${result.initialAnnualRatePct}%`,
-            labelClass: "text-sky-600 dark:text-sky-400",
-            valueClass: "text-sky-600 dark:text-sky-400 font-extrabold",
-          },
-        ]}
-      />
-
-      <div>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
-          {/* STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
-            {renderCompareBtn()}
-
-            <MobileLiveSummaryStrip
-              onScrollToBreakdown={scrollToHero}
-              isCompareMode={isCompareMode}
-              compareLeft={{ label: "Plan 1 Bal", value: formatINRCompact(result1.finalBalance) }}
-              compareRight={{ label: "Plan 2 Bal", value: formatINRCompact(result2.finalBalance) }}
-              title={`${t.heroTitle} (${t.yrShort} ${years})`}
-              heroValue={formatINRCompact(result.finalBalance)}
-              kpis={[
-                { label: t.totalWithdrawnLabel, value: formatINRCompact(result.totalWithdrawn) },
-                {
-                  label: t.withdrawalRateLabel,
-                  value: `${result.initialAnnualRatePct}%`,
-                  labelClass: "text-sky-700 dark:text-sky-400",
-                  valueClass: "text-sky-700 dark:text-sky-400 font-bold",
-                },
-              ]}
-            />
-
-            {isCompareMode && (
-              <TwoPlanSelectorDrawer
-                t={t}
-                activePlanSlot={activePlanSlot}
-                setActivePlanSlot={setActivePlanSlot}
-                onCopyPlan1To2={() => {
-                  setPlan2({ ...plan1 });
-                  setActivePlanSlot(2);
-                }}
-                plan1Summary={plan1Summary}
-                plan2Summary={plan2Summary}
-                corpus1={result1.finalBalance}
-                corpus2={result2.finalBalance}
-              />
-            )}
-
-            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
-              <TactileSliderInput
-                compact
-                label={t.corpusLabel}
-                tooltip={t.corpusTip}
-                value={initialCorpus}
-                onChange={(val) => updateCurrentPlan({ initialCorpus: val })}
-                min={100000}
-                max={100000000}
-                sliderMax={25000000}
-                step={100000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹25L", value: 2500000 },
-                  { label: "₹50L", value: 5000000 },
-                  { label: "₹1Cr", value: 10000000 },
-                  { label: "₹2Cr", value: 20000000 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
-                label={t.withdrawalLabel}
-                tooltip={t.withdrawalTip}
-                value={monthlyWithdrawal}
-                onChange={(val) => updateCurrentPlan({ monthlyWithdrawal: val })}
-                min={2000}
-                max={1000000}
-                sliderMax={200000}
-                step={1000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹20k", value: 20000 },
-                  { label: "₹30k", value: 30000 },
-                  { label: "₹50k", value: 50000 },
-                  { label: "₹1L", value: 100000 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
-                label={t.returnLabel}
-                tooltip={t.returnTip}
-                value={annualReturn}
-                onChange={(val) => updateCurrentPlan({ annualReturn: val })}
-                min={5}
-                max={16}
-                step={0.5}
-                suffix="%"
-                quickChips={[
-                  { label: "7.5%", value: 7.5 },
-                  { label: "9%", value: 9 },
-                  { label: "11%", value: 11 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
-                label={t.yearsLabel}
-                tooltip={t.yearsTip}
-                value={years}
-                onChange={(val) => updateCurrentPlan({ years: val })}
-                min={1}
-                max={35}
-                step={1}
-                suffix={t.yearsUnit}
-                quickChips={[
-                  { label: "10Y", value: 10 },
-                  { label: "15Y", value: 15 },
-                  { label: "20Y", value: 20 },
-                  { label: "25Y", value: 25 },
-                ]}
-              />
-
-              {(showStepUpPanel || stepUpPct > 0) && (
-                <TactileSliderInput
-                  compact
-                  label={t.stepUpLabel}
-                  tooltip={t.stepUpTip}
-                  value={stepUpPct}
-                  onChange={(val) => updateCurrentPlan({ stepUpPct: val })}
-                  min={0}
-                  max={15}
-                  step={1}
-                  suffix="%"
-                  quickChips={[
-                    { label: "0%", value: 0 },
-                    { label: "5%", value: 5 },
-                    { label: "7%", value: 7 },
-                  ]}
-                  footerNote={
-                    stepUpPct > 0
-                      ? t.stepUpLiveHint(formatINR(monthlyWithdrawal), formatINR(result.finalMonthlySwp), years)
-                      : t.stepUpZeroHint
-                  }
-                />
-              )}
+      {/* MOBILE STICKY SUMMARY + COLLAPSIBLE INPUT BAR */}
+      <div className="lg:hidden mb-4 border border-slate-200 dark:border-white/[0.08] rounded-xl bg-white dark:bg-[#0d111a] overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              <span>{formatINR(monthlyWithdrawal)}/mo</span>
+              <span>•</span>
+              <span>{years} {t.yearsUnit}</span>
             </div>
-
-            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                {t.addonsLabel}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <AddonTogglePill
-                  active={showStepUpPanel || stepUpPct > 0}
-                  onClick={() => {
-                    const next = !(showStepUpPanel || stepUpPct > 0);
-                    setShowStepUpPanel(next);
-                    updateCurrentPlan({ stepUpPct: next ? stepUpPct || 5 : 0 });
-                  }}
-                  label={t.addonStepUp}
-                />
-              </div>
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-base font-extrabold text-slate-900 dark:text-white">
+                {formatINRCompact(result.finalBalance)}
+              </span>
+              <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                +{formatINRCompact(result.totalWithdrawn)} drawn
+              </span>
             </div>
-          </aside>
-
-          {/* STORY HERO, TIMELINE, INSIGHTS, CHART & TABLE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 scroll-mt-4">
-
-            <StoryHeaderBar
-              badge={isCompareMode ? t.compareStoryTitle : t.storyBadge}
-              rightSlot={
-                result.depletedAtYear !== null ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
-                    <AlertTriangle size={12} />
-                    <span>{t.depletionAlert(result.depletedAtYear)}</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-                    <ShieldCheck size={12} />
-                    <span>{t.sustainableBadge(years)}</span>
-                  </span>
-                )
-              }
-            />
-
-            {isCompareMode ? (
-              <TwoPlanComparisonCards
-                headline={
-                  totalDiff === 0
-                    ? t.compareVerdictEqual
-                    : totalDiff > 0
-                    ? t.verdictBetter(t.plan2Label, formatINRCompact(totalDiff))
-                    : t.verdictBetter(t.plan1Label, formatINRCompact(Math.abs(totalDiff)))
-                }
-                subNote="Comparing combined total benefit (total cash withdrawn + remaining corpus). Click any plan card below to edit its sliders."
-                activePlanSlot={activePlanSlot}
-                onSelectSlot={setActivePlanSlot}
-                howMathWorksLabel={t.howMathWorksBtn}
-                onShowMath={() => setShowStoryMathModal(true)}
-                plans={[
-                  {
-                    slot: 1,
-                    name: t.plan1Label,
-                    summary: plan1Summary,
-                    metricLabel: t.metricTotalValue,
-                    metricValue: formatINRCompact(result1.totalValueCreated),
-                    isWinner: totalDiff < 0,
-                    winnerBadgeText: t.compareWinnerBadge,
-                    stats: [
-                      { label: t.withdrawalRateLabel, value: `${result1.initialAnnualRatePct}%` },
-                      { label: t.totalWithdrawnLabel, value: formatINRCompact(result1.totalWithdrawn) },
-                      { label: t.heroTitle, value: formatINRCompact(result1.finalBalance), valueClass: "text-emerald-600 dark:text-emerald-400" },
-                    ],
-                  },
-                  {
-                    slot: 2,
-                    name: t.plan2Label,
-                    summary: plan2Summary,
-                    metricLabel: t.metricTotalValue,
-                    metricValue: formatINRCompact(result2.totalValueCreated),
-                    isWinner: totalDiff > 0,
-                    winnerBadgeText: t.compareWinnerBadge,
-                    stats: [
-                      { label: t.withdrawalRateLabel, value: `${result2.initialAnnualRatePct}%` },
-                      { label: t.totalWithdrawnLabel, value: formatINRCompact(result2.totalWithdrawn) },
-                      { label: t.heroTitle, value: formatINRCompact(result2.finalBalance), valueClass: "text-emerald-600 dark:text-emerald-400" },
-                    ],
-                  },
-                ]}
-              />
-            ) : (
-              <>
-                <StoryHeroSection
-                  headline={takeawaySentence}
-                  heroValue={formatINRCompact(result.finalBalance)}
-                  badge={{
-                    icon: result.depletedAtYear !== null ? AlertTriangle : ArrowDownCircle,
-                    text:
-                      result.depletedAtYear !== null
-                        ? t.depletionAlert(result.depletedAtYear)
-                        : `${result.totalMult}x total value`,
-                    tone: result.depletedAtYear !== null ? "rose" : "emerald",
-                  }}
-                  howMathWorksLabel={t.howMathWorksBtn}
-                  onShowMath={() => setShowStoryMathModal(true)}
-                  breakdownStrip={
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-sky-50/70 dark:bg-sky-400/[0.06] border border-sky-200/70 dark:border-sky-400/20 text-xs tabular-nums">
-                      <span className="text-slate-600 dark:text-zinc-300">
-                        {t.withdrawalRateLabel}: <strong>{result.initialAnnualRatePct}% p.a.</strong>
-                      </span>
-                      <span className="text-amber-700 dark:text-amber-300 font-bold">
-                        • {t.totalWithdrawnLabel}: <strong>{formatINRCompact(result.totalWithdrawn)}</strong>
-                      </span>
-                      <span className="text-emerald-700 dark:text-emerald-300 font-extrabold">
-                        • {t.totalBenefitLabel}: <strong>{formatINRCompact(result.totalValueCreated)}</strong>
-                      </span>
-                    </div>
-                  }
-                  splitBar={{
-                    leftPct: withdrawnPct,
-                    rightPct: balancePct,
-                    leftLabel: t.totalWithdrawnLabel,
-                    leftValue: formatINRCompact(result.totalWithdrawn),
-                    rightLabel: t.heroTitle,
-                    rightValue: formatINRCompact(result.finalBalance),
-                  }}
-                />
-
-                <StoryChaptersTimeline
-                  chapters={[
-                    {
-                      tag: t.step1Tag,
-                      title: t.step1Title,
-                      amount: formatINRCompact(result.initialCorpus),
-                      body: t.step1Desc(
-                        formatINRCompact(result.initialCorpus),
-                        formatINR(monthlyWithdrawal),
-                        result.initialAnnualRatePct,
-                        stepUpPct
-                      ),
-                    },
-                    {
-                      tag: t.step2Tag,
-                      title: t.step2Title,
-                      amount: formatINRCompact(result.totalWithdrawn),
-                      body: t.step2Desc(
-                        years,
-                        formatINRCompact(result.totalWithdrawn),
-                        formatINR(result.finalMonthlySwp),
-                        stepUpPct
-                      ),
-                    },
-                    {
-                      tag: t.step3Tag,
-                      title: t.step3Title,
-                      amount: formatINRCompact(result.finalBalance),
-                      body: t.step3Desc(
-                        years,
-                        formatINRCompact(result.finalBalance),
-                        formatINRCompact(result.totalValueCreated),
-                        result.totalMult
-                      ),
-                    },
-                  ]}
-                />
-              </>
-            )}
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
-
-            <ScheduleViewerCard
-              chartTitle={isCompareMode ? t.compareChartTitle : t.chartTitle}
-              tableTitle={t.viewTable}
-              subtitle={isCompareMode ? t.compareChartSub : t.chartSub}
-              viewChartLabel={t.viewChart}
-              viewTableLabel={t.viewTable}
-              legends={chartLegends}
-              renderChart={() => (
-                <div className="w-full h-[210px] sm:h-[260px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                      data={isCompareMode ? twoPlanChartData : result.yearlySchedule}
-                      margin={{ top: 22, right: 8, left: -12, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient id="swpBalGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#0284c7" stopOpacity={0.22} />
-                          <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
-                      <XAxis
-                        dataKey="year"
-                        tickFormatter={(v) => `${t.yrShort} ${v}`}
-                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                        axisLine={false}
-                        tickLine={false}
-                        minTickGap={24}
-                        interval="preserveStartEnd"
-                      />
-                      <YAxis
-                        tickFormatter={(v) => formatINRCompact(v)}
-                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                        axisLine={false}
-                        tickLine={false}
-                        width={54}
-                        tickCount={5}
-                      />
-                      <Tooltip
-                        cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }}
-                        content={<CustomSwpTooltip t={t} isCompareMode={isCompareMode} />}
-                      />
-                      {!isCompareMode && result.depletedAtYear && (
-                        <ReferenceLine
-                          x={result.depletedAtYear}
-                          stroke="#e11d48"
-                          strokeDasharray="4 4"
-                          label={{ value: t.depletedMarker(result.depletedAtYear), position: "top", fill: "#e11d48", fontSize: 10, fontWeight: 700 }}
-                        />
-                      )}
-                      {isCompareMode ? (
-                        <>
-                          <Area type="monotone" dataKey="plan1Bal" stroke="#4f46e5" strokeWidth={2.2} fill="#4f46e5" fillOpacity={0.12} />
-                          <Area type="monotone" dataKey="plan2Bal" stroke="#0284c7" strokeWidth={2.5} fill="url(#swpBalGrad)" />
-                        </>
-                      ) : (
-                        <>
-                          <Area type="monotone" dataKey="endBalance" stroke="#0284c7" strokeWidth={2.5} fill="url(#swpBalGrad)" />
-                          <Area type="monotone" dataKey="cumWithdrawn" stroke="#d97706" strokeWidth={2} strokeDasharray="5 3" fillOpacity={0} />
-                        </>
-                      )}
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-              renderTable={() => (
-                <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
-                    {t.tableInsightBanner(result.depletedAtYear, years)}
-                  </div>
-
-                  {/* Mobile (< sm) */}
-                  <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
-                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-2 px-2">{t.colYear}</th>
-                        <th className="py-2 px-1.5">{t.colMonthlySwp}</th>
-                        <th className="py-2 px-1.5">{t.colCumWithdrawn}</th>
-                        <th className="py-2 px-2 text-right">{t.colEndBalance}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
-                      {result.yearlySchedule.map((row) => {
-                        const isDep = row.year === result.depletedAtYear;
-                        return (
-                          <tr key={row.year} className={isDep ? "bg-rose-50/80 dark:bg-rose-500/15" : ""}>
-                            <td className="py-2 px-2 font-bold text-slate-900 dark:text-zinc-100">{t.yrShort} {row.year}{isDep ? " ★" : ""}</td>
-                            <td className="py-2 px-1.5 text-amber-600 font-semibold">{formatINRCompact(row.monthlySwp)}</td>
-                            <td className="py-2 px-1.5 text-slate-600 dark:text-zinc-300">{formatINRCompact(row.cumWithdrawn)}</td>
-                            <td className="py-2 px-2 text-right font-extrabold text-slate-900 dark:text-zinc-100">{formatINRCompact(row.endBalance)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-
-                  {/* Desktop (>= sm) */}
-                  <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
-                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colMonthlySwp}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colYearOutflow}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colCumWithdrawn}</th>
-                        <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colEndBalance}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
-                      {result.yearlySchedule.map((row) => {
-                        const isDep = row.year === result.depletedAtYear;
-                        return (
-                          <tr key={row.year} className={isDep ? "bg-rose-50/80 dark:bg-rose-500/15" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
-                            <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}{isDep ? " ★" : ""}</td>
-                            <td className="py-2 px-2.5 text-amber-600 font-semibold whitespace-nowrap">{formatINR(row.monthlySwp)}/mo</td>
-                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINRCompact(row.yearOutflow)}</td>
-                            <td className="py-2 px-2.5 font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">{formatINRCompact(row.cumWithdrawn)}</td>
-                            <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">{formatINRCompact(row.endBalance)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            />
           </div>
+          <button
+            type="button"
+            onClick={() => setMobileInputsOpen((v) => !v)}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/20 shrink-0 cursor-pointer"
+          >
+            {mobileInputsOpen ? "Done" : "Edit"}
+          </button>
+        </div>
+        {mobileInputsOpen && (
+          <div className="px-3.5 pb-4 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+            {renderInputControls()}
+          </div>
+        )}
+      </div>
+
+      {/* DESKTOP 2-COLUMN HAIRLINE LAYOUT */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 lg:gap-x-10 items-start">
+        <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 lg:pr-8 lg:border-r lg:border-slate-200 lg:dark:border-white/[0.08]">
+          {renderInputControls()}
+        </aside>
+
+        {/* RIGHT COLUMN: SPLIT-PANE PROJECTION + EXPLORE DEEPER TABS */}
+        <div className="lg:col-span-7 space-y-6 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-300 leading-snug">
+              {takeawaySentence}
+            </p>
+            {isRecalculating && (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-sky-400 shrink-0">
+                <Loader2 size={12} className="animate-spin" />
+                Re-calculating...
+              </span>
+            )}
+          </div>
+
+          {/* SPLIT-PANE HERO BOX */}
+          <div
+            className={`rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] overflow-hidden transition-opacity duration-150 ${
+              isRecalculating ? "opacity-60" : "opacity-100"
+            }`}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/[0.08]">
+              <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                      {t.heroTitle || "Remaining Corpus"}
+                    </span>
+                    {result.depletedAtYear !== null ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300">
+                        <AlertTriangle size={11} />
+                        {t.depletionAlert(result.depletedAtYear)}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                        <ShieldCheck size={11} />
+                        {t.sustainableBadge(years)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                    <span className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                      {formatINRCompact(result.finalBalance)}
+                    </span>
+                    <span className="text-xs font-bold text-slate-400 dark:text-zinc-500">
+                      at Yr {years}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.06] overflow-hidden flex">
+                    <div
+                      className="bg-amber-500 h-full transition-all duration-300"
+                      style={{ width: `${withdrawnPct}%` }}
+                    />
+                    <div
+                      className="bg-emerald-500 h-full transition-all duration-300"
+                      style={{ width: `${balancePct}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
+                    <span className="text-amber-600 dark:text-amber-400">
+                      Withdrawn {withdrawnPct}%
+                    </span>
+                    <span className="text-emerald-600 dark:text-emerald-400">
+                      Remaining {balancePct}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="md:col-span-5 p-5 sm:p-6 bg-slate-50/60 dark:bg-white/[0.015] flex flex-col justify-center space-y-2.5 text-xs tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-zinc-400">
+                    Starting Corpus
+                  </span>
+                  <span className="font-bold text-slate-700 dark:text-zinc-200">
+                    {formatINRCompact(result.initialCorpus)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-zinc-400">
+                    {t.totalWithdrawnLabel}
+                  </span>
+                  <span className="font-bold text-amber-600 dark:text-amber-400">
+                    {formatINRCompact(result.totalWithdrawn)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-zinc-400">
+                    {t.withdrawalRateLabel}
+                  </span>
+                  <span className="font-bold text-sky-700 dark:text-sky-300">
+                    {result.initialAnnualRatePct}% p.a.
+                  </span>
+                </div>
+                <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-700 dark:text-zinc-200">
+                    = {t.totalBenefitLabel}
+                  </span>
+                  <span className="font-black text-emerald-700 dark:text-emerald-300 text-sm">
+                    {formatINRCompact(result.totalValueCreated)} ({result.totalMult}x)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ExploreDeeperTabs
+            tabs={exploreTabs}
+            activeTab={activeDeepTab}
+            onToggle={(id) => setActiveDeepTab((prev) => (prev === id ? null : id))}
+          />
+
+          {activeDeepTab === "chart" && (
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-zinc-200">
+                    {isCompareMode ? t.compareChartTitle : t.chartTitle}
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    {isCompareMode ? t.compareChartSub : t.chartSub}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+                  {chartLegends.map((leg) => (
+                    <span key={leg.label} className={`inline-flex items-center gap-1.5 ${leg.textClass}`}>
+                      <span className={`w-2.5 h-2.5 rounded-full ${leg.dotClass}`} />
+                      {leg.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="w-full h-[220px] sm:h-[260px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={isCompareMode ? twoPlanChartData : result.yearlySchedule}
+                    margin={{ top: 22, right: 8, left: -12, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="swpBalGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#0284c7" stopOpacity={0.22} />
+                        <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
+                    <XAxis
+                      dataKey="year"
+                      tickFormatter={(v) => `${t.yrShort} ${v}`}
+                      tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+                      axisLine={false}
+                      tickLine={false}
+                      minTickGap={24}
+                      interval="preserveStartEnd"
+                    />
+                    <YAxis
+                      tickFormatter={(v) => formatINRCompact(v)}
+                      tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+                      axisLine={false}
+                      tickLine={false}
+                      width={54}
+                      tickCount={5}
+                    />
+                    <Tooltip
+                      cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }}
+                      content={<CustomSwpTooltip t={t} isCompareMode={isCompareMode} />}
+                    />
+                    {!isCompareMode && result.depletedAtYear && (
+                      <ReferenceLine
+                        x={result.depletedAtYear}
+                        stroke="#e11d48"
+                        strokeDasharray="4 4"
+                        label={{ value: t.depletedMarker(result.depletedAtYear), position: "top", fill: "#e11d48", fontSize: 10, fontWeight: 700 }}
+                      />
+                    )}
+                    {isCompareMode ? (
+                      <>
+                        <Area type="monotone" dataKey="plan1Bal" stroke="#4f46e5" strokeWidth={2.2} fill="#4f46e5" fillOpacity={0.12} />
+                        <Area type="monotone" dataKey="plan2Bal" stroke="#0284c7" strokeWidth={2.5} fill="url(#swpBalGrad)" />
+                      </>
+                    ) : (
+                      <>
+                        <Area type="monotone" dataKey="endBalance" stroke="#0284c7" strokeWidth={2.5} fill="url(#swpBalGrad)" />
+                        <Area type="monotone" dataKey="cumWithdrawn" stroke="#d97706" strokeWidth={2} strokeDasharray="5 3" fillOpacity={0} />
+                      </>
+                    )}
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {activeDeepTab === "table" && (
+            <div className="space-y-3 pt-1">
+              <div className="px-3 py-2 rounded-lg bg-sky-50/90 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/20 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                {t.tableInsightBanner(result.depletedAtYear, years)}
+              </div>
+
+              <div className="sm:hidden divide-y divide-slate-200 dark:divide-white/[0.08] border border-slate-200 dark:border-white/[0.08] rounded-xl bg-white dark:bg-[#0d111a] max-h-[380px] overflow-y-auto">
+                {result.yearlySchedule.map((row) => {
+                  const isDep = row.year === result.depletedAtYear;
+                  return (
+                    <div key={row.year} className={`p-3 space-y-1.5 tabular-nums ${isDep ? "bg-rose-50/80 dark:bg-rose-500/15" : ""}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                          {t.yrShort} {row.year}{isDep ? " ★" : ""}
+                        </span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                          {formatINRCompact(row.endBalance)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
+                        <span className="text-amber-600 dark:text-amber-400 font-semibold">
+                          SWP: {formatINR(row.monthlySwp)}/mo
+                        </span>
+                        <span>Cum. Drawn: {formatINRCompact(row.cumWithdrawn)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden sm:block max-h-[360px] overflow-y-auto border border-slate-200 dark:border-white/[0.08] rounded-xl">
+                <table className="w-full text-left border-collapse text-xs tabular-nums">
+                  <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
+                    <tr>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colMonthlySwp}</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colYearOutflow}</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colCumWithdrawn}</th>
+                      <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colEndBalance}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+                    {result.yearlySchedule.map((row) => {
+                      const isDep = row.year === result.depletedAtYear;
+                      return (
+                        <tr key={row.year} className={isDep ? "bg-rose-50/80 dark:bg-rose-500/15" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
+                          <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}{isDep ? " ★" : ""}</td>
+                          <td className="py-2 px-2.5 text-amber-600 font-semibold whitespace-nowrap">{formatINR(row.monthlySwp)}/mo</td>
+                          <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINRCompact(row.yearOutflow)}</td>
+                          <td className="py-2 px-2.5 font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">{formatINRCompact(row.cumWithdrawn)}</td>
+                          <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">{formatINRCompact(row.endBalance)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeDeepTab === "insights" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {advisoryInsights.map((ins, idx) => (
+                <div key={idx} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] space-y-1">
+                  <div className="text-xs font-extrabold text-slate-900 dark:text-white">{ins.title}</div>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">{ins.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeDeepTab === "math" && (
+            <div className="space-y-3 pt-1">
+              <div className="grid grid-cols-1 gap-2.5">
+                {[
+                  {
+                    tag: t.step1Tag,
+                    title: t.step1Title,
+                    amount: formatINRCompact(result.initialCorpus),
+                    body: t.step1Desc(formatINRCompact(result.initialCorpus), formatINR(monthlyWithdrawal), result.initialAnnualRatePct, stepUpPct),
+                  },
+                  {
+                    tag: t.step2Tag,
+                    title: t.step2Title,
+                    amount: formatINRCompact(result.totalWithdrawn),
+                    body: t.step2Desc(years, formatINRCompact(result.totalWithdrawn), formatINR(result.finalMonthlySwp), stepUpPct),
+                  },
+                  {
+                    tag: t.step3Tag,
+                    title: t.step3Title,
+                    amount: formatINRCompact(result.finalBalance),
+                    body: t.step3Desc(years, formatINRCompact(result.finalBalance), formatINRCompact(result.totalValueCreated), result.totalMult),
+                  },
+                ].map((ch) => (
+                  <div key={ch.tag} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">{ch.tag}</span>
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">{ch.title}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">{ch.body}</p>
+                    </div>
+                    <span className="text-xs font-black text-slate-900 dark:text-white tabular-nums shrink-0">{ch.amount}</span>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowStoryMathModal(true)}
+                className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                {t.howMathWorksBtn || "Open Full Mathematical Formula Proof →"}
+              </button>
+            </div>
+          )}
+
+          {activeDeepTab === "compare" && isCompareMode && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 tabular-nums">
+              {[
+                { label: t.plan1Label || "Plan A", summary: plan1Summary, res: result1, isWinner: totalDiff < 0 },
+                { label: t.plan2Label || "Plan B", summary: plan2Summary, res: result2, isWinner: totalDiff > 0 },
+              ].map((p) => (
+                <div
+                  key={p.label}
+                  className={`p-4 rounded-xl border ${
+                    p.isWinner
+                      ? "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20"
+                      : "border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a]"
+                  } space-y-2`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-slate-900 dark:text-white">{p.label}</span>
+                    {p.isWinner && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                        {t.compareWinnerBadge || "Higher Benefit"}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{p.summary}</p>
+                  <div className="text-lg font-black text-slate-900 dark:text-white">
+                    {formatINRCompact(p.res.totalValueCreated)}
+                  </div>
+                  <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08] space-y-1 text-[11px] text-slate-600 dark:text-zinc-300">
+                    <div className="flex justify-between">
+                      <span>{t.totalWithdrawnLabel}</span>
+                      <span className="font-bold">{formatINRCompact(p.res.totalWithdrawn)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>{t.heroTitle}</span>
+                      <span className="font-bold">{formatINRCompact(p.res.finalBalance)}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <p className="text-[10px] text-slate-400 dark:text-zinc-500 leading-relaxed pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
+            Illustrative calculation for investor education &amp; systematic withdrawal planning purposes only. Mutual Fund investments are subject to market risks; assumed returns are not guaranteed.
+          </p>
         </div>
       </div>
     </div>

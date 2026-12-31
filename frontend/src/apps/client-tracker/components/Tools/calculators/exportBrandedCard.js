@@ -52,8 +52,8 @@ const drawCanvasChart = (ctx, x, y, w, h, chartConfig) => {
   const legendItems =
     mode === "compare"
       ? [
-          { label: labels.plan1 || "Plan 1", color: "#4f46e5" },
-          { label: labels.plan2 || "Plan 2", color: "#0284c7" },
+          { label: labels.plan1 || "Plan A", color: "#4f46e5" },
+          { label: labels.plan2 || "Plan B", color: "#0284c7" },
         ]
       : mode === "montecarlo"
       ? [
@@ -228,6 +228,10 @@ export const generateBrandedPngCard = async ({
   const extraNote = sharePayload?.printExtraNote || "";
   const hasExtraNote = Boolean(extraNote);
   const hasPlanA = Boolean(pinnedPlanA);
+  const activeScenarios = Array.isArray(sharePayload?.activeScenarios)
+    ? sharePayload.activeScenarios
+    : [];
+  const hasScenarios = activeScenarios.length > 0;
   const milestones = Array.isArray(sharePayload?.milestones)
     ? sharePayload.milestones.slice(0, 6)
     : [];
@@ -241,6 +245,7 @@ export const generateBrandedPngCard = async ({
   if (hasStory) estimatedHeight += 156;
   if (hasInsights) estimatedHeight += 136;
   if (hasExtraNote) estimatedHeight += 62;
+  if (hasScenarios) estimatedHeight += activeScenarios.length * 102;
   if (hasPlanA) estimatedHeight += 135;
   if (hasMilestones) estimatedHeight += 160;
   estimatedHeight += 74;
@@ -604,6 +609,80 @@ export const generateBrandedPngCard = async ({
     ctx.fillText((heroItem?.value || "—").split("(")[0].trim(), midX, cursorY + 72);
 
     cursorY += 126;
+  }
+
+  // =========================================================================
+  // 9B. ACTIVE SCENARIOS (Plan A vs B, FD Comparison, Market Stress Test)
+  // =========================================================================
+  if (hasScenarios) {
+    activeScenarios.forEach((sc) => {
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(padX, cursorY, contentW, 88);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padX, cursorY, contentW, 88);
+
+      ctx.fillStyle = "#1e3a5f";
+      ctx.font = "800 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText((sc.title || "").toUpperCase(), padX + 14, cursorY + 20);
+
+      if (sc.type === "compare") {
+        const colW = (contentW - 28) / 3;
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(sc.planA.label, padX + 14, cursorY + 42);
+        ctx.font = "800 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(sc.planA.postTax, padX + 14, cursorY + 64);
+
+        ctx.fillStyle = "#0284c7";
+        ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(sc.planB.label, padX + 14 + colW, cursorY + 42);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(sc.planB.postTax, padX + 14 + colW, cursorY + 64);
+
+        ctx.fillStyle = "#059669";
+        ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`${sc.winner} Advantage`, padX + 14 + colW * 2, cursorY + 42);
+        ctx.font = "800 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`+${sc.diff}`, padX + 14 + colW * 2, cursorY + 64);
+      } else if (sc.type === "fd") {
+        const colW = (contentW - 28) / 3;
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("BANK FD POST-TAX", padX + 14, cursorY + 42);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(sc.fdPostTax, padX + 14, cursorY + 64);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("MUTUAL FUND POST-TAX", padX + 14 + colW, cursorY + 42);
+        ctx.fillStyle = "#059669";
+        ctx.font = "800 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(sc.mfPostTax, padX + 14 + colW, cursorY + 64);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("NET SIP ADVANTAGE", padX + 14 + colW * 2, cursorY + 42);
+        ctx.fillStyle = "#059669";
+        ctx.font = "800 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(sc.advantage, padX + 14 + colW * 2, cursorY + 64);
+      } else if (sc.type === "cycles") {
+        const colW = (contentW - 28) / 3;
+        [sc.optimistic, sc.expected, sc.pessimistic].forEach((item, idx) => {
+          const cx = padX + 14 + idx * colW;
+          ctx.fillStyle = idx === 0 ? "#059669" : idx === 1 ? "#1e3a5f" : "#b45309";
+          ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText((item.label || "").toUpperCase(), cx, cursorY + 42);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "800 16px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(`${item.val}`, cx, cursorY + 64);
+        });
+      }
+
+      cursorY += 102;
+    });
   }
 
   // =========================================================================

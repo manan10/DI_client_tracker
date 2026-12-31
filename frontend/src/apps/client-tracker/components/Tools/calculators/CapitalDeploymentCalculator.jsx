@@ -1,13 +1,18 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   Lightbulb,
   ShieldAlert,
-  Sparkles,
   Repeat,
+  Sparkles,
   BarChart3,
   ListOrdered,
   CalendarRange,
   Info,
+  Calculator,
+  ChevronDown,
+  Loader2,
+  MessageSquareText,
+  Zap,
 } from "lucide-react";
 import {
   AreaChart,
@@ -20,20 +25,15 @@ import {
   ReferenceLine,
 } from "recharts";
 import { computeEquityMfPostTax, formatINR, formatINRCompact } from "./mathUtils";
-import { TactileSliderInput, CustomDropdown } from "./CalculatorControls";
+import { CustomDropdown } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
   TaxTreatmentSwitch,
-  AdvisoryInsightsGrid,
-  SegmentedTabs,
-  FloatingLiveSummaryPill,
-  MobileLiveSummaryStrip,
-  useFloatingHeroPill,
-  AddonTogglePill,
-  StoryHeaderBar,
-  StoryHeroSection,
-  StoryChaptersTimeline,
   CalculationProofModal,
+  CalculatorRangeStyles,
+  CleanSlider,
+  InlineToggleRow,
+  ExploreDeeperTabs,
 } from "./CalculatorShared";
 
 const TRANSLATIONS = {
@@ -479,8 +479,15 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
   const [inspectedMonth, setInspectedMonth] = useState(1);
   const [showYieldSettings, setShowYieldSettings] = useState(false);
   const [showStoryMathModal, setShowStoryMathModal] = useState(false);
+  const [mobileInputsOpen, setMobileInputsOpen] = useState(false);
+  const [isRecalculating, setIsRecalculating] = useState(false);
+  const recalcTimerRef = useRef(null);
 
-  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
+  const triggerRecalc = () => {
+    setIsRecalculating(true);
+    if (recalcTimerRef.current) clearTimeout(recalcTimerRef.current);
+    recalcTimerRef.current = setTimeout(() => setIsRecalculating(false), 260);
+  };
 
   const effectiveStaggerMonths = Math.min(staggerMonths, years * 12);
   const monthlyInstallment = Math.round(totalPool / Math.max(1, effectiveStaggerMonths));
@@ -760,7 +767,6 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
     simulation.poolInvested > 0
       ? (simulation.winner.val / simulation.poolInvested).toFixed(2)
       : "1.00";
-  const winnerProfit = Math.max(0, simulation.winner.val - simulation.poolInvested);
   const poolSharePct =
     simulation.winner.val > 0
       ? Math.min(100, Math.round((simulation.poolInvested / simulation.winner.val) * 100))
@@ -1034,40 +1040,235 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
     { id: "lateDip", label: t.chipLateDip },
   ];
 
+  const deepTabs = [
+    { id: "monthlyChart", label: t.viewMonthlyChart, icon: BarChart3 },
+    { id: "monthlyTable", label: t.viewMonthlyTable, icon: ListOrdered },
+    { id: "yearlyTable", label: t.viewYearlyTable, icon: CalendarRange },
+    { id: "talking", label: "Talking Points", icon: MessageSquareText },
+  ];
+
+  const toggleDeepTab = (tabId) => {
+    setActiveScheduleView((prev) => (prev === tabId ? null : tabId));
+  };
+
   return (
     <div className="w-full font-sans">
+      <CalculatorRangeStyles />
       <CalculationProofModal
         proof={showStoryMathModal ? unifiedStoryProof : null}
         onClose={() => setShowStoryMathModal(false)}
       />
 
-      <FloatingLiveSummaryPill
-        show={showFloatingPill}
-        onClick={scrollToHero}
-        isCompareMode
-        compareLeft={{ label: "Lumpsum", value: formatINRCompact(simulation.lumpsumFinal) }}
-        compareRight={{ label: "STP", value: formatINRCompact(simulation.stpFinal) }}
-      />
-
-      <div>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
-          {/* STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
-            <MobileLiveSummaryStrip
-              onScrollToBreakdown={scrollToHero}
-              isCompareMode
-              compareLeft={{ label: "Lumpsum", value: formatINRCompact(simulation.lumpsumFinal) }}
-              compareRight={{ label: "STP", value: formatINRCompact(simulation.stpFinal) }}
+      {/* MOBILE (< xl): COMPACT COLLAPSIBLE INPUT SUMMARY BAR */}
+      <div className="xl:hidden mb-4 border-b border-slate-200/80 dark:border-white/[0.08] pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 block">
+              Capital Deployment
+            </span>
+            <p className="text-sm font-bold text-slate-900 dark:text-white truncate tabular-nums">
+              {formatINRCompact(totalPool)} · {effectiveStaggerMonths}m · {years}Y
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileInputsOpen((v) => !v)}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-slate-200 dark:border-white/10 text-xs font-bold text-sky-600 dark:text-sky-400 bg-white dark:bg-[#16161A] shrink-0 cursor-pointer"
+          >
+            <span>{mobileInputsOpen ? "Done" : "Edit"}</span>
+            <ChevronDown
+              size={14}
+              className={`transition-transform ${mobileInputsOpen ? "rotate-180" : ""}`}
             />
+          </button>
+        </div>
 
-            {/* Market Timing Scenario Selector + Instant Toggle Chips */}
-            <div className="pb-2.5 space-y-2 border-b border-slate-200/80 dark:border-white/[0.06]">
+        {mobileInputsOpen && (
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/[0.06] space-y-5">
+            <div className="space-y-2">
               <label className="text-[12px] font-semibold text-slate-700 dark:text-zinc-300 block">
                 {t.marketRegimeLabel}
               </label>
               <CustomDropdown
                 value={regime}
-                onChange={setRegime}
+                onChange={(v) => {
+                  triggerRecalc();
+                  setRegime(v);
+                }}
+                options={[
+                  { value: "steady", label: t.regimeSteady },
+                  { value: "sideways", label: t.regimeSideways },
+                  { value: "pullback12", label: t.regimePullback12 },
+                  { value: "crashY1", label: t.regimeCrashY1 },
+                  { value: "crash2008", label: t.regimeCrash2008 },
+                  { value: "lateDip", label: t.regimeLateDip },
+                ]}
+              />
+            </div>
+
+            <CleanSlider
+              id="m-cd-pool"
+              label={t.totalPoolLabel}
+              value={totalPool}
+              min={50000}
+              max={10000000}
+              step={50000}
+              prefix="₹"
+              presets={[
+                { label: "₹5L", value: 500000 },
+                { label: "₹12L", value: 1200000 },
+                { label: "₹25L", value: 2500000 },
+                { label: "₹50L", value: 5000000 },
+              ]}
+              onChange={(v) => {
+                triggerRecalc();
+                setTotalPool(v);
+              }}
+            />
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+                  {t.staggerMonthsLabel}
+                </label>
+                <span className="text-[11px] font-bold text-emerald-600 tabular-nums">
+                  {formatINR(monthlyInstallment)}/mo
+                </span>
+              </div>
+              <CustomDropdown
+                value={staggerMonths}
+                onChange={(v) => {
+                  triggerRecalc();
+                  setStaggerMonths(v);
+                }}
+                options={STAGGER_OPTIONS}
+              />
+            </div>
+
+            {regime !== "crash2008" && (
+              <CleanSlider
+                id="m-cd-ret"
+                label={t.returnLabel}
+                value={annualReturn}
+                min={6}
+                max={22}
+                step={0.5}
+                suffix="%"
+                presets={[
+                  { label: "10%", value: 10 },
+                  { label: "12%", value: 12 },
+                  { label: "14%", value: 14 },
+                  { label: "15%", value: 15 },
+                ]}
+                onChange={(v) => {
+                  triggerRecalc();
+                  setAnnualReturn(v);
+                }}
+              />
+            )}
+
+            <CleanSlider
+              id="m-cd-yrs"
+              label={t.yearsLabel}
+              value={years}
+              min={1}
+              max={35}
+              step={1}
+              suffix={t.yearsUnit}
+              presets={[
+                { label: "3Y", value: 3 },
+                { label: "5Y", value: 5 },
+                { label: "10Y", value: 10 },
+                { label: "15Y", value: 15 },
+                { label: "20Y", value: 20 },
+              ]}
+              onChange={(v) => {
+                triggerRecalc();
+                setYears(v);
+              }}
+            />
+
+            <div className="pt-3 border-t border-slate-100 dark:border-white/[0.06] divide-y divide-slate-100 dark:divide-white/[0.06]">
+              <p className="pb-2 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                2 · {t.addonsLabel}
+              </p>
+              <InlineToggleRow
+                label={t.addonYields}
+                description="Adjust Liquid & Bank Savings rates"
+                active={showYieldSettings}
+                onToggle={() => setShowYieldSettings((prev) => !prev)}
+              >
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">
+                      {t.liquidReturnLabel}
+                    </label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step={0.25}
+                      min={3}
+                      max={10}
+                      value={liquidReturnPct}
+                      onChange={(e) => {
+                        triggerRecalc();
+                        setLiquidReturnPct(Number(e.target.value));
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-md bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/15 font-bold outline-none tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">
+                      {t.savingsReturnLabel}
+                    </label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step={0.25}
+                      min={0}
+                      max={7}
+                      value={savingsReturnPct}
+                      onChange={(e) => {
+                        triggerRecalc();
+                        setSavingsReturnPct(Number(e.target.value));
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded-md bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/15 font-bold outline-none tabular-nums"
+                    />
+                  </div>
+                </div>
+              </InlineToggleRow>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileInputsOpen(false)}
+              className="w-full py-2 rounded-md bg-sky-600 text-white text-xs font-bold cursor-pointer"
+            >
+              Done · View Projection
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* 2-COLUMN HAIRLINE WORKSPACE */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-9 items-start">
+        {/* LEFT COLUMN (Desktop >= xl) */}
+        <aside className="hidden xl:block xl:col-span-5 xl:pr-7 xl:border-r border-slate-200/80 dark:border-white/[0.08] space-y-6">
+          <div className="space-y-5">
+            <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+              1 · Core Plan
+            </span>
+
+            <div className="space-y-2">
+              <label className="text-[12px] font-semibold text-slate-700 dark:text-zinc-300 block">
+                {t.marketRegimeLabel}
+              </label>
+              <CustomDropdown
+                value={regime}
+                onChange={(v) => {
+                  triggerRecalc();
+                  setRegime(v);
+                }}
                 options={[
                   { value: "steady", label: t.regimeSteady },
                   { value: "sideways", label: t.regimeSideways },
@@ -1084,11 +1285,14 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
                     <button
                       key={chip.id}
                       type="button"
-                      onClick={() => setRegime(chip.id)}
-                      className={`px-2.5 py-1.5 sm:px-2 sm:py-0.5 rounded-md text-[11px] sm:text-[10px] font-semibold border transition-colors cursor-pointer ${
+                      onClick={() => {
+                        triggerRecalc();
+                        setRegime(chip.id);
+                      }}
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors cursor-pointer ${
                         active
-                          ? "bg-sky-600 dark:bg-sky-500 text-white border-sky-600 dark:border-sky-400 shadow-2xs"
-                          : "bg-slate-100/80 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border-slate-200/90 dark:border-white/[0.09] hover:bg-slate-200/70 dark:hover:bg-[#1D1D23]"
+                          ? "bg-sky-600 text-white border-sky-600"
+                          : "bg-slate-50 dark:bg-[#16161A] text-slate-600 dark:text-zinc-300 border-slate-200/90 dark:border-white/[0.09] hover:border-sky-400"
                       }`}
                     >
                       {chip.label}
@@ -1098,239 +1302,278 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
               </div>
             </div>
 
-            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
-              <TactileSliderInput
-                compact
-                label={t.totalPoolLabel}
-                tooltip={t.totalPoolTip}
-                value={totalPool}
-                onChange={setTotalPool}
-                min={50000}
-                max={50000000}
-                sliderMax={10000000}
-                step={50000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹5L", value: 500000 },
-                  { label: "₹12L", value: 1200000 },
-                  { label: "₹25L", value: 2500000 },
-                  { label: "₹50L", value: 5000000 },
-                ]}
-              />
-
-              <div className="py-3 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="text-[13px] font-semibold text-slate-800 dark:text-zinc-200">
-                    {t.staggerMonthsLabel}
-                  </label>
-                  <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                    {formatINR(monthlyInstallment)}/mo
-                  </span>
-                </div>
-                <CustomDropdown
-                  value={staggerMonths}
-                  onChange={setStaggerMonths}
-                  options={STAGGER_OPTIONS}
-                />
-              </div>
-
-              {regime !== "crash2008" && (
-                <TactileSliderInput
-                  compact
-                  label={t.returnLabel}
-                  tooltip={t.returnTip}
-                  value={annualReturn}
-                  onChange={setAnnualReturn}
-                  min={6}
-                  max={22}
-                  step={0.5}
-                  suffix="%"
-                  quickChips={[
-                    { label: "10%", value: 10 },
-                    { label: "12%", value: 12 },
-                    { label: "14%", value: 14 },
-                    { label: "15%", value: 15 },
-                  ]}
-                />
-              )}
-
-              <TactileSliderInput
-                compact
-                label={t.yearsLabel}
-                tooltip={t.yearsTip}
-                value={years}
-                onChange={setYears}
-                min={1}
-                max={35}
-                step={1}
-                suffix={t.yearsUnit}
-                quickChips={[
-                  { label: "3Y", value: 3 },
-                  { label: "5Y", value: 5 },
-                  { label: "10Y", value: 10 },
-                  { label: "15Y", value: 15 },
-                  { label: "20Y", value: 20 },
-                ]}
-              />
-            </div>
-
-            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                {t.addonsLabel}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <AddonTogglePill
-                  active={showYieldSettings}
-                  onClick={() => setShowYieldSettings((prev) => !prev)}
-                  label={t.addonYields}
-                />
-              </div>
-
-              {showYieldSettings && (
-                <div className="grid grid-cols-2 gap-2.5 pt-2 animate-in fade-in duration-150">
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
-                      {t.liquidReturnLabel}
-                    </label>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      step={0.25}
-                      min={3}
-                      max={10}
-                      value={liquidReturnPct}
-                      onChange={(e) => setLiquidReturnPct(Number(e.target.value))}
-                      className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
-                      {t.savingsReturnLabel}
-                    </label>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      step={0.25}
-                      min={0}
-                      max={7}
-                      value={savingsReturnPct}
-                      onChange={(e) => setSavingsReturnPct(Number(e.target.value))}
-                      className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-          </aside>
-
-          {/* STORY HERO, TIMELINE, INSIGHTS, ASSUMPTION STRIP & SCHEDULE */}
-          <div
-            ref={heroAnchorRef}
-            className="xl:col-span-7 space-y-6 min-w-0 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 scroll-mt-4"
-          >
-            <StoryHeaderBar
-              badge={t.storyBadge}
-              rightSlot={<TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />}
-            />
-
-            <StoryHeroSection
-              headline={storyHeadlineText}
-              heroValue={formatINRCompact(simulation.winner.val)}
-              badge={{ icon: Sparkles, text: winnerBadgeText, tone: "emerald" }}
-              howMathWorksLabel={t.howMathWorksBtn}
-              onShowMath={() => setShowStoryMathModal(true)}
-              breakdownStrip={
-                <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] rounded-lg bg-slate-50/70 dark:bg-white/[0.02] py-2 px-1 tabular-nums text-center">
-                  <div className="px-2 min-w-0">
-                    <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 block truncate">
-                      {t.lumpsumLabel}
-                    </span>
-                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                      {formatINRCompact(simulation.lumpsumFinal)}
-                    </span>
-                  </div>
-                  <div className="px-2 min-w-0">
-                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 block truncate">
-                      {t.stpLabel}
-                    </span>
-                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                      {formatINRCompact(simulation.stpFinal)}
-                    </span>
-                  </div>
-                  <div className="px-2 min-w-0">
-                    <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 block truncate">
-                      {t.sipLabel}
-                    </span>
-                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                      {formatINRCompact(simulation.sipFinal)}
-                    </span>
-                  </div>
-                </div>
-              }
-              splitBar={{
-                leftPct: poolSharePct,
-                rightPct: winnerProfitPct,
-                leftLabel: "Capital Deployed",
-                leftValue: formatINRCompact(simulation.poolInvested),
-                rightLabel: `${simulation.winner.label} Gain`,
-                rightValue: `+${formatINRCompact(winnerProfit)}`,
+            <CleanSlider
+              id="cd-pool"
+              label={t.totalPoolLabel}
+              value={totalPool}
+              min={50000}
+              max={10000000}
+              step={50000}
+              prefix="₹"
+              presets={[
+                { label: "₹5L", value: 500000 },
+                { label: "₹12L", value: 1200000 },
+                { label: "₹25L", value: 2500000 },
+                { label: "₹50L", value: 5000000 },
+              ]}
+              onChange={(v) => {
+                triggerRecalc();
+                setTotalPool(v);
               }}
             />
 
-            <StoryChaptersTimeline
-              chapters={[
-                {
-                  tag: t.step1Tag,
-                  title: t.step1Title,
-                  amount: formatINRCompact(simulation.poolInvested),
-                  body: t.step1Desc(
-                    formatINRCompact(simulation.poolInvested),
-                    effectiveStaggerMonths,
-                    formatINR(monthlyInstallment)
-                  ),
-                },
-                {
-                  tag: t.step2Tag,
-                  title: t.step2Title,
-                  amount: `+${formatINRCompact(simulation.stpOverSipDiff)}`,
-                  body: t.step2Desc(
-                    liquidReturnPct,
-                    savingsReturnPct,
-                    formatINRCompact(simulation.stpOverSipDiff),
-                    reasonText
-                  ),
-                },
-                {
-                  tag: t.step3Tag,
-                  title: t.step3Title,
-                  amount: formatINRCompact(simulation.winner.val),
-                  body: t.step3Desc(
-                    simulation.winner.label,
-                    formatINRCompact(simulation.winner.val),
-                    winnerMult,
-                    simulation.runnerUp.label,
-                    formatINRCompact(simulation.leadDiff),
-                    taxView === "post"
-                  ),
-                },
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+                  {t.staggerMonthsLabel}
+                </label>
+                <span className="text-[11px] font-bold text-emerald-600 tabular-nums">
+                  {formatINR(monthlyInstallment)}/mo
+                </span>
+              </div>
+              <CustomDropdown
+                value={staggerMonths}
+                onChange={(v) => {
+                  triggerRecalc();
+                  setStaggerMonths(v);
+                }}
+                options={STAGGER_OPTIONS}
+              />
+            </div>
+
+            {regime !== "crash2008" && (
+              <CleanSlider
+                id="cd-ret"
+                label={t.returnLabel}
+                value={annualReturn}
+                min={6}
+                max={22}
+                step={0.5}
+                suffix="%"
+                presets={[
+                  { label: "10%", value: 10 },
+                  { label: "12%", value: 12 },
+                  { label: "14%", value: 14 },
+                  { label: "15%", value: 15 },
+                ]}
+                onChange={(v) => {
+                  triggerRecalc();
+                  setAnnualReturn(v);
+                }}
+              />
+            )}
+
+            <CleanSlider
+              id="cd-yrs"
+              label={t.yearsLabel}
+              value={years}
+              min={1}
+              max={35}
+              step={1}
+              suffix={t.yearsUnit}
+              presets={[
+                { label: "3Y", value: 3 },
+                { label: "5Y", value: 5 },
+                { label: "10Y", value: 10 },
+                { label: "15Y", value: 15 },
+                { label: "20Y", value: 20 },
               ]}
+              onChange={(v) => {
+                triggerRecalc();
+                setYears(v);
+              }}
             />
+          </div>
 
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
+          <div className="pt-5 border-t border-slate-200/80 dark:border-white/[0.08] divide-y divide-slate-100 dark:divide-white/[0.06]">
+            <p className="pb-2 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+              2 · {t.addonsLabel}
+            </p>
+            <InlineToggleRow
+              label={t.addonYields}
+              description="Adjust Liquid/Arbitrage & Bank Savings rates"
+              active={showYieldSettings}
+              onToggle={() => setShowYieldSettings((prev) => !prev)}
+            >
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <div>
+                  <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">
+                    {t.liquidReturnLabel}
+                  </label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step={0.25}
+                    min={3}
+                    max={10}
+                    value={liquidReturnPct}
+                    onChange={(e) => {
+                      triggerRecalc();
+                      setLiquidReturnPct(Number(e.target.value));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-md bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/15 font-bold outline-none tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">
+                    {t.savingsReturnLabel}
+                  </label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step={0.25}
+                    min={0}
+                    max={7}
+                    value={savingsReturnPct}
+                    onChange={(e) => {
+                      triggerRecalc();
+                      setSavingsReturnPct(Number(e.target.value));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-md bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/15 font-bold outline-none tabular-nums"
+                  />
+                </div>
+              </div>
+            </InlineToggleRow>
+          </div>
+        </aside>
 
-            {/* Explicit Return Sequence & Rate Transparency Bar */}
-            <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50/90 dark:bg-[#16161A] border border-slate-200/90 dark:border-white/[0.08] space-y-1.5">
+        {/* RIGHT COLUMN: Split-Pane Deployment Projection + 3. Explore Deeper */}
+        <div className="xl:col-span-7 space-y-6 min-w-0">
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500">
+                  Deployment Projection · {years} {t.yearsUnit}
+                </h2>
+                {isRecalculating && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-300">
+                    <Loader2 size={10} className="animate-spin" />
+                    Re-calculating...
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3">
+                <TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />
+                <button
+                  type="button"
+                  onClick={() => setShowStoryMathModal(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-sky-600 cursor-pointer transition-colors"
+                >
+                  <Calculator size={13} className="text-sky-600 dark:text-sky-400" />
+                  <span>{t.howMathWorksBtn}</span>
+                </button>
+              </div>
+            </div>
+
+            <p className="text-sm sm:text-[15px] font-semibold text-slate-700 dark:text-slate-200">
+              {storyHeadlineText}
+            </p>
+
+            {/* Split-Pane Deployment Projection */}
+            <div
+              className={`rounded-xl border border-slate-200/90 dark:border-white/[0.1] overflow-hidden grid grid-cols-1 md:grid-cols-12 transition-opacity duration-150 ${
+                isRecalculating ? "opacity-60" : "opacity-100"
+              }`}
+            >
+              <div className="md:col-span-5 bg-slate-50/85 dark:bg-white/[0.03] p-4 sm:p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200/80 dark:border-white/[0.08]">
+                <div className="space-y-3">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+                      <Sparkles size={11} />
+                      {winnerBadgeText}
+                    </span>
+                    <p className="text-3xl sm:text-[36px] font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white mt-1.5 leading-none">
+                      {formatINRCompact(simulation.winner.val)}
+                    </p>
+                    <span className="inline-flex items-center gap-1 mt-2.5 px-2 py-0.5 rounded text-[11px] font-extrabold tabular-nums bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                      <Zap size={11} />
+                      {winnerMult}x Multiple
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5 pt-1">
+                    <div className="h-1.5 w-full rounded-sm overflow-hidden flex gap-0.5 bg-slate-200/70 dark:bg-white/10">
+                      <div
+                        className="h-full bg-slate-600 dark:bg-slate-400 transition-all duration-300"
+                        style={{ width: `${poolSharePct}%` }}
+                      />
+                      <div
+                        className="h-full bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 transition-all duration-300"
+                        style={{ width: `${winnerProfitPct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+                      <span>{poolSharePct}% Capital</span>
+                      <span className="text-emerald-700 dark:text-emerald-400">{winnerProfitPct}% Gain</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 mt-4 pt-3 border-t border-slate-200/80 dark:border-white/[0.08] tabular-nums">
+                  Capital Deployed: <strong>{formatINRCompact(simulation.poolInvested)}</strong> ({effectiveStaggerMonths}m stagger)
+                </p>
+              </div>
+
+              <div className="md:col-span-7 p-4 sm:p-5 space-y-3 bg-white dark:bg-white/[0.01] tabular-nums">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-sky-700 dark:text-sky-300 block">
+                      {t.lumpsumLabel}
+                    </span>
+                    <span className="text-[11px] text-slate-400">100% Day-1 Equity</span>
+                  </div>
+                  <strong className="text-base font-extrabold text-slate-900 dark:text-white">
+                    {formatINRCompact(simulation.lumpsumFinal)}
+                  </strong>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-emerald-700 dark:text-emerald-300 block">
+                      {t.stpLabel}
+                    </span>
+                    <span className="text-[11px] text-slate-400">Waiting cash @ {liquidReturnPct}% Liquid</span>
+                  </div>
+                  <strong className="text-base font-extrabold text-slate-900 dark:text-white">
+                    {formatINRCompact(simulation.stpFinal)}
+                  </strong>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-indigo-700 dark:text-indigo-300 block">
+                      {t.sipLabel}
+                    </span>
+                    <span className="text-[11px] text-slate-400">Waiting cash @ {savingsReturnPct}% Bank</span>
+                  </div>
+                  <strong className="text-base font-extrabold text-slate-900 dark:text-white">
+                    {formatINRCompact(simulation.sipFinal)}
+                  </strong>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-slate-200 dark:border-white/[0.1] text-xs">
+                  <span className="font-bold text-slate-600 dark:text-slate-300">
+                    STP Liquid Edge over Bank SIP
+                  </span>
+                  <strong className="text-sm font-extrabold text-emerald-600">
+                    +{formatINRCompact(simulation.stpOverSipDiff)}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            {/* Return Sequence Transparency Bar */}
+            <div className="p-2.5 sm:p-3 rounded-lg bg-slate-50/80 dark:bg-[#16161A] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span className="font-bold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5">
                   <Info size={13} className="text-sky-600 dark:text-sky-400 shrink-0" />
                   <span>{t.assumptionsStripTitle}</span>
                 </span>
                 <span className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
-                  STP Liquid: <strong className="text-amber-700 dark:text-amber-300">{liquidReturnPct}% p.a.</strong> • Bank SIP:{" "}
-                  <strong className="text-indigo-700 dark:text-indigo-300">{savingsReturnPct}% p.a.</strong>
+                  STP Liquid: <strong>{liquidReturnPct}%</strong> • Bank SIP: <strong>{savingsReturnPct}%</strong>
                 </span>
               </div>
-
               <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
                 {returnSequenceBadges.map((b) => (
                   <span
@@ -1343,45 +1586,28 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
                         : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
                     }`}
                   >
-                    {b.label} Equity: {b.ret > 0 ? "+" : ""}
+                    {b.label}: {b.ret > 0 ? "+" : ""}
                     {b.ret}%/yr
                   </span>
                 ))}
               </div>
             </div>
+          </section>
 
-            {/* Schedule Header & View Switcher */}
-            <div className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100">
-                    {activeScheduleView === "monthlyChart"
-                      ? t.monthlyChartTitle(effectiveStaggerMonths)
-                      : activeScheduleView === "monthlyTable"
-                      ? t.monthlyTableTitle
-                      : t.yrTableTitle}
-                  </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                    {activeScheduleView === "monthlyChart"
-                      ? t.monthlyChartSub
-                      : activeScheduleView === "monthlyTable"
-                      ? t.monthlyTableSub
-                      : t.yrTableSub}
-                  </p>
-                </div>
+          {/* 3 · EXPLORE DEEPER */}
+          <div className="pt-4 border-t border-slate-200/80 dark:border-white/[0.08] space-y-4">
+            <ExploreDeeperTabs tabs={deepTabs} activeTab={activeScheduleView} onToggle={toggleDeepTab} />
 
-                <SegmentedTabs
-                  value={activeScheduleView}
-                  onChange={setActiveScheduleView}
-                  size="sm"
-                  className="w-full sm:w-auto !grid-cols-3"
-                  options={[
-                    { value: "monthlyChart", label: t.viewMonthlyChart, icon: BarChart3 },
-                    { value: "monthlyTable", label: t.viewMonthlyTable, icon: ListOrdered },
-                    { value: "yearlyTable", label: t.viewYearlyTable, icon: CalendarRange },
-                  ]}
-                />
+            {activeScheduleView === "talking" && (
+              <div className="divide-y divide-slate-100 dark:divide-white/[0.06] border-b border-slate-200/80 dark:border-white/[0.08]">
+                {advisoryInsights.map((ins) => (
+                  <div key={ins.title} className="py-3">
+                    <h4 className="text-xs font-extrabold text-sky-700 dark:text-sky-300">{ins.title}</h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{ins.body}</p>
+                  </div>
+                ))}
               </div>
+            )}
 
               {/* VIEW 1: FULL STORY CHART (DEPLOYMENT + POST-DEPLOYMENT COMPOUNDING) */}
               {activeScheduleView === "monthlyChart" && (
@@ -1795,11 +2021,14 @@ const CapitalDeploymentCalculator = ({ clientName, lang = "en", onSummaryChange 
                 </div>
               )}
             </div>
+
+            <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed pt-1">
+              {t.sebiFootnote}
+            </p>
           </div>
         </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
 
 export default CapitalDeploymentCalculator;

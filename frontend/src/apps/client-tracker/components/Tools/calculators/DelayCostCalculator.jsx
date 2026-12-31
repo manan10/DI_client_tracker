@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect } from "react";
-import { AlertTriangle, Lightbulb, TrendingUp, Wallet } from "lucide-react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import { AlertTriangle, Lightbulb, TrendingUp, Wallet, Loader2, Calendar, Info } from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -16,20 +16,13 @@ import {
   formatINR,
   formatINRCompact,
 } from "./mathUtils";
-import { TactileSliderInput } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
-  TaxTreatmentSwitch,
-  AdvisoryInsightsGrid,
-  AddonTogglePill,
-  StoryHeaderBar,
-  StoryHeroSection,
-  StoryChaptersTimeline,
+  CalculatorRangeStyles,
+  CleanSlider,
+  InlineToggleRow,
+  ExploreDeeperTabs,
   CalculationProofModal,
-  ScheduleViewerCard,
-  FloatingLiveSummaryPill,
-  MobileLiveSummaryStrip,
-  useFloatingHeroPill,
 } from "./CalculatorShared";
 
 const TRANSLATIONS = {
@@ -275,8 +268,19 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const [showStepUpPanel, setShowStepUpPanel] = useState(false);
   const [taxView, setTaxView] = useState("pre");
   const [showStoryMathModal, setShowStoryMathModal] = useState(false);
+  const [activeDeepTab, setActiveDeepTab] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth >= 1280 ? "chart" : null
+  );
+  const [mobileInputsOpen, setMobileInputsOpen] = useState(false);
+  const [isRecalculating, setIsRecalculating] = useState(false);
+  const recalcTimerRef = useRef(null);
 
-  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
+  const triggerRecalc = () => {
+    setIsRecalculating(true);
+    if (recalcTimerRef.current) clearTimeout(recalcTimerRef.current);
+    recalcTimerRef.current = setTimeout(() => setIsRecalculating(false), 260);
+  };
+
   const effectiveDelay = Math.min(Math.max(1, delayYears), Math.max(1, totalYears - 1));
 
   const result = useMemo(() => {
@@ -568,305 +572,411 @@ const DelayCostCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     { label: t.legendDelayed(result.effectiveDelay), textClass: "text-amber-700 dark:text-amber-300", dotClass: "bg-amber-500" },
   ];
 
-  return (
-    <div className="w-full font-sans">
-      <FloatingLiveSummaryPill
-        show={showFloatingPill}
-        onClick={scrollToHero}
-        title={`${taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${result.effectiveDelay}Y)`}
-        heroValue={`-${formatINRCompact(result.costOfDelay)}`}
-        kpis={[
-          { label: t.startTodayLabel, value: formatINRCompact(result.todayCorpus) },
-          {
-            label: t.catchUpLabel,
-            value: `${formatINR(result.catchUpMonthlySip)}/mo`,
-            labelClass: "text-amber-600 dark:text-amber-400",
-            valueClass: "text-amber-600 dark:text-amber-400 font-extrabold",
-          },
+  const exploreTabs = [
+    { id: "chart", label: t.viewChart || "Cost Trajectory", icon: TrendingUp },
+    { id: "table", label: t.viewTable || "Yearly Table", icon: Calendar },
+    { id: "insights", label: "Talking Points", icon: Lightbulb },
+    { id: "math", label: "How Math Works", icon: Info },
+  ];
+
+  const renderInputControls = () => (
+    <div className="space-y-4">
+      <CleanSlider
+        id="delay-monthly-sip"
+        label={t.monthlyLabel}
+        value={monthlySip}
+        min={1000}
+        max={150000}
+        step={1000}
+        prefix="₹"
+        presets={[
+          { label: "₹10k", value: 10000 },
+          { label: "₹15k", value: 15000 },
+          { label: "₹25k", value: 25000 },
+          { label: "₹50k", value: 50000 },
         ]}
+        onChange={(val) => {
+          setMonthlySip(val);
+          triggerRecalc();
+        }}
       />
 
-      <div>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
-          {/* 1. PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08]">
-            <MobileLiveSummaryStrip
-              onScrollToBreakdown={scrollToHero}
-              title={`${taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${result.effectiveDelay}Y)`}
-              heroValue={`-${formatINRCompact(result.costOfDelay)}`}
-              kpis={[
-                { label: t.startTodayLabel, value: formatINRCompact(result.todayCorpus) },
-                {
-                  label: t.catchUpLabel,
-                  value: `${formatINR(result.catchUpMonthlySip)}/mo`,
-                  labelClass: "text-amber-700 dark:text-amber-400",
-                  valueClass: "text-amber-700 dark:text-amber-400 font-bold",
-                },
-              ]}
-            />
+      <CleanSlider
+        id="delay-years"
+        label={t.delayYearsLabel}
+        value={effectiveDelay}
+        min={1}
+        max={Math.max(1, totalYears - 1)}
+        step={1}
+        suffix={` ${t.yearsUnit}`}
+        presets={[
+          { label: "1Y", value: 1 },
+          { label: "2Y", value: 2 },
+          { label: "3Y", value: 3 },
+          { label: "5Y", value: 5 },
+        ]}
+        onChange={(val) => {
+          setDelayYears(Math.min(val, totalYears - 1));
+          triggerRecalc();
+        }}
+      />
 
-            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
-              <TactileSliderInput
-                compact
-                label={t.monthlyLabel}
-                tooltip={t.monthlyTip}
-                value={monthlySip}
-                onChange={setMonthlySip}
-                min={1000}
-                max={500000}
-                sliderMax={150000}
-                step={1000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹10k", value: 10000 },
-                  { label: "₹15k", value: 15000 },
-                  { label: "₹25k", value: 25000 },
-                  { label: "₹50k", value: 50000 },
-                ]}
-              />
+      <CleanSlider
+        id="delay-total-years"
+        label={t.totalYearsLabel}
+        value={totalYears}
+        min={5}
+        max={35}
+        step={1}
+        suffix={` ${t.yearsUnit}`}
+        presets={[
+          { label: "10Y", value: 10 },
+          { label: "15Y", value: 15 },
+          { label: "20Y", value: 20 },
+          { label: "25Y", value: 25 },
+        ]}
+        onChange={(val) => {
+          setTotalYears(val);
+          if (delayYears >= val) setDelayYears(Math.max(1, val - 1));
+          triggerRecalc();
+        }}
+      />
 
-              <TactileSliderInput
-                compact
-                label={t.delayYearsLabel}
-                tooltip={t.delayYearsTip}
-                value={effectiveDelay}
-                onChange={(val) => setDelayYears(Math.min(val, totalYears - 1))}
-                min={1}
-                max={Math.max(1, totalYears - 1)}
-                step={1}
-                suffix={t.yearsUnit}
-                quickChips={[
-                  { label: "1Y", value: 1 },
-                  { label: "2Y", value: 2 },
-                  { label: "3Y", value: 3 },
-                  { label: "5Y", value: 5 },
-                ]}
-              />
+      <CleanSlider
+        id="delay-return"
+        label={t.returnLabel}
+        value={annualReturn}
+        min={6}
+        max={20}
+        step={0.5}
+        suffix="% p.a."
+        presets={[
+          { label: "10%", value: 10 },
+          { label: "12%", value: 12 },
+          { label: "14%", value: 14 },
+        ]}
+        onChange={(val) => {
+          setAnnualReturn(val);
+          triggerRecalc();
+        }}
+      />
 
-              <TactileSliderInput
-                compact
-                label={t.totalYearsLabel}
-                tooltip={t.totalYearsTip}
-                value={totalYears}
-                onChange={(val) => {
-                  setTotalYears(val);
-                  if (delayYears >= val) setDelayYears(Math.max(1, val - 1));
-                }}
-                min={5}
-                max={35}
-                step={1}
-                suffix={t.yearsUnit}
-                quickChips={[
-                  { label: "10Y", value: 10 },
-                  { label: "15Y", value: 15 },
-                  { label: "20Y", value: 20 },
-                  { label: "25Y", value: 25 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
-                label={t.returnLabel}
-                tooltip={t.returnTip}
-                value={annualReturn}
-                onChange={setAnnualReturn}
-                min={6}
-                max={20}
-                step={0.5}
-                suffix="%"
-                quickChips={[
-                  { label: "10%", value: 10 },
-                  { label: "12%", value: 12 },
-                  { label: "14%", value: 14 },
-                ]}
-              />
-            </div>
-
-            {/* Progressive disclosure add-ons */}
-            <div className="pt-2 space-y-2.5 border-t border-slate-200/80 dark:border-white/[0.08]">
-              <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                {t.addonsLabel}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                <AddonTogglePill
-                  active={showStepUpPanel || stepUpPct > 0}
-                  onClick={() => {
-                    if (showStepUpPanel || stepUpPct > 0) {
-                      setShowStepUpPanel(false);
-                      setStepUpPct(0);
-                    } else {
-                      setShowStepUpPanel(true);
-                      if (stepUpPct === 0) setStepUpPct(10);
-                    }
-                  }}
-                  label={t.addonStepUp}
-                />
-              </div>
-
-              {(showStepUpPanel || stepUpPct > 0) && (
-                <div className="pt-1 border-t border-slate-200/60 dark:border-white/[0.05]">
-                  <TactileSliderInput
-                    compact
-                    label={t.stepUpLabel}
-                    tooltip={t.stepUpTip}
-                    value={stepUpPct}
-                    onChange={setStepUpPct}
-                    min={0}
-                    max={20}
-                    step={1}
-                    suffix="%"
-                    quickChips={[
-                      { label: "0%", value: 0 },
-                      { label: "5%", value: 5 },
-                      { label: "10%", value: 10 },
-                    ]}
-                  />
-                </div>
-              )}
-            </div>
-          </aside>
-
-          {/* 2. CLIENT STORY & INSIGHTS STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 min-w-0 scroll-mt-4">
-            <StoryHeaderBar
-              badge={t.storyBadge}
-              rightSlot={<TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />}
-            />
-
-            <StoryHeroSection
-              headline={
-                taxView === "post"
-                  ? t.storyHeadlinePost(result.effectiveDelay)
-                  : t.storyHeadlinePre(result.effectiveDelay)
-              }
-              heroValue={`-${formatINRCompact(result.costOfDelay)}`}
-              badge={{
-                icon: AlertTriangle,
-                tone: "amber",
-                text: `${result.effectiveDelay} ${t.yearsUnit} delay (${result.remainingYrs} ${t.yearsUnit} left)`,
-              }}
-              howMathWorksLabel={t.howMathWorksBtn}
-              onShowMath={() => setShowStoryMathModal(true)}
-              breakdownStrip={
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs tabular-nums">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-slate-800 dark:bg-zinc-300" />
-                    <span className="text-slate-500 dark:text-zinc-400">{t.startTodayLabel}:</span>
-                    <span className="font-bold text-slate-900 dark:text-zinc-100">
-                      {formatINRCompact(result.todayCorpus)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-amber-500" />
-                    <span className="text-slate-500 dark:text-zinc-400">
-                      {t.startDelayedLabel(result.effectiveDelay)}:
-                    </span>
-                    <span className="font-bold text-amber-600 dark:text-amber-400">
-                      {formatINRCompact(result.delayedCorpus)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-rose-500" />
-                    <span className="text-slate-500 dark:text-zinc-400">{t.catchUpLabel}:</span>
-                    <span className="font-extrabold text-rose-600 dark:text-rose-400">
-                      {formatINR(result.catchUpMonthlySip)}/mo
-                    </span>
-                  </div>
-                </div>
-              }
-              splitBar={{
-                leftPct: delayedPct,
-                rightPct: lostPct,
-                leftLabel: t.startDelayedLabel(result.effectiveDelay),
-                leftValue: formatINRCompact(result.delayedCorpus),
-                rightLabel: t.colGap,
-                rightValue: formatINRCompact(result.costOfDelay),
-                leftBarClass: "bg-slate-800 dark:bg-zinc-200",
-                rightBarClass: "bg-rose-500 dark:bg-rose-400",
-                rightTextClass: "text-rose-600 dark:text-rose-400",
-              }}
-            />
-
-            <StoryChaptersTimeline chapters={storyChapters} />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
-
-            <ScheduleViewerCard
-              chartTitle={t.chartTitle}
-              tableTitle={t.viewTable}
-              subtitle={t.chartSub}
-              viewChartLabel={t.viewChart}
-              viewTableLabel={t.viewTable}
-              legends={chartLegends}
-              renderChart={() => (
-                <div className="w-full h-[210px] sm:h-[260px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={result.yearlySchedule} margin={{ top: 22, right: 8, left: -12, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="delayTodayGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#0284c7" stopOpacity={0.22} />
-                          <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
-                      <XAxis dataKey="year" tickFormatter={(v) => `${t.yrShort} ${v}`} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} minTickGap={24} interval="preserveStartEnd" />
-                      <YAxis tickFormatter={(v) => formatINRCompact(v)} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} width={54} tickCount={5} />
-                      <Tooltip cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }} content={<CustomDelayTooltip t={t} delayYears={result.effectiveDelay} />} />
-                      <ReferenceLine
-                        x={result.effectiveDelay + 1}
-                        stroke="#d97706"
-                        strokeDasharray="4 4"
-                        label={{ value: t.delayMarker(result.effectiveDelay + 1), position: "top", fill: "#d97706", fontSize: 10, fontWeight: 700 }}
-                      />
-                      <Area type="monotone" dataKey="todayBalance" stroke="#0284c7" strokeWidth={2.5} fill="url(#delayTodayGrad)" />
-                      <Area type="monotone" dataKey="delayedBalance" stroke="#d97706" strokeWidth={2} strokeDasharray="5 3" fillOpacity={0} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-              renderTable={() => (
-                <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
-                    {t.tableInsightBanner(result.effectiveDelay + 1, formatINR(result.catchUpMonthlySip))}
-                  </div>
-                  <table className="w-full text-left border-collapse text-[11px] sm:text-xs tabular-nums">
-                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colTodayBal}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colDelayedBal}</th>
-                        <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colGap}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
-                      {result.yearlySchedule.map((row) => {
-                        const isStart = row.year === result.effectiveDelay + 1;
-                        return (
-                          <tr key={row.year} className={isStart ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
-                            <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}{isStart ? " ★" : ""}</td>
-                            <td className="py-2 px-2.5 font-bold text-sky-700 dark:text-sky-300 whitespace-nowrap">{formatINRCompact(row.todayBalance)}</td>
-                            <td className="py-2 px-2.5 font-semibold text-amber-600 whitespace-nowrap">
-                              {row.delayedBalance > 0 ? formatINRCompact(row.delayedBalance) : "—"}
-                            </td>
-                            <td className="py-2 px-2.5 text-right font-extrabold text-rose-600 whitespace-nowrap">-{formatINRCompact(row.wealthGap)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            />
-          </div>
+      <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1">
+          {t.addonsLabel || "Optional Assumptions"}
         </div>
+
+        <InlineToggleRow
+          label={t.addonStepUp || "Annual SIP Step-Up"}
+          description="Increase SIP yearly as income grows"
+          active={showStepUpPanel || stepUpPct > 0}
+          onToggle={() => {
+            if (showStepUpPanel || stepUpPct > 0) {
+              setShowStepUpPanel(false);
+              setStepUpPct(0);
+            } else {
+              setShowStepUpPanel(true);
+              if (stepUpPct === 0) setStepUpPct(10);
+            }
+            triggerRecalc();
+          }}
+        >
+          <CleanSlider
+            id="delay-stepup"
+            label={t.stepUpLabel}
+            value={stepUpPct}
+            min={0}
+            max={20}
+            step={1}
+            suffix="% / yr"
+            presets={[
+              { label: "5%", value: 5 },
+              { label: "10%", value: 10 },
+            ]}
+            onChange={(val) => {
+              setStepUpPct(val);
+              triggerRecalc();
+            }}
+          />
+        </InlineToggleRow>
+
+        <InlineToggleRow
+          label="Post-Tax (LTCG 12.5%)"
+          description="Factor estimated equity LTCG above ₹1.25L/yr"
+          active={taxView === "post"}
+          onToggle={() => {
+            setTaxView(taxView === "post" ? "pre" : "post");
+            triggerRecalc();
+          }}
+        />
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="w-full font-sans">
+      <CalculatorRangeStyles />
+      <CalculationProofModal
+        proof={showStoryMathModal ? unifiedStoryProof : null}
+        onClose={() => setShowStoryMathModal(false)}
+      />
+
+      {/* MOBILE STICKY SUMMARY + COLLAPSIBLE INPUT BAR */}
+      <div className="lg:hidden mb-4 border border-slate-200 dark:border-white/[0.08] rounded-xl bg-white dark:bg-[#0d111a] overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              <span>{result.effectiveDelay}Y Delay</span>
+              <span>•</span>
+              <span>{totalYears}Y Horizon</span>
+            </div>
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-base font-extrabold text-rose-600 dark:text-rose-400">
+                -{formatINRCompact(result.costOfDelay)}
+              </span>
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
+                Catch-up: {formatINR(result.catchUpMonthlySip)}/mo
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileInputsOpen((v) => !v)}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/20 shrink-0 cursor-pointer"
+          >
+            {mobileInputsOpen ? "Done" : "Edit"}
+          </button>
+        </div>
+        {mobileInputsOpen && (
+          <div className="px-3.5 pb-4 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+            {renderInputControls()}
+          </div>
+        )}
       </div>
 
-      {showStoryMathModal && (
-        <CalculationProofModal
-          proof={unifiedStoryProof}
-          onClose={() => setShowStoryMathModal(false)}
-        />
-      )}
+      {/* DESKTOP 2-COLUMN HAIRLINE LAYOUT */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 lg:gap-x-10 items-start">
+        <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 lg:pr-8 lg:border-r lg:border-slate-200 lg:dark:border-white/[0.08]">
+          {renderInputControls()}
+        </aside>
+
+        {/* RIGHT COLUMN: SPLIT-PANE PROJECTION + EXPLORE DEEPER TABS */}
+        <div className="lg:col-span-7 space-y-6 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-300 leading-snug">
+              {takeawaySentence}
+            </p>
+            {isRecalculating && (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-sky-400 shrink-0">
+                <Loader2 size={12} className="animate-spin" />
+                Re-calculating...
+              </span>
+            )}
+          </div>
+
+          {/* SPLIT-PANE HERO BOX */}
+          <div
+            className={`rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] overflow-hidden transition-opacity duration-150 ${
+              isRecalculating ? "opacity-60" : "opacity-100"
+            }`}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/[0.08]">
+              <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                      {taxView === "post" ? t.heroTitlePost : t.heroTitlePre}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                      <AlertTriangle size={11} />
+                      {result.effectiveDelay} {t.yearsUnit} delay ({result.remainingYrs} {t.yearsUnit} left)
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                    <span className="text-3xl sm:text-4xl font-black tracking-tight text-rose-600 dark:text-rose-400">
+                      -{formatINRCompact(result.costOfDelay)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.06] overflow-hidden flex">
+                    <div
+                      className="bg-slate-800 dark:bg-zinc-200 h-full transition-all duration-300"
+                      style={{ width: `${delayedPct}%` }}
+                    />
+                    <div
+                      className="bg-rose-500 h-full transition-all duration-300"
+                      style={{ width: `${lostPct}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
+                    <span>{t.startDelayedLabel(result.effectiveDelay)} {delayedPct}%</span>
+                    <span className="text-rose-600 dark:text-rose-400">
+                      Lost {lostPct}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="md:col-span-5 p-5 sm:p-6 bg-slate-50/60 dark:bg-white/[0.015] flex flex-col justify-center space-y-2.5 text-xs tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-zinc-400">{t.startTodayLabel}</span>
+                  <span className="font-extrabold text-slate-900 dark:text-white">{formatINRCompact(result.todayCorpus)}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-zinc-400">{t.startDelayedLabel(result.effectiveDelay)}</span>
+                  <span className="font-bold text-amber-600 dark:text-amber-400">{formatINRCompact(result.delayedCorpus)}</span>
+                </div>
+                <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-700 dark:text-zinc-200">{t.catchUpLabel}</span>
+                  <span className="font-black text-rose-600 dark:text-rose-400 text-sm">{formatINR(result.catchUpMonthlySip)}/mo</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ExploreDeeperTabs
+            tabs={exploreTabs}
+            activeTab={activeDeepTab}
+            onToggle={(id) => setActiveDeepTab((prev) => (prev === id ? null : id))}
+          />
+
+          {activeDeepTab === "chart" && (
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-zinc-200">{t.chartTitle}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t.chartSub}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+                  {chartLegends.map((leg) => (
+                    <span key={leg.label} className={`inline-flex items-center gap-1.5 ${leg.textClass}`}>
+                      <span className={`w-2.5 h-2.5 rounded-full ${leg.dotClass}`} />
+                      {leg.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="w-full h-[220px] sm:h-[260px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={result.yearlySchedule} margin={{ top: 22, right: 8, left: -12, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="delayTodayGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#0284c7" stopOpacity={0.22} />
+                        <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
+                    <XAxis dataKey="year" tickFormatter={(v) => `${t.yrShort} ${v}`} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} minTickGap={24} interval="preserveStartEnd" />
+                    <YAxis tickFormatter={(v) => formatINRCompact(v)} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} width={54} tickCount={5} />
+                    <Tooltip cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }} content={<CustomDelayTooltip t={t} delayYears={result.effectiveDelay} />} />
+                    <ReferenceLine
+                      x={result.effectiveDelay + 1}
+                      stroke="#d97706"
+                      strokeDasharray="4 4"
+                      label={{ value: t.delayMarker(result.effectiveDelay + 1), position: "top", fill: "#d97706", fontSize: 10, fontWeight: 700 }}
+                    />
+                    <Area type="monotone" dataKey="todayBalance" stroke="#0284c7" strokeWidth={2.5} fill="url(#delayTodayGrad)" />
+                    <Area type="monotone" dataKey="delayedBalance" stroke="#d97706" strokeWidth={2} strokeDasharray="5 3" fillOpacity={0} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {activeDeepTab === "table" && (
+            <div className="space-y-3 pt-1">
+              <div className="px-3 py-2 rounded-lg bg-sky-50/90 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/20 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                {t.tableInsightBanner(result.effectiveDelay + 1, formatINR(result.catchUpMonthlySip))}
+              </div>
+              <div className="sm:hidden divide-y divide-slate-200 dark:divide-white/[0.08] border border-slate-200 dark:border-white/[0.08] rounded-xl bg-white dark:bg-[#0d111a] max-h-[380px] overflow-y-auto">
+                {result.yearlySchedule.map((row) => {
+                  const isStart = row.year === result.effectiveDelay + 1;
+                  return (
+                    <div key={row.year} className={`p-3 space-y-1.5 tabular-nums ${isStart ? "bg-sky-50/70 dark:bg-sky-400/[0.06]" : ""}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-slate-900 dark:text-white">{t.yrShort} {row.year}{isStart ? " ★" : ""}</span>
+                        <span className="text-xs font-black text-rose-600 dark:text-rose-400">-{formatINRCompact(row.wealthGap)} gap</span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
+                        <span>Today: <strong className="text-sky-700 dark:text-sky-300">{formatINRCompact(row.todayBalance)}</strong></span>
+                        <span>Delayed: <strong className="text-amber-600">{row.delayedBalance > 0 ? formatINRCompact(row.delayedBalance) : "—"}</strong></span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="hidden sm:block max-h-[360px] overflow-y-auto border border-slate-200 dark:border-white/[0.08] rounded-xl">
+                <table className="w-full text-left border-collapse text-xs tabular-nums">
+                  <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
+                    <tr>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colTodayBal}</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colDelayedBal}</th>
+                      <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colGap}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+                    {result.yearlySchedule.map((row) => {
+                      const isStart = row.year === result.effectiveDelay + 1;
+                      return (
+                        <tr key={row.year} className={isStart ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
+                          <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}{isStart ? " ★" : ""}</td>
+                          <td className="py-2 px-2.5 font-bold text-sky-700 dark:text-sky-300 whitespace-nowrap">{formatINRCompact(row.todayBalance)}</td>
+                          <td className="py-2 px-2.5 font-semibold text-amber-600 whitespace-nowrap">{row.delayedBalance > 0 ? formatINRCompact(row.delayedBalance) : "—"}</td>
+                          <td className="py-2 px-2.5 text-right font-extrabold text-rose-600 whitespace-nowrap">-{formatINRCompact(row.wealthGap)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeDeepTab === "insights" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {advisoryInsights.map((ins, idx) => (
+                <div key={idx} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] space-y-1">
+                  <div className="text-xs font-extrabold text-slate-900 dark:text-white">{ins.title}</div>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">{ins.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeDeepTab === "math" && (
+            <div className="space-y-3 pt-1">
+              <div className="grid grid-cols-1 gap-2.5">
+                {storyChapters.map((ch) => (
+                  <div key={ch.tag} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">{ch.tag}</span>
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">{ch.title}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">{ch.body}</p>
+                    </div>
+                    <span className="text-xs font-black text-slate-900 dark:text-white tabular-nums shrink-0">{ch.amount}</span>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowStoryMathModal(true)}
+                className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                {t.howMathWorksBtn || "Open Full Mathematical Formula Proof →"}
+              </button>
+            </div>
+          )}
+
+          <p className="text-[10px] text-slate-400 dark:text-zinc-500 leading-relaxed pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
+            Illustrative calculation for investor education &amp; planning purposes only. Mutual Fund investments are subject to market risks; assumed returns are not guaranteed.
+          </p>
+        </div>
+      </div>
     </div>
   );
 };

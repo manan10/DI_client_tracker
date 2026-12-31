@@ -1,10 +1,12 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
-  Landmark,
   CheckCircle2,
   Lightbulb,
   TrendingUp,
   Wallet,
+  Loader2,
+  Calendar,
+  Info,
 } from "lucide-react";
 import {
   BarChart,
@@ -17,19 +19,14 @@ import {
   Cell,
 } from "recharts";
 import { formatINR, formatINRCompact } from "./mathUtils";
-import { TactileSliderInput, CustomDropdown } from "./CalculatorControls";
+import { CustomDropdown } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
-  AdvisoryInsightsGrid,
-  AddonTogglePill,
-  StoryHeaderBar,
-  StoryHeroSection,
-  StoryChaptersTimeline,
+  CalculatorRangeStyles,
+  CleanSlider,
+  InlineToggleRow,
+  ExploreDeeperTabs,
   CalculationProofModal,
-  ScheduleViewerCard,
-  FloatingLiveSummaryPill,
-  MobileLiveSummaryStrip,
-  useFloatingHeroPill,
 } from "./CalculatorShared";
 
 const TRANSLATIONS = {
@@ -342,8 +339,18 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
   const [showHraPanel, setShowHraPanel] = useState(false);
   const [showNpsPanel, setShowNpsPanel] = useState(false);
   const [showStoryMathModal, setShowStoryMathModal] = useState(false);
+  const [activeDeepTab, setActiveDeepTab] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth >= 1280 ? "chart" : null
+  );
+  const [mobileInputsOpen, setMobileInputsOpen] = useState(false);
+  const [isRecalculating, setIsRecalculating] = useState(false);
+  const recalcTimerRef = useRef(null);
 
-  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
+  const triggerRecalc = () => {
+    setIsRecalculating(true);
+    if (recalcTimerRef.current) clearTimeout(recalcTimerRef.current);
+    recalcTimerRef.current = setTimeout(() => setIsRecalculating(false), 260);
+  };
 
   const result = useMemo(() => {
     const gross = Math.max(0, Number(grossIncome) || 0);
@@ -600,367 +607,448 @@ const TaxEstimatorCalculator = ({ clientName, lang = "en", onSummaryChange }) =>
     });
   }, [clientName, taxpayerType, result, advisoryInsights, takeawaySentence, storyChapters, unifiedStoryProof, t, onSummaryChange]);
 
-  return (
-    <div className="w-full font-sans">
-      <FloatingLiveSummaryPill
-        show={showFloatingPill}
-        onClick={scrollToHero}
-        title={result.netSavings > 0 ? `${t.recommendedBadge(result.winner)}` : t.equalBadge}
-        heroValue={result.netSavings > 0 ? `${formatINR(result.netSavings)}/yr` : formatINR(result.optimalTax)}
-        kpis={[
-          { label: t.colNew, value: formatINRCompact(result.newTotalTax) },
-          { label: t.colOld, value: formatINRCompact(result.oldTotalTax) },
-        ]}
-      />
+  const exploreTabs = [
+    { id: "chart", label: t.viewChart || "Regime Comparison", icon: TrendingUp },
+    { id: "table", label: t.viewTable || "Tax Computation Table", icon: Calendar },
+    { id: "insights", label: "Talking Points", icon: Lightbulb },
+    { id: "math", label: "How Math Works", icon: Info },
+  ];
 
-      <div>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
-          {/* 1. PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08]">
-            <MobileLiveSummaryStrip
-              onScrollToBreakdown={scrollToHero}
-              title={result.netSavings > 0 ? `${t.recommendedBadge(result.winner)}` : t.equalBadge}
-              heroValue={result.netSavings > 0 ? `${formatINR(result.netSavings)}/yr` : formatINR(result.optimalTax)}
-              kpis={[
-                { label: t.colNew, value: formatINRCompact(result.newTotalTax) },
-                { label: t.colOld, value: formatINRCompact(result.oldTotalTax) },
-              ]}
-            />
-
-            <div className="grid grid-cols-2 gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
-              <div>
-                <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">{t.taxpayerTypeLabel}</label>
-                <CustomDropdown value={taxpayerType} options={TAXPAYER_OPTIONS} onChange={setTaxpayerType} />
-              </div>
-              <div>
-                <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">{t.ageGroupLabel}</label>
-                <CustomDropdown value={ageGroup} options={AGE_OPTIONS} onChange={setAgeGroup} />
-              </div>
-            </div>
-
-            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
-              <TactileSliderInput
-                compact
-                label={t.incomeLabel}
-                tooltip={t.incomeTip}
-                value={grossIncome}
-                onChange={setGrossIncome}
-                min={300000}
-                max={10000000}
-                sliderMax={5000000}
-                step={25000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹12.75L", value: 1275000 },
-                  { label: "₹15L", value: 1500000 },
-                  { label: "₹20L", value: 2000000 },
-                  { label: "₹30L", value: 3000000 },
-                  { label: "₹50L", value: 5000000 },
-                ]}
-              />
-
-              <div className="pt-2.5 pb-1">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 block">
-                  {t.deductionsHeader}
-                </span>
-              </div>
-
-              <TactileSliderInput
-                compact
-                label={t.sec80cLabel}
-                tooltip={t.sec80cTip}
-                value={sec80C}
-                onChange={setSec80C}
-                min={0}
-                max={150000}
-                step={10000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹0", value: 0 },
-                  { label: "₹75k", value: 75000 },
-                  { label: "₹1.5L", value: 150000 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
-                label={t.sec80dLabel}
-                tooltip={t.sec80dTip}
-                value={sec80D}
-                onChange={setSec80D}
-                min={0}
-                max={100000}
-                step={5000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹0", value: 0 },
-                  { label: "₹25k", value: 25000 },
-                  { label: "₹50k", value: 50000 },
-                  { label: "₹75k", value: 75000 },
-                ]}
-              />
-            </div>
-
-            {/* Progressive disclosure add-ons */}
-            <div className="pt-2 space-y-2.5 border-t border-slate-200/80 dark:border-white/[0.08]">
-              <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                {t.addonsLabel}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                <AddonTogglePill
-                  active={showHraPanel || hraAndHomeLoan > 0}
-                  onClick={() => {
-                    if (showHraPanel || hraAndHomeLoan > 0) {
-                      setShowHraPanel(false);
-                      setHraAndHomeLoan(0);
-                    } else {
-                      setShowHraPanel(true);
-                      if (hraAndHomeLoan === 0) setHraAndHomeLoan(150000);
-                    }
-                  }}
-                  label={t.addonHra}
-                />
-                <AddonTogglePill
-                  active={showNpsPanel || nps80CCD > 0}
-                  onClick={() => {
-                    if (showNpsPanel || nps80CCD > 0) {
-                      setShowNpsPanel(false);
-                      setNps80CCD(0);
-                    } else {
-                      setShowNpsPanel(true);
-                      if (nps80CCD === 0) setNps80CCD(50000);
-                    }
-                  }}
-                  label={t.addonNps}
-                />
-              </div>
-
-              {(showHraPanel || hraAndHomeLoan > 0 || showNpsPanel || nps80CCD > 0) && (
-                <div className="divide-y divide-slate-200/60 dark:divide-white/[0.05] pt-1 border-t border-slate-200/60 dark:border-white/[0.05]">
-                  {(showHraPanel || hraAndHomeLoan > 0) && (
-                    <TactileSliderInput
-                      compact
-                      label={t.hraHomeLabel}
-                      tooltip={t.hraHomeTip}
-                      value={hraAndHomeLoan}
-                      onChange={setHraAndHomeLoan}
-                      min={0}
-                      max={600000}
-                      step={10000}
-                      prefix="₹"
-                      quickChips={[
-                        { label: "₹0", value: 0 },
-                        { label: "₹1.5L", value: 150000 },
-                        { label: "₹2L", value: 200000 },
-                        { label: "₹3.5L", value: 350000 },
-                      ]}
-                    />
-                  )}
-
-                  {(showNpsPanel || nps80CCD > 0) && (
-                    <TactileSliderInput
-                      compact
-                      label={t.nps80ccdLabel}
-                      tooltip={t.nps80ccdTip}
-                      value={nps80CCD}
-                      onChange={setNps80CCD}
-                      min={0}
-                      max={50000}
-                      step={5000}
-                      prefix="₹"
-                      quickChips={[
-                        { label: "₹0", value: 0 },
-                        { label: "₹25k", value: 25000 },
-                        { label: "₹50k", value: 50000 },
-                      ]}
-                    />
-                  )}
-                </div>
-              )}
-            </div>
-          </aside>
-
-          {/* 2. CLIENT STORY & INSIGHTS STAGE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 min-w-0 scroll-mt-4">
-            <StoryHeaderBar
-              badge={t.storyBadge}
-              rightSlot={
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-                  <CheckCircle2 size={12} />
-                  <span>{result.netSavings > 0 ? t.recommendedBadge(result.winner) : t.equalBadge}</span>
-                </span>
-              }
-            />
-
-            <StoryHeroSection
-              headline={
-                result.netSavings > 0
-                  ? t.storyHeadline(result.winner)
-                  : t.storyHeadlineEqual
-              }
-              heroValue={
-                result.netSavings > 0
-                  ? `${formatINR(result.netSavings)}/yr`
-                  : formatINR(result.optimalTax)
-              }
-              badge={{
-                icon: Landmark,
-                tone: "emerald",
-                text: `Take-Home: ${formatINR(result.monthlyTakeHome)}/mo • ${result.optimalEffPct}% eff. tax`,
-              }}
-              howMathWorksLabel={t.howMathWorksBtn}
-              onShowMath={() => setShowStoryMathModal(true)}
-              breakdownStrip={
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs tabular-nums">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-sky-500" />
-                      <span className="text-slate-500 dark:text-zinc-400">{t.colNew}:</span>
-                      <span className="font-bold text-slate-900 dark:text-zinc-100">
-                        {formatINR(result.newTotalTax)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-indigo-500" />
-                      <span className="text-slate-500 dark:text-zinc-400">{t.colOld}:</span>
-                      <span className="font-bold text-slate-900 dark:text-zinc-100">
-                        {formatINR(result.oldTotalTax)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                      <span className="text-slate-500 dark:text-zinc-400">Net Take-Home:</span>
-                      <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
-                        {formatINR(result.monthlyTakeHome)}/mo
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Editorial Hairline 2-Regime Strip */}
-                  <div className="grid grid-cols-2 divide-x divide-slate-200 dark:divide-white/[0.06] border-y border-slate-200 dark:border-white/[0.08] py-2.5 tabular-nums">
-                    <div className="pr-3 min-w-0">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300 truncate">{t.newRegimeTitle}</span>
-                        {result.winner === "New Regime" && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-400/[0.12] text-sky-700 dark:text-sky-300">BEST</span>}
-                      </div>
-                      <div className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100 mt-0.5">{formatINR(result.newTotalTax)}</div>
-                      <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.newTaxable)}</div>
-                    </div>
-                    <div className="pl-3 min-w-0">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 truncate">{t.oldRegimeTitle}</span>
-                        {result.winner === "Old Regime" && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">BEST</span>}
-                      </div>
-                      <div className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100 mt-0.5">{formatINR(result.oldTotalTax)}</div>
-                      <div className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{t.taxableIncomeLabel}: {formatINRCompact(result.oldTaxable)}</div>
-                    </div>
-                  </div>
-                </div>
-              }
-              splitBar={{
-                leftPct: takeHomePct,
-                rightPct: taxSharePct,
-                leftLabel: "Net Income",
-                leftValue: formatINRCompact(result.gross - result.optimalTax),
-                rightLabel: "Optimal Tax",
-                rightValue: formatINRCompact(result.optimalTax),
-                leftBarClass: "bg-emerald-500 dark:bg-emerald-400",
-                rightBarClass: "bg-amber-500 dark:bg-amber-400",
-                rightTextClass: "text-amber-600 dark:text-amber-400",
-              }}
-            />
-
-            <StoryChaptersTimeline chapters={storyChapters} />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
-
-            <ScheduleViewerCard
-              chartTitle={t.chartTitle}
-              tableTitle={t.viewTable}
-              subtitle={t.chartSub}
-              viewChartLabel={t.viewChart}
-              viewTableLabel={t.viewTable}
-              renderChart={() => (
-                <div className="w-full h-[210px] sm:h-[250px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={result.chartData} margin={{ top: 12, right: 8, left: -12, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
-                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b", fontWeight: 700 }} axisLine={false} tickLine={false} />
-                      <YAxis tickFormatter={(v) => formatINRCompact(v)} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} width={56} />
-                      <Tooltip formatter={(value) => formatINR(value)} contentStyle={{ borderRadius: "10px", fontSize: "12px", fontWeight: 700 }} />
-                      <Bar dataKey="tax" name={t.totalTaxLabel} radius={[6, 6, 0, 0]} barSize={54}>
-                        {result.chartData.map((entry, idx) => (
-                          <Cell key={`cell-${idx}`} fill={entry.fill} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-              renderTable={() => (
-                <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
-                    {t.tableInsightBanner(result.winner, result.netSavings)}
-                  </div>
-                  <table className="w-full text-left border-collapse text-[11px] sm:text-xs tabular-nums">
-                    <thead className="bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-2 px-3">{t.colMetric}</th>
-                        <th className="py-2 px-3 text-right text-sky-700 dark:text-sky-300 whitespace-nowrap">{t.colNew}</th>
-                        <th className="py-2 px-3 text-right text-indigo-700 dark:text-indigo-300 whitespace-nowrap">{t.colOld}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowGross}</td>
-                        <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.gross)}</td>
-                        <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.gross)}</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowStdDed}</td>
-                        <td className="py-2 px-3 text-right text-sky-600 dark:text-sky-400">-{formatINR(result.newStdDed)}</td>
-                        <td className="py-2 px-3 text-right text-indigo-600 dark:text-indigo-400">-{formatINR(result.oldStdDed)}</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowChapter6}</td>
-                        <td className="py-2 px-3 text-right text-slate-400 dark:text-zinc-500">₹0 (N/A)</td>
-                        <td className="py-2 px-3 text-right text-indigo-600 dark:text-indigo-400">-{formatINR(result.totalOldDeductions)}</td>
-                      </tr>
-                      <tr className="bg-slate-50 dark:bg-white/[0.025] font-bold">
-                        <td className="py-2 px-3 text-slate-900 dark:text-zinc-100">{t.rowTaxable}</td>
-                        <td className="py-2 px-3 text-right dark:text-zinc-100">{formatINR(result.newTaxable)}</td>
-                        <td className="py-2 px-3 text-right dark:text-zinc-100">{formatINR(result.oldTaxable)}</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowBaseTax}</td>
-                        <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.newBaseTax)}</td>
-                        <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.oldBaseTax)}</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowCess}</td>
-                        <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.newCess)}</td>
-                        <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.oldCess)}</td>
-                      </tr>
-                      <tr className="bg-sky-50/70 dark:bg-sky-400/[0.08] font-extrabold">
-                        <td className="py-2.5 px-3 text-slate-900 dark:text-zinc-100">{t.rowFinalTax}</td>
-                        <td className="py-2.5 px-3 text-right text-sky-700 dark:text-sky-300">{formatINR(result.newTotalTax)}</td>
-                        <td className="py-2.5 px-3 text-right text-indigo-700 dark:text-indigo-300">{formatINR(result.oldTotalTax)}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            />
-          </div>
+  const renderInputControls = () => (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-2.5 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
+        <div>
+          <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
+            {t.taxpayerTypeLabel}
+          </label>
+          <CustomDropdown
+            value={taxpayerType}
+            options={TAXPAYER_OPTIONS}
+            onChange={(val) => {
+              setTaxpayerType(val);
+              triggerRecalc();
+            }}
+          />
+        </div>
+        <div>
+          <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
+            {t.ageGroupLabel}
+          </label>
+          <CustomDropdown
+            value={ageGroup}
+            options={AGE_OPTIONS}
+            onChange={(val) => {
+              setAgeGroup(val);
+              triggerRecalc();
+            }}
+          />
         </div>
       </div>
 
-      {showStoryMathModal && (
-        <CalculationProofModal
-          proof={unifiedStoryProof}
-          onClose={() => setShowStoryMathModal(false)}
+      <CleanSlider
+        id="tax-gross-income"
+        label={t.incomeLabel}
+        value={grossIncome}
+        min={300000}
+        max={5000000}
+        step={25000}
+        prefix="₹"
+        presets={[
+          { label: "₹12.75L", value: 1275000 },
+          { label: "₹15L", value: 1500000 },
+          { label: "₹20L", value: 2000000 },
+          { label: "₹30L", value: 3000000 },
+          { label: "₹50L", value: 5000000 },
+        ]}
+        onChange={(val) => {
+          setGrossIncome(val);
+          triggerRecalc();
+        }}
+      />
+
+      <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08] space-y-4">
+        <div className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+          {t.deductionsHeader}
+        </div>
+
+        <CleanSlider
+          id="tax-sec80c"
+          label={t.sec80cLabel}
+          value={sec80C}
+          min={0}
+          max={150000}
+          step={10000}
+          prefix="₹"
+          presets={[
+            { label: "₹0", value: 0 },
+            { label: "₹75k", value: 75000 },
+            { label: "₹1.5L", value: 150000 },
+          ]}
+          onChange={(val) => {
+            setSec80C(val);
+            triggerRecalc();
+          }}
         />
-      )}
+
+        <CleanSlider
+          id="tax-sec80d"
+          label={t.sec80dLabel}
+          value={sec80D}
+          min={0}
+          max={100000}
+          step={5000}
+          prefix="₹"
+          presets={[
+            { label: "₹0", value: 0 },
+            { label: "₹25k", value: 25000 },
+            { label: "₹50k", value: 50000 },
+            { label: "₹75k", value: 75000 },
+          ]}
+          onChange={(val) => {
+            setSec80D(val);
+            triggerRecalc();
+          }}
+        />
+      </div>
+
+      <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1">
+          {t.addonsLabel || "Additional Old Regime Deductions"}
+        </div>
+
+        <InlineToggleRow
+          label={t.addonHra || "HRA / Home Loan (24b)"}
+          description="Annual HRA exemption & self-occupied home loan interest"
+          active={showHraPanel || hraAndHomeLoan > 0}
+          onToggle={() => {
+            if (showHraPanel || hraAndHomeLoan > 0) {
+              setShowHraPanel(false);
+              setHraAndHomeLoan(0);
+            } else {
+              setShowHraPanel(true);
+              if (hraAndHomeLoan === 0) setHraAndHomeLoan(150000);
+            }
+            triggerRecalc();
+          }}
+        >
+          <CleanSlider
+            id="tax-hra-home"
+            label={t.hraHomeLabel}
+            value={hraAndHomeLoan}
+            min={0}
+            max={600000}
+            step={10000}
+            prefix="₹"
+            presets={[
+              { label: "₹1.5L", value: 150000 },
+              { label: "₹2L", value: 200000 },
+              { label: "₹3.5L", value: 350000 },
+            ]}
+            onChange={(val) => {
+              setHraAndHomeLoan(val);
+              triggerRecalc();
+            }}
+          />
+        </InlineToggleRow>
+
+        <InlineToggleRow
+          label={t.addonNps || "NPS 80CCD(1B)"}
+          description="Extra up to ₹50,000 deduction exclusive to Old Regime"
+          active={showNpsPanel || nps80CCD > 0}
+          onToggle={() => {
+            if (showNpsPanel || nps80CCD > 0) {
+              setShowNpsPanel(false);
+              setNps80CCD(0);
+            } else {
+              setShowNpsPanel(true);
+              if (nps80CCD === 0) setNps80CCD(50000);
+            }
+            triggerRecalc();
+          }}
+        >
+          <CleanSlider
+            id="tax-nps"
+            label={t.nps80ccdLabel}
+            value={nps80CCD}
+            min={0}
+            max={50000}
+            step={5000}
+            prefix="₹"
+            presets={[
+              { label: "₹25k", value: 25000 },
+              { label: "₹50k", value: 50000 },
+            ]}
+            onChange={(val) => {
+              setNps80CCD(val);
+              triggerRecalc();
+            }}
+          />
+        </InlineToggleRow>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="w-full font-sans">
+      <CalculatorRangeStyles />
+      <CalculationProofModal
+        proof={showStoryMathModal ? unifiedStoryProof : null}
+        onClose={() => setShowStoryMathModal(false)}
+      />
+
+      {/* MOBILE STICKY SUMMARY + COLLAPSIBLE INPUT BAR */}
+      <div className="lg:hidden mb-4 border border-slate-200 dark:border-white/[0.08] rounded-xl bg-white dark:bg-[#0d111a] overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              <span>{result.netSavings > 0 ? t.recommendedBadge(result.winner) : t.equalBadge}</span>
+            </div>
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-base font-extrabold text-slate-900 dark:text-white">
+                {result.netSavings > 0 ? `${formatINR(result.netSavings)}/yr saved` : formatINR(result.optimalTax)}
+              </span>
+              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                {formatINR(result.monthlyTakeHome)}/mo net
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileInputsOpen((v) => !v)}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/20 shrink-0 cursor-pointer"
+          >
+            {mobileInputsOpen ? "Done" : "Edit"}
+          </button>
+        </div>
+        {mobileInputsOpen && (
+          <div className="px-3.5 pb-4 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+            {renderInputControls()}
+          </div>
+        )}
+      </div>
+
+      {/* DESKTOP 2-COLUMN HAIRLINE LAYOUT */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 lg:gap-x-10 items-start">
+        <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 lg:pr-8 lg:border-r lg:border-slate-200 lg:dark:border-white/[0.08]">
+          {renderInputControls()}
+        </aside>
+
+        {/* RIGHT COLUMN: SPLIT-PANE PROJECTION + EXPLORE DEEPER TABS */}
+        <div className="lg:col-span-7 space-y-6 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-300 leading-snug">
+              {takeawaySentence}
+            </p>
+            {isRecalculating && (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-sky-400 shrink-0">
+                <Loader2 size={12} className="animate-spin" />
+                Re-calculating...
+              </span>
+            )}
+          </div>
+
+          {/* SPLIT-PANE HERO BOX */}
+          <div
+            className={`rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] overflow-hidden transition-opacity duration-150 ${
+              isRecalculating ? "opacity-60" : "opacity-100"
+            }`}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/[0.08]">
+              <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                      {result.netSavings > 0 ? t.heroTitle : "Annual Tax Payable"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 size={11} />
+                      {result.netSavings > 0 ? t.recommendedBadge(result.winner) : t.equalBadge}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                    <span className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                      {result.netSavings > 0 ? `${formatINR(result.netSavings)}/yr` : formatINR(result.optimalTax)}
+                    </span>
+                    <span className="text-xs font-bold text-slate-400 dark:text-zinc-500">
+                      ({result.optimalEffPct}% eff. tax)
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
+                    Estimated Monthly Take-Home: {formatINR(result.monthlyTakeHome)}/mo
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.06] overflow-hidden flex">
+                    <div
+                      className="bg-emerald-500 h-full transition-all duration-300"
+                      style={{ width: `${takeHomePct}%` }}
+                    />
+                    <div
+                      className="bg-amber-500 h-full transition-all duration-300"
+                      style={{ width: `${taxSharePct}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
+                    <span className="text-emerald-600 dark:text-emerald-400">
+                      Net Income {takeHomePct}%
+                    </span>
+                    <span className="text-amber-600 dark:text-amber-400">
+                      Optimal Tax {taxSharePct}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="md:col-span-5 p-5 sm:p-6 bg-slate-50/60 dark:bg-white/[0.015] flex flex-col justify-center space-y-2.5 text-xs tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-zinc-400">{t.newRegimeTitle}</span>
+                  <span className={`font-extrabold ${result.winner === "New Regime" ? "text-emerald-600 dark:text-emerald-400" : "text-slate-700 dark:text-zinc-200"}`}>
+                    {formatINR(result.newTotalTax)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-zinc-400">{t.oldRegimeTitle}</span>
+                  <span className={`font-extrabold ${result.winner === "Old Regime" ? "text-emerald-600 dark:text-emerald-400" : "text-slate-700 dark:text-zinc-200"}`}>
+                    {formatINR(result.oldTotalTax)}
+                  </span>
+                </div>
+                <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-700 dark:text-zinc-200">Optimal Annual Tax</span>
+                  <span className="font-black text-sky-700 dark:text-sky-300 text-sm">{formatINR(result.optimalTax)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ExploreDeeperTabs
+            tabs={exploreTabs}
+            activeTab={activeDeepTab}
+            onToggle={(id) => setActiveDeepTab((prev) => (prev === id ? null : id))}
+          />
+
+          {activeDeepTab === "chart" && (
+            <div className="space-y-3 pt-1">
+              <div>
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-zinc-200">{t.chartTitle}</h4>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400">{t.chartSub}</p>
+              </div>
+              <div className="w-full h-[210px] sm:h-[250px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={result.chartData} margin={{ top: 12, right: 8, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b", fontWeight: 700 }} axisLine={false} tickLine={false} />
+                    <YAxis tickFormatter={(v) => formatINRCompact(v)} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} width={56} />
+                    <Tooltip formatter={(value) => formatINR(value)} contentStyle={{ borderRadius: "10px", fontSize: "12px", fontWeight: 700 }} />
+                    <Bar dataKey="tax" name={t.totalTaxLabel} radius={[6, 6, 0, 0]} barSize={54}>
+                      {result.chartData.map((entry, idx) => (
+                        <Cell key={`cell-${idx}`} fill={entry.fill} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {activeDeepTab === "table" && (
+            <div className="space-y-3 pt-1">
+              <div className="px-3 py-2 rounded-lg bg-sky-50/90 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/20 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                {t.tableInsightBanner(result.winner, result.netSavings)}
+              </div>
+              <div className="border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
+                <table className="w-full text-left border-collapse text-[11px] sm:text-xs tabular-nums">
+                  <thead className="bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
+                    <tr>
+                      <th className="py-2 px-3">{t.colMetric}</th>
+                      <th className="py-2 px-3 text-right text-sky-700 dark:text-sky-300 whitespace-nowrap">{t.colNew}</th>
+                      <th className="py-2 px-3 text-right text-indigo-700 dark:text-indigo-300 whitespace-nowrap">{t.colOld}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowGross}</td>
+                      <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.gross)}</td>
+                      <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.gross)}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowStdDed}</td>
+                      <td className="py-2 px-3 text-right text-sky-600 dark:text-sky-400">-{formatINR(result.newStdDed)}</td>
+                      <td className="py-2 px-3 text-right text-indigo-600 dark:text-indigo-400">-{formatINR(result.oldStdDed)}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowChapter6}</td>
+                      <td className="py-2 px-3 text-right text-slate-400 dark:text-zinc-500">₹0 (N/A)</td>
+                      <td className="py-2 px-3 text-right text-indigo-600 dark:text-indigo-400">-{formatINR(result.totalOldDeductions)}</td>
+                    </tr>
+                    <tr className="bg-slate-50 dark:bg-white/[0.025] font-bold">
+                      <td className="py-2 px-3 text-slate-900 dark:text-zinc-100">{t.rowTaxable}</td>
+                      <td className="py-2 px-3 text-right dark:text-zinc-100">{formatINR(result.newTaxable)}</td>
+                      <td className="py-2 px-3 text-right dark:text-zinc-100">{formatINR(result.oldTaxable)}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowBaseTax}</td>
+                      <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.newBaseTax)}</td>
+                      <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.oldBaseTax)}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowCess}</td>
+                      <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.newCess)}</td>
+                      <td className="py-2 px-3 text-right dark:text-zinc-200">{formatINR(result.oldCess)}</td>
+                    </tr>
+                    <tr className="bg-sky-50/70 dark:bg-sky-400/[0.08] font-extrabold">
+                      <td className="py-2.5 px-3 text-slate-900 dark:text-zinc-100">{t.rowFinalTax}</td>
+                      <td className="py-2.5 px-3 text-right text-sky-700 dark:text-sky-300">{formatINR(result.newTotalTax)}</td>
+                      <td className="py-2.5 px-3 text-right text-indigo-700 dark:text-indigo-300">{formatINR(result.oldTotalTax)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeDeepTab === "insights" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {advisoryInsights.map((ins, idx) => (
+                <div key={idx} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] space-y-1">
+                  <div className="text-xs font-extrabold text-slate-900 dark:text-white">{ins.title}</div>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">{ins.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeDeepTab === "math" && (
+            <div className="space-y-3 pt-1">
+              <div className="grid grid-cols-1 gap-2.5">
+                {storyChapters.map((ch) => (
+                  <div key={ch.tag} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">{ch.tag}</span>
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">{ch.title}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">{ch.body}</p>
+                    </div>
+                    <span className="text-xs font-black text-slate-900 dark:text-white tabular-nums shrink-0">{ch.amount}</span>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowStoryMathModal(true)}
+                className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                {t.howMathWorksBtn || "Open Full Mathematical Formula Proof →"}
+              </button>
+            </div>
+          )}
+
+          <p className="text-[10px] text-slate-400 dark:text-zinc-500 leading-relaxed pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
+            Illustrative calculation for investor education purposes only based on FY 2026–27 Indian Income Tax slabs (including 4% Health &amp; Education Cess). Consult a qualified tax professional before filing.
+          </p>
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,12 +1,14 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
-  ShieldAlert,
   ShieldCheck,
   AlertTriangle,
   Lightbulb,
   TrendingUp,
   Wallet,
   HelpCircle,
+  Loader2,
+  Calendar,
+  Info,
 } from "lucide-react";
 import {
   BarChart,
@@ -19,18 +21,13 @@ import {
   Cell,
 } from "recharts";
 import { formatINR, formatINRCompact } from "./mathUtils";
-import { TactileSliderInput, CustomDropdown } from "./CalculatorControls";
+import { CustomDropdown } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
-  AdvisoryInsightsGrid,
-  ScheduleViewerCard,
-  FloatingLiveSummaryPill,
-  MobileLiveSummaryStrip,
-  useFloatingHeroPill,
-  AddonTogglePill,
-  StoryHeaderBar,
-  StoryHeroSection,
-  StoryChaptersTimeline,
+  CalculatorRangeStyles,
+  CleanSlider,
+  InlineToggleRow,
+  ExploreDeeperTabs,
   CalculationProofModal,
 } from "./CalculatorShared";
 
@@ -283,8 +280,18 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
   const [showBufferTip, setShowBufferTip] = useState(false);
   const [showAnnualPanel, setShowAnnualPanel] = useState(false);
   const [showStoryMathModal, setShowStoryMathModal] = useState(false);
+  const [activeDeepTab, setActiveDeepTab] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth >= 1280 ? "chart" : null
+  );
+  const [mobileInputsOpen, setMobileInputsOpen] = useState(false);
+  const [isRecalculating, setIsRecalculating] = useState(false);
+  const recalcTimerRef = useRef(null);
 
-  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
+  const triggerRecalc = () => {
+    setIsRecalculating(true);
+    if (recalcTimerRef.current) clearTimeout(recalcTimerRef.current);
+    recalcTimerRef.current = setTimeout(() => setIsRecalculating(false), 260);
+  };
 
   const result = useMemo(() => {
     const exp = Math.max(0, Number(monthlyExpense) || 0);
@@ -532,349 +539,444 @@ const EmergencyFundCalculator = ({ clientName, lang = "en", onSummaryChange }) =
     });
   }, [clientName, result, advisoryInsights, takeawaySentence, unifiedStoryProof, t, onSummaryChange]);
 
+  const exploreTabs = [
+    { id: "chart", label: t.viewChart || "Buffer Chart", icon: TrendingUp },
+    { id: "table", label: t.viewTable || "Breakdown Table", icon: Calendar },
+    { id: "insights", label: "Talking Points", icon: Lightbulb },
+    { id: "math", label: "How Math Works", icon: Info },
+  ];
+
+  const renderInputControls = () => (
+    <div className="space-y-4">
+      <div className="pb-3 border-b border-slate-200 dark:border-white/[0.08] space-y-1.5">
+        <div className="flex items-center gap-1.5">
+          <label className="text-xs font-bold text-slate-700 dark:text-zinc-200">
+            {t.targetBufferLabel}
+          </label>
+          <button
+            type="button"
+            onClick={() => setShowBufferTip((p) => !p)}
+            aria-label={t.targetBufferTip}
+            className={`transition-colors cursor-pointer p-0.5 -m-0.5 rounded ${
+              showBufferTip ? "text-sky-600 dark:text-sky-400" : "text-slate-400 hover:text-sky-600"
+            }`}
+          >
+            <HelpCircle size={13} />
+          </button>
+        </div>
+        {showBufferTip && (
+          <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug">
+            {t.targetBufferTip}
+          </p>
+        )}
+        <CustomDropdown
+          value={targetBufferMonths}
+          options={BUFFER_OPTIONS}
+          onChange={(val) => {
+            setTargetBufferMonths(val);
+            triggerRecalc();
+          }}
+        />
+      </div>
+
+      <CleanSlider
+        id="ef-monthly-expense"
+        label={t.monthlyExpenseLabel}
+        value={monthlyExpense}
+        min={10000}
+        max={150000}
+        step={2500}
+        prefix="₹"
+        presets={[
+          { label: "₹40k", value: 40000 },
+          { label: "₹60k", value: 60000 },
+          { label: "₹1L", value: 100000 },
+          { label: "₹1.5L", value: 150000 },
+        ]}
+        onChange={(val) => {
+          setMonthlyExpense(val);
+          triggerRecalc();
+        }}
+      />
+
+      <CleanSlider
+        id="ef-monthly-emi"
+        label={t.monthlyEmiLabel}
+        value={monthlyEmi}
+        min={0}
+        max={100000}
+        step={1000}
+        prefix="₹"
+        presets={[
+          { label: "₹0", value: 0 },
+          { label: "₹15k", value: 15000 },
+          { label: "₹25k", value: 25000 },
+          { label: "₹50k", value: 50000 },
+        ]}
+        onChange={(val) => {
+          setMonthlyEmi(val);
+          triggerRecalc();
+        }}
+      />
+
+      <CleanSlider
+        id="ef-liquid-assets"
+        label={t.liquidAssetsLabel}
+        value={liquidAssets}
+        min={0}
+        max={3000000}
+        step={25000}
+        prefix="₹"
+        presets={[
+          { label: "₹1L", value: 100000 },
+          { label: "₹3L", value: 300000 },
+          { label: "₹6L", value: 600000 },
+          { label: "₹15L", value: 1500000 },
+        ]}
+        onChange={(val) => {
+          setLiquidAssets(val);
+          triggerRecalc();
+        }}
+      />
+
+      <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1">
+          {t.addonsLabel || "Optional Assumptions"}
+        </div>
+
+        <InlineToggleRow
+          label={t.addonAnnual || "Annual Commitments"}
+          description="Prorate yearly insurance, school fees & taxes into monthly burn"
+          active={showAnnualPanel || annualCommitments > 0}
+          onToggle={() => {
+            const next = !(showAnnualPanel || annualCommitments > 0);
+            setShowAnnualPanel(next);
+            setAnnualCommitments(next ? annualCommitments || 120000 : 0);
+            triggerRecalc();
+          }}
+        >
+          <CleanSlider
+            id="ef-annual-commitments"
+            label={t.annualCommitmentsLabel}
+            value={annualCommitments}
+            min={0}
+            max={300000}
+            step={10000}
+            prefix="₹"
+            presets={[
+              { label: "₹50k", value: 50000 },
+              { label: "₹1.2L", value: 120000 },
+              { label: "₹2.5L", value: 250000 },
+            ]}
+            onChange={(val) => {
+              setAnnualCommitments(val);
+              triggerRecalc();
+            }}
+          />
+        </InlineToggleRow>
+      </div>
+    </div>
+  );
+
   return (
     <div className="w-full font-sans">
+      <CalculatorRangeStyles />
       <CalculationProofModal
         proof={showStoryMathModal ? unifiedStoryProof : null}
         onClose={() => setShowStoryMathModal(false)}
       />
 
-      <FloatingLiveSummaryPill
-        show={showFloatingPill}
-        onClick={scrollToHero}
-        title={`${t.heroTitle} (${result.targetMonths}m)`}
-        heroValue={formatINRCompact(result.targetEmergencyCorpus)}
-        kpis={[
-          { label: t.currentLiquidLabel, value: formatINRCompact(result.currentLiquid) },
-          {
-            label: result.shortfall > 0 ? t.shortfallLabel : t.surplusLabel,
-            value:
-              result.shortfall > 0
-                ? `-${formatINRCompact(result.shortfall)}`
-                : `+${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`,
-            labelClass: result.shortfall > 0 ? "text-rose-600" : "text-emerald-600",
-            valueClass: result.shortfall > 0 ? "text-rose-600 font-extrabold" : "text-emerald-600 font-extrabold",
-          },
-        ]}
-      />
-
-      <div>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
-          {/* STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
-            <MobileLiveSummaryStrip
-              onScrollToBreakdown={scrollToHero}
-              title={`${t.heroTitle} (${result.targetMonths}m)`}
-              heroValue={formatINRCompact(result.targetEmergencyCorpus)}
-              kpis={[
-                { label: t.currentLiquidLabel, value: formatINRCompact(result.currentLiquid) },
-                {
-                  label: result.shortfall > 0 ? t.shortfallLabel : t.surplusLabel,
-                  value:
-                    result.shortfall > 0
-                      ? `-${formatINRCompact(result.shortfall)}`
-                      : `+${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`,
-                  labelClass: result.shortfall > 0 ? "text-rose-600" : "text-emerald-600",
-                  valueClass: result.shortfall > 0 ? "text-rose-600 font-bold" : "text-emerald-600 font-bold",
-                },
-              ]}
-            />
-
-            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
-              <div className="py-3 sm:py-3.5 px-0.5 space-y-1.5">
-                <div className="flex items-center gap-1.5">
-                  <label className="text-[13px] font-semibold text-slate-800 dark:text-zinc-200">
-                    {t.targetBufferLabel}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowBufferTip((p) => !p)}
-                    aria-label={t.targetBufferTip}
-                    className={`transition-colors cursor-pointer p-0.5 -m-0.5 rounded ${
-                      showBufferTip ? "text-sky-600 dark:text-sky-400" : "text-slate-400 hover:text-sky-600"
-                    }`}
-                  >
-                    <HelpCircle size={13} />
-                  </button>
-                </div>
-                {showBufferTip && (
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug pb-0.5">
-                    {t.targetBufferTip}
-                  </p>
-                )}
-                <CustomDropdown value={targetBufferMonths} options={BUFFER_OPTIONS} onChange={setTargetBufferMonths} />
-              </div>
-
-              <TactileSliderInput
-                compact
-                label={t.monthlyExpenseLabel}
-                tooltip={t.monthlyExpenseTip}
-                value={monthlyExpense}
-                onChange={setMonthlyExpense}
-                min={10000}
-                max={500000}
-                sliderMax={150000}
-                step={2500}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹40k", value: 40000 },
-                  { label: "₹60k", value: 60000 },
-                  { label: "₹1L", value: 100000 },
-                  { label: "₹1.5L", value: 150000 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
-                label={t.monthlyEmiLabel}
-                tooltip={t.monthlyEmiTip}
-                value={monthlyEmi}
-                onChange={setMonthlyEmi}
-                min={0}
-                max={300000}
-                sliderMax={100000}
-                step={1000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹0", value: 0 },
-                  { label: "₹15k", value: 15000 },
-                  { label: "₹25k", value: 25000 },
-                  { label: "₹50k", value: 50000 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
-                label={t.liquidAssetsLabel}
-                tooltip={t.liquidAssetsTip}
-                value={liquidAssets}
-                onChange={setLiquidAssets}
-                min={0}
-                max={10000000}
-                sliderMax={3000000}
-                step={25000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹1L", value: 100000 },
-                  { label: "₹3L", value: 300000 },
-                  { label: "₹6L", value: 600000 },
-                  { label: "₹15L", value: 1500000 },
-                ]}
-              />
-
-              {(showAnnualPanel || annualCommitments > 0) && (
-                <TactileSliderInput
-                  compact
-                  label={t.annualCommitmentsLabel}
-                  tooltip={t.annualCommitmentsTip}
-                  value={annualCommitments}
-                  onChange={setAnnualCommitments}
-                  min={0}
-                  max={1000000}
-                  sliderMax={300000}
-                  step={10000}
-                  prefix="₹"
-                  quickChips={[
-                    { label: "₹50k", value: 50000 },
-                    { label: "₹1.2L", value: 120000 },
-                    { label: "₹2.5L", value: 250000 },
-                  ]}
-                />
-              )}
+      {/* MOBILE STICKY SUMMARY + COLLAPSIBLE INPUT BAR */}
+      <div className="lg:hidden mb-4 border border-slate-200 dark:border-white/[0.08] rounded-xl bg-white dark:bg-[#0d111a] overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              <span>{result.targetMonths}m Target</span>
+              <span>•</span>
+              <span>{result.currentBufferMonths}m Covered</span>
             </div>
-
-            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                {t.addonsLabel}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <AddonTogglePill
-                  active={showAnnualPanel || annualCommitments > 0}
-                  onClick={() => {
-                    const next = !(showAnnualPanel || annualCommitments > 0);
-                    setShowAnnualPanel(next);
-                    setAnnualCommitments(next ? annualCommitments || 120000 : 0);
-                  }}
-                  label={t.addonAnnual}
-                />
-              </div>
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-base font-extrabold text-slate-900 dark:text-white">
+                {formatINRCompact(result.targetEmergencyCorpus)}
+              </span>
+              <span className={`text-[11px] font-semibold ${result.shortfall > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                {result.shortfall > 0 ? `Gap: ${formatINRCompact(result.shortfall)}` : "100% Funded"}
+              </span>
             </div>
-          </aside>
-
-          {/* STORY HERO, TIMELINE, INSIGHTS, CHART & TABLE */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 scroll-mt-4">
-            <StoryHeaderBar
-              badge={t.storyBadge}
-              rightSlot={
-                result.shortfall > 0 ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
-                    <AlertTriangle size={12} />
-                    <span>{t.deficitAlert(formatINRCompact(result.shortfall), result.currentBufferMonths)}</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-                    <ShieldCheck size={12} />
-                    <span>{t.surplusBadge(result.currentBufferMonths)}</span>
-                  </span>
-                )
-              }
-            />
-
-            <StoryHeroSection
-              headline={takeawaySentence}
-              heroValue={formatINRCompact(result.targetEmergencyCorpus)}
-              badge={{
-                icon: result.shortfall > 0 ? AlertTriangle : ShieldAlert,
-                text: `${result.targetMonths} Months • ${result.currentBufferMonths}m covered`,
-                tone: result.shortfall > 0 ? "amber" : "emerald",
-              }}
-              howMathWorksLabel={t.howMathWorksBtn}
-              onShowMath={() => setShowStoryMathModal(true)}
-              breakdownStrip={
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-sky-50/70 dark:bg-sky-400/[0.06] border border-sky-200/70 dark:border-sky-400/20 text-xs tabular-nums">
-                  <span className="text-slate-600 dark:text-zinc-300">
-                    {t.monthlyBurnLabel}: <strong>{formatINR(result.totalMonthlyBurn)}/mo</strong>
-                  </span>
-                  <span className="text-sky-700 dark:text-sky-300 font-bold">
-                    • {t.currentLiquidLabel}: <strong>{formatINRCompact(result.currentLiquid)}</strong>
-                  </span>
-                  <span className={`font-extrabold ${result.shortfall > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-300"}`}>
-                    • {result.shortfall > 0 ? `${t.shortfallLabel}: -${formatINRCompact(result.shortfall)}` : `${t.surplusLabel}: +${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`}
-                  </span>
-                </div>
-              }
-              splitBar={{
-                leftPct: fundedPct,
-                rightPct: gapPct,
-                leftLabel: t.currentLiquidLabel,
-                leftValue: formatINRCompact(result.currentLiquid),
-                rightLabel: result.shortfall > 0 ? t.shortfallLabel : "Buffer Met",
-                rightValue: result.shortfall > 0 ? formatINRCompact(result.shortfall) : "100%",
-                leftBarClass: "bg-emerald-500",
-                rightBarClass: result.shortfall > 0 ? "bg-amber-500" : "bg-sky-500",
-                rightTextClass: result.shortfall > 0 ? "text-amber-700 dark:text-amber-300" : "text-emerald-700 dark:text-emerald-400",
-              }}
-            />
-
-            <StoryChaptersTimeline
-              chapters={[
-                {
-                  tag: t.step1Tag,
-                  title: t.step1Title,
-                  amount: `${formatINR(result.totalMonthlyBurn)}/mo`,
-                  body: t.step1Desc(
-                    formatINR(result.monthlyExpense),
-                    formatINR(result.monthlyEmi),
-                    formatINR(result.proratedAnnual)
-                  ),
-                },
-                {
-                  tag: t.step2Tag,
-                  title: t.step2Title,
-                  amount: formatINRCompact(result.targetEmergencyCorpus),
-                  body: t.step2Desc(
-                    formatINR(result.totalMonthlyBurn),
-                    result.targetMonths,
-                    formatINRCompact(result.targetEmergencyCorpus)
-                  ),
-                },
-                {
-                  tag: t.step3Tag,
-                  title: t.step3Title,
-                  amount:
-                    result.shortfall > 0
-                      ? `-${formatINRCompact(result.shortfall)}`
-                      : `+${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`,
-                  amountClass:
-                    result.shortfall > 0
-                      ? "text-rose-600 dark:text-rose-400"
-                      : "text-emerald-600 dark:text-emerald-400",
-                  body: t.step3Desc(
-                    formatINRCompact(result.currentLiquid),
-                    result.currentBufferMonths,
-                    result.shortfall > 0 ? formatINRCompact(result.shortfall) : "₹0",
-                    formatINR(result.sixMoSip)
-                  ),
-                },
-              ]}
-            />
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
-
-            <ScheduleViewerCard
-              chartTitle={t.chartTitle}
-              tableTitle={t.viewTable}
-              subtitle={t.chartSub}
-              viewChartLabel={t.viewChart}
-              viewTableLabel={t.viewTable}
-              renderChart={() => (
-                <div className="w-full h-[210px] sm:h-[250px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={result.chartData} margin={{ top: 12, right: 8, left: -12, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
-                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b", fontWeight: 700 }} axisLine={false} tickLine={false} />
-                      <YAxis tickFormatter={(v) => formatINRCompact(v)} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} width={56} />
-                      <Tooltip formatter={(value) => formatINR(value)} contentStyle={{ borderRadius: "10px", fontSize: "12px", fontWeight: 700 }} />
-                      <Bar dataKey="amount" radius={[6, 6, 0, 0]} barSize={48}>
-                        {result.chartData.map((entry, idx) => (
-                          <Cell key={`cell-${idx}`} fill={entry.fill} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-              renderTable={() => (
-                <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
-                    {t.tableInsightBanner(result.currentBufferMonths, result.targetMonths)}
-                  </div>
-                  <table className="w-full text-left border-collapse text-xs tabular-nums">
-                    <thead className="bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-2 px-3">{t.colMetric}</th>
-                        <th className="py-2 px-3 text-right whitespace-nowrap">{t.colAmount}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowLiving}</td>
-                        <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.monthlyExpense)}/mo</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowEmi}</td>
-                        <td className="py-2 px-3 text-right font-semibold text-amber-600 dark:text-amber-400">{formatINR(result.monthlyEmi)}/mo</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowAnnual}</td>
-                        <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.proratedAnnual)}/mo</td>
-                      </tr>
-                      <tr className="bg-slate-50 dark:bg-white/[0.025] font-bold">
-                        <td className="py-2 px-3 text-slate-900 dark:text-zinc-100">{t.rowTotalBurn}</td>
-                        <td className="py-2 px-3 text-right text-sky-700 dark:text-sky-300">{formatINR(result.totalMonthlyBurn)}/mo</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowTargetFund} ({result.targetMonths}m)</td>
-                        <td className="py-2 px-3 text-right font-bold dark:text-zinc-100">{formatINR(result.targetEmergencyCorpus)}</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowCurrentLiquid}</td>
-                        <td className="py-2 px-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">{formatINR(result.currentLiquid)}</td>
-                      </tr>
-                      <tr className={result.shortfall > 0 ? "bg-rose-50/70 dark:bg-rose-500/15" : "bg-emerald-50/70 dark:bg-emerald-500/15"}>
-                        <td className="py-2.5 px-3 font-extrabold text-slate-900 dark:text-zinc-100">{t.rowNetStatus}</td>
-                        <td className={`py-2.5 px-3 text-right font-extrabold ${result.shortfall > 0 ? "text-rose-700 dark:text-rose-300" : "text-emerald-700 dark:text-emerald-300"}`}>
-                          {result.shortfall > 0
-                            ? `-${formatINR(result.shortfall)} (${t.shortfallLabel})`
-                            : `+${formatINR(Math.abs(result.netSurplusOrDeficit))} (${t.surplusLabel})`}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            />
           </div>
+          <button
+            type="button"
+            onClick={() => setMobileInputsOpen((v) => !v)}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/20 shrink-0 cursor-pointer"
+          >
+            {mobileInputsOpen ? "Done" : "Edit"}
+          </button>
+        </div>
+        {mobileInputsOpen && (
+          <div className="px-3.5 pb-4 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+            {renderInputControls()}
+          </div>
+        )}
+      </div>
+
+      {/* DESKTOP 2-COLUMN HAIRLINE LAYOUT */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 lg:gap-x-10 items-start">
+        <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 lg:pr-8 lg:border-r lg:border-slate-200 lg:dark:border-white/[0.08]">
+          {renderInputControls()}
+        </aside>
+
+        {/* RIGHT COLUMN: SPLIT-PANE PROJECTION + EXPLORE DEEPER TABS */}
+        <div className="lg:col-span-7 space-y-6 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-300 leading-snug">
+              {takeawaySentence}
+            </p>
+            {isRecalculating && (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-sky-400 shrink-0">
+                <Loader2 size={12} className="animate-spin" />
+                Re-calculating...
+              </span>
+            )}
+          </div>
+
+          {/* SPLIT-PANE HERO BOX */}
+          <div
+            className={`rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] overflow-hidden transition-opacity duration-150 ${
+              isRecalculating ? "opacity-60" : "opacity-100"
+            }`}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/[0.08]">
+              <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                      {t.heroTitle || "Target Emergency Reserve"}
+                    </span>
+                    {result.shortfall > 0 ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300">
+                        <AlertTriangle size={11} />
+                        {t.deficitAlert(formatINRCompact(result.shortfall), result.currentBufferMonths)}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                        <ShieldCheck size={11} />
+                        {t.surplusBadge(result.currentBufferMonths)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                    <span className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                      {formatINRCompact(result.targetEmergencyCorpus)}
+                    </span>
+                    <span className="text-xs font-bold text-slate-400 dark:text-zinc-500">
+                      ({result.targetMonths} months)
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.06] overflow-hidden flex">
+                    <div
+                      className="bg-emerald-500 h-full transition-all duration-300"
+                      style={{ width: `${fundedPct}%` }}
+                    />
+                    <div
+                      className={`${result.shortfall > 0 ? "bg-amber-500" : "bg-sky-500"} h-full transition-all duration-300`}
+                      style={{ width: `${gapPct}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
+                    <span className="text-emerald-600 dark:text-emerald-400">
+                      Funded {fundedPct}%
+                    </span>
+                    <span>
+                      {result.shortfall > 0 ? `Gap ${gapPct}%` : "Buffer 100% Met"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="md:col-span-5 p-5 sm:p-6 bg-slate-50/60 dark:bg-white/[0.015] flex flex-col justify-center space-y-2.5 text-xs tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-zinc-400">
+                    {t.monthlyBurnLabel}
+                  </span>
+                  <span className="font-bold text-slate-700 dark:text-zinc-200">
+                    {formatINR(result.totalMonthlyBurn)}/mo
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-zinc-400">
+                    {t.currentLiquidLabel}
+                  </span>
+                  <span className="font-bold text-sky-700 dark:text-sky-300">
+                    {formatINRCompact(result.currentLiquid)}
+                  </span>
+                </div>
+                <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-700 dark:text-zinc-200">
+                    {result.shortfall > 0 ? t.shortfallLabel : t.surplusLabel}
+                  </span>
+                  <span className={`font-black text-sm ${result.shortfall > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                    {result.shortfall > 0
+                      ? `-${formatINRCompact(result.shortfall)}`
+                      : `+${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ExploreDeeperTabs
+            tabs={exploreTabs}
+            activeTab={activeDeepTab}
+            onToggle={(id) => setActiveDeepTab((prev) => (prev === id ? null : id))}
+          />
+
+          {activeDeepTab === "chart" && (
+            <div className="space-y-3 pt-1">
+              <div>
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-zinc-200">
+                  {t.chartTitle}
+                </h4>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                  {t.chartSub}
+                </p>
+              </div>
+              <div className="w-full h-[210px] sm:h-[250px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={result.chartData} margin={{ top: 12, right: 8, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b", fontWeight: 700 }} axisLine={false} tickLine={false} />
+                    <YAxis tickFormatter={(v) => formatINRCompact(v)} tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} width={56} />
+                    <Tooltip formatter={(value) => formatINR(value)} contentStyle={{ borderRadius: "10px", fontSize: "12px", fontWeight: 700 }} />
+                    <Bar dataKey="amount" radius={[6, 6, 0, 0]} barSize={48}>
+                      {result.chartData.map((entry, idx) => (
+                        <Cell key={`cell-${idx}`} fill={entry.fill} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {activeDeepTab === "table" && (
+            <div className="space-y-3 pt-1">
+              <div className="px-3 py-2 rounded-lg bg-sky-50/90 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/20 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                {t.tableInsightBanner(result.currentBufferMonths, result.targetMonths)}
+              </div>
+              <div className="border border-slate-200 dark:border-white/[0.08] rounded-xl overflow-hidden">
+                <table className="w-full text-left border-collapse text-xs tabular-nums">
+                  <thead className="bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
+                    <tr>
+                      <th className="py-2 px-3">{t.colMetric}</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">{t.colAmount}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowLiving}</td>
+                      <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.monthlyExpense)}/mo</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowEmi}</td>
+                      <td className="py-2 px-3 text-right font-semibold text-amber-600 dark:text-amber-400">{formatINR(result.monthlyEmi)}/mo</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowAnnual}</td>
+                      <td className="py-2 px-3 text-right font-semibold dark:text-zinc-100">{formatINR(result.proratedAnnual)}/mo</td>
+                    </tr>
+                    <tr className="bg-slate-50 dark:bg-white/[0.025] font-bold">
+                      <td className="py-2 px-3 text-slate-900 dark:text-zinc-100">{t.rowTotalBurn}</td>
+                      <td className="py-2 px-3 text-right text-sky-700 dark:text-sky-300">{formatINR(result.totalMonthlyBurn)}/mo</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowTargetFund} ({result.targetMonths}m)</td>
+                      <td className="py-2 px-3 text-right font-bold dark:text-zinc-100">{formatINR(result.targetEmergencyCorpus)}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 px-3 text-slate-600 dark:text-zinc-300">{t.rowCurrentLiquid}</td>
+                      <td className="py-2 px-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">{formatINR(result.currentLiquid)}</td>
+                    </tr>
+                    <tr className={result.shortfall > 0 ? "bg-rose-50/70 dark:bg-rose-500/15" : "bg-emerald-50/70 dark:bg-emerald-500/15"}>
+                      <td className="py-2.5 px-3 font-extrabold text-slate-900 dark:text-zinc-100">{t.rowNetStatus}</td>
+                      <td className={`py-2.5 px-3 text-right font-extrabold ${result.shortfall > 0 ? "text-rose-700 dark:text-rose-300" : "text-emerald-700 dark:text-emerald-300"}`}>
+                        {result.shortfall > 0
+                          ? `-${formatINR(result.shortfall)} (${t.shortfallLabel})`
+                          : `+${formatINR(Math.abs(result.netSurplusOrDeficit))} (${t.surplusLabel})`}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeDeepTab === "insights" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {advisoryInsights.map((ins, idx) => (
+                <div key={idx} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] space-y-1">
+                  <div className="text-xs font-extrabold text-slate-900 dark:text-white">{ins.title}</div>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">{ins.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeDeepTab === "math" && (
+            <div className="space-y-3 pt-1">
+              <div className="grid grid-cols-1 gap-2.5">
+                {[
+                  {
+                    tag: t.step1Tag,
+                    title: t.step1Title,
+                    amount: `${formatINR(result.totalMonthlyBurn)}/mo`,
+                    body: t.step1Desc(formatINR(result.monthlyExpense), formatINR(result.monthlyEmi), formatINR(result.proratedAnnual)),
+                  },
+                  {
+                    tag: t.step2Tag,
+                    title: t.step2Title,
+                    amount: formatINRCompact(result.targetEmergencyCorpus),
+                    body: t.step2Desc(formatINR(result.totalMonthlyBurn), result.targetMonths, formatINRCompact(result.targetEmergencyCorpus)),
+                  },
+                  {
+                    tag: t.step3Tag,
+                    title: t.step3Title,
+                    amount: result.shortfall > 0 ? `-${formatINRCompact(result.shortfall)}` : `+${formatINRCompact(Math.abs(result.netSurplusOrDeficit))}`,
+                    body: t.step3Desc(
+                      formatINRCompact(result.currentLiquid),
+                      result.currentBufferMonths,
+                      result.shortfall > 0 ? formatINRCompact(result.shortfall) : "₹0",
+                      formatINR(result.sixMoSip)
+                    ),
+                  },
+                ].map((ch) => (
+                  <div key={ch.tag} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">{ch.tag}</span>
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">{ch.title}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">{ch.body}</p>
+                    </div>
+                    <span className="text-xs font-black text-slate-900 dark:text-white tabular-nums shrink-0">{ch.amount}</span>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowStoryMathModal(true)}
+                className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                {t.howMathWorksBtn || "Open Full Mathematical Formula Proof →"}
+              </button>
+            </div>
+          )}
+
+          <p className="text-[10px] text-slate-400 dark:text-zinc-500 leading-relaxed pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
+            Illustrative calculation for investor education &amp; liquidity planning purposes only. Liquid / Overnight Mutual Fund investments are subject to market risks; assumed returns are not guaranteed.
+          </p>
         </div>
       </div>
     </div>

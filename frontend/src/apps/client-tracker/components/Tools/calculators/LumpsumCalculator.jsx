@@ -1,17 +1,21 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
-  Wallet,
   Zap,
-  Scale,
-  X,
-  Target,
-  Lightbulb,
-  TrendingUp,
-  Receipt,
+  ShieldCheck,
+  Calculator,
+  ChevronDown,
+  Loader2,
+  BarChart3,
+  Table2,
+  MessageSquareText,
+  Landmark,
+  Activity,
 } from "lucide-react";
 import {
   AreaChart,
   Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -20,26 +24,7 @@ import {
   ReferenceLine,
 } from "recharts";
 import { computeEquityMfPostTax, formatINR, formatINRCompact } from "./mathUtils";
-import { TactileSliderInput, CustomDropdown } from "./CalculatorControls";
-import {
-  COMMON_TRANSLATIONS,
-  TAX_SLAB_OPTIONS,
-  SegmentedTabs,
-  TaxTreatmentSwitch,
-  TwoPlanSelectorDrawer,
-  TwoPlanComparisonCards,
-  AdvisoryInsightsGrid,
-  FdBenchmarkCards,
-  ScheduleViewerCard,
-  FloatingLiveSummaryPill,
-  MobileLiveSummaryStrip,
-  useFloatingHeroPill,
-  AddonTogglePill,
-  StoryHeaderBar,
-  StoryHeroSection,
-  StoryChaptersTimeline,
-  CalculationProofModal,
-} from "./CalculatorShared";
+import { COMMON_TRANSLATIONS, CalculationProofModal } from "./CalculatorShared";
 
 const TRANSLATIONS = {
   en: {
@@ -452,6 +437,124 @@ const CustomLumpsumTooltip = ({ active, payload, t, showComparison, isCompareMod
   );
 };
 
+const CleanSlider = ({
+  id,
+  label,
+  value,
+  min,
+  max,
+  step,
+  prefix = "",
+  suffix = "",
+  presets = [],
+  onChange,
+}) => {
+  const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor={id}
+          className="text-[13px] font-semibold text-slate-700 dark:text-slate-200"
+        >
+          {label}
+        </label>
+        <div className="flex items-center border-b border-slate-300 dark:border-white/20 focus-within:border-sky-600 px-1 py-0.5 transition-colors">
+          {prefix && (
+            <span className="text-xs font-bold text-slate-400 mr-1">{prefix}</span>
+          )}
+          <input
+            id={id}
+            type="number"
+            inputMode="decimal"
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              if (!Number.isNaN(v)) onChange(Math.max(0, v));
+            }}
+            className="w-24 text-right text-sm font-extrabold tabular-nums text-slate-900 dark:text-white bg-transparent outline-none"
+          />
+          {suffix && (
+            <span className="text-xs font-bold text-slate-400 ml-1">{suffix}</span>
+          )}
+        </div>
+      </div>
+
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={Math.min(max, Math.max(min, value))}
+        onChange={(e) => onChange(Number(e.target.value))}
+        style={{
+          background: `linear-gradient(to right, #0284c7 0%, #0284c7 ${pct}%, rgba(148,163,184,0.22) ${pct}%, rgba(148,163,184,0.22) 100%)`,
+        }}
+        className="w-full h-1 rounded-full appearance-none cursor-pointer sip-pro-range"
+      />
+
+      {presets.length > 0 && (
+        <div className="flex flex-wrap gap-3 pt-0.5">
+          {presets.map((p) => (
+            <button
+              key={p.value}
+              type="button"
+              onClick={() => onChange(p.value)}
+              className={`text-[11px] font-bold transition-colors cursor-pointer ${
+                value === p.value
+                  ? "text-sky-600 dark:text-sky-400 underline underline-offset-4"
+                  : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const InlineToggleRow = ({ label, description, active, onToggle, children }) => (
+  <div className="py-3">
+    <button
+      type="button"
+      onClick={onToggle}
+      className="w-full flex items-center justify-between gap-3 text-left cursor-pointer group"
+    >
+      <div className="min-w-0">
+        <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 group-hover:text-sky-600 transition-colors block">
+          {label}
+        </span>
+        {description && (
+          <span className="text-[11px] text-slate-400 dark:text-slate-500 block leading-snug mt-0.5">
+            {description}
+          </span>
+        )}
+      </div>
+      <div
+        className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${
+          active ? "bg-sky-600" : "bg-slate-200 dark:bg-white/15"
+        }`}
+      >
+        <div
+          className={`w-4 h-4 rounded-full bg-white shadow-xs transition-transform ${
+            active ? "translate-x-4" : "translate-x-0"
+          }`}
+        />
+      </div>
+    </button>
+    {active && children && (
+      <div className="mt-3 pl-3.5 border-l-2 border-sky-500/70 space-y-3">
+        {children}
+      </div>
+    )}
+  </div>
+);
+
 const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
@@ -459,23 +562,32 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
   const [targetGoal, setTargetGoal] = useState(5000000);
 
   const [isCompareMode, setIsCompareMode] = useState(false);
-  const [activePlanSlot, setActivePlanSlot] = useState(1);
   const [plan1, setPlan1] = useState(DEFAULT_PLAN_1);
   const [plan2, setPlan2] = useState(DEFAULT_PLAN_2);
 
-  const [taxView, setTaxView] = useState("pre");
   const [showComparison, setShowComparison] = useState(false);
   const [fdRate, setFdRate] = useState(7);
   const [taxSlab, setTaxSlab] = useState(30);
   const [inflationRate, setInflationRate] = useState(6);
   const [showStoryMathModal, setShowStoryMathModal] = useState(false);
+  const [activeDeepTab, setActiveDeepTab] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth >= 1280 ? "chart" : null
+  );
+  const [chartType, setChartType] = useState("area");
+  const [mobileInputsOpen, setMobileInputsOpen] = useState(false);
+  const [isRecalculating, setIsRecalculating] = useState(false);
+  const recalcTimerRef = useRef(null);
 
-  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
+  const triggerRecalc = () => {
+    setIsRecalculating(true);
+    if (recalcTimerRef.current) clearTimeout(recalcTimerRef.current);
+    recalcTimerRef.current = setTimeout(() => setIsRecalculating(false), 260);
+  };
 
-  const currentPlan = isCompareMode && activePlanSlot === 2 ? plan2 : plan1;
-  const updateCurrentPlan = (patch) => {
-    if (isCompareMode && activePlanSlot === 2) setPlan2((prev) => ({ ...prev, ...patch }));
-    else setPlan1((prev) => ({ ...prev, ...patch }));
+  const taxView = "pre";
+  const updatePlan1 = (patch) => {
+    triggerRecalc();
+    setPlan1((prev) => ({ ...prev, ...patch }));
   };
 
   const requiredPrincipal = useMemo(() => {
@@ -500,8 +612,8 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     [plan2, fdRate, taxSlab, inflationRate, taxView]
   );
 
-  const result = isCompareMode && activePlanSlot === 2 ? result2 : result1;
-  const activePlanObj = isCompareMode && activePlanSlot === 2 ? plan2 : effectivePlan1;
+  const result = result1;
+  const activePlanObj = effectivePlan1;
   const { principal, annualReturn, years } = activePlanObj;
 
   const principalRatio =
@@ -601,12 +713,10 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     const yrsToDouble = annualReturn > 0 ? (72 / annualReturn).toFixed(1) : "—";
     return [
       {
-        icon: Lightbulb,
         title: t.insightDoubleTitle,
         body: t.insightDoubleBody(annualReturn, result.doublingYear, yrsToDouble),
       },
       {
-        icon: TrendingUp,
         title: t.insightTaxTitle,
         body: t.insightTaxBody(
           formatINRCompact(result.sipOverFdEdge),
@@ -615,7 +725,6 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         ),
       },
       {
-        icon: Wallet,
         title: t.insightRealTitle,
         body: t.insightRealBody(formatINRCompact(result.inflationAdjustedValue), inflationRate),
       },
@@ -818,33 +927,97 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
         )} (${result.sipOverFdEdge >= 0 ? "+" : "-"}${formatINRCompact(Math.abs(result.sipOverFdEdge))} MF Advantage).`
       : "";
 
+    const activeScenarios = [
+      ...(isCompareMode && entryMode === "lumpsum"
+        ? [
+            {
+              type: "compare",
+              title: "Plan A vs. Plan B Comparison",
+              planA: {
+                label: "Plan A",
+                summary: plan1Summary,
+                invested: formatINRCompact(result1.totalInvested),
+                preTax: formatINRCompact(result1.futureValue),
+                postTax: formatINRCompact(result1.postTaxValue),
+              },
+              planB: {
+                label: "Plan B",
+                summary: plan2Summary,
+                invested: formatINRCompact(result2.totalInvested),
+                preTax: formatINRCompact(result2.futureValue),
+                postTax: formatINRCompact(result2.postTaxValue),
+              },
+              diff: formatINRCompact(Math.abs(result2.postTaxValue - result1.postTaxValue)),
+              winner: result2.postTaxValue >= result1.postTaxValue ? "Plan B" : "Plan A",
+            },
+          ]
+        : []),
+      ...(showComparison
+        ? [
+            {
+              type: "fd",
+              title: `Bank FD vs. Mutual Fund (${fdRate}% FD @ ${taxSlab}% Tax Slab)`,
+              fdPostTax: formatINRCompact(result.fdFutureValue),
+              mfPostTax: formatINRCompact(result.postTaxValue),
+              advantage: `+${formatINRCompact(result.sipOverFdEdge)}`,
+            },
+          ]
+        : []),
+    ];
+
     onSummaryChange({
       title: isCompareMode && entryMode === "lumpsum" ? "Lumpsum Plan Comparison Illustration" : t.pdfTitle,
-      subtitle: `${isPost ? t.taxPostLabel : t.taxPreLabel} • ${years} ${t.yearsUnit} @ ${annualReturn}% p.a.`,
+      subtitle: `${years} ${t.yearsUnit} @ ${annualReturn}% p.a.${inflationRate > 0 ? ` • ${inflationRate}% Inflation-Adjusted` : ""}`,
       takeaway: takeawaySentence,
       storyChapters,
       taxBridgeSummary,
       mathBreakdownSteps: unifiedStoryProof.steps,
       printExtraNote,
       whatsappText: text,
-      assumptions:
-        isCompareMode && entryMode === "lumpsum"
-          ? [
-              { label: "Plan 1 Capital", value: `${formatINRCompact(effectivePlan1.principal)} (${effectivePlan1.years}y)` },
-              { label: "Plan 2 Capital", value: `${formatINRCompact(plan2.principal)} (${plan2.years}y)` },
-              { label: "Return Rates", value: `${effectivePlan1.annualReturn}% vs ${plan2.annualReturn}%` },
-              { label: "Tax Mode", value: isPost ? "Post-Tax (LTCG)" : "Pre-Tax" },
-            ]
-          : [
-              { label: t.waPrincipal, value: formatINRCompact(principal) },
-              { label: t.waDuration, value: `${years} ${t.yearsUnit}` },
-              { label: t.waReturn, value: `${annualReturn}% p.a.` },
-              { label: "Benchmark", value: showComparison ? `FD ${fdRate}% (${taxSlab}% Slab)` : `${isPost ? "Post-Tax" : "Gross"} MF` },
-            ],
+      assumptions: [
+        { label: t.waPrincipal, value: formatINRCompact(principal) },
+        { label: t.waDuration, value: `${years} ${t.yearsUnit}` },
+        { label: t.waReturn, value: `${annualReturn}% p.a.` },
+        { label: "Taxation", value: years > 1 ? "12.5% LTCG" : "20% STCG" },
+      ],
+      mathWaterfall: {
+        intro: `Investing ${formatINRCompact(principal)} once for ${years} ${t.yearsUnit}`,
+        invested: {
+          label: `${t.investedLabel} (${principalRatio}%)`,
+          sub: "One-time Day-1 capital",
+          value: formatINRCompact(result.totalInvested),
+          pct: principalRatio,
+        },
+        profit: {
+          label: `${t.profitLabelPre} (${profitRatio}%)`,
+          sub: `Assumed @ ${annualReturn}% p.a.${result.doublingYear ? ` • Doubles Yr ${result.doublingYear}` : ""}`,
+          value: `+${formatINRCompact(result.wealthGained)}`,
+          pct: profitRatio,
+        },
+        preTaxHero: {
+          label: t.heroTitlePre,
+          multiplier: `${result.multiplier}x`,
+          value: formatINRCompact(result.futureValue),
+        },
+        tax: {
+          label: years > 1 ? "Est. LTCG Tax (12.5%)" : "Est. STCG Tax (20%)",
+          sub: years > 1 ? "₹1.25L/yr gain exempt" : "Short-term rate",
+          value: `-${formatINRCompact(result.mfTaxAmount)}`,
+        },
+        postTax: {
+          label: t.heroTitlePost,
+          purchasingPower:
+            inflationRate > 0
+              ? `${formatINRCompact(result.inflationAdjustedValue)} in today's purchasing power (@ ${inflationRate}% inflation)`
+              : "",
+          value: formatINRCompact(result.postTaxValue),
+        },
+      },
+      activeScenarios,
       highlights: [
         { label: t.investedLabel, sub: `${principalRatio}% of corpus`, value: formatINRCompact(result.totalInvested) },
-        { label: isPost ? t.profitLabelPost : t.profitLabelPre, sub: `${profitRatio}% compounding gain`, value: `+${formatINRCompact(result.activeProfit)}` },
-        { label: isPost ? t.heroTitlePost : t.heroTitlePre, sub: `${result.multiplier}x capital multiple`, value: formatINRCompact(result.activeCorpus), isHero: true },
+        { label: t.profitLabelPre, sub: `${profitRatio}% compounding gain`, value: `+${formatINRCompact(result.wealthGained)}` },
+        { label: t.heroTitlePre, sub: `${result.multiplier}x capital multiple`, value: formatINRCompact(result.futureValue), isHero: true },
       ],
       insights: advisoryInsights.map(({ title, body }) => ({ title, body })),
       fullTable,
@@ -857,8 +1030,8 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
               crossoverYear: null,
               labels: {
                 chartTitle: t.compareChartTitle,
-                plan1: t.plan1Label,
-                plan2: t.plan2Label,
+                plan1: "Plan A",
+                plan2: "Plan B",
               },
             }
           : {
@@ -877,6 +1050,18 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
                 fd: t.legendFd,
               },
             },
+      annualBarChart:
+        !(isCompareMode && entryMode === "lumpsum")
+          ? {
+              title: "Annual Capital vs. Gain",
+              turningPointYear: result.doublingYear,
+              data: result.yearlySchedule.map((r) => ({
+                year: r.year,
+                yearInvested: r.year === 1 ? r.principal : 0,
+                annualGainPositive: Math.max(0, r.annualGain),
+              })),
+            }
+          : null,
       milestones,
       disclaimer: t.waDisclaimer,
     });
@@ -888,542 +1073,1168 @@ const LumpsumCalculator = ({ clientName, lang = "en", onSummaryChange }) => {
     takeawaySentence, unifiedStoryProof, t, onSummaryChange,
   ]);
 
-  const chartLegends = isCompareMode && entryMode === "lumpsum"
-    ? [
-        { label: t.plan1Label, textClass: "text-indigo-600", dotClass: "bg-indigo-600" },
-        { label: t.plan2Label, textClass: "text-sky-600", dotClass: "bg-sky-600" },
-      ]
-    : [
-        { label: t.legendMf, textClass: "text-sky-700 dark:text-sky-300", dotClass: "bg-sky-600" },
-        { label: t.legendPrincipal, textClass: "text-slate-600 dark:text-zinc-300", dotClass: "bg-slate-400" },
-        ...(showComparison ? [{ label: t.legendFd, textClass: "text-amber-700 dark:text-amber-300", dotClass: "bg-amber-500" }] : []),
-      ];
+  const isCompare = isCompareMode && entryMode === "lumpsum";
 
-  const renderModeSwitcher = () => (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
-      <SegmentedTabs
-        value={entryMode}
-        onChange={(val) => {
-          setEntryMode(val);
-          if (val === "goal") setIsCompareMode(false);
-        }}
-        className="w-full sm:w-auto"
-        options={[
-          { value: "lumpsum", label: t.calcByLumpsum },
-          { value: "goal", label: t.calcByGoal, icon: Target },
-        ]}
-      />
+  const deepTabs = [
+    {
+      id: "chart",
+      label: lang === "en" ? "Growth Trajectory" : t.growthChartTitle,
+      icon: BarChart3,
+    },
+    { id: "table", label: "Yearly Table", icon: Table2 },
+    {
+      id: "talking",
+      label: lang === "en" ? "Talking Points" : "Talking Points",
+      icon: MessageSquareText,
+    },
+    ...(showComparison
+      ? [{ id: "fd", label: t.addonFd, icon: Landmark }]
+      : []),
+    ...(isCompare
+      ? [{ id: "compare", label: "Plan A vs B", icon: Activity }]
+      : []),
+  ];
 
-      {entryMode === "lumpsum" && (
-        <button
-          type="button"
-          onClick={() => {
-            setIsCompareMode((prev) => !prev);
-            setActivePlanSlot(1);
-          }}
-          className={`self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs sm:text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-            isCompareMode
-              ? "bg-slate-800 dark:bg-zinc-100 text-white dark:text-zinc-950"
-              : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-400/[0.08]"
-          }`}
-        >
-          {isCompareMode ? <X size={12} /> : <Scale size={12} />}
-          <span>{isCompareMode ? t.exitCompareBtn : t.compareTwoPlansBtn}</span>
-        </button>
-      )}
-    </div>
-  );
+  const toggleDeepTab = (tabId) => {
+    setActiveDeepTab((prev) => (prev === tabId ? null : tabId));
+  };
 
   return (
     <div className="w-full font-sans">
+      <style>{`
+        .sip-pro-range::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          appearance: none;
+          width: 15px;
+          height: 15px;
+          border-radius: 9999px;
+          background: #ffffff;
+          border: 2px solid #0284c7;
+          box-shadow: 0 1px 3px rgba(2, 132, 199, 0.35);
+          cursor: pointer;
+          transition: transform 0.12s ease;
+        }
+        .sip-pro-range::-webkit-slider-thumb:hover {
+          transform: scale(1.12);
+        }
+        .sip-pro-range::-moz-range-thumb {
+          width: 15px;
+          height: 15px;
+          border-radius: 9999px;
+          background: #ffffff;
+          border: 2px solid #0284c7;
+          box-shadow: 0 1px 3px rgba(2, 132, 199, 0.35);
+          cursor: pointer;
+        }
+      `}</style>
+
       <CalculationProofModal
         proof={showStoryMathModal ? unifiedStoryProof : null}
         onClose={() => setShowStoryMathModal(false)}
       />
 
-      <FloatingLiveSummaryPill
-        show={showFloatingPill}
-        onClick={scrollToHero}
-        isCompareMode={isCompareMode && entryMode === "lumpsum"}
-        compareLeft={{ label: "Plan 1", value: formatINRCompact(result1.activeCorpus) }}
-        compareRight={{ label: "Plan 2", value: formatINRCompact(result2.activeCorpus) }}
-        title={`${entryMode === "goal" ? t.goalSeekHeroBadge : taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${years} ${t.yearsUnit})`}
-        heroValue={entryMode === "goal" ? formatINRCompact(principal) : formatINRCompact(result.activeCorpus)}
-        kpis={[
-          { label: t.investedLabel, value: formatINRCompact(result.totalInvested) },
-          {
-            label: `${taxView === "post" ? t.profitLabelPost : t.profitLabelPre} (${result.multiplier}x)`,
-            value: `+${formatINRCompact(result.activeProfit)}`,
-            labelClass: "text-emerald-600 dark:text-emerald-400",
-            valueClass: "text-emerald-600 dark:text-emerald-400 font-extrabold",
-          },
-        ]}
-      />
-
-      <div>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
-          {/* STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
-            {renderModeSwitcher()}
-
-            <MobileLiveSummaryStrip
-              onScrollToBreakdown={scrollToHero}
-              isCompareMode={isCompareMode && entryMode === "lumpsum"}
-              compareLeft={{ label: "Plan 1", value: formatINRCompact(result1.activeCorpus) }}
-              compareRight={{ label: "Plan 2", value: formatINRCompact(result2.activeCorpus) }}
-              title={`${entryMode === "goal" ? t.goalSeekHeroBadge : taxView === "post" ? t.heroTitlePost : t.heroTitlePre} (${years} ${t.yearsUnit})`}
-              heroValue={entryMode === "goal" ? formatINRCompact(principal) : formatINRCompact(result.activeCorpus)}
-              badgeText={`${result.multiplier}x`}
-              kpis={[
-                { label: t.investedLabel, value: formatINRCompact(result.totalInvested) },
-                {
-                  label: "",
-                  value: `+${formatINRCompact(result.activeProfit)}`,
-                  valueClass: "text-emerald-700 dark:text-emerald-400 font-bold",
-                },
-              ]}
+      {/* MOBILE (< xl): COMPACT COLLAPSIBLE INPUT SUMMARY BAR */}
+      <div className="xl:hidden mb-4 border-b border-slate-200/80 dark:border-white/[0.08] pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 block">
+              {entryMode === "goal" ? t.calcByGoal : t.calcByLumpsum}
+            </span>
+            <p className="text-sm font-bold text-slate-900 dark:text-white truncate tabular-nums">
+              {entryMode === "goal"
+                ? `Goal ${formatINRCompact(targetGoal)}`
+                : formatINRCompact(principal)}{" "}
+              · {years}Y · {annualReturn}%
+              {inflationRate > 0 ? " · Inf." : ""}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileInputsOpen((v) => !v)}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-slate-200 dark:border-white/10 text-xs font-bold text-sky-600 dark:text-sky-400 bg-white dark:bg-[#16161A] shrink-0 cursor-pointer"
+          >
+            <span>{mobileInputsOpen ? "Done" : "Edit"}</span>
+            <ChevronDown
+              size={14}
+              className={`transition-transform ${mobileInputsOpen ? "rotate-180" : ""}`}
             />
+          </button>
+        </div>
 
-            {isCompareMode && entryMode === "lumpsum" && (
-              <TwoPlanSelectorDrawer
-                t={t}
-                activePlanSlot={activePlanSlot}
-                setActivePlanSlot={setActivePlanSlot}
-                onCopyPlan1To2={() => {
-                  setPlan2({ ...plan1 });
-                  setActivePlanSlot(2);
+        {mobileInputsOpen && (
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/[0.06] space-y-5">
+            <div className="inline-flex gap-4 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerRecalc();
+                  setEntryMode("lumpsum");
                 }}
-                plan1Summary={plan1Summary}
-                plan2Summary={plan2Summary}
-                corpus1={result1.activeCorpus}
-                corpus2={result2.activeCorpus}
-              />
-            )}
-
-            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
-              {entryMode === "goal" ? (
-                <TactileSliderInput
-                  compact
-                  label={t.targetGoalLabel}
-                  tooltip={t.targetGoalTip}
-                  value={targetGoal}
-                  onChange={setTargetGoal}
-                  min={100000}
-                  max={200000000}
-                  sliderMax={50000000}
-                  step={100000}
-                  prefix="₹"
-                  quickChips={[
-                    { label: "₹25L", value: 2500000 },
-                    { label: "₹50L", value: 5000000 },
-                    { label: "₹1Cr", value: 10000000 },
-                    { label: "₹2Cr", value: 20000000 },
-                  ]}
-                />
-              ) : (
-                <TactileSliderInput
-                  compact
-                  label={t.principalLabel}
-                  tooltip={t.principalTip}
-                  value={currentPlan.principal}
-                  onChange={(val) => updateCurrentPlan({ principal: val })}
-                  min={10000}
-                  max={50000000}
-                  sliderMax={10000000}
-                  step={25000}
-                  prefix="₹"
-                  quickChips={[
-                    { label: "₹1L", value: 100000 },
-                    { label: "₹5L", value: 500000 },
-                    { label: "₹10L", value: 1000000 },
-                    { label: "₹25L", value: 2500000 },
-                    { label: "₹50L", value: 5000000 },
-                  ]}
-                />
-              )}
-
-              <TactileSliderInput
-                compact
-                label={t.returnLabel}
-                tooltip={t.returnTip}
-                value={annualReturn}
-                onChange={(val) => updateCurrentPlan({ annualReturn: val })}
-                min={6}
-                max={22}
-                step={0.5}
-                suffix="%"
-                quickChips={[
-                  { label: "8%", value: 8 },
-                  { label: "10%", value: 10 },
-                  { label: "12%", value: 12 },
-                  { label: "15%", value: 15 },
-                ]}
-              />
-
-              <TactileSliderInput
-                compact
-                label={t.yearsLabel}
-                tooltip={t.yearsTip}
-                value={years}
-                onChange={(val) => updateCurrentPlan({ years: val })}
-                min={1}
-                max={35}
-                step={1}
-                suffix={t.yearsUnit}
-                quickChips={[
-                  { label: "3Y", value: 3 },
-                  { label: "5Y", value: 5 },
-                  { label: "10Y", value: 10 },
-                  { label: "15Y", value: 15 },
-                  { label: "20Y", value: 20 },
-                ]}
-              />
+                className={`pb-0.5 border-b-2 cursor-pointer ${
+                  entryMode === "lumpsum"
+                    ? "border-sky-600 text-sky-600"
+                    : "border-transparent text-slate-400"
+                }`}
+              >
+                {t.calcByLumpsum}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerRecalc();
+                  setEntryMode("goal");
+                  setIsCompareMode(false);
+                }}
+                className={`pb-0.5 border-b-2 cursor-pointer ${
+                  entryMode === "goal"
+                    ? "border-sky-600 text-sky-600"
+                    : "border-transparent text-slate-400"
+                }`}
+              >
+                {t.calcByGoal}
+              </button>
             </div>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                {t.addonsLabel}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <AddonTogglePill
-                  active={showComparison}
-                  onClick={() => setShowComparison((prev) => !prev)}
-                  label={t.addonFd}
-                />
-              </div>
-
-              {showComparison && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-2 pt-2 animate-in fade-in duration-150">
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">{t.fdRateLabel}</label>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      step={0.25}
-                      value={fdRate}
-                      onChange={(e) => setFdRate(Number(e.target.value))}
-                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-base sm:text-xs font-bold outline-none tabular-nums"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">{t.inflationLabel}</label>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      step={0.5}
-                      value={inflationRate}
-                      onChange={(e) => setInflationRate(Number(e.target.value))}
-                      className="w-full px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-base sm:text-xs font-bold outline-none tabular-nums"
-                    />
-                  </div>
-                  <div className="col-span-2 sm:col-span-1">
-                    <label className="text-[10px] font-bold text-slate-500 block mb-1 truncate">{t.taxSlabLabel}</label>
-                    <CustomDropdown value={taxSlab} options={TAX_SLAB_OPTIONS} onChange={setTaxSlab} />
-                  </div>
-                </div>
-              )}
-            </div>
-          </aside>
-
-          {/* STORY HERO, TIMELINE, INSIGHTS, CHART & BENCHMARK */}
-          <div ref={heroAnchorRef} className="xl:col-span-7 space-y-6 min-w-0 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 scroll-mt-4">
-
-            <StoryHeaderBar
-              badge={isCompareMode && entryMode === "lumpsum" ? t.compareStoryTitle : t.storyBadge}
-              rightSlot={<TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />}
-            />
-
-            {isCompareMode && entryMode === "lumpsum" ? (
-              <TwoPlanComparisonCards
-                headline={twoPlanHeadline}
-                subNote={
-                  taxView === "post"
-                    ? `Showing Net In-Hand wealth after deducting LTCG tax (Plan 1 Tax: ${formatINRCompact(result1.mfTaxAmount)} | Plan 2 Tax: ${formatINRCompact(result2.mfTaxAmount)}).`
-                    : "Showing pre-tax maturity figures across both plans. Click any plan card below to edit its sliders."
-                }
-                activePlanSlot={activePlanSlot}
-                onSelectSlot={setActivePlanSlot}
-                howMathWorksLabel={t.howMathWorksBtn}
-                onShowMath={() => setShowStoryMathModal(true)}
-                plans={[
-                  {
-                    slot: 1,
-                    name: t.plan1Label,
-                    summary: plan1Summary,
-                    metricLabel: taxView === "post" ? t.heroTitlePost : t.heroTitlePre,
-                    metricValue: formatINRCompact(result1.activeCorpus),
-                    metricBadge: `(${result1.multiplier}x)`,
-                    subNote:
-                      taxView === "post"
-                        ? `Pre-Tax ${formatINRCompact(result1.futureValue)} − Tax ${formatINRCompact(result1.mfTaxAmount)}`
-                        : null,
-                    isWinner: corpusDiff < 0,
-                    winnerBadgeText: "Higher Wealth",
-                    stats: [
-                      { label: t.investedLabel, value: formatINRCompact(result1.totalInvested) },
-                      {
-                        label: taxView === "post" ? t.profitLabelPost : t.profitLabelPre,
-                        value: `+${formatINRCompact(result1.activeProfit)}`,
-                        valueClass: "text-emerald-600 dark:text-emerald-400",
-                      },
-                      { label: "Today's Value", value: formatINRCompact(result1.inflationAdjustedValue) },
-                    ],
-                  },
-                  {
-                    slot: 2,
-                    name: t.plan2Label,
-                    summary: plan2Summary,
-                    metricLabel: taxView === "post" ? t.heroTitlePost : t.heroTitlePre,
-                    metricValue: formatINRCompact(result2.activeCorpus),
-                    metricBadge: `(${result2.multiplier}x)`,
-                    subNote:
-                      taxView === "post"
-                        ? `Pre-Tax ${formatINRCompact(result2.futureValue)} − Tax ${formatINRCompact(result2.mfTaxAmount)}`
-                        : null,
-                    isWinner: corpusDiff > 0,
-                    winnerBadgeText: "Higher Wealth",
-                    stats: [
-                      { label: t.investedLabel, value: formatINRCompact(result2.totalInvested) },
-                      {
-                        label: taxView === "post" ? t.profitLabelPost : t.profitLabelPre,
-                        value: `+${formatINRCompact(result2.activeProfit)}`,
-                        valueClass: "text-emerald-600 dark:text-emerald-400",
-                      },
-                      { label: "Today's Value", value: formatINRCompact(result2.inflationAdjustedValue) },
-                    ],
-                  },
+            {entryMode === "goal" ? (
+              <CleanSlider
+                id="m-lump-goal"
+                label={t.targetGoalLabel}
+                value={targetGoal}
+                min={100000}
+                max={200000000}
+                step={100000}
+                prefix="₹"
+                presets={[
+                  { label: "₹25L", value: 2500000 },
+                  { label: "₹50L", value: 5000000 },
+                  { label: "₹1Cr", value: 10000000 },
+                  { label: "₹2Cr", value: 20000000 },
                 ]}
+                onChange={(v) => {
+                  triggerRecalc();
+                  setTargetGoal(v);
+                }}
               />
             ) : (
-              <>
-                <StoryHeroSection
-                  headline={storyHeadlineText}
-                  heroValue={
-                    entryMode === "goal"
-                      ? formatINRCompact(principal)
-                      : formatINRCompact(result.activeCorpus)
-                  }
-                  badge={{ icon: Zap, text: `${result.multiplier}x growth`, tone: "emerald" }}
-                  howMathWorksLabel={t.howMathWorksBtn}
-                  onShowMath={() => setShowStoryMathModal(true)}
-                  breakdownStrip={
-                    taxView === "post" && (
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-amber-50/80 dark:bg-amber-400/[0.08] border border-amber-200/80 dark:border-amber-400/25 text-xs tabular-nums">
-                        <span className="inline-flex items-center gap-1 font-extrabold text-amber-800 dark:text-amber-300">
-                          <Receipt size={13} />
-                          Tax Breakdown:
-                        </span>
-                        <span className="text-slate-700 dark:text-zinc-200">
-                          Pre-Tax Corpus <strong>{formatINRCompact(result.futureValue)}</strong>
-                        </span>
-                        <span className="text-rose-600 dark:text-rose-400 font-bold">
-                          − {years > 1 ? "12.5% LTCG" : "20% STCG"} Tax <strong>{formatINR(result.mfTaxAmount)}</strong>
-                        </span>
-                        <span className="text-emerald-700 dark:text-emerald-300 font-extrabold">
-                          = Net In-Hand {formatINRCompact(result.postTaxValue)}
-                        </span>
-                      </div>
-                    )
-                  }
-                  splitBar={{
-                    leftPct: principalRatio,
-                    rightPct: profitRatio,
-                    leftLabel: t.investedLabel,
-                    leftValue: formatINRCompact(result.totalInvested),
-                    rightLabel: taxView === "post" ? t.profitLabelPost : t.profitLabelPre,
-                    rightValue: `+${formatINRCompact(result.activeProfit)}`,
-                  }}
-                />
-
-                <StoryChaptersTimeline
-                  chapters={[
-                    {
-                      tag: t.step1Tag,
-                      title: t.step1Title,
-                      amount: formatINRCompact(result.totalInvested),
-                      body: t.step1Desc(formatINRCompact(result.totalInvested), years),
-                    },
-                    {
-                      tag: t.step2Tag,
-                      title: t.step2Title,
-                      amount: `+${formatINRCompact(result.activeProfit)}`,
-                      body: t.step2Desc(result.doublingYear, formatINRCompact(result.finalYearAnnualGain)),
-                    },
-                    {
-                      tag: t.step3Tag,
-                      title: t.step3Title,
-                      amount: formatINRCompact(result.activeCorpus),
-                      body: t.step3Desc(
-                        result.multiplier,
-                        formatINRCompact(result.inflationAdjustedValue),
-                        inflationRate,
-                        taxView === "post",
-                        formatINRCompact(result.mfTaxAmount)
-                      ),
-                    },
-                  ]}
-                />
-              </>
-            )}
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
-
-            <ScheduleViewerCard
-              chartTitle={isCompareMode && entryMode === "lumpsum" ? t.compareChartTitle : t.growthChartTitle}
-              tableTitle={t.viewTable}
-              subtitle={isCompareMode && entryMode === "lumpsum" ? t.compareChartSub : t.growthChartSub}
-              viewChartLabel={t.viewChart}
-              viewTableLabel={t.viewTable}
-              legends={chartLegends}
-              renderChart={() => (
-                <div className="w-full h-[215px] sm:h-[260px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                      data={isCompareMode && entryMode === "lumpsum" ? twoPlanChartData : result.yearlySchedule}
-                      margin={{ top: 22, right: 8, left: -12, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient id="lumpMfGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#0284c7" stopOpacity={0.22} />
-                          <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.22)" />
-                      <XAxis
-                        dataKey="year"
-                        tickFormatter={(v) => `${t.yrShort} ${v}`}
-                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                        axisLine={false}
-                        tickLine={false}
-                        minTickGap={24}
-                        interval="preserveStartEnd"
-                      />
-                      <YAxis
-                        tickFormatter={(v) => formatINRCompact(v)}
-                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                        axisLine={false}
-                        tickLine={false}
-                        width={54}
-                        tickCount={5}
-                      />
-                      <Tooltip
-                        cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }}
-                        content={<CustomLumpsumTooltip t={t} showComparison={showComparison} isCompareMode={isCompareMode && entryMode === "lumpsum"} />}
-                      />
-                      {!(isCompareMode && entryMode === "lumpsum") && result.doublingYear && (
-                        <ReferenceLine
-                          x={result.doublingYear}
-                          stroke="#0284c7"
-                          strokeDasharray="4 4"
-                          label={{ value: t.doublingMarkerLabel(result.doublingYear), position: "top", fill: "#0284c7", fontSize: 10, fontWeight: 700 }}
-                        />
-                      )}
-                      {isCompareMode && entryMode === "lumpsum" ? (
-                        <>
-                          <Area type="monotone" dataKey="plan1Corpus" stroke="#4f46e5" strokeWidth={2.2} fill="#4f46e5" fillOpacity={0.12} />
-                          <Area type="monotone" dataKey="plan2Corpus" stroke="#0284c7" strokeWidth={2.5} fill="url(#lumpMfGrad)" />
-                        </>
-                      ) : (
-                        <>
-                          <Area type="monotone" dataKey="displayEnd" stroke="#0284c7" strokeWidth={2.5} fill="url(#lumpMfGrad)" />
-                          <Area type="monotone" dataKey="principal" stroke="#64748b" strokeWidth={1.6} fill="#64748b" fillOpacity={0.06} />
-                        </>
-                      )}
-                      {showComparison && !(isCompareMode && entryMode === "lumpsum") && (
-                        <Area type="monotone" dataKey="fdPostTax" stroke="#d97706" strokeWidth={2} strokeDasharray="5 3" fillOpacity={0} />
-                      )}
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-              renderTable={() => (
-                <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
-                    {t.tableInsightBanner(result.doublingYear)}
-                  </div>
-
-                  {/* Mobile (< sm): Compact 4-column ledger */}
-                  <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
-                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-2 px-2">{t.colYear}</th>
-                        <th className="py-2 px-1.5">{t.colPrincipal}</th>
-                        <th className="py-2 px-1.5">{t.colProfit}</th>
-                        <th className="py-2 px-2 text-right">{t.colMfTotal}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
-                      {result.yearlySchedule.map((row) => {
-                        const isDouble = row.year === result.doublingYear;
-                        return (
-                          <tr key={row.year} className={isDouble ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : ""}>
-                            <td className="py-2 px-2 font-bold text-slate-900 dark:text-zinc-100">
-                              {t.yrShort} {row.year}{isDouble ? " ★" : ""}
-                            </td>
-                            <td className="py-2 px-1.5 text-slate-600 dark:text-zinc-300 font-medium">
-                              {formatINRCompact(row.principal)}
-                            </td>
-                            <td className="py-2 px-1.5">
-                              <span className="font-semibold text-emerald-600 block">+{formatINRCompact(row.displayGain)}</span>
-                              <span className="text-[10px] text-sky-700 dark:text-sky-300 block">+{formatINRCompact(row.annualGain)}/yr</span>
-                            </td>
-                            <td className="py-2 px-2 text-right">
-                              <span className="font-extrabold text-slate-900 dark:text-zinc-100 block">{formatINRCompact(row.displayEnd)}</span>
-                              <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 block">{row.displayMultiple}x</span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-
-                  {/* Desktop (>= sm): Full detailed ledger */}
-                  <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
-                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colPrincipal}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colAnnualGain}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colProfit}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colMultiple}</th>
-                        {showComparison && <th className="py-2 px-2.5 whitespace-nowrap">{t.legendFd}</th>}
-                        <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colMfTotal}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
-                      {result.yearlySchedule.map((row) => {
-                        const isDouble = row.year === result.doublingYear;
-                        return (
-                          <tr key={row.year} className={isDouble ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"}>
-                            <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}{isDouble ? " ★" : ""}</td>
-                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINRCompact(row.principal)}</td>
-                            <td className="py-2 px-2.5 font-semibold text-sky-700 whitespace-nowrap">+{formatINRCompact(row.annualGain)}</td>
-                            <td className="py-2 px-2.5 font-semibold text-emerald-600 whitespace-nowrap">+{formatINRCompact(row.displayGain)}</td>
-                            <td className="py-2 px-2.5 font-bold text-amber-700 whitespace-nowrap">{row.displayMultiple}x</td>
-                            {showComparison && (
-                              <td className="py-2 px-2.5 font-semibold text-amber-600 whitespace-nowrap">{formatINRCompact(row.fdPostTax)}</td>
-                            )}
-                            <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">{formatINRCompact(row.displayEnd)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            />
-
-            {showComparison && (
-              <FdBenchmarkCards
-                fdRate={fdRate}
-                taxSlab={taxSlab}
-                inflationRate={inflationRate}
-                result={result}
-                productLabel="Mutual Fund"
-                shortLabel="MF"
+              <CleanSlider
+                id="m-lump-principal"
+                label={t.principalLabel}
+                value={plan1.principal}
+                min={10000}
+                max={10000000}
+                step={25000}
+                prefix="₹"
+                presets={[
+                  { label: "₹1L", value: 100000 },
+                  { label: "₹5L", value: 500000 },
+                  { label: "₹10L", value: 1000000 },
+                  { label: "₹25L", value: 2500000 },
+                  { label: "₹50L", value: 5000000 },
+                ]}
+                onChange={(v) => updatePlan1({ principal: v })}
               />
             )}
+
+            <CleanSlider
+              id="m-lump-years"
+              label={t.yearsLabel}
+              value={plan1.years}
+              min={1}
+              max={35}
+              step={1}
+              suffix={t.yearsUnit}
+              presets={[
+                { label: "3Y", value: 3 },
+                { label: "5Y", value: 5 },
+                { label: "10Y", value: 10 },
+                { label: "15Y", value: 15 },
+                { label: "20Y", value: 20 },
+              ]}
+              onChange={(v) => updatePlan1({ years: v })}
+            />
+
+            <CleanSlider
+              id="m-lump-return"
+              label={t.returnLabel}
+              value={plan1.annualReturn}
+              min={6}
+              max={22}
+              step={0.5}
+              suffix="%"
+              presets={[
+                { label: "8%", value: 8 },
+                { label: "10%", value: 10 },
+                { label: "12%", value: 12 },
+                { label: "15%", value: 15 },
+              ]}
+              onChange={(v) => updatePlan1({ annualReturn: v })}
+            />
+
+            <div className="pt-3 border-t border-slate-100 dark:border-white/[0.06] divide-y divide-slate-100 dark:divide-white/[0.06]">
+              <p className="pb-2 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                2 · {t.addonsLabel}
+              </p>
+
+              <InlineToggleRow
+                label={t.addonFd}
+                description="Compare post-tax Mutual Fund vs. Bank FD"
+                active={showComparison}
+                onToggle={() => {
+                  const next = !showComparison;
+                  triggerRecalc();
+                  setShowComparison(next);
+                  if (next) setActiveDeepTab("fd");
+                  else if (activeDeepTab === "fd") setActiveDeepTab(null);
+                }}
+              >
+                <div className="space-y-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-bold text-slate-400 w-16">FD Rate:</span>
+                    {[6, 7, 7.5].map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => {
+                          triggerRecalc();
+                          setFdRate(r);
+                        }}
+                        className={`px-2 py-0.5 rounded font-bold border cursor-pointer ${
+                          fdRate === r
+                            ? "bg-amber-600 text-white border-amber-600"
+                            : "border-slate-200 dark:border-white/10"
+                        }`}
+                      >
+                        {r}%
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-bold text-slate-400 w-16">Tax Slab:</span>
+                    {[0, 10, 20, 30].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => {
+                          triggerRecalc();
+                          setTaxSlab(s);
+                        }}
+                        className={`px-2 py-0.5 rounded font-bold border cursor-pointer ${
+                          taxSlab === s
+                            ? "bg-slate-800 text-white border-slate-800"
+                            : "border-slate-200 dark:border-white/10"
+                        }`}
+                      >
+                        {s}%
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </InlineToggleRow>
+
+              {entryMode === "lumpsum" && (
+                <InlineToggleRow
+                  label={t.compareTwoPlansBtn}
+                  description="Put a second Lumpsum plan side by side"
+                  active={isCompareMode}
+                  onToggle={() => {
+                    const next = !isCompareMode;
+                    triggerRecalc();
+                    setIsCompareMode(next);
+                    if (next) {
+                      setPlan2({ ...plan1 });
+                      setActiveDeepTab("compare");
+                    } else if (activeDeepTab === "compare") {
+                      setActiveDeepTab(null);
+                    }
+                  }}
+                >
+                  <div className="space-y-4">
+                    <CleanSlider
+                      id="m-lump-planb-cap"
+                      label="Plan B Capital"
+                      value={plan2.principal}
+                      min={10000}
+                      max={10000000}
+                      step={25000}
+                      prefix="₹"
+                      onChange={(v) => {
+                        triggerRecalc();
+                        setPlan2((p) => ({ ...p, principal: v }));
+                      }}
+                    />
+                    <CleanSlider
+                      id="m-lump-planb-yrs"
+                      label="Plan B Duration"
+                      value={plan2.years}
+                      min={1}
+                      max={35}
+                      step={1}
+                      suffix={t.yearsUnit}
+                      onChange={(v) => {
+                        triggerRecalc();
+                        setPlan2((p) => ({ ...p, years: v }));
+                      }}
+                    />
+                    <CleanSlider
+                      id="m-lump-planb-ret"
+                      label="Plan B Return"
+                      value={plan2.annualReturn}
+                      min={6}
+                      max={22}
+                      step={0.5}
+                      suffix="%"
+                      onChange={(v) => {
+                        triggerRecalc();
+                        setPlan2((p) => ({ ...p, annualReturn: v }));
+                      }}
+                    />
+                  </div>
+                </InlineToggleRow>
+              )}
+
+              <InlineToggleRow
+                label="Adjust for 6% Inflation"
+                description="Show today's purchasing power"
+                active={inflationRate > 0}
+                onToggle={() => {
+                  triggerRecalc();
+                  setInflationRate((prev) => (prev > 0 ? 0 : 6));
+                }}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileInputsOpen(false)}
+              className="w-full py-2 rounded-md bg-sky-600 text-white text-xs font-bold cursor-pointer"
+            >
+              Done · View Projection
+            </button>
           </div>
+        )}
+      </div>
+
+      {/* 2-COLUMN HAIRLINE WORKSPACE */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-9 items-start">
+        {/* LEFT COLUMN (Desktop >= xl): 1. Core Plan → 2. Optional Scenarios */}
+        <aside className="hidden xl:block xl:col-span-5 xl:pr-7 xl:border-r border-slate-200/80 dark:border-white/[0.08] space-y-6">
+          <div className="space-y-5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                1 · Core Plan
+              </span>
+
+              <div className="inline-flex gap-3.5 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerRecalc();
+                    setEntryMode("lumpsum");
+                  }}
+                  className={`pb-0.5 border-b-2 cursor-pointer transition-colors ${
+                    entryMode === "lumpsum"
+                      ? "border-sky-600 text-sky-600 dark:text-sky-400"
+                      : "border-transparent text-slate-400 hover:text-slate-600"
+                  }`}
+                >
+                  {t.calcByLumpsum}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerRecalc();
+                    setEntryMode("goal");
+                    setIsCompareMode(false);
+                  }}
+                  className={`pb-0.5 border-b-2 cursor-pointer transition-colors ${
+                    entryMode === "goal"
+                      ? "border-sky-600 text-sky-600 dark:text-sky-400"
+                      : "border-transparent text-slate-400 hover:text-slate-600"
+                  }`}
+                >
+                  {t.calcByGoal}
+                </button>
+              </div>
+            </div>
+
+            {entryMode === "goal" ? (
+              <CleanSlider
+                id="lump-goal"
+                label={t.targetGoalLabel}
+                value={targetGoal}
+                min={100000}
+                max={200000000}
+                step={100000}
+                prefix="₹"
+                presets={[
+                  { label: "₹25L", value: 2500000 },
+                  { label: "₹50L", value: 5000000 },
+                  { label: "₹1Cr", value: 10000000 },
+                  { label: "₹2Cr", value: 20000000 },
+                ]}
+                onChange={(v) => {
+                  triggerRecalc();
+                  setTargetGoal(v);
+                }}
+              />
+            ) : (
+              <CleanSlider
+                id="lump-principal"
+                label={t.principalLabel}
+                value={plan1.principal}
+                min={10000}
+                max={10000000}
+                step={25000}
+                prefix="₹"
+                presets={[
+                  { label: "₹1L", value: 100000 },
+                  { label: "₹5L", value: 500000 },
+                  { label: "₹10L", value: 1000000 },
+                  { label: "₹25L", value: 2500000 },
+                  { label: "₹50L", value: 5000000 },
+                ]}
+                onChange={(v) => updatePlan1({ principal: v })}
+              />
+            )}
+
+            <CleanSlider
+              id="lump-years"
+              label={t.yearsLabel}
+              value={plan1.years}
+              min={1}
+              max={35}
+              step={1}
+              suffix={t.yearsUnit}
+              presets={[
+                { label: "3Y", value: 3 },
+                { label: "5Y", value: 5 },
+                { label: "10Y", value: 10 },
+                { label: "15Y", value: 15 },
+                { label: "20Y", value: 20 },
+              ]}
+              onChange={(v) => updatePlan1({ years: v })}
+            />
+
+            <CleanSlider
+              id="lump-return"
+              label={t.returnLabel}
+              value={plan1.annualReturn}
+              min={6}
+              max={22}
+              step={0.5}
+              suffix="%"
+              presets={[
+                { label: "8%", value: 8 },
+                { label: "10%", value: 10 },
+                { label: "12%", value: 12 },
+                { label: "15%", value: 15 },
+              ]}
+              onChange={(v) => updatePlan1({ annualReturn: v })}
+            />
+          </div>
+
+          <div className="pt-5 border-t border-slate-200/80 dark:border-white/[0.08] divide-y divide-slate-100 dark:divide-white/[0.06]">
+            <p className="pb-2 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+              2 · {t.addonsLabel}
+            </p>
+
+            <InlineToggleRow
+              label={t.addonFd}
+              description="Compare post-tax Mutual Fund vs. Bank FD"
+              active={showComparison}
+              onToggle={() => {
+                const next = !showComparison;
+                triggerRecalc();
+                setShowComparison(next);
+                if (next) setActiveDeepTab("fd");
+                else if (activeDeepTab === "fd") setActiveDeepTab("chart");
+              }}
+            >
+              <div className="space-y-2 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-bold text-slate-400 w-16">FD Rate:</span>
+                  {[6, 7, 7.5].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => {
+                        triggerRecalc();
+                        setFdRate(r);
+                      }}
+                      className={`px-2 py-0.5 rounded font-bold border cursor-pointer ${
+                        fdRate === r
+                          ? "bg-amber-600 text-white border-amber-600"
+                          : "border-slate-200 dark:border-white/10"
+                      }`}
+                    >
+                      {r}%
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-bold text-slate-400 w-16">Tax Slab:</span>
+                  {[0, 10, 20, 30].map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => {
+                        triggerRecalc();
+                        setTaxSlab(s);
+                      }}
+                      className={`px-2 py-0.5 rounded font-bold border cursor-pointer ${
+                        taxSlab === s
+                          ? "bg-slate-800 text-white border-slate-800"
+                          : "border-slate-200 dark:border-white/10"
+                      }`}
+                    >
+                      {s}%
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </InlineToggleRow>
+
+            {entryMode === "lumpsum" && (
+              <InlineToggleRow
+                label={t.compareTwoPlansBtn}
+                description="Put a second Lumpsum plan side by side"
+                active={isCompareMode}
+                onToggle={() => {
+                  const next = !isCompareMode;
+                  triggerRecalc();
+                  setIsCompareMode(next);
+                  if (next) {
+                    setPlan2({ ...plan1 });
+                    setActiveDeepTab("compare");
+                  } else if (activeDeepTab === "compare") {
+                    setActiveDeepTab("chart");
+                  }
+                }}
+              >
+                <div className="space-y-4">
+                  <CleanSlider
+                    id="lump-planb-cap"
+                    label="Plan B Capital"
+                    value={plan2.principal}
+                    min={10000}
+                    max={10000000}
+                    step={25000}
+                    prefix="₹"
+                    onChange={(v) => {
+                      triggerRecalc();
+                      setPlan2((p) => ({ ...p, principal: v }));
+                    }}
+                  />
+                  <CleanSlider
+                    id="lump-planb-yrs"
+                    label="Plan B Duration"
+                    value={plan2.years}
+                    min={1}
+                    max={35}
+                    step={1}
+                    suffix={t.yearsUnit}
+                    onChange={(v) => {
+                      triggerRecalc();
+                      setPlan2((p) => ({ ...p, years: v }));
+                    }}
+                  />
+                  <CleanSlider
+                    id="lump-planb-ret"
+                    label="Plan B Return"
+                    value={plan2.annualReturn}
+                    min={6}
+                    max={22}
+                    step={0.5}
+                    suffix="%"
+                    onChange={(v) => {
+                      triggerRecalc();
+                      setPlan2((p) => ({ ...p, annualReturn: v }));
+                    }}
+                  />
+                </div>
+              </InlineToggleRow>
+            )}
+
+            <InlineToggleRow
+              label="Adjust for 6% Inflation"
+              description="Show what the final corpus buys in today's money"
+              active={inflationRate > 0}
+              onToggle={() => {
+                triggerRecalc();
+                setInflationRate((prev) => (prev > 0 ? 0 : 6));
+              }}
+            />
+          </div>
+        </aside>
+
+        {/* RIGHT COLUMN: Wealth Projection (Split-Pane) + 3. Explore Deeper */}
+        <div className="xl:col-span-7 space-y-6 min-w-0">
+          <section className="space-y-4">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500">
+                  {entryMode === "goal"
+                    ? `${t.goalSeekHeroBadge} · ${years} ${t.yearsUnit}`
+                    : `Wealth Projection · ${years} ${t.yearsUnit}`}
+                </h2>
+                {isRecalculating && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-300">
+                    <Loader2 size={10} className="animate-spin" />
+                    Re-calculating...
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowStoryMathModal(true)}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-sky-600 cursor-pointer transition-colors"
+              >
+                <Calculator size={13} className="text-sky-600 dark:text-sky-400" />
+                <span>{t.howMathWorksBtn}</span>
+              </button>
+            </div>
+
+            <p className="text-sm sm:text-[15px] font-semibold text-slate-700 dark:text-slate-200">
+              {storyHeadlineText}
+            </p>
+
+            {/* Split-Pane Wealth Projection */}
+            <div
+              className={`rounded-xl border border-slate-200/90 dark:border-white/[0.1] overflow-hidden grid grid-cols-1 md:grid-cols-12 transition-opacity duration-150 ${
+                isRecalculating ? "opacity-60" : "opacity-100"
+              }`}
+            >
+              {/* Left Pane: Hero Pre-Tax Maturity Value + Ratio Bar + Purchasing Power */}
+              <div className="md:col-span-5 bg-slate-50/85 dark:bg-white/[0.03] p-4 sm:p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200/80 dark:border-white/[0.08]">
+                <div className="space-y-3">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                      = {t.heroTitlePre}
+                    </span>
+                    <p className="text-3xl sm:text-[36px] font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white mt-1.5 leading-none">
+                      {formatINRCompact(result.futureValue)}
+                    </p>
+                    <span className="inline-flex items-center gap-1 mt-2.5 px-2 py-0.5 rounded text-[11px] font-extrabold tabular-nums bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                      <Zap size={11} />
+                      {result.multiplier}x Wealth Multiple
+                    </span>
+                  </div>
+
+                  {/* Proportional Split Bar */}
+                  <div className="space-y-1.5 pt-1">
+                    <div className="h-1.5 w-full rounded-sm overflow-hidden flex gap-0.5 bg-slate-200/70 dark:bg-white/10">
+                      <div
+                        className="h-full bg-slate-600 dark:bg-slate-400 transition-all duration-300"
+                        style={{ width: `${principalRatio}%` }}
+                      />
+                      <div
+                        className="h-full bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 transition-all duration-300"
+                        style={{ width: `${profitRatio}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+                      <span>{principalRatio}% Capital</span>
+                      <span className="text-emerald-700 dark:text-emerald-400">{profitRatio}% Gain</span>
+                    </div>
+                  </div>
+                </div>
+
+                {inflationRate > 0 && (
+                  <p className="text-[11px] font-medium text-sky-700 dark:text-sky-300 mt-4 pt-3 border-t border-slate-200/80 dark:border-white/[0.08] flex items-start gap-1.5 tabular-nums">
+                    <ShieldCheck size={13} className="shrink-0 mt-0.5" />
+                    <span>
+                      {formatINRCompact(result.inflationAdjustedValue)} in today&apos;s purchasing power (@ {inflationRate}% inflation)
+                    </span>
+                  </p>
+                )}
+              </div>
+
+              {/* Right Pane: Detailed Sequential Math Breakdown */}
+              <div className="md:col-span-7 p-4 sm:p-5 space-y-3 bg-white dark:bg-white/[0.01] tabular-nums">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-slate-600 dark:text-slate-300">
+                      <span className="w-2 h-2 rounded-[2px] bg-slate-600 dark:bg-slate-400 shrink-0" />
+                      <span>
+                        {t.investedLabel} ({principalRatio}%)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 dark:text-slate-500 pl-3.5">
+                      One-time Day-1 capital
+                    </p>
+                  </div>
+                  <strong className="text-sm sm:text-base font-bold text-slate-900 dark:text-white shrink-0">
+                    {formatINRCompact(result.totalInvested)}
+                  </strong>
+                </div>
+
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-emerald-700 dark:text-emerald-400">
+                      <span className="text-xs font-extrabold leading-none">+</span>
+                      <span>
+                        {t.profitLabelPre} ({profitRatio}%)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 dark:text-slate-500 pl-3.5">
+                      Assumed @ {annualReturn}% p.a.{result.doublingYear ? ` • Doubles Yr ${result.doublingYear}` : ""}
+                    </p>
+                  </div>
+                  <strong className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                    +{formatINRCompact(result.wealthGained)}
+                  </strong>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-slate-200/80 dark:border-white/[0.08]">
+                  <span className="text-xs font-extrabold uppercase tracking-[0.06em] text-slate-700 dark:text-slate-200">
+                    = {t.heroTitlePre}
+                  </span>
+                  <strong className="text-base font-extrabold text-slate-900 dark:text-white shrink-0">
+                    {formatINRCompact(result.futureValue)}
+                  </strong>
+                </div>
+
+                <div className="flex items-start justify-between gap-3 text-xs">
+                  <div className="space-y-0.5">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300 block">
+                      – {years > 1 ? "Est. LTCG Tax (12.5%)" : "Est. STCG Tax (20%)"}
+                    </span>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 block">
+                      ({years > 1 ? "₹1.25L/yr gain exempt" : "Short-term equity tax"})
+                    </span>
+                  </div>
+                  <strong className="text-sm font-bold text-rose-600 dark:text-rose-400 shrink-0">
+                    {result.mfTaxAmount > 0 ? `−${formatINRCompact(result.mfTaxAmount)}` : "₹0"}
+                  </strong>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-slate-200 dark:border-white/[0.1]">
+                  <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-slate-900 dark:text-white">
+                    = {t.heroTitlePost}
+                  </span>
+                  <strong className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white shrink-0">
+                    {formatINRCompact(result.postTaxValue)}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 3 · EXPLORE DEEPER */}
+          <div className="pt-4 border-t border-slate-200/80 dark:border-white/[0.08] space-y-4">
+            <div className="space-y-2.5">
+              <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+                3 · Explore Deeper
+              </span>
+
+              <div className="grid grid-cols-2 gap-2 sm:hidden">
+                {deepTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeDeepTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => toggleDeepTab(tab.id)}
+                      className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold text-left transition-all cursor-pointer active:scale-[0.98] ${
+                        isActive
+                          ? "bg-sky-50/90 dark:bg-sky-500/10 border-sky-500/70 dark:border-sky-400/50 text-sky-700 dark:text-sky-300 shadow-2xs"
+                          : "bg-slate-50/70 dark:bg-white/[0.03] border-slate-200/90 dark:border-white/[0.09] text-slate-700 dark:text-zinc-200 hover:border-slate-300"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 min-w-0">
+                        <Icon
+                          size={14}
+                          className={`shrink-0 ${
+                            isActive ? "text-sky-600 dark:text-sky-400" : "text-slate-400"
+                          }`}
+                        />
+                        <span className="truncate">{tab.label}</span>
+                      </span>
+                      <ChevronDown
+                        size={13}
+                        className={`shrink-0 transition-transform ${
+                          isActive ? "rotate-180 text-sky-600 dark:text-sky-400" : "text-slate-400"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="hidden sm:flex items-center gap-4 xl:gap-5 text-[11px] xl:text-xs font-bold border-b border-slate-100 dark:border-white/[0.06] overflow-x-auto no-scrollbar">
+                {deepTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeDeepTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => toggleDeepTab(tab.id)}
+                      className={`inline-flex items-center gap-1.5 pb-2.5 border-b-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        isActive
+                          ? "border-sky-600 text-sky-600 dark:text-sky-400"
+                          : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                      }`}
+                    >
+                      <Icon size={13} />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {activeDeepTab === "chart" && (
+              <div className="space-y-3 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-4">
+                    {isCompare ? (
+                      <>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                          <span className="w-2.5 h-2.5 rounded-[2px] bg-sky-600 inline-block" />
+                          Plan A
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                          <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-500 inline-block" />
+                          Plan B
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                          <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-500 inline-block" />
+                          {chartType === "bar" ? "Annual Gain" : t.legendMf}
+                        </span>
+                        {chartType === "area" && (
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                            <span className="w-2.5 h-2.5 rounded-[2px] bg-slate-500 inline-block" />
+                            {t.legendPrincipal}
+                          </span>
+                        )}
+                        {showComparison && chartType === "area" && (
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-amber-600">
+                            <span className="w-2.5 h-0.5 border-b-2 border-dashed border-amber-500 inline-block" />
+                            {t.legendFd}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    {!isCompare && result.doublingYear && (
+                      <span className="hidden sm:inline font-bold text-emerald-600 dark:text-emerald-400">
+                        {t.doublingMarkerLabel(result.doublingYear)}
+                      </span>
+                    )}
+                    {!isCompare && (
+                      <div className="inline-flex rounded-md border border-slate-200 dark:border-white/10 p-0.5 text-[11px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => setChartType("area")}
+                          className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                            chartType === "area"
+                              ? "bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white"
+                              : "text-slate-400 hover:text-slate-600"
+                          }`}
+                        >
+                          Curve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setChartType("bar")}
+                          className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                            chartType === "bar"
+                              ? "bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white"
+                              : "text-slate-400 hover:text-slate-600"
+                          }`}
+                        >
+                          Annual Bars
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    {chartType === "area" || isCompare ? (
+                      <AreaChart
+                        data={isCompare ? twoPlanChartData : result.yearlySchedule}
+                        margin={{ top: 24, right: 12, left: 6, bottom: 0 }}
+                      >
+                        <defs>
+                          <linearGradient id="lumpNewWealthGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.22} />
+                            <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                          </linearGradient>
+                          <linearGradient id="lumpNewInvGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#64748b" stopOpacity={0.14} />
+                            <stop offset="95%" stopColor="#64748b" stopOpacity={0.0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.14)" vertical={false} />
+                        <XAxis
+                          dataKey="year"
+                          tickFormatter={(v) => `Y${v}`}
+                          tick={{ fontSize: 11, fill: "#94a3b8" }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          tickFormatter={(v) => formatINRCompact(v)}
+                          tick={{ fontSize: 11, fill: "#94a3b8" }}
+                          axisLine={false}
+                          tickLine={false}
+                          width={72}
+                        />
+                        <Tooltip
+                          content={
+                            <CustomLumpsumTooltip
+                              t={t}
+                              showComparison={showComparison}
+                              isCompareMode={isCompare}
+                            />
+                          }
+                        />
+                        {!isCompare && result.doublingYear && (
+                          <ReferenceLine
+                            x={result.doublingYear}
+                            stroke="#0284c7"
+                            strokeDasharray="4 4"
+                            label={{
+                              value: t.doublingMarkerLabel(result.doublingYear),
+                              position: "top",
+                              fill: "#0284c7",
+                              fontSize: 10,
+                              fontWeight: 700,
+                            }}
+                          />
+                        )}
+                        {isCompare ? (
+                          <>
+                            <Area type="monotone" dataKey="plan1Corpus" stroke="#0284c7" strokeWidth={2} fill="url(#lumpNewInvGrad)" />
+                            <Area type="monotone" dataKey="plan2Corpus" stroke="#10b981" strokeWidth={2.25} fill="url(#lumpNewWealthGrad)" />
+                          </>
+                        ) : (
+                          <>
+                            <Area type="monotone" dataKey="principal" stroke="#64748b" strokeWidth={1.75} fill="url(#lumpNewInvGrad)" />
+                            <Area type="monotone" dataKey="displayEnd" stroke="#10b981" strokeWidth={2.25} fill="url(#lumpNewWealthGrad)" />
+                            {showComparison && (
+                              <Area type="monotone" dataKey="fdPostTax" stroke="#d97706" strokeWidth={1.75} strokeDasharray="5 4" fill="none" />
+                            )}
+                          </>
+                        )}
+                      </AreaChart>
+                    ) : (
+                      <BarChart
+                        data={result.yearlySchedule}
+                        margin={{ top: 12, right: 12, left: 6, bottom: 0 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.14)" vertical={false} />
+                        <XAxis
+                          dataKey="year"
+                          tickFormatter={(v) => `Y${v}`}
+                          tick={{ fontSize: 11, fill: "#94a3b8" }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          tickFormatter={(v) => formatINRCompact(v)}
+                          tick={{ fontSize: 11, fill: "#94a3b8" }}
+                          axisLine={false}
+                          tickLine={false}
+                          width={72}
+                        />
+                        <Tooltip
+                          formatter={(val) => [`+${formatINRCompact(val)}`, "Annual Gain"]}
+                          labelFormatter={(yr) => `Year ${yr}`}
+                        />
+                        <Bar dataKey="annualGain" fill="#10b981" radius={[3, 3, 0, 0]} />
+                      </BarChart>
+                    )}
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+
+            {activeDeepTab === "table" && (
+              <div>
+                {/* Mobile: Native stacked rows */}
+                <div className="sm:hidden max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.06] border-b border-slate-200/80 dark:border-white/[0.08]">
+                  {result.yearlySchedule.map((row) => {
+                    const isDouble = row.year === result.doublingYear;
+                    return (
+                      <div
+                        key={row.year}
+                        className={`py-2.5 flex items-center justify-between gap-3 tabular-nums ${
+                          isDouble ? "bg-sky-50/70 dark:bg-sky-500/10 px-2 rounded" : ""
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-slate-900 dark:text-white">
+                              {t.yrShort} {row.year}
+                            </span>
+                            {isDouble && (
+                              <span className="text-[10px] font-bold text-sky-600">2x</span>
+                            )}
+                          </div>
+                          <span className="text-[11px] text-slate-400">
+                            {formatINRCompact(row.principal)} · {row.displayMultiple}x
+                          </span>
+                        </div>
+
+                        <div className="text-right">
+                          <span className="text-xs font-extrabold text-slate-900 dark:text-white block">
+                            {formatINRCompact(row.displayEnd)}
+                          </span>
+                          <span className="text-[11px] font-semibold text-emerald-600">
+                            +{formatINRCompact(row.annualGain)}/yr
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop: Full table */}
+                <div className="hidden sm:block max-h-72 overflow-y-auto border-b border-slate-200/80 dark:border-white/[0.08]">
+                  <table className="w-full text-left text-xs tabular-nums">
+                    <thead className="sticky top-0 bg-white dark:bg-[#121620] border-b border-slate-200 dark:border-white/10 text-[10px] uppercase tracking-wider text-slate-400">
+                      <tr>
+                        <th className="py-2 pr-3">{t.colYear}</th>
+                        <th className="py-2 px-3">{t.colPrincipal}</th>
+                        <th className="py-2 px-3">{t.colAnnualGain}</th>
+                        <th className="py-2 px-3">{t.colProfit}</th>
+                        <th className="py-2 px-3">{t.colMultiple}</th>
+                        {showComparison && <th className="py-2 px-3">{t.legendFd}</th>}
+                        <th className="py-2 pl-3 text-right">{t.colMfTotal}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+                      {result.yearlySchedule.map((row) => {
+                        const isDouble = row.year === result.doublingYear;
+                        return (
+                          <tr
+                            key={row.year}
+                            className={isDouble ? "bg-sky-50/60 dark:bg-sky-500/10" : ""}
+                          >
+                            <td className="py-2 pr-3 font-bold text-slate-800 dark:text-slate-100">
+                              {t.yrShort} {row.year}
+                              {isDouble && (
+                                <span className="ml-1.5 text-[10px] font-bold text-sky-600">2x</span>
+                              )}
+                            </td>
+                            <td className="py-2 px-3 text-slate-500">{formatINRCompact(row.principal)}</td>
+                            <td className="py-2 px-3 font-semibold text-sky-700 dark:text-sky-300">
+                              +{formatINRCompact(row.annualGain)}
+                            </td>
+                            <td className="py-2 px-3 font-semibold text-emerald-600">
+                              +{formatINRCompact(row.displayGain)}
+                            </td>
+                            <td className="py-2 px-3 text-slate-500">{row.displayMultiple}x</td>
+                            {showComparison && (
+                              <td className="py-2 px-3 font-semibold text-amber-600">
+                                {formatINRCompact(row.fdPostTax)}
+                              </td>
+                            )}
+                            <td className="py-2 pl-3 text-right font-extrabold text-slate-900 dark:text-white">
+                              {formatINRCompact(row.displayEnd)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeDeepTab === "talking" && (
+              <div className="divide-y divide-slate-100 dark:divide-white/[0.06] border-b border-slate-200/80 dark:border-white/[0.08]">
+                {advisoryInsights.map((ins) => (
+                  <div key={ins.title} className="py-3">
+                    <h4 className="text-xs font-extrabold text-sky-700 dark:text-sky-300">
+                      {ins.title}
+                    </h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                      {ins.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeDeepTab === "fd" && showComparison && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-slate-200/80 dark:border-white/[0.08] pb-4 tabular-nums">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    Bank FD Post-Tax ({fdRate}% @ {taxSlab}% slab)
+                  </span>
+                  <span className="text-xl font-extrabold text-slate-800 dark:text-slate-100">
+                    {formatINRCompact(result.fdFutureValue)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    Mutual Fund Post-Tax
+                  </span>
+                  <span className="text-xl font-extrabold text-emerald-600">
+                    {formatINRCompact(result.postTaxValue)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block">
+                    Net MF Advantage
+                  </span>
+                  <span className="text-xl font-extrabold text-emerald-600">
+                    +{formatINRCompact(result.sipOverFdEdge)}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {activeDeepTab === "compare" && isCompare && (
+              <div className="space-y-4 border-b border-slate-200/80 dark:border-white/[0.08] pb-4">
+                <p className="text-xs font-semibold text-sky-700 dark:text-sky-300">
+                  {twoPlanHeadline}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 tabular-nums">
+                  <div className="space-y-1.5 border-l-2 border-sky-600 pl-3.5">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">
+                      Plan A · Current
+                    </span>
+                    <p className="text-xs text-slate-500">{plan1Summary}</p>
+                    <p className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                      {formatINRCompact(result1.futureValue)}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      Invested {formatINRCompact(result1.totalInvested)} · Net {formatINRCompact(result1.postTaxValue)}
+                    </p>
+                  </div>
+                  <div className="space-y-1.5 border-l-2 border-emerald-500 pl-3.5">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">
+                      Plan B · Alternative
+                    </span>
+                    <p className="text-xs text-slate-500">{plan2Summary}</p>
+                    <p className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                      {formatINRCompact(result2.futureValue)}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      Invested {formatINRCompact(result2.totalInvested)} · Net {formatINRCompact(result2.postTaxValue)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed pt-1">
+            {t.sebiFootnote}
+          </p>
         </div>
       </div>
     </div>

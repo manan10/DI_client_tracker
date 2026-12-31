@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   Compass,
   Target,
@@ -8,14 +8,23 @@ import {
   Car,
   Plane,
   CheckCircle2,
-  Scale,
-  X,
   Lightbulb,
   TrendingUp,
   Wallet,
   CreditCard,
   ArrowLeft,
   ArrowRight,
+  Calculator,
+  ChevronDown,
+  Loader2,
+  BarChart3,
+  Table2,
+  MessageSquareText,
+  Activity,
+  Zap,
+  Calendar,
+  Info,
+  Layers,
 } from "lucide-react";
 import {
   AreaChart,
@@ -33,23 +42,14 @@ import {
   formatINR,
   formatINRCompact,
 } from "./mathUtils";
-import { TactileSliderInput } from "./CalculatorControls";
 import {
   COMMON_TRANSLATIONS,
-  SegmentedTabs,
   TaxTreatmentSwitch,
-  TwoPlanSelectorDrawer,
-  TwoPlanComparisonCards,
-  AdvisoryInsightsGrid,
-  ScheduleViewerCard,
-  FloatingLiveSummaryPill,
-  MobileLiveSummaryStrip,
-  useFloatingHeroPill,
-  AddonTogglePill,
-  StoryHeaderBar,
-  StoryHeroSection,
-  StoryChaptersTimeline,
   CalculationProofModal,
+  CalculatorRangeStyles,
+  CleanSlider,
+  InlineToggleRow,
+  ExploreDeeperTabs,
 } from "./CalculatorShared";
 
 const GOAL_PRESETS = [
@@ -888,12 +888,27 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
   const [showInflationPanel, setShowInflationPanel] = useState(false);
   const [showExistingPanel, setShowExistingPanel] = useState(false);
   const [showStoryMathModal, setShowStoryMathModal] = useState(false);
+  const [activeDeepTab, setActiveDeepTab] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth >= 1280 ? "chart" : null
+  );
+  const [mobileInputsOpen, setMobileInputsOpen] = useState(false);
+  const [isRecalculating, setIsRecalculating] = useState(false);
+  const recalcTimerRef = useRef(null);
 
-  const { heroAnchorRef, showFloatingPill, scrollToHero } = useFloatingHeroPill();
+  const triggerRecalc = () => {
+    setIsRecalculating(true);
+    if (recalcTimerRef.current) clearTimeout(recalcTimerRef.current);
+    recalcTimerRef.current = setTimeout(() => setIsRecalculating(false), 260);
+  };
 
-  const updateCurrentPlan = (patch) => {
-    if (isCompareMode && activePlanSlot === 2) setPlan2((prev) => ({ ...prev, ...patch }));
-    else setPlan1((prev) => ({ ...prev, ...patch }));
+  const updatePlan1 = (patch) => {
+    triggerRecalc();
+    setPlan1((prev) => ({ ...prev, ...patch }));
+  };
+
+  const updatePlan2 = (patch) => {
+    triggerRecalc();
+    setPlan2((prev) => ({ ...prev, ...patch }));
   };
 
   const handleChooseGoalStep1 = (preset) => {
@@ -940,7 +955,6 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
 
   const activeGoalObj = GOAL_PRESETS.find((g) => g.id === selectedGoalId) || GOAL_PRESETS[0];
   const localizedGoalName = activeGoalObj.names[lang] || activeGoalObj.names.en;
-  const localizedGoalDesc = activeGoalObj.descs[lang] || activeGoalObj.descs.en;
   const canUseEmi = Boolean(activeGoalObj.supportsEmi);
 
   const investedRatio =
@@ -1442,821 +1456,934 @@ const GoalPlannerCalculator = ({ clientName, lang = "en", onSummaryChange }) => 
   const plan2Summary = `${formatINRCompact(plan2.todayCost)} • ${plan2.stepUpPct}% • ${plan2.years}y → ${formatINR(result2.requiredMonthlySip)}/mo`;
   const sipDiff = result2.requiredMonthlySip - result1.requiredMonthlySip;
 
-  const compareRows = [
-    {
-      label: t.metricReqSip,
-      v1: `${formatINR(result1.requiredMonthlySip)}/mo`,
-      v2: `${formatINR(result2.requiredMonthlySip)}/mo`,
-      diff:
-        sipDiff === 0 ? "—" : `${sipDiff > 0 ? "+" : "-"}${formatINR(Math.abs(sipDiff))}/mo`,
-      diffClass:
-        sipDiff <= 0
-          ? "text-emerald-700 dark:text-emerald-300 font-extrabold"
-          : "text-amber-600 font-bold",
-      highlight: true,
-    },
-    {
-      label: t.metricFutureCost,
-      v1: formatINRCompact(result1.targetCorpusAtGoalYear),
-      v2: formatINRCompact(result2.targetCorpusAtGoalYear),
-      diff: null,
-    },
-    {
-      label: t.metricOutflow,
-      v1: formatINRCompact(result1.totalSipInvested),
-      v2: formatINRCompact(result2.totalSipInvested),
-      diff: null,
-    },
-    {
-      label: t.metricFinalCorpus,
-      v1: formatINRCompact(result1.projectedFinalCorpus),
-      v2: formatINRCompact(result2.projectedFinalCorpus),
-      diff: null,
-    },
+  const GoalIcon = activeGoalObj.icon;
+  const activeFundingIsEmi = canUseEmi && fundingMode === "emi";
+
+  const handlePlan1Change = (patch) => {
+    updatePlan1(patch);
+    triggerRecalc();
+  };
+
+  const handlePlan2Change = (patch) => {
+    updatePlan2(patch);
+    triggerRecalc();
+  };
+
+  const exploreTabs = [
+    { id: "chart", label: t.viewChart || "Growth Trajectory", icon: TrendingUp },
+    { id: "table", label: t.viewTable || "Yearly Table", icon: Calendar },
+    { id: "insights", label: "Talking Points", icon: Lightbulb },
+    { id: "math", label: "How Math Works", icon: Info },
+    ...(isCompareMode ? [{ id: "compare", label: "Plan A vs Plan B", icon: Layers }] : []),
   ];
 
-  const GoalIcon = activeGoalObj.icon;
+  const renderInputControls = () => (
+    <div className="space-y-4">
+      {/* Goal Banner & Change Goal */}
+      <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-200 dark:border-white/[0.08]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${activeGoalObj.badgeClass}`}>
+            <GoalIcon size={18} strokeWidth={2.2} />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+              {localizedGoalName}
+            </h2>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+              {years} {t.yearsUnit} • {formatINRCompact(result.targetCorpusAtGoalYear)}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setStep("select")}
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 dark:text-zinc-200 bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200/80 dark:hover:bg-white/[0.12] transition-colors cursor-pointer shrink-0"
+        >
+          <ArrowLeft size={12} />
+          <span>{t.changeGoalBtn}</span>
+        </button>
+      </div>
 
-  const renderTopControlsHeader = () => (
-    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-white/[0.08]">
-      <button
-        type="button"
-        onClick={() => setStep("select")}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded text-[11px] font-bold text-slate-700 dark:text-zinc-200 bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200/80 dark:hover:bg-white/[0.1] transition-colors cursor-pointer"
-      >
-        <ArrowLeft size={12} />
-        <span>{t.changeGoalBtn}</span>
-      </button>
+      {/* Funding Mode Switch for House / Car / Education */}
+      {canUseEmi && (
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            Funding Path
+          </span>
+          <div className="inline-flex rounded-lg border border-slate-200 dark:border-white/[0.1] p-0.5 bg-slate-50 dark:bg-white/[0.03]">
+            <button
+              type="button"
+              onClick={() => handlePlan1Change({ fundingMode: "full" })}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                fundingMode !== "emi"
+                  ? "bg-white dark:bg-zinc-800 text-sky-700 dark:text-sky-300 shadow-xs"
+                  : "text-slate-500 dark:text-zinc-400"
+              }`}
+            >
+              {t.payFullTab}
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePlan1Change({ fundingMode: "emi" })}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                fundingMode === "emi"
+                  ? "bg-white dark:bg-zinc-800 text-amber-700 dark:text-amber-300 shadow-xs"
+                  : "text-slate-500 dark:text-zinc-400"
+              }`}
+            >
+              {t.payEmiTab}
+            </button>
+          </div>
+        </div>
+      )}
 
-      <button
-        type="button"
-        onClick={() => {
-          setIsCompareMode((prev) => !prev);
-          setActivePlanSlot(1);
-        }}
-        className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-          isCompareMode
-            ? "bg-slate-800 dark:bg-zinc-100 text-white dark:text-zinc-950"
-            : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-400/[0.08]"
-        }`}
-      >
-        {isCompareMode ? <X size={12} /> : <Scale size={12} />}
-        <span>{isCompareMode ? t.exitCompareBtn : t.compareTwoPlansBtn}</span>
-      </button>
+      {/* Core Sliders */}
+      <CleanSlider
+        id="goal-today-cost"
+        label={t.todayCostLabel}
+        value={todayCost}
+        min={100000}
+        max={50000000}
+        step={100000}
+        prefix="₹"
+        presets={[
+          { label: "₹15L", value: 1500000 },
+          { label: "₹25L", value: 2500000 },
+          { label: "₹75L", value: 7500000 },
+          { label: "₹1Cr", value: 10000000 },
+        ]}
+        onChange={(val) => handlePlan1Change({ todayCost: val })}
+      />
+
+      <CleanSlider
+        id="goal-years"
+        label={t.yearsLabel}
+        value={years}
+        min={1}
+        max={35}
+        step={1}
+        suffix={` ${t.yearsUnit}`}
+        presets={[
+          { label: "5Y", value: 5 },
+          { label: "7Y", value: 7 },
+          { label: "10Y", value: 10 },
+          { label: "15Y", value: 15 },
+        ]}
+        onChange={(val) => handlePlan1Change({ years: val })}
+      />
+
+      <CleanSlider
+        id="goal-return"
+        label={t.returnLabel}
+        value={annualReturn}
+        min={6}
+        max={20}
+        step={0.5}
+        suffix="% p.a."
+        presets={[
+          { label: "10%", value: 10 },
+          { label: "12%", value: 12 },
+          { label: "14%", value: 14 },
+        ]}
+        onChange={(val) => handlePlan1Change({ annualReturn: val })}
+      />
+
+      {activeFundingIsEmi && (
+        <div className="pt-2 space-y-4 border-t border-slate-200 dark:border-white/[0.08]">
+          <CleanSlider
+            id="goal-downpayment"
+            label={t.downPaymentLabel}
+            value={downPaymentPct}
+            min={10}
+            max={80}
+            step={5}
+            suffix="%"
+            presets={[
+              { label: "15%", value: 15 },
+              { label: "20%", value: 20 },
+              { label: "30%", value: 30 },
+              { label: "50%", value: 50 },
+            ]}
+            onChange={(val) => handlePlan1Change({ downPaymentPct: val })}
+          />
+          <CleanSlider
+            id="goal-loan-years"
+            label={t.loanYearsLabel}
+            value={loanYears}
+            min={1}
+            max={25}
+            step={1}
+            suffix={` ${t.yearsUnit}`}
+            presets={[
+              { label: "5Y", value: 5 },
+              { label: "10Y", value: 10 },
+              { label: "15Y", value: 15 },
+              { label: "20Y", value: 20 },
+            ]}
+            onChange={(val) => handlePlan1Change({ loanYears: val })}
+          />
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
+                {t.loanRateLabel}
+              </label>
+              <input
+                type="number"
+                inputMode="decimal"
+                step={0.25}
+                min={5}
+                max={16}
+                value={loanRatePct}
+                onChange={(e) => handlePlan1Change({ loanRatePct: Number(e.target.value) })}
+                className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
+                {t.postGoalReturnLabel}
+              </label>
+              <input
+                type="number"
+                inputMode="decimal"
+                step={0.25}
+                min={5}
+                max={15}
+                value={postGoalReturnPct}
+                onChange={(e) => handlePlan1Change({ postGoalReturnPct: Number(e.target.value) })}
+                className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Optional Add-ons */}
+      <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1">
+          {t.addonsLabel || "Optional Assumptions"}
+        </div>
+
+        <InlineToggleRow
+          label={t.addonStepUp || "Annual SIP Step-Up"}
+          description="Increase monthly SIP every year as income grows"
+          active={showStepUpPanel || stepUpPct > 0}
+          onToggle={() => {
+            const next = !(showStepUpPanel || stepUpPct > 0);
+            setShowStepUpPanel(next);
+            handlePlan1Change({ stepUpPct: next ? stepUpPct || 10 : 0 });
+          }}
+        >
+          <CleanSlider
+            id="goal-stepup"
+            label={t.stepUpLabel}
+            value={stepUpPct}
+            min={0}
+            max={20}
+            step={1}
+            suffix="% / yr"
+            presets={[
+              { label: "5%", value: 5 },
+              { label: "10%", value: 10 },
+              { label: "15%", value: 15 },
+            ]}
+            onChange={(val) => handlePlan1Change({ stepUpPct: val })}
+          />
+        </InlineToggleRow>
+
+        <InlineToggleRow
+          label={t.addonInflation || "Goal Inflation"}
+          description="Adjust today's cost for rising future prices"
+          active={showInflationPanel || inflationRate > 0}
+          onToggle={() => {
+            const next = !(showInflationPanel || inflationRate > 0);
+            setShowInflationPanel(next);
+            handlePlan1Change({ inflationRate: next ? inflationRate || 6 : 0 });
+          }}
+        >
+          <CleanSlider
+            id="goal-inflation"
+            label={t.inflationLabel}
+            value={inflationRate}
+            min={0}
+            max={14}
+            step={0.5}
+            suffix="% p.a."
+            presets={[
+              { label: "6%", value: 6 },
+              { label: "8%", value: 8 },
+              { label: "10%", value: 10 },
+            ]}
+            onChange={(val) => handlePlan1Change({ inflationRate: val })}
+          />
+        </InlineToggleRow>
+
+        <InlineToggleRow
+          label={t.addonExisting || "Existing Corpus"}
+          description="Lumpsum already earmarked toward this goal"
+          active={showExistingPanel || existingSavings > 0}
+          onToggle={() => {
+            const next = !(showExistingPanel || existingSavings > 0);
+            setShowExistingPanel(next);
+            if (!next) handlePlan1Change({ existingSavings: 0 });
+          }}
+        >
+          <CleanSlider
+            id="goal-existing"
+            label={t.existingLabel}
+            value={existingSavings}
+            min={0}
+            max={10000000}
+            step={50000}
+            prefix="₹"
+            presets={[
+              { label: "₹2L", value: 200000 },
+              { label: "₹5L", value: 500000 },
+              { label: "₹15L", value: 1500000 },
+            ]}
+            onChange={(val) => handlePlan1Change({ existingSavings: val })}
+          />
+        </InlineToggleRow>
+
+        <InlineToggleRow
+          label="Post-Tax (LTCG 12.5%)"
+          description="Factor estimated equity LTCG above ₹1.25L/yr"
+          active={taxView === "post"}
+          onToggle={() => {
+            setTaxView(taxView === "post" ? "pre" : "post");
+            triggerRecalc();
+          }}
+        />
+
+        <InlineToggleRow
+          label="Compare with Plan B"
+          description="Side-by-side comparison of two goal strategies"
+          active={isCompareMode}
+          onToggle={() => {
+            const next = !isCompareMode;
+            setIsCompareMode(next);
+            if (next) {
+              updatePlan2({
+                ...plan1,
+                stepUpPct: plan1.stepUpPct > 0 ? plan1.stepUpPct + 5 : 10,
+              });
+              setActiveDeepTab("compare");
+            } else if (activeDeepTab === "compare") {
+              setActiveDeepTab(null);
+            }
+            triggerRecalc();
+          }}
+        >
+          <div className="space-y-3 pt-1">
+            <div className="text-[11px] font-bold text-slate-600 dark:text-zinc-300">
+              Plan B Adjustments
+            </div>
+            <CleanSlider
+              id="goal-plan2-years"
+              label={`Plan B ${t.yearsLabel}`}
+              value={plan2.years}
+              min={1}
+              max={35}
+              step={1}
+              suffix={` ${t.yearsUnit}`}
+              onChange={(val) => handlePlan2Change({ years: val })}
+            />
+            <CleanSlider
+              id="goal-plan2-return"
+              label={`Plan B ${t.returnLabel}`}
+              value={plan2.annualReturn}
+              min={6}
+              max={20}
+              step={0.5}
+              suffix="% p.a."
+              onChange={(val) => handlePlan2Change({ annualReturn: val })}
+            />
+            <CleanSlider
+              id="goal-plan2-stepup"
+              label={`Plan B ${t.stepUpLabel}`}
+              value={plan2.stepUpPct}
+              min={0}
+              max={20}
+              step={1}
+              suffix="% / yr"
+              onChange={(val) => handlePlan2Change({ stepUpPct: val })}
+            />
+          </div>
+        </InlineToggleRow>
+      </div>
     </div>
   );
 
   return (
-    <div className="w-full font-sans space-y-5 animate-in fade-in duration-150">
+    <div className="w-full font-sans animate-in fade-in duration-150">
+      <CalculatorRangeStyles />
       <CalculationProofModal
         proof={showStoryMathModal ? unifiedStoryProof : null}
         onClose={() => setShowStoryMathModal(false)}
       />
 
-      <FloatingLiveSummaryPill
-        show={showFloatingPill}
-        onClick={scrollToHero}
-        isCompareMode={isCompareMode}
-        compareLeft={{ label: "Plan 1", value: `${formatINR(result1.requiredMonthlySip)}/mo` }}
-        compareRight={{ label: "Plan 2", value: `${formatINR(result2.requiredMonthlySip)}/mo` }}
-        title={`${localizedGoalName} (${years} ${t.yearsUnit})`}
-        heroValue={`${formatINR(result.requiredMonthlySip)}/mo`}
-        kpis={[
-          { label: t.corpusAtGoalCard, value: formatINRCompact(result.targetCorpusAtGoalYear) },
-          {
-            label: t.colProfit,
-            value: `+${formatINRCompact(result.totalWealthGained)}`,
-            labelClass: "text-emerald-600 dark:text-emerald-400",
-            valueClass: "text-emerald-600 dark:text-emerald-400 font-extrabold",
-          },
-        ]}
-      />
-
-      {/* BIG GOAL HERO HEADER BANNER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 border-b border-slate-200 dark:border-white/[0.08]">
-        <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-          <div
-            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl border flex items-center justify-center shrink-0 shadow-xs ${activeGoalObj.badgeClass}`}
-          >
-            <GoalIcon size={26} strokeWidth={2.2} className="sm:w-7 sm:h-7" />
-          </div>
+      {/* MOBILE STICKY SUMMARY + COLLAPSIBLE INPUT BAR */}
+      <div className="lg:hidden mb-4 border border-slate-200 dark:border-white/[0.08] rounded-xl bg-white dark:bg-[#0d111a] overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
-                {localizedGoalName}
-              </h2>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-zinc-300">
-                {years} {t.yearsUnit} • {formatINRCompact(result.targetCorpusAtGoalYear)}
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              <span>{localizedGoalName}</span>
+              <span>•</span>
+              <span>{years} {t.yearsUnit}</span>
+            </div>
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-base font-extrabold text-slate-900 dark:text-white">
+                {formatINR(result.requiredMonthlySip)}/mo
+              </span>
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
+                for {formatINRCompact(result.targetCorpusAtGoalYear)}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5 line-clamp-1">
-              {localizedGoalDesc}
-            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setMobileInputsOpen((v) => !v)}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-400/20 shrink-0 cursor-pointer"
+          >
+            {mobileInputsOpen ? "Done" : "Edit"}
+          </button>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setStep("select")}
-          className="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-zinc-200 bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200/80 dark:hover:bg-white/[0.12] border border-slate-200/80 dark:border-white/[0.08] transition-colors cursor-pointer shrink-0"
-        >
-          <ArrowLeft size={13} />
-          <span>{t.changeGoalBtn}</span>
-        </button>
+        {mobileInputsOpen && (
+          <div className="px-3.5 pb-4 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+            {renderInputControls()}
+          </div>
+        )}
       </div>
 
-      <div>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-y-5 xl:gap-x-8 items-start">
-          {/* STICKY PARAMETER CONTROLS RAIL */}
-          <aside className="xl:col-span-5 xl:sticky xl:top-24 xl:pr-6 xl:border-r xl:border-slate-200 xl:dark:border-white/[0.08] space-y-2.5">
-            {renderTopControlsHeader()}
+      {/* DESKTOP 2-COLUMN HAIRLINE LAYOUT */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 lg:gap-x-10 items-start">
+        <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 lg:pr-8 lg:border-r lg:border-slate-200 lg:dark:border-white/[0.08]">
+          {renderInputControls()}
+        </aside>
 
-            <MobileLiveSummaryStrip
-              onScrollToBreakdown={scrollToHero}
-              isCompareMode={isCompareMode}
-              compareLeft={{ label: "Plan 1", value: `${formatINR(result1.requiredMonthlySip)}/mo` }}
-              compareRight={{ label: "Plan 2", value: `${formatINR(result2.requiredMonthlySip)}/mo` }}
-              title={`${localizedGoalName} (${years} ${t.yearsUnit})`}
-              heroValue={`${formatINR(result.requiredMonthlySip)}/mo`}
-              kpis={[
-                { label: t.corpusAtGoalCard, value: formatINRCompact(result.targetCorpusAtGoalYear) },
-                {
-                  label: t.colProfit,
-                  value: `+${formatINRCompact(result.totalWealthGained)}`,
-                  labelClass: "text-emerald-700 dark:text-emerald-400",
-                  valueClass: "text-emerald-700 dark:text-emerald-400 font-bold",
-                },
-              ]}
-            />
-
-            {isCompareMode && (
-              <TwoPlanSelectorDrawer
-                t={t}
-                activePlanSlot={activePlanSlot}
-                setActivePlanSlot={setActivePlanSlot}
-                onCopyPlan1To2={() => {
-                  setPlan2({ ...plan1 });
-                  setActivePlanSlot(2);
-                }}
-                plan1Summary={plan1Summary}
-                plan2Summary={plan2Summary}
-                corpus1={result1.requiredMonthlySip}
-                corpus2={result2.requiredMonthlySip}
-              />
+        {/* RIGHT COLUMN: SPLIT-PANE PROJECTION + EXPLORE DEEPER TABS */}
+        <div
+          className="lg:col-span-7 space-y-6 min-w-0 scroll-mt-4"
+        >
+          {/* Recalculating indicator */}
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-300 leading-snug">
+              {takeawaySentence}
+            </p>
+            {isRecalculating && (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-600 dark:text-sky-400 shrink-0">
+                <Loader2 size={12} className="animate-spin" />
+                Re-calculating...
+              </span>
             )}
+          </div>
 
-            {/* Full Payment vs Down Payment + EMI Draw (ONLY for loan-eligible goals: Education, Home, Car) */}
-            {canUseEmi && (
-              <div className="pt-1 pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
-                <SegmentedTabs
-                  value={fundingMode}
-                  onChange={(val) => updateCurrentPlan({ fundingMode: val })}
-                  className="w-full"
-                  options={[
-                    { value: "full", label: t.payFullTab },
-                    { value: "emi", label: t.payEmiTab, icon: CreditCard },
-                  ]}
-                />
-              </div>
-            )}
-
-            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.06]">
-              <TactileSliderInput
-                compact
-                label={t.todayCostLabel}
-                tooltip={t.todayCostTip}
-                value={todayCost}
-                onChange={(val) => updateCurrentPlan({ todayCost: val })}
-                min={100000}
-                max={250000000}
-                sliderMax={50000000}
-                step={100000}
-                prefix="₹"
-                quickChips={[
-                  { label: "₹15L", value: 1500000 },
-                  { label: "₹25L", value: 2500000 },
-                  { label: "₹75L", value: 7500000 },
-                  { label: "₹1Cr", value: 10000000 },
-                  { label: "₹3Cr", value: 30000000 },
-                ]}
+          {/* SPLIT-PANE HERO BOX */}
+          {result.requiredMonthlySip === 0 ? (
+            <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-700/60 p-4 sm:p-5 flex items-start gap-3">
+              <CheckCircle2
+                size={20}
+                className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
               />
-
-              <TactileSliderInput
-                compact
-                label={t.yearsLabel}
-                tooltip={t.yearsTip}
-                value={years}
-                onChange={(val) => updateCurrentPlan({ years: val })}
-                min={1}
-                max={35}
-                step={1}
-                suffix={t.yearsUnit}
-                quickChips={[
-                  { label: "5Y", value: 5 },
-                  { label: "7Y", value: 7 },
-                  { label: "10Y", value: 10 },
-                  { label: "15Y", value: 15 },
-                ]}
-              />
-
-              {canUseEmi && fundingMode === "emi" && (
-                <>
-                  <TactileSliderInput
-                    compact
-                    label={t.downPaymentLabel}
-                    tooltip={t.downPaymentTip}
-                    value={downPaymentPct}
-                    onChange={(val) => updateCurrentPlan({ downPaymentPct: val })}
-                    min={10}
-                    max={80}
-                    step={5}
-                    suffix="%"
-                    accent="amber"
-                    quickChips={[
-                      { label: "15%", value: 15 },
-                      { label: "20%", value: 20 },
-                      { label: "30%", value: 30 },
-                      { label: "50%", value: 50 },
-                    ]}
-                  />
-
-                  <TactileSliderInput
-                    compact
-                    label={t.loanYearsLabel}
-                    tooltip={t.loanYearsTip}
-                    value={loanYears}
-                    onChange={(val) => updateCurrentPlan({ loanYears: val })}
-                    min={1}
-                    max={25}
-                    step={1}
-                    suffix={t.yearsUnit}
-                    accent="amber"
-                    quickChips={[
-                      { label: "5Y", value: 5 },
-                      { label: "10Y", value: 10 },
-                      { label: "15Y", value: 15 },
-                      { label: "20Y", value: 20 },
-                    ]}
-                  />
-
-                  <div className="py-3 grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
-                        {t.loanRateLabel}
-                      </label>
-                      <input
-                        type="number"
-                        inputMode="decimal"
-                        step={0.25}
-                        min={5}
-                        max={16}
-                        value={loanRatePct}
-                        onChange={(e) =>
-                          updateCurrentPlan({ loanRatePct: Number(e.target.value) })
-                        }
-                        className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1 truncate">
-                        {t.postGoalReturnLabel}
-                      </label>
-                      <input
-                        type="number"
-                        inputMode="decimal"
-                        step={0.25}
-                        min={5}
-                        max={15}
-                        value={postGoalReturnPct}
-                        onChange={(e) =>
-                          updateCurrentPlan({ postGoalReturnPct: Number(e.target.value) })
-                        }
-                        className="w-full px-2.5 py-1.5 rounded-md bg-slate-50/80 sm:bg-white dark:bg-[#09090B] border border-slate-300 dark:border-white/[0.12] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] dark:text-zinc-100 text-xs font-bold outline-none tabular-nums"
-                      />
-                    </div>
-                  </div>
-                </>
-              )}
-
-              <TactileSliderInput
-                compact
-                label={t.returnLabel}
-                tooltip={t.returnTip}
-                value={annualReturn}
-                onChange={(val) => updateCurrentPlan({ annualReturn: val })}
-                min={6}
-                max={20}
-                step={0.5}
-                suffix="%"
-                quickChips={[
-                  { label: "10%", value: 10 },
-                  { label: "12%", value: 12 },
-                  { label: "14%", value: 14 },
-                ]}
-              />
-
-              {(showInflationPanel || inflationRate > 0) && (
-                <TactileSliderInput
-                  compact
-                  label={t.inflationLabel}
-                  tooltip={t.inflationTip}
-                  value={inflationRate}
-                  onChange={(val) => updateCurrentPlan({ inflationRate: val })}
-                  min={0}
-                  max={14}
-                  step={0.5}
-                  suffix="%"
-                  quickChips={[
-                    { label: "0% (Fixed)", value: 0 },
-                    { label: "6%", value: 6 },
-                    { label: "8%", value: 8 },
-                    { label: "10%", value: 10 },
-                  ]}
-                />
-              )}
-
-              {(showExistingPanel || existingSavings > 0) && (
-                <TactileSliderInput
-                  compact
-                  label={t.existingLabel}
-                  tooltip={t.existingTip}
-                  value={existingSavings}
-                  onChange={(val) => updateCurrentPlan({ existingSavings: val })}
-                  min={0}
-                  max={50000000}
-                  sliderMax={10000000}
-                  step={50000}
-                  prefix="₹"
-                  quickChips={[
-                    { label: "₹0", value: 0 },
-                    { label: "₹2L", value: 200000 },
-                    { label: "₹5L", value: 500000 },
-                    { label: "₹15L", value: 1500000 },
-                  ]}
-                />
-              )}
-
-              {(showStepUpPanel || stepUpPct > 0) && (
-                <TactileSliderInput
-                  compact
-                  label={t.stepUpLabel}
-                  tooltip={t.stepUpTip}
-                  value={stepUpPct}
-                  onChange={(val) => updateCurrentPlan({ stepUpPct: val })}
-                  min={0}
-                  max={20}
-                  step={1}
-                  suffix="%"
-                  quickChips={[
-                    { label: "0%", value: 0 },
-                    { label: "5%", value: 5 },
-                    { label: "10%", value: 10 },
-                  ]}
-                  footerNote={
-                    stepUpPct > 0
-                      ? t.stepUpLiveHint(
-                          formatINR(result.requiredMonthlySip),
-                          formatINR(result.finalMonthlySip),
-                          years
-                        )
-                      : t.stepUpZeroHint
-                  }
-                />
-              )}
-            </div>
-
-            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-2">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                {t.addonsLabel}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <AddonTogglePill
-                  active={showStepUpPanel || stepUpPct > 0}
-                  onClick={() => {
-                    const next = !(showStepUpPanel || stepUpPct > 0);
-                    setShowStepUpPanel(next);
-                    updateCurrentPlan({ stepUpPct: next ? stepUpPct || 10 : 0 });
-                  }}
-                  label={t.addonStepUp}
-                />
-                <AddonTogglePill
-                  active={showInflationPanel || inflationRate > 0}
-                  onClick={() => {
-                    const next = !(showInflationPanel || inflationRate > 0);
-                    setShowInflationPanel(next);
-                    updateCurrentPlan({ inflationRate: next ? inflationRate || 6 : 0 });
-                  }}
-                  label={t.addonInflation}
-                />
-                <AddonTogglePill
-                  active={showExistingPanel || existingSavings > 0}
-                  onClick={() => {
-                    const next = !(showExistingPanel || existingSavings > 0);
-                    setShowExistingPanel(next);
-                    if (!next) updateCurrentPlan({ existingSavings: 0 });
-                  }}
-                  label={t.addonExisting}
-                />
+              <div className="space-y-1">
+                <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-zinc-100">
+                  {t.goalCoveredTitle}
+                </h4>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                  {t.goalCoveredDesc(formatINRCompact(result.futureValueOfExisting))}
+                </p>
               </div>
             </div>
-          </aside>
-
-          {/* STORY HERO, TIMELINE, INSIGHTS, CHART & TABLE */}
-          <div
-            ref={heroAnchorRef}
-            className="xl:col-span-7 space-y-6 min-w-0 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] xl:pt-0 xl:border-t-0 scroll-mt-4"
-          >
-
-            <StoryHeaderBar
-              badge={isCompareMode ? t.compareStoryTitle : t.storyBadge}
-              rightSlot={<TaxTreatmentSwitch t={t} taxView={taxView} setTaxView={setTaxView} />}
-            />
-
-            {isCompareMode ? (
-              <TwoPlanComparisonCards
-                headline={
-                  sipDiff === 0
-                    ? t.compareVerdictEqual
-                    : sipDiff < 0
-                    ? t.verdictBetter(t.plan2Label, formatINR(Math.abs(sipDiff)))
-                    : t.verdictBetter(t.plan1Label, formatINR(sipDiff))
-                }
-                subNote="Comparing required starting monthly SIP across both plans. Click any plan card below to edit its sliders."
-                activePlanSlot={activePlanSlot}
-                onSelectSlot={setActivePlanSlot}
-                howMathWorksLabel={t.howMathWorksBtn}
-                onShowMath={() => setShowStoryMathModal(true)}
-                plans={[
-                  {
-                    slot: 1,
-                    name: t.plan1Label,
-                    summary: plan1Summary,
-                    metricLabel: t.metricReqSip,
-                    metricValue: `${formatINR(result1.requiredMonthlySip)}/mo`,
-                    isWinner: sipDiff > 0,
-                    winnerBadgeText: t.compareWinnerBadge,
-                    stats: [
-                      { label: t.metricFutureCost, value: formatINRCompact(result1.targetCorpusAtGoalYear) },
-                      { label: t.metricOutflow, value: formatINRCompact(result1.totalSipInvested) },
-                      { label: t.metricFinalCorpus, value: formatINRCompact(result1.projectedFinalCorpus), valueClass: "text-emerald-600 dark:text-emerald-400" },
-                    ],
-                  },
-                  {
-                    slot: 2,
-                    name: t.plan2Label,
-                    summary: plan2Summary,
-                    metricLabel: t.metricReqSip,
-                    metricValue: `${formatINR(result2.requiredMonthlySip)}/mo`,
-                    isWinner: sipDiff < 0,
-                    winnerBadgeText: t.compareWinnerBadge,
-                    stats: [
-                      { label: t.metricFutureCost, value: formatINRCompact(result2.targetCorpusAtGoalYear) },
-                      { label: t.metricOutflow, value: formatINRCompact(result2.totalSipInvested) },
-                      { label: t.metricFinalCorpus, value: formatINRCompact(result2.projectedFinalCorpus), valueClass: "text-emerald-600 dark:text-emerald-400" },
-                    ],
-                  },
-                ]}
-              />
-            ) : result.requiredMonthlySip === 0 ? (
-              <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-700/60 p-4 sm:p-5 flex items-start gap-3">
-                <CheckCircle2
-                  size={20}
-                  className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
-                />
-                <div className="space-y-1">
-                  <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-zinc-100">
-                    {t.goalCoveredTitle}
-                  </h4>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
-                    {t.goalCoveredDesc(formatINRCompact(result.futureValueOfExisting))}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <>
-                <StoryHeroSection
-                  headline={takeawaySentence}
-                  heroValue={`${formatINR(result.requiredMonthlySip)}/mo`}
-                  badge={{
-                    icon: stepUpPct > 0 ? TrendingUp : Target,
-                    text: stepUpPct > 0 ? `+${stepUpPct}%/yr step-up` : `${years} ${t.yearsUnit} plan`,
-                    tone: "emerald",
-                  }}
-                  howMathWorksLabel={t.howMathWorksBtn}
-                  onShowMath={() => setShowStoryMathModal(true)}
-                  breakdownStrip={
-                    result.isEmiMode && (
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 rounded-lg bg-amber-50/80 dark:bg-amber-400/[0.08] border border-amber-200/80 dark:border-amber-400/25 text-xs tabular-nums">
-                        <span className="font-extrabold text-amber-800 dark:text-amber-300">
-                          {t.downPayAndEmiCard}:
-                        </span>
-                        <span className="text-slate-700 dark:text-zinc-200">
-                          {result.dpPct}% Down <strong>{formatINRCompact(result.downPaymentAmount)}</strong>
-                        </span>
-                        <span className="text-sky-700 dark:text-sky-300 font-bold">
-                          + {result.loanYrs}Y EMI <strong>{formatINR(result.monthlyEmi)}/mo</strong>
-                        </span>
-                        <span className="text-emerald-700 dark:text-emerald-300 font-extrabold">
-                          = Corpus Needed {formatINRCompact(result.targetCorpusAtGoalYear)}
-                        </span>
-                      </div>
-                    )
-                  }
-                  splitBar={{
-                    leftPct: investedRatio,
-                    rightPct: profitRatio,
-                    leftLabel: t.colInvested,
-                    leftValue: formatINRCompact(result.totalPrincipalIn),
-                    rightLabel: t.colProfit,
-                    rightValue: `+${formatINRCompact(result.totalWealthGained)}`,
-                  }}
-                />
-
-                <StoryChaptersTimeline
-                  chapters={[
-                    {
-                      tag: t.step1Tag,
-                      title: t.step1TagTitle,
-                      amount: formatINRCompact(result.targetCorpusAtGoalYear),
-                      body: t.step1Body(
-                        formatINRCompact(result.todayCost),
-                        formatINRCompact(result.futureGoalCost),
-                        years,
-                        inflationRate,
-                        result.isEmiMode,
-                        formatINRCompact(result.targetCorpusAtGoalYear)
-                      ),
-                    },
-                    {
-                      tag: t.step2Tag,
-                      title: t.step2TagTitle,
-                      amount: `${formatINR(result.requiredMonthlySip)}/mo`,
-                      body: t.step2Body(
-                        formatINR(result.requiredMonthlySip),
-                        years,
-                        stepUpPct,
-                        formatINR(result.finalMonthlySip),
-                        formatINRCompact(result.totalSipInvested),
-                        result.existing > 0 ? formatINRCompact(result.existing) : 0
-                      ),
-                    },
-                    {
-                      tag: t.step3Tag,
-                      title: t.step3TagTitle,
-                      amount: `+${formatINRCompact(result.totalWealthGained)}`,
-                      body: t.step3Body(
-                        profitRatio,
-                        formatINRCompact(result.totalWealthGained),
-                        formatINRCompact(result.projectedFinalCorpus),
-                        taxView === "post"
-                      ),
-                    },
-                  ]}
-                />
-              </>
-            )}
-
-            <AdvisoryInsightsGrid insights={advisoryInsights} />
-
-            <ScheduleViewerCard
-              chartTitle={isCompareMode ? t.compareChartTitle : t.chartTitle}
-              tableTitle={t.viewTable}
-              subtitle={isCompareMode ? t.compareChartSub : t.chartSub}
-              viewChartLabel={t.viewChart}
-              viewTableLabel={t.viewTable}
-              legends={chartLegends}
-              renderChart={() => (
-                <div className="w-full h-[210px] sm:h-[260px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                      data={isCompareMode ? twoPlanChartData : result.yearlySchedule}
-                      margin={{ top: 22, right: 8, left: -12, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient id="goalFundGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#0284c7" stopOpacity={0.22} />
-                          <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        vertical={false}
-                        stroke="rgba(148, 163, 184, 0.22)"
-                      />
-                      <XAxis
-                        dataKey="year"
-                        tickFormatter={(v) => `${t.yrShort} ${v}`}
-                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                        axisLine={false}
-                        tickLine={false}
-                        minTickGap={24}
-                        interval="preserveStartEnd"
-                      />
-                      <YAxis
-                        tickFormatter={(v) => formatINRCompact(v)}
-                        tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
-                        axisLine={false}
-                        tickLine={false}
-                        width={54}
-                        tickCount={5}
-                      />
-                      <Tooltip
-                        cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }}
-                        content={<CustomGoalTooltip t={t} isCompareMode={isCompareMode} />}
-                      />
-                      {!isCompareMode && (
-                        <ReferenceLine
-                          y={result.targetCorpusAtGoalYear}
-                          stroke="#d97706"
-                          strokeDasharray="5 3"
-                          strokeWidth={1.8}
-                        />
-                      )}
-                      {!isCompareMode && (result.isEmiMode ? years : result.halfwayYear) && (
-                        <ReferenceLine
-                          x={result.isEmiMode ? years : result.halfwayYear}
-                          stroke="#0284c7"
-                          strokeDasharray="4 4"
-                          label={{
-                            value: result.isEmiMode
-                              ? t.goalYearMarker(years)
-                              : t.halfwayMarker(result.halfwayYear),
-                            position: "top",
-                            fill: "#0284c7",
-                            fontSize: 10,
-                            fontWeight: 700,
-                          }}
-                        />
-                      )}
-                      {isCompareMode ? (
-                        <>
-                          <Area
-                            type="monotone"
-                            dataKey="plan1Corpus"
-                            stroke="#4f46e5"
-                            strokeWidth={2.2}
-                            fill="#4f46e5"
-                            fillOpacity={0.12}
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="plan2Corpus"
-                            stroke="#0284c7"
-                            strokeWidth={2.5}
-                            fill="url(#goalFundGrad)"
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <Area
-                            type="monotone"
-                            dataKey="displayEnd"
-                            stroke="#0284c7"
-                            strokeWidth={2.5}
-                            fill="url(#goalFundGrad)"
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="totalPrincipalIn"
-                            stroke="#64748b"
-                            strokeWidth={1.6}
-                            fill="#64748b"
-                            fillOpacity={0.06}
-                          />
-                        </>
-                      )}
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-              renderTable={() => (
-                <div className="space-y-0">
-                  <div className="px-3 py-1.5 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-semibold text-sky-900 dark:text-sky-200">
-                    {t.tableInsightBanner(
-                      result.isEmiMode ? years : result.halfwayYear,
-                      formatINRCompact(result.targetCorpusAtGoalYear),
-                      result.isEmiMode,
-                      result.loanYrs
+          ) : (
+            <div
+              className={`rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] overflow-hidden transition-opacity duration-150 ${
+                isRecalculating ? "opacity-60" : "opacity-100"
+              }`}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/[0.08]">
+                {/* Left Pane: Primary Required Monthly SIP */}
+                <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                        {t.metricReqSip || "Required Monthly SIP"}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                        {stepUpPct > 0 ? `+${stepUpPct}%/yr step-up` : `${years} ${t.yearsUnit} plan`}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-1.5 tabular-nums">
+                      <span className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                        {formatINR(result.requiredMonthlySip)}
+                      </span>
+                      <span className="text-sm font-bold text-slate-400 dark:text-zinc-500">/mo</span>
+                    </div>
+                    {stepUpPct > 0 && (
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">
+                        Starts at {formatINR(result.requiredMonthlySip)}/mo, grows to{" "}
+                        <strong className="text-slate-700 dark:text-zinc-200">
+                          {formatINR(result.finalMonthlySip)}/mo
+                        </strong>{" "}
+                        in Yr {years}
+                      </p>
                     )}
                   </div>
 
-                  {/* Mobile (< sm) */}
-                  <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
-                    <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-2 px-2">{t.colYear}</th>
-                        <th className="py-2 px-1.5">{t.colInvested}</th>
-                        <th className="py-2 px-1.5">{t.colProfit}</th>
-                        <th className="py-2 px-2 text-right">{t.colBalance}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
-                      {result.yearlySchedule.map((row) => {
-                        const isHighlight =
-                          row.year === (result.isEmiMode ? years : result.halfwayYear);
-                        const isEmiRow = row.phase === "EMI";
-                        return (
-                          <tr
-                            key={row.year}
-                            className={isHighlight ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : ""}
-                          >
-                            <td className="py-2 px-2">
-                              <span className="font-bold text-slate-900 dark:text-zinc-100 block">
-                                {t.yrShort} {row.year}
-                                {isHighlight ? " ★" : ""}
-                              </span>
-                              <span
-                                className={`text-[10px] block ${
-                                  isEmiRow ? "text-amber-600 font-bold" : "text-slate-500"
-                                }`}
-                              >
-                                {isEmiRow
-                                  ? `-${formatINRCompact(Math.abs(row.monthlySip))}/mo`
-                                  : `${formatINRCompact(row.monthlySip)}/mo`}
-                              </span>
-                            </td>
-                            <td className="py-2 px-1.5 text-slate-600 dark:text-zinc-300">
-                              {formatINRCompact(row.totalPrincipalIn)}
-                            </td>
-                            <td className="py-2 px-1.5 font-semibold text-emerald-600">
-                              +{formatINRCompact(row.displayGain)}
-                            </td>
-                            <td className="py-2 px-2 text-right">
-                              <span className="font-extrabold text-slate-900 dark:text-zinc-100 block">
-                                {formatINRCompact(row.displayEnd)}
-                              </span>
-                              <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 block">
-                                {isEmiRow ? "EMI SWP" : `${row.progressPct}%`}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-
-                  {/* Desktop (>= sm) */}
-                  <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
-                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colSip}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colInvested}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colProfit}</th>
-                        <th className="py-2 px-2.5 whitespace-nowrap">{t.colPct}</th>
-                        <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colBalance}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
-                      {result.yearlySchedule.map((row) => {
-                        const isHighlight =
-                          row.year === (result.isEmiMode ? years : result.halfwayYear);
-                        const isEmiRow = row.phase === "EMI";
-                        return (
-                          <tr
-                            key={row.year}
-                            className={
-                              isHighlight
-                                ? "bg-sky-50/90 dark:bg-sky-400/[0.08]"
-                                : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"
-                            }
-                          >
-                            <td className="py-2 px-2.5 font-bold whitespace-nowrap">
-                              {t.yrShort} {row.year}
-                              {isHighlight ? " ★" : ""}
-                            </td>
-                            <td
-                              className={`py-2 px-2.5 whitespace-nowrap ${
-                                isEmiRow
-                                  ? "text-amber-600 font-semibold"
-                                  : "text-slate-600 dark:text-zinc-400"
-                              }`}
-                            >
-                              {isEmiRow
-                                ? `-${formatINR(Math.abs(row.monthlySip))}/mo`
-                                : `${formatINR(row.monthlySip)}/mo`}
-                            </td>
-                            <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">
-                              {formatINRCompact(row.totalPrincipalIn)}
-                            </td>
-                            <td className="py-2 px-2.5 font-semibold text-emerald-600 whitespace-nowrap">
-                              +{formatINRCompact(row.displayGain)}
-                            </td>
-                            <td className="py-2 px-2.5 font-bold text-sky-700 dark:text-sky-300 whitespace-nowrap">
-                              {isEmiRow ? "EMI SWP" : `${row.progressPct}%`}
-                            </td>
-                            <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">
-                              {formatINRCompact(row.displayEnd)}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                  {/* Proportional Bar */}
+                  <div className="space-y-1.5">
+                    <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.06] overflow-hidden flex">
+                      <div
+                        className="bg-slate-600 dark:bg-zinc-400 h-full transition-all duration-300"
+                        style={{ width: `${investedRatio}%` }}
+                      />
+                      <div
+                        className="bg-emerald-500 h-full transition-all duration-300"
+                        style={{ width: `${profitRatio}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
+                      <span>Capital {investedRatio}%</span>
+                      <span className="text-emerald-600 dark:text-emerald-400">
+                        Compounding {profitRatio}%
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              )}
-            />
-          </div>
+
+                {/* Right Pane: Math Breakdown Ledger */}
+                <div className="md:col-span-5 p-5 sm:p-6 bg-slate-50/60 dark:bg-white/[0.015] flex flex-col justify-center space-y-2.5 text-xs tabular-nums">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 dark:text-zinc-400">
+                      {t.corpusAtGoalCard || "Target Goal Corpus"}
+                    </span>
+                    <span className="font-extrabold text-slate-900 dark:text-white">
+                      {formatINRCompact(result.targetCorpusAtGoalYear)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 dark:text-zinc-400">
+                      {t.colInvested || "Capital Outlay"}
+                    </span>
+                    <span className="font-bold text-slate-700 dark:text-zinc-200">
+                      {formatINRCompact(result.totalPrincipalIn)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 dark:text-zinc-400">
+                      + {t.colProfit || "Wealth Gained"}
+                    </span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                      +{formatINRCompact(result.totalWealthGained)}
+                    </span>
+                  </div>
+                  <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-700 dark:text-zinc-200">
+                      = {taxView === "post" ? "Post-Tax Corpus" : "Projected Corpus"}
+                    </span>
+                    <span className="font-black text-sky-700 dark:text-sky-300 text-sm">
+                      {formatINRCompact(result.projectedFinalCorpus)}
+                    </span>
+                  </div>
+                  {result.isEmiMode && (
+                    <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08] text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
+                      {result.dpPct}% Down ({formatINRCompact(result.downPaymentAmount)}) +{" "}
+                      {result.loanYrs}Y EMI ({formatINR(result.monthlyEmi)}/mo)
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* EXPLORE DEEPER TABS */}
+          <ExploreDeeperTabs
+            tabs={exploreTabs}
+            activeTab={activeDeepTab}
+            onToggle={(id) => setActiveDeepTab((prev) => (prev === id ? null : id))}
+          />
+
+          {/* TAB 1: GROWTH TRAJECTORY */}
+          {activeDeepTab === "chart" && (
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-zinc-200">
+                    {isCompareMode ? t.compareChartTitle : t.chartTitle}
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    {isCompareMode ? t.compareChartSub : t.chartSub}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+                  {chartLegends.map((leg) => (
+                    <span key={leg.label} className="inline-flex items-center gap-1.5 text-slate-600 dark:text-zinc-300">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: leg.color }} />
+                      {leg.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="w-full h-[220px] sm:h-[260px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={isCompareMode ? twoPlanChartData : result.yearlySchedule}
+                    margin={{ top: 22, right: 8, left: -12, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="goalFundGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#0284c7" stopOpacity={0.22} />
+                        <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="rgba(148, 163, 184, 0.22)"
+                    />
+                    <XAxis
+                      dataKey="year"
+                      tickFormatter={(v) => `${t.yrShort} ${v}`}
+                      tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+                      axisLine={false}
+                      tickLine={false}
+                      minTickGap={24}
+                      interval="preserveStartEnd"
+                    />
+                    <YAxis
+                      tickFormatter={(v) => formatINRCompact(v)}
+                      tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+                      axisLine={false}
+                      tickLine={false}
+                      width={54}
+                      tickCount={5}
+                    />
+                    <Tooltip
+                      cursor={{ stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4 4" }}
+                      content={<CustomGoalTooltip t={t} isCompareMode={isCompareMode} />}
+                    />
+                    {!isCompareMode && (
+                      <ReferenceLine
+                        y={result.targetCorpusAtGoalYear}
+                        stroke="#d97706"
+                        strokeDasharray="5 3"
+                        strokeWidth={1.8}
+                      />
+                    )}
+                    {!isCompareMode && (result.isEmiMode ? years : result.halfwayYear) && (
+                      <ReferenceLine
+                        x={result.isEmiMode ? years : result.halfwayYear}
+                        stroke="#0284c7"
+                        strokeDasharray="4 4"
+                        label={{
+                          value: result.isEmiMode
+                            ? t.goalYearMarker(years)
+                            : t.halfwayMarker(result.halfwayYear),
+                          position: "top",
+                          fill: "#0284c7",
+                          fontSize: 10,
+                          fontWeight: 700,
+                        }}
+                      />
+                    )}
+                    {isCompareMode ? (
+                      <>
+                        <Area
+                          type="monotone"
+                          dataKey="plan1Corpus"
+                          stroke="#4f46e5"
+                          strokeWidth={2.2}
+                          fill="#4f46e5"
+                          fillOpacity={0.12}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="plan2Corpus"
+                          stroke="#0284c7"
+                          strokeWidth={2.5}
+                          fill="url(#goalFundGrad)"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <Area
+                          type="monotone"
+                          dataKey="displayEnd"
+                          stroke="#0284c7"
+                          strokeWidth={2.5}
+                          fill="url(#goalFundGrad)"
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="totalPrincipalIn"
+                          stroke="#64748b"
+                          strokeWidth={1.6}
+                          fill="#64748b"
+                          fillOpacity={0.06}
+                        />
+                      </>
+                    )}
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: YEARLY TABLE (Mobile Native Cards + Desktop Table) */}
+          {activeDeepTab === "table" && (
+            <div className="space-y-3 pt-1">
+              <div className="px-3 py-2 rounded-lg bg-sky-50/90 dark:bg-sky-400/[0.08] border border-sky-200/70 dark:border-sky-400/20 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
+                {t.tableInsightBanner(
+                  result.isEmiMode ? years : result.halfwayYear,
+                  formatINRCompact(result.targetCorpusAtGoalYear),
+                  result.isEmiMode,
+                  result.loanYrs
+                )}
+              </div>
+
+              {/* Mobile Native Stacked Cards (< sm) */}
+              <div className="sm:hidden divide-y divide-slate-200 dark:divide-white/[0.08] border border-slate-200 dark:border-white/[0.08] rounded-xl bg-white dark:bg-[#0d111a] max-h-[380px] overflow-y-auto">
+                {result.yearlySchedule.map((row) => {
+                  const isHighlight = row.year === (result.isEmiMode ? years : result.halfwayYear);
+                  const isEmiRow = row.phase === "EMI";
+                  return (
+                    <div
+                      key={row.year}
+                      className={`p-3 space-y-1.5 tabular-nums ${
+                        isHighlight ? "bg-sky-50/70 dark:bg-sky-400/[0.06]" : ""
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                          {t.yrShort} {row.year} {isHighlight ? "★" : ""}
+                        </span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                          {formatINRCompact(row.displayEnd)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
+                        <span>
+                          {isEmiRow
+                            ? `EMI: -${formatINRCompact(Math.abs(row.monthlySip))}/mo`
+                            : `SIP: ${formatINRCompact(row.monthlySip)}/mo`}
+                        </span>
+                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                          Gain +{formatINRCompact(row.displayGain)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
+                        <span>Outlay: {formatINRCompact(row.totalPrincipalIn)}</span>
+                        <span className="font-bold text-sky-700 dark:text-sky-300">
+                          {isEmiRow ? "EMI SWP" : `${row.progressPct}% funded`}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (>= sm) */}
+              <div className="hidden sm:block max-h-[360px] overflow-y-auto border border-slate-200 dark:border-white/[0.08] rounded-xl">
+                <table className="w-full text-left border-collapse text-xs tabular-nums">
+                  <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
+                    <tr>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colSip}</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colInvested}</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colProfit}</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">{t.colPct}</th>
+                      <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colBalance}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+                    {result.yearlySchedule.map((row) => {
+                      const isHighlight = row.year === (result.isEmiMode ? years : result.halfwayYear);
+                      const isEmiRow = row.phase === "EMI";
+                      return (
+                        <tr
+                          key={row.year}
+                          className={
+                            isHighlight
+                              ? "bg-sky-50/90 dark:bg-sky-400/[0.08]"
+                              : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"
+                          }
+                        >
+                          <td className="py-2 px-2.5 font-bold whitespace-nowrap">
+                            {t.yrShort} {row.year}
+                            {isHighlight ? " ★" : ""}
+                          </td>
+                          <td
+                            className={`py-2 px-2.5 whitespace-nowrap ${
+                              isEmiRow
+                                ? "text-amber-600 font-semibold"
+                                : "text-slate-600 dark:text-zinc-400"
+                            }`}
+                          >
+                            {isEmiRow
+                              ? `-${formatINR(Math.abs(row.monthlySip))}/mo`
+                              : `${formatINR(row.monthlySip)}/mo`}
+                          </td>
+                          <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">
+                            {formatINRCompact(row.totalPrincipalIn)}
+                          </td>
+                          <td className="py-2 px-2.5 font-semibold text-emerald-600 whitespace-nowrap">
+                            +{formatINRCompact(row.displayGain)}
+                          </td>
+                          <td className="py-2 px-2.5 font-bold text-sky-700 dark:text-sky-300 whitespace-nowrap">
+                            {isEmiRow ? "EMI SWP" : `${row.progressPct}%`}
+                          </td>
+                          <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">
+                            {formatINRCompact(row.displayEnd)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: CLIENT TALKING POINTS */}
+          {activeDeepTab === "insights" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {advisoryInsights.map((ins, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] space-y-1"
+                >
+                  <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                    {ins.title}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    {ins.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* TAB 4: HOW MATH WORKS */}
+          {activeDeepTab === "math" && (
+            <div className="space-y-3 pt-1">
+              <div className="grid grid-cols-1 gap-2.5">
+                {[
+                  {
+                    tag: t.step1Tag,
+                    title: t.step1TagTitle,
+                    amount: formatINRCompact(result.targetCorpusAtGoalYear),
+                    body: t.step1Body(
+                      formatINRCompact(result.todayCost),
+                      formatINRCompact(result.futureGoalCost),
+                      years,
+                      inflationRate,
+                      result.isEmiMode,
+                      formatINRCompact(result.targetCorpusAtGoalYear)
+                    ),
+                  },
+                  {
+                    tag: t.step2Tag,
+                    title: t.step2TagTitle,
+                    amount: `${formatINR(result.requiredMonthlySip)}/mo`,
+                    body: t.step2Body(
+                      formatINR(result.requiredMonthlySip),
+                      years,
+                      stepUpPct,
+                      formatINR(result.finalMonthlySip),
+                      formatINRCompact(result.totalSipInvested),
+                      result.existing > 0 ? formatINRCompact(result.existing) : 0
+                    ),
+                  },
+                  {
+                    tag: t.step3Tag,
+                    title: t.step3TagTitle,
+                    amount: `+${formatINRCompact(result.totalWealthGained)}`,
+                    body: t.step3Body(
+                      profitRatio,
+                      formatINRCompact(result.totalWealthGained),
+                      formatINRCompact(result.projectedFinalCorpus),
+                      taxView === "post"
+                    ),
+                  },
+                ].map((ch) => (
+                  <div
+                    key={ch.tag}
+                    className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a] flex items-start justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                          {ch.tag}
+                        </span>
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">
+                          {ch.title}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                        {ch.body}
+                      </p>
+                    </div>
+                    <span className="text-xs font-black text-slate-900 dark:text-white tabular-nums shrink-0">
+                      {ch.amount}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowStoryMathModal(true)}
+                className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                {t.howMathWorksBtn || "Open Full Mathematical Formula Proof →"}
+              </button>
+            </div>
+          )}
+
+          {/* TAB 5: PLAN A VS PLAN B */}
+          {activeDeepTab === "compare" && isCompareMode && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 tabular-nums">
+              {[
+                { label: t.plan1Label || "Plan A", summary: plan1Summary, res: result1, isWinner: sipDiff > 0 },
+                { label: t.plan2Label || "Plan B", summary: plan2Summary, res: result2, isWinner: sipDiff < 0 },
+              ].map((p) => (
+                <div
+                  key={p.label}
+                  className={`p-4 rounded-xl border ${
+                    p.isWinner
+                      ? "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20"
+                      : "border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0d111a]"
+                  } space-y-2`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-slate-900 dark:text-white">{p.label}</span>
+                    {p.isWinner && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                        Lower Monthly SIP
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{p.summary}</p>
+                  <div className="text-lg font-black text-slate-900 dark:text-white">
+                    {formatINR(p.res.requiredMonthlySip)}/mo
+                  </div>
+                  <div className="pt-2 border-t border-slate-200 dark:border-white/[0.08] space-y-1 text-[11px] text-slate-600 dark:text-zinc-300">
+                    <div className="flex justify-between">
+                      <span>Target Corpus</span>
+                      <span className="font-bold">{formatINRCompact(p.res.targetCorpusAtGoalYear)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Total SIP Outlay</span>
+                      <span className="font-bold">{formatINRCompact(p.res.totalSipInvested)}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* SEBI-COMPLIANT FOOTNOTE */}
+          <p className="text-[10px] text-slate-400 dark:text-zinc-500 leading-relaxed pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
+            Illustrative calculation for investor education &amp; goal planning purposes only. Mutual Fund investments are subject to market risks; assumed returns are not guaranteed.
+          </p>
         </div>
       </div>
     </div>

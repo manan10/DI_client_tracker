@@ -17,7 +17,20 @@ import {
   Calculator,
   Trophy,
   Plus,
+  Zap,
+  ShieldCheck,
+  ChevronDown,
 } from "lucide-react";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+} from "recharts";
 import { formatINR, formatINRCompact } from "./mathUtils";
 import { CustomDropdown } from "./CalculatorControls";
 
@@ -41,7 +54,7 @@ export const COMMON_TRANSLATIONS = {
     waGreeting: (name) => (name ? `Namaste *${name}*,` : `Namaste,`),
     waTakeawayHeader: "💡 *Key Takeaway:*",
     waDisclaimer:
-      "Disclaimer: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Figures above are arithmetic illustrations for planning purposes.",
+      "Statutory Disclaimer: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Past performance does not guarantee future performance. Figures above are purely hypothetical arithmetic illustrations based on assumed rates of return for investor education and planning purposes only, and do not represent actual scheme performance or assured returns. Dalal Investments (ARN-6217) is an AMFI-Registered Mutual Fund Distributor.",
 
     compareTwoPlansBtn: "Compare Two Plans",
     exitCompareBtn: "Single Plan",
@@ -96,7 +109,7 @@ export const COMMON_TRANSLATIONS = {
     waGreeting: (name) => (name ? `नमस्ते *${name}*,` : `नमस्ते,`),
     waTakeawayHeader: "💡 *मुख्य सारांश:*",
     waDisclaimer:
-      "अस्वीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं। यह गणना केवल योजना बनाने के उद्देश्य से है।",
+      "वैधानिक अस्वीकरण: म्यूचुअल फंड निवेश बाजार जोखिमों के अधीन हैं, योजना से संबंधित सभी दस्तावेजों को ध्यान से पढ़ें। पिछला प्रदर्शन भविष्य के परिणामों की गारंटी नहीं देता। उपरोक्त आंकड़े केवल योजना और शिक्षा के उद्देश्य से अनुमानित दरों पर आधारित काल्पनिक गणितीय उदाहरण हैं, ये किसी वास्तविक योजना के प्रदर्शन या सुनिश्चित रिटर्न का प्रतिनिधित्व नहीं करते। Dalal Investments (ARN-6217) एक AMFI-पंजीकृत म्यूचुअल फंड वितरक है।",
 
     compareTwoPlansBtn: "दो प्लान की तुलना करें",
     exitCompareBtn: "सिंगल प्लान",
@@ -151,7 +164,7 @@ export const COMMON_TRANSLATIONS = {
     waGreeting: (name) => (name ? `નમસ્તે *${name}*,` : `નમસ્તે,`),
     waTakeawayHeader: "💡 *મુખ્ય સારાંશ:*",
     waDisclaimer:
-      "સૂચના: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે. આ ગણતરી માત્ર સમજૂતી માટે છે.",
+      "વૈધાનિક અસ્વીકરણ: મ્યુચ્યુઅલ ફંડ રોકાણો બજારના જોખમોને આધીન છે, યોજના સંબંધિત તમામ દસ્તાવેજો કાળજીપૂર્વક વાંચો. ભૂતકાળની કામગીરી ભવિષ્યના વળતરની ખાતરી આપતી નથી. ઉપરોક્ત આંકડાઓ માત્ર આયોજન અને રોકાણકાર શિક્ષણ માટે અંદાજિત વળતર પર આધારિત કાલ્પનિક ગાણિતિક ઉદાહરણો છે, તે કોઈ ચોક્કસ યોજનાના પ્રદર્શન કે ખાતરીપૂર્વકના વળતરનું પ્રતિનિધિત્વ કરતા નથી. Dalal Investments (ARN-6217) એ AMFI-રજિસ્ટર્ડ મ્યુચ્યુઅલ ફંડ ડિસ્ટ્રિબ્યુટર છે.",
 
     compareTwoPlansBtn: "બે પ્લાનની સરખામણી કરો",
     exitCompareBtn: "સિંગલ પ્લાન",
@@ -197,7 +210,765 @@ export const COMMON_TRANSLATIONS = {
 };
 
 /* ============================================================================
-   REUSABLE CALCULATION PROOF & AUDIT MODAL SYSTEM
+   1. HIERARCHICAL MATH WATERFALL (STEP-BY-STEP ARITHMETIC LEDGER)
+   ============================================================================ */
+
+export const WealthMathWaterfall = ({
+  headline,
+  goalBanner,
+  investedLabel,
+  investedSub,
+  investedValue,
+  investedPct,
+  gainLabel,
+  gainSub,
+  gainValue,
+  gainPct,
+  preTaxLabel,
+  preTaxValue,
+  multiplier,
+  taxLabel,
+  taxSub,
+  taxValue,
+  postTaxLabel,
+  postTaxValue,
+  buyingPowerText,
+}) => (
+  <section className="space-y-4 tabular-nums">
+    {/* 1. PREMISE: Plain-English Setup */}
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="text-sm sm:text-[15px] font-semibold text-slate-700 dark:text-zinc-200">
+        {headline}
+      </p>
+      {goalBanner && (
+        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-extrabold bg-sky-600 text-white">
+          {goalBanner}
+        </span>
+      )}
+    </div>
+
+    {/* 2. INPUTS + COMPOUNDING GAIN (Side-by-Side Typographic Columns + Split Bar) */}
+    <div className="space-y-2.5">
+      <div className="flex items-end justify-between gap-4">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <span className="w-2 h-2 rounded-xs bg-slate-600 dark:bg-zinc-400" />
+            <span>
+              {investedLabel} ({investedPct}%)
+            </span>
+          </div>
+          <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            {investedValue}
+          </div>
+          {investedSub && (
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              {investedSub}
+            </p>
+          )}
+        </div>
+
+        <div className="text-right space-y-0.5">
+          <div className="inline-flex items-center justify-end gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <span className="w-2 h-2 rounded-xs bg-emerald-500" />
+            <span>
+              {gainLabel} ({gainPct}%)
+            </span>
+          </div>
+          <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
+            +{gainValue}
+          </div>
+          {gainSub && (
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              {gainSub}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Unified Proportion Bar */}
+      <div className="w-full h-2.5 rounded-sm bg-slate-100 dark:bg-white/[0.06] overflow-hidden flex gap-0.5">
+        <div
+          style={{ width: `${investedPct}%` }}
+          className="h-full bg-slate-600 dark:bg-zinc-400 transition-all duration-300"
+        />
+        <div
+          style={{ width: `${gainPct}%` }}
+          className="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300"
+        />
+      </div>
+    </div>
+
+    {/* 3. PROGRESSIVE MATH RESOLUTION (Indented Left Rail: Gross → Less Tax → Final Net) */}
+    <div className="ml-2 pl-4 sm:pl-5 border-l-2 border-slate-300 dark:border-white/15 space-y-3 pt-0.5">
+      {/* Step A: Gross Pre-Tax Total */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            = {preTaxLabel}
+          </span>
+          {multiplier && (
+            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[11px] font-extrabold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+              <Zap size={10} />
+              {multiplier}x
+            </span>
+          )}
+        </div>
+        <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100">
+          {preTaxValue}
+        </span>
+      </div>
+
+      {/* Step B: Tax Deduction Line */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs sm:text-[13px]">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-slate-600 dark:text-zinc-300">
+            − {taxLabel}
+          </span>
+          {taxSub && (
+            <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+              ({taxSub})
+            </span>
+          )}
+        </div>
+        <span className="font-bold text-rose-600 dark:text-rose-400">
+          −{taxValue}
+        </span>
+      </div>
+
+      {/* Step C: Final Net In-Hand Outcome (Highlighted Emerald Rail) */}
+      <div className="-ml-[18px] sm:-ml-[22px] pl-4 sm:pl-5 py-2.5 border-l-2 border-emerald-500 bg-emerald-50/50 dark:bg-emerald-500/[0.06] rounded-r-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 pr-3.5">
+        <div className="space-y-0.5">
+          <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block">
+            = {postTaxLabel}
+          </span>
+          {buyingPowerText && (
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-800 dark:text-sky-300">
+              <ShieldCheck size={13} className="text-sky-600 dark:text-sky-400 shrink-0" />
+              <span>{buyingPowerText}</span>
+            </div>
+          )}
+        </div>
+
+        <span className="text-3xl sm:text-4xl font-black tracking-tight text-slate-950 dark:text-white leading-none">
+          {postTaxValue}
+        </span>
+      </div>
+    </div>
+  </section>
+);
+
+/* ============================================================================
+   2. SHARED 2-PLAN SWITCHER & SIDE-BY-SIDE COMPARISON TABLE
+   ============================================================================ */
+
+export const TwoPlanToggleBar = ({
+  activePlanSlot,
+  onSelectSlot,
+  onCopyPlan1To2,
+  plan1,
+  plan2,
+  copyLabel = "Copy A → B",
+}) => {
+  const [copied, setCopied] = useState(false);
+
+  return (
+    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/[0.1] space-y-2 animate-in fade-in duration-150">
+      <div className="flex items-center justify-between px-0.5">
+        <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-zinc-400">
+          Editing Inputs For
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            onCopyPlan1To2();
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1600);
+          }}
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-300 hover:underline cursor-pointer"
+        >
+          {copied ? (
+            <CheckCircle2 size={12} className="text-emerald-600" />
+          ) : (
+            <Copy size={12} />
+          )}
+          <span>{copyLabel}</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-1.5">
+        {[plan1, plan2].map((p) => {
+          const selected = activePlanSlot === p.slot;
+          return (
+            <button
+              key={p.slot}
+              type="button"
+              onClick={() => onSelectSlot(p.slot)}
+              className={`p-2 rounded-lg border text-left transition-all cursor-pointer tabular-nums ${
+                selected
+                  ? p.slot === 1
+                    ? "border-indigo-500 bg-white dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 shadow-2xs"
+                    : "border-emerald-500 bg-white dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 shadow-2xs"
+                  : "border-transparent bg-white/50 dark:bg-white/[0.02] text-slate-600 dark:text-zinc-400 opacity-75 hover:opacity-100"
+              }`}
+            >
+              <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider">
+                <span>{p.label}</span>
+                <span>{p.value}</span>
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                {p.sub}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export const TwoPlanComparisonTable = ({
+  headline,
+  planALabel,
+  planBLabel,
+  onSelectSlot,
+  rows = [],
+}) => (
+  <section className="space-y-3.5 tabular-nums">
+    <p className="text-sm sm:text-[15px] font-semibold text-slate-800 dark:text-zinc-100 leading-snug">
+      {headline}
+    </p>
+
+    <div className="rounded-xl border border-slate-200/90 dark:border-white/[0.1] overflow-hidden bg-white dark:bg-[#121216]">
+      <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+        <thead className="bg-slate-50/90 dark:bg-white/[0.03] border-b border-slate-200/90 dark:border-white/[0.08] text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+          <tr>
+            <th className="py-2.5 px-3.5">Math Stage</th>
+            <th
+              onClick={() => onSelectSlot?.(1)}
+              className="py-2.5 px-3 text-indigo-700 dark:text-indigo-300 cursor-pointer hover:underline"
+            >
+              {planALabel}
+            </th>
+            <th
+              onClick={() => onSelectSlot?.(2)}
+              className="py-2.5 px-3 text-emerald-700 dark:text-emerald-300 cursor-pointer hover:underline"
+            >
+              {planBLabel}
+            </th>
+            <th className="py-2.5 px-3.5 text-right">Net Diff</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200/70 dark:divide-white/[0.06]">
+          {rows.map((r, idx) => (
+            <tr
+              key={idx}
+              className={
+                r.highlight
+                  ? "bg-emerald-50/40 dark:bg-emerald-500/[0.05]"
+                  : ""
+              }
+            >
+              <td
+                className={`py-2.5 px-3.5 ${
+                  r.highlight
+                    ? "py-3 font-extrabold text-slate-900 dark:text-white"
+                    : r.muted
+                    ? "text-slate-500 dark:text-zinc-400 text-xs"
+                    : "font-medium text-slate-600 dark:text-zinc-300"
+                }`}
+              >
+                {r.label}
+              </td>
+              <td
+                className={`py-2.5 px-3 ${
+                  r.highlight
+                    ? "py-3 font-black text-indigo-700 dark:text-indigo-300 text-sm"
+                    : r.muted
+                    ? "text-xs font-medium text-slate-700 dark:text-zinc-300"
+                    : "font-bold text-slate-900 dark:text-zinc-100"
+                }`}
+              >
+                {r.valA}
+              </td>
+              <td
+                className={`py-2.5 px-3 ${
+                  r.highlight
+                    ? "py-3 font-black text-emerald-700 dark:text-emerald-300 text-sm"
+                    : r.muted
+                    ? "text-xs font-medium text-slate-700 dark:text-zinc-300"
+                    : "font-bold text-slate-900 dark:text-zinc-100"
+                }`}
+              >
+                {r.valB}
+              </td>
+              <td
+                className={`py-2.5 px-3.5 text-right ${
+                  r.highlight
+                    ? "py-3 font-black text-emerald-700 dark:text-emerald-300 text-sm"
+                    : r.diffClass ||
+                      "font-semibold text-slate-600 dark:text-zinc-300"
+                }`}
+              >
+                {r.diff}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+);
+
+/* ============================================================================
+   3. SHARED SCENARIO TOGGLE GRID
+   ============================================================================ */
+
+export const ScenarioToggleGrid = ({ label, items = [] }) => (
+  <div className="space-y-2">
+    {label && (
+      <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-zinc-500">
+        {label}
+      </div>
+    )}
+    <div className="grid grid-cols-2 gap-1.5">
+      {items.map((item) => {
+        const Icon = item.icon;
+        return (
+          <button
+            key={item.label}
+            type="button"
+            onClick={item.onClick}
+            className={`inline-flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              item.active
+                ? "bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-950 border-slate-900 dark:border-zinc-100 shadow-2xs"
+                : "bg-white dark:bg-white/[0.03] text-slate-700 dark:text-zinc-300 border-slate-200/90 dark:border-white/[0.09] hover:border-slate-400 dark:hover:border-white/25"
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5 truncate">
+              {Icon && <Icon size={13} className="shrink-0" />}
+              <span className="truncate">{item.label}</span>
+            </span>
+            {item.active && <X size={11} className="shrink-0 opacity-75" />}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
+
+/* ============================================================================
+   4. SHARED WEALTH GROWTH CHART & YEAR-BY-YEAR SCHEDULE VIEWER
+   ============================================================================ */
+
+const SharedSimulationTooltip = ({
+  active,
+  payload,
+  t,
+  simMode,
+  showComparison,
+  isCompareMode,
+}) => {
+  if (!active || !payload?.length) return null;
+  const row = payload[0]?.payload;
+  if (!row) return null;
+
+  const rows = isCompareMode
+    ? [
+        {
+          label: "Plan A (Post-Tax):",
+          value: formatINRCompact(row.plan1Corpus),
+          cls: "text-indigo-600 dark:text-indigo-400 font-extrabold",
+        },
+        {
+          label: "Plan B (Post-Tax):",
+          value: formatINRCompact(row.plan2Corpus),
+          cls: "text-emerald-600 dark:text-emerald-400 font-extrabold",
+        },
+      ]
+    : simMode === "montecarlo"
+    ? [
+        {
+          label: `${t.legendInvested}:`,
+          value: formatINRCompact(row.totalInvested),
+          cls: "font-bold",
+        },
+        {
+          label: `${t.mcOptimistic}:`,
+          value: formatINRCompact(row.optimistic),
+          cls: "text-emerald-600 font-bold",
+          sep: true,
+        },
+        {
+          label: `${t.mcExpected}:`,
+          value: formatINRCompact(row.expected),
+          cls: "text-indigo-600 font-bold",
+        },
+        {
+          label: `${t.mcPessimistic}:`,
+          value: formatINRCompact(row.pessimistic),
+          cls: "text-amber-600 font-bold",
+        },
+      ]
+    : [
+        {
+          label: `${t.legendInvested}:`,
+          value: formatINRCompact(row.totalInvested),
+          cls: "font-bold text-slate-800 dark:text-zinc-200",
+        },
+        {
+          label: "Pre-Tax Value:",
+          value: formatINRCompact(row.displayEnd),
+          cls: "font-extrabold text-sky-600 dark:text-sky-400",
+          sep: true,
+        },
+        ...(row.displayPostTax !== undefined
+          ? [
+              {
+                label: "Post-Tax In-Hand:",
+                value: formatINRCompact(row.displayPostTax),
+                cls: "font-extrabold text-emerald-600 dark:text-emerald-400",
+              },
+            ]
+          : []),
+      ];
+
+  return (
+    <div className="bg-white dark:bg-[#141418] border border-slate-300 dark:border-white/[0.12] rounded-xl p-3 shadow-xl space-y-1.5 min-w-[195px] max-w-[265px] font-sans text-xs z-50">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-1.5">
+        <span className="font-bold text-slate-900 dark:text-zinc-100">
+          {t.yrShort} {row.year}
+        </span>
+        {!isCompareMode && row.monthlySip && (
+          <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
+            {formatINR(row.monthlySip)}/mo
+          </span>
+        )}
+      </div>
+      <div className="space-y-1.5 tabular-nums">
+        {rows.map((r, i) => (
+          <div
+            key={i}
+            className={`flex justify-between gap-3 ${
+              r.sep ? "pt-1 border-t border-slate-200 dark:border-white/[0.08]" : ""
+            }`}
+          >
+            <span className="text-slate-500 dark:text-zinc-400">{r.label}</span>
+            <span className={r.cls}>{r.value}</span>
+          </div>
+        ))}
+        {showComparison && !isCompareMode && row.fdPostTax !== undefined && (
+          <div className="flex justify-between gap-3 pt-1 border-t border-slate-200 dark:border-white/[0.08]">
+            <span className="text-amber-600">{t.legendFdPost}:</span>
+            <span className="font-bold text-amber-600">
+              {formatINRCompact(row.fdPostTax)}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export const SimulationScheduleView = ({
+  t,
+  isCompare,
+  twoPlanChartData,
+  schedule,
+  crossoverYear,
+  simMode,
+  isMonteCarlo,
+  showComparison,
+  chartTitle,
+  subtitle,
+  legends = [],
+}) => (
+  <ScheduleViewerCard
+    chartTitle={chartTitle}
+    tableTitle={t.viewTable}
+    subtitle={subtitle}
+    viewChartLabel={t.viewChart}
+    viewTableLabel={t.viewTable}
+    legends={legends}
+    renderChart={() => (
+      <div className="w-full h-[225px] sm:h-[265px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart
+            data={isCompare ? twoPlanChartData : schedule}
+            margin={{ top: 22, right: 8, left: -12, bottom: 0 }}
+          >
+            <defs>
+              <linearGradient id="sipCorpusGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#0284c7" stopOpacity={0.2} />
+                <stop offset="95%" stopColor="#0284c7" stopOpacity={0.01} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="rgba(148, 163, 184, 0.22)"
+            />
+            <XAxis
+              dataKey="year"
+              tickFormatter={(v) => `${t.yrShort} ${v}`}
+              tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+              axisLine={false}
+              tickLine={false}
+              minTickGap={24}
+              interval="preserveStartEnd"
+            />
+            <YAxis
+              tickFormatter={formatINRCompact}
+              tick={{ fontSize: 10, fill: "#64748b", fontWeight: 600 }}
+              axisLine={false}
+              tickLine={false}
+              width={54}
+              tickCount={5}
+            />
+            <Tooltip
+              cursor={{
+                stroke: "#0284c7",
+                strokeWidth: 1.5,
+                strokeDasharray: "4 4",
+              }}
+              content={
+                <SharedSimulationTooltip
+                  t={t}
+                  simMode={simMode}
+                  showComparison={showComparison}
+                  isCompareMode={isCompare}
+                />
+              }
+            />
+            {!isCompare && crossoverYear && (
+              <ReferenceLine
+                x={crossoverYear}
+                stroke="#0284c7"
+                strokeDasharray="4 4"
+                label={{
+                  value: t.crossoverMarkerLabel(crossoverYear),
+                  position: "top",
+                  fill: "#0284c7",
+                  fontSize: 10,
+                  fontWeight: 700,
+                }}
+              />
+            )}
+            {isCompare ? (
+              <>
+                <Area
+                  type="monotone"
+                  dataKey="plan1Corpus"
+                  stroke="#4f46e5"
+                  strokeWidth={2.2}
+                  fill="#4f46e5"
+                  fillOpacity={0.1}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="plan2Corpus"
+                  stroke="#10b981"
+                  strokeWidth={2.5}
+                  fill="url(#sipCorpusGrad)"
+                />
+              </>
+            ) : isMonteCarlo ? (
+              <>
+                <Area
+                  type="monotone"
+                  dataKey="optimistic"
+                  stroke="#10b981"
+                  strokeWidth={2}
+                  fillOpacity={0.1}
+                  fill="#10b981"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="expected"
+                  stroke="#6366f1"
+                  strokeWidth={2.5}
+                  fillOpacity={0.18}
+                  fill="#6366f1"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="pessimistic"
+                  stroke="#f59e0b"
+                  strokeWidth={2}
+                  fillOpacity={0.08}
+                  fill="#f59e0b"
+                />
+              </>
+            ) : (
+              <>
+                <Area
+                  type="monotone"
+                  dataKey="displayEnd"
+                  stroke="#0284c7"
+                  strokeWidth={2.5}
+                  fill="url(#sipCorpusGrad)"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="totalInvested"
+                  stroke="#64748b"
+                  strokeWidth={1.6}
+                  fill="#64748b"
+                  fillOpacity={0.06}
+                />
+              </>
+            )}
+            {showComparison && !isCompare && (
+              <Area
+                type="monotone"
+                dataKey="fdPostTax"
+                stroke="#d97706"
+                strokeWidth={2}
+                strokeDasharray="5 3"
+                fillOpacity={0}
+              />
+            )}
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    )}
+    renderTable={() => (
+      <div className="space-y-0">
+        <div className="px-3.5 py-2 bg-sky-50/90 dark:bg-sky-400/[0.08] border-b border-slate-200 dark:border-white/[0.08] text-[13px] font-semibold text-sky-900 dark:text-sky-200 leading-relaxed">
+          {t.tableInsightBanner(crossoverYear)}
+        </div>
+        <table className="sm:hidden w-full text-left border-collapse text-[11px] tabular-nums">
+          <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
+            <tr>
+              <th className="py-2 px-2">{t.colYear}</th>
+              <th className="py-2 px-1.5">{t.colInvested}</th>
+              {isMonteCarlo ? (
+                <>
+                  <th className="py-2 px-1.5 text-amber-700">{t.mcPessimistic}</th>
+                  <th className="py-2 px-2 text-right text-indigo-700">{t.mcExpected}</th>
+                </>
+              ) : (
+                <>
+                  <th className="py-2 px-1.5">{t.colProfit}</th>
+                  <th className="py-2 px-2 text-right">{t.colTotal}</th>
+                </>
+              )}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+            {schedule.map((row) => {
+              const isCross = row.year === crossoverYear;
+              return (
+                <tr key={row.year} className={isCross ? "bg-sky-50/90 dark:bg-sky-400/[0.08]" : ""}>
+                  <td className="py-2 px-2">
+                    <span className="font-bold text-slate-900 dark:text-zinc-100 block">
+                      {t.yrShort} {row.year}{isCross ? " ★" : ""}
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">
+                      {formatINRCompact(row.monthlySip)}/mo
+                    </span>
+                  </td>
+                  <td className="py-2 px-1.5 text-slate-600 dark:text-zinc-300 font-medium">
+                    {formatINRCompact(row.totalInvested)}
+                  </td>
+                  {isMonteCarlo ? (
+                    <>
+                      <td className="py-2 px-1.5 font-semibold text-amber-700">
+                        {formatINRCompact(row.pessimistic)}
+                      </td>
+                      <td className="py-2 px-2 text-right">
+                        <span className="font-extrabold text-indigo-700 block">
+                          {formatINRCompact(row.expected)}
+                        </span>
+                        <span className="text-[10px] font-semibold text-emerald-600 block">
+                          {formatINRCompact(row.optimistic)}
+                        </span>
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td className="py-2 px-1.5">
+                        <span className="font-semibold text-emerald-600 block">
+                          +{formatINRCompact(row.displayGain)}
+                        </span>
+                        <span className="text-[10px] text-sky-700 dark:text-sky-300 block">
+                          {row.annualGain >= 0 ? "+" : ""}{formatINRCompact(row.annualGain)}/yr
+                        </span>
+                      </td>
+                      <td className="py-2 px-2 text-right">
+                        <span className="font-extrabold text-slate-900 dark:text-zinc-100 block">
+                          {formatINRCompact(row.displayEnd)}
+                        </span>
+                        <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 block">
+                          {row.displayMultiple}x
+                        </span>
+                      </td>
+                    </>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <table className="hidden sm:table w-full text-left border-collapse text-xs tabular-nums">
+          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111114] border-b border-slate-300 dark:border-white/[0.08] font-extrabold text-slate-800 dark:text-zinc-400">
+            <tr>
+              <th className="py-2 px-2.5 whitespace-nowrap">{t.colYear}</th>
+              <th className="py-2 px-2.5 whitespace-nowrap">{t.colSip}</th>
+              <th className="py-2 px-2.5 whitespace-nowrap">{t.colInvested}</th>
+              {isMonteCarlo ? (
+                <>
+                  <th className="py-2 px-2.5 text-amber-700 whitespace-nowrap">{t.mcPessimistic}</th>
+                  <th className="py-2 px-2.5 text-indigo-700 whitespace-nowrap">{t.mcExpected}</th>
+                  <th className="py-2 px-2.5 text-right text-emerald-700 whitespace-nowrap">{t.mcOptimistic}</th>
+                </>
+              ) : (
+                <>
+                  <th className="py-2 px-2.5 whitespace-nowrap">{t.colAnnualGain}</th>
+                  <th className="py-2 px-2.5 whitespace-nowrap">{t.colProfit}</th>
+                  <th className="py-2 px-2.5 whitespace-nowrap">{t.colMultiple}</th>
+                  <th className="py-2 px-2.5 text-right whitespace-nowrap">{t.colTotal}</th>
+                </>
+              )}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+            {schedule.map((row) => (
+              <tr
+                key={row.year}
+                className={
+                  row.year === crossoverYear
+                    ? "bg-sky-50/90 dark:bg-sky-400/[0.08]"
+                    : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"
+                }
+              >
+                <td className="py-2 px-2.5 font-bold whitespace-nowrap">{t.yrShort} {row.year}</td>
+                <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINR(row.monthlySip)}</td>
+                <td className="py-2 px-2.5 text-slate-600 dark:text-zinc-400 whitespace-nowrap">{formatINRCompact(row.totalInvested)}</td>
+                {isMonteCarlo ? (
+                  <>
+                    <td className="py-2 px-2.5 font-semibold text-amber-700 whitespace-nowrap">{formatINRCompact(row.pessimistic)}</td>
+                    <td className="py-2 px-2.5 font-extrabold text-indigo-700 whitespace-nowrap">{formatINRCompact(row.expected)}</td>
+                    <td className="py-2 px-2.5 text-right font-extrabold text-emerald-700 whitespace-nowrap">{formatINRCompact(row.optimistic)}</td>
+                  </>
+                ) : (
+                  <>
+                    <td className="py-2 px-2.5 font-semibold text-sky-700 whitespace-nowrap">{row.annualGain >= 0 ? "+" : ""}{formatINRCompact(row.annualGain)}</td>
+                    <td className="py-2 px-2.5 font-semibold text-emerald-600 whitespace-nowrap">+{formatINRCompact(row.displayGain)}</td>
+                    <td className="py-2 px-2.5 font-bold text-amber-700 whitespace-nowrap">{row.displayMultiple}x</td>
+                    <td className="py-2 px-2.5 text-right font-extrabold whitespace-nowrap">{formatINRCompact(row.displayEnd)}</td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  />
+);
+
+/* ============================================================================
+   EXISTING SHARED MODALS, BARS & PRIMITIVES
    ============================================================================ */
 
 export const ProofTriggerButton = ({ onClick, label = "Show calculation proof", size = "sm" }) => (
@@ -259,7 +1030,6 @@ export const CalculationProofModal = ({ proof, onClose }) => {
         onClick={(e) => e.stopPropagation()}
         className="w-full sm:max-w-xl max-h-[88vh] flex flex-col bg-white dark:bg-[#141418] border border-slate-200 dark:border-white/[0.12] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden"
       >
-        {/* Header */}
         <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-white/[0.08] flex items-start justify-between gap-3 bg-slate-50/70 dark:bg-[#1A1A1F]">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">
@@ -291,7 +1061,6 @@ export const CalculationProofModal = ({ proof, onClose }) => {
           </div>
         </div>
 
-        {/* Scrollable Body */}
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
           <div className="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-400/[0.07] border border-sky-200/80 dark:border-sky-400/25 flex flex-wrap items-baseline justify-between gap-2">
             <div>
@@ -304,7 +1073,7 @@ export const CalculationProofModal = ({ proof, onClose }) => {
             </div>
             {proof.exactValue && (
               <span className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300 tabular-nums">
-                Exact: {proof.exactValue}
+                {proof.exactValue}
               </span>
             )}
           </div>
@@ -338,7 +1107,7 @@ export const CalculationProofModal = ({ proof, onClose }) => {
                   >
                     <div className="min-w-0">
                       <span className="font-bold text-slate-900 dark:text-zinc-100 block">
-                        {idx + 1}. {step.label}
+                        {step.label}
                       </span>
                       {step.detail && (
                         <span className="text-[11px] text-slate-500 dark:text-zinc-400 block mt-0.5 break-words">
@@ -796,7 +1565,6 @@ export const TwoPlanScorecard = ({
         </p>
       </div>
 
-      {/* Mobile (< sm): Zero-scroll stacked comparison rows */}
       <div className="sm:hidden border-y border-slate-200 dark:border-white/[0.08] divide-y divide-slate-200/80 dark:divide-white/[0.06] tabular-nums">
         <div className="py-2.5 grid grid-cols-2 gap-3">
           <div className="min-w-0">
@@ -835,7 +1603,6 @@ export const TwoPlanScorecard = ({
         ))}
       </div>
 
-      {/* Desktop (>= sm): Full comparison table */}
       <div className="hidden sm:block overflow-x-auto border-y border-slate-200 dark:border-white/[0.08]">
         <table className="w-full text-left border-collapse text-xs tabular-nums">
           <thead className="bg-slate-50 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-zinc-400 font-bold">
@@ -898,9 +1665,6 @@ export const AdvisoryInsightsGrid = ({ insights = [] }) => (
   </div>
 );
 
-/**
- * Fixed Pre-Tax vs Post-Tax Advantage Math Ledger (with optional Proof triggers)
- */
 export const FdBenchmarkCards = ({
   fdRate,
   taxSlab,
@@ -910,8 +1674,12 @@ export const FdBenchmarkCards = ({
   shortLabel = "SIP",
   proofs = {},
 }) => {
-  const preDiff = result.sipOverFdPreEdge;
-  const postDiff = result.sipOverFdEdge;
+  const preDiff =
+    result.sipOverFdPreEdge ??
+    Math.round((result.futureValue || 0) - (result.fdPreTaxValue || 0));
+  const postDiff =
+    result.sipOverFdEdge ??
+    Math.round((result.postTaxValue || 0) - (result.fdFutureValue || 0));
 
   const benchmarkRows = [
     {
@@ -946,7 +1714,6 @@ export const FdBenchmarkCards = ({
 
   return (
     <>
-      {/* Mobile (< sm): Zero-scroll stacked benchmark rows */}
       <div className="sm:hidden border-y border-slate-200 dark:border-white/[0.08] divide-y divide-slate-200/80 dark:divide-white/[0.06] tabular-nums">
         {benchmarkRows.map((row) => (
           <div key={row.key} className={`py-2.5 space-y-1.5 ${row.highlight ? "bg-sky-50/40 dark:bg-sky-400/[0.06] -mx-1 px-1 rounded" : ""}`}>
@@ -981,7 +1748,6 @@ export const FdBenchmarkCards = ({
         ))}
       </div>
 
-      {/* Desktop (>= sm): Full 4-column comparison table */}
       <div className="hidden sm:block overflow-x-auto border-y border-slate-200 dark:border-white/[0.08]">
         <table className="w-full text-left border-collapse text-xs tabular-nums">
           <thead className="bg-slate-50 dark:bg-[#111114] border-b border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-zinc-400 font-bold">
@@ -1098,9 +1864,6 @@ export const ComparisonBar = ({
   </div>
 );
 
-/**
- * Editorial Light-Surface Hero Summary (with optional Proof trigger on Hero & KPIs)
- */
 export const HeroResultBanner = ({
   badgeIcon: BadgeIcon = TrendingUp,
   badgeText,
@@ -1231,10 +1994,6 @@ export const ScheduleViewerCard = ({
   );
 };
 
-/* ============================================================================
-   CLIENT-FIRST STORYTELLING, TIMELINE, COMPARISON & ADD-ON PRIMITIVES
-   ============================================================================ */
-
 export const AddonTogglePill = ({ active, onClick, label }) => (
   <button
     type="button"
@@ -1287,7 +2046,7 @@ export const StoryHeroSection = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1.5 min-w-0">
           {headline && (
-            <p className="text-sm sm:text-base font-semibold text-slate-600 dark:text-zinc-300 leading-snug">
+            <p className="text-[15px] sm:text-base font-semibold text-slate-700 dark:text-zinc-200 leading-relaxed">
               {headline}
             </p>
           )}
@@ -1310,9 +2069,9 @@ export const StoryHeroSection = ({
           <button
             type="button"
             onClick={onShowMath}
-            className="w-full sm:w-auto self-start sm:self-end inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] hover:bg-sky-100 dark:hover:bg-sky-400/[0.15] border border-sky-200/80 dark:border-sky-400/25 transition-colors cursor-pointer shrink-0"
+            className="w-full sm:w-auto self-start sm:self-end inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg text-[13px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-400/[0.08] hover:bg-sky-100 dark:hover:bg-sky-400/[0.15] border border-sky-200/80 dark:border-sky-400/25 transition-colors cursor-pointer shrink-0"
           >
-            <Calculator size={14} />
+            <Calculator size={15} />
             <span>{howMathWorksLabel}</span>
           </button>
         )}
@@ -1336,7 +2095,7 @@ export const StoryHeroSection = ({
               } rounded-r-full transition-all duration-300`}
             />
           </div>
-          <div className="flex items-center justify-between text-xs font-bold tabular-nums gap-2">
+          <div className="flex items-center justify-between text-[13px] font-bold tabular-nums gap-2">
             <span className="text-slate-600 dark:text-zinc-300">
               {splitBar.leftLabel}:{" "}
               <strong className="text-slate-900 dark:text-white">{splitBar.leftValue}</strong>{" "}
@@ -1510,4 +2269,295 @@ export const TwoPlanComparisonCards = ({
       ))}
     </div>
   </section>
+);
+
+const KPI_CARD_TONES = {
+  neutral: {
+    box: "bg-slate-50/90 dark:bg-white/[0.03] border-slate-200/90 dark:border-white/[0.09]",
+    label: "text-slate-500 dark:text-zinc-400",
+    value: "text-slate-950 dark:text-white",
+  },
+  emerald: {
+    box: "bg-emerald-50/50 dark:bg-emerald-500/[0.05] border-emerald-200/80 dark:border-emerald-500/20",
+    label: "text-emerald-700 dark:text-emerald-400",
+    value: "text-emerald-700 dark:text-emerald-300",
+  },
+  sky: {
+    box: "bg-sky-50/50 dark:bg-sky-500/[0.05] border-sky-200/80 dark:border-sky-500/20",
+    label: "text-sky-700 dark:text-sky-400",
+    value: "text-sky-800 dark:text-sky-300",
+  },
+};
+
+export const KpiSummaryStrip = ({ items = [] }) => (
+  <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
+    {items.map((item, idx) => {
+      const tone = KPI_CARD_TONES[item.tone || "neutral"] || KPI_CARD_TONES.neutral;
+      return (
+        <div key={idx} className={`rounded-xl border px-4 py-3.5 space-y-1 ${tone.box}`}>
+          <span className={`text-[11px] font-extrabold uppercase tracking-wider block ${tone.label}`}>
+            {item.label}
+          </span>
+          <div className={`text-xl sm:text-2xl font-black leading-tight ${tone.value}`}>
+            {item.value}
+          </div>
+          {item.sub && (
+            <p className="text-[13px] text-slate-700 dark:text-zinc-300 leading-snug">{item.sub}</p>
+          )}
+        </div>
+      );
+    })}
+  </section>
+);
+
+export const ClientTalkingPoints = ({ label, items = [], activeKey, onToggle }) => {
+  const selected = activeKey ? items.find((i) => i.key === activeKey) : null;
+  return (
+    <div className="space-y-2.5 pt-1">
+      <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+        {label}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const isOpen = activeKey === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => onToggle(isOpen ? null : item.key)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold border transition-all cursor-pointer tabular-nums ${
+                isOpen
+                  ? "bg-sky-600 text-white border-sky-600 shadow-sm"
+                  : "bg-slate-50 dark:bg-white/[0.04] text-slate-700 dark:text-zinc-200 border-slate-200/90 dark:border-white/[0.1] hover:border-sky-400 hover:bg-sky-50/60 dark:hover:bg-sky-400/[0.08]"
+              }`}
+            >
+              {Icon && <Icon size={14} />}
+              <span>{item.pillLabel}</span>
+            </button>
+          );
+        })}
+      </div>
+      {selected && (
+        <div className="rounded-xl bg-sky-50/70 dark:bg-sky-500/[0.07] border border-sky-200/80 dark:border-sky-400/20 px-4 py-3 text-[13px] text-slate-700 dark:text-zinc-200 leading-relaxed">
+          <strong className="font-bold text-slate-900 dark:text-white mr-1.5">{selected.title}:</strong>
+          {selected.body}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const CalculatorRangeStyles = () => (
+  <style>{`
+    .sip-pro-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2px solid #0284c7;
+      box-shadow: 0 1px 3px rgba(2, 132, 199, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .sip-pro-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .sip-pro-range::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2px solid #0284c7;
+      box-shadow: 0 1px 3px rgba(2, 132, 199, 0.35);
+      cursor: pointer;
+    }
+  `}</style>
+);
+
+export const CleanSlider = ({
+  id,
+  label,
+  value,
+  min,
+  max,
+  step,
+  prefix = "",
+  suffix = "",
+  presets = [],
+  onChange,
+}) => {
+  const pct = max > min ? Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100)) : 0;
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor={id}
+          className="text-[13px] font-semibold text-slate-700 dark:text-slate-200"
+        >
+          {label}
+        </label>
+        <div className="flex items-center border-b border-slate-300 dark:border-white/20 focus-within:border-sky-600 px-1 py-0.5 transition-colors">
+          {prefix && (
+            <span className="text-xs font-bold text-slate-400 mr-1">{prefix}</span>
+          )}
+          <input
+            id={id}
+            type="number"
+            inputMode="decimal"
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              if (!Number.isNaN(v)) onChange(Math.max(0, v));
+            }}
+            className="w-24 text-right text-sm font-extrabold tabular-nums text-slate-900 dark:text-white bg-transparent outline-none"
+          />
+          {suffix && (
+            <span className="text-xs font-bold text-slate-400 ml-1">{suffix}</span>
+          )}
+        </div>
+      </div>
+
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={Math.min(max, Math.max(min, value))}
+        onChange={(e) => onChange(Number(e.target.value))}
+        style={{
+          background: `linear-gradient(to right, #0284c7 0%, #0284c7 ${pct}%, rgba(148,163,184,0.22) ${pct}%, rgba(148,163,184,0.22) 100%)`,
+        }}
+        className="w-full h-1 rounded-full appearance-none cursor-pointer sip-pro-range"
+      />
+
+      {presets.length > 0 && (
+        <div className="flex flex-wrap gap-3 pt-0.5">
+          {presets.map((p) => (
+            <button
+              key={p.value}
+              type="button"
+              onClick={() => onChange(p.value)}
+              className={`text-[11px] font-bold transition-colors cursor-pointer ${
+                value === p.value
+                  ? "text-sky-600 dark:text-sky-400 underline underline-offset-4"
+                  : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const InlineToggleRow = ({ label, description, active, onToggle, children }) => (
+  <div className="py-3">
+    <button
+      type="button"
+      onClick={onToggle}
+      className="w-full flex items-center justify-between gap-3 text-left cursor-pointer group"
+    >
+      <div className="min-w-0">
+        <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 group-hover:text-sky-600 transition-colors block">
+          {label}
+        </span>
+        {description && (
+          <span className="text-[11px] text-slate-400 dark:text-slate-500 block leading-snug mt-0.5">
+            {description}
+          </span>
+        )}
+      </div>
+      <div
+        className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${
+          active ? "bg-sky-600" : "bg-slate-200 dark:bg-white/15"
+        }`}
+      >
+        <div
+          className={`w-4 h-4 rounded-full bg-white shadow-xs transition-transform ${
+            active ? "translate-x-4" : "translate-x-0"
+          }`}
+        />
+      </div>
+    </button>
+    {active && children && (
+      <div className="mt-3 pl-3.5 border-l-2 border-sky-500/70 space-y-3">
+        {children}
+      </div>
+    )}
+  </div>
+);
+
+export const ExploreDeeperTabs = ({ tabs, activeTab, onToggle }) => (
+  <div className="space-y-2.5">
+    <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+      3 · Explore Deeper
+    </span>
+
+    <div className="grid grid-cols-2 gap-2 sm:hidden">
+      {tabs.map((tab) => {
+        const Icon = tab.icon;
+        const isActive = activeTab === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => onToggle(tab.id)}
+            className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold text-left transition-all cursor-pointer active:scale-[0.98] ${
+              isActive
+                ? "bg-sky-50/90 dark:bg-sky-500/10 border-sky-500/70 dark:border-sky-400/50 text-sky-700 dark:text-sky-300 shadow-2xs"
+                : "bg-slate-50/70 dark:bg-white/[0.03] border-slate-200/90 dark:border-white/[0.09] text-slate-700 dark:text-zinc-200 hover:border-slate-300"
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5 min-w-0">
+              {Icon && (
+                <Icon
+                  size={14}
+                  className={`shrink-0 ${
+                    isActive ? "text-sky-600 dark:text-sky-400" : "text-slate-400"
+                  }`}
+                />
+              )}
+              <span className="truncate">{tab.label}</span>
+            </span>
+            <ChevronDown
+              size={13}
+              className={`shrink-0 transition-transform ${
+                isActive ? "rotate-180 text-sky-600 dark:text-sky-400" : "text-slate-400"
+              }`}
+            />
+          </button>
+        );
+      })}
+    </div>
+
+    <div className="hidden sm:flex items-center gap-4 xl:gap-5 text-[11px] xl:text-xs font-bold border-b border-slate-100 dark:border-white/[0.06] overflow-x-auto no-scrollbar">
+      {tabs.map((tab) => {
+        const Icon = tab.icon;
+        const isActive = activeTab === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => onToggle(tab.id)}
+            className={`inline-flex items-center gap-1.5 pb-2.5 border-b-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              isActive
+                ? "border-sky-600 text-sky-600 dark:text-sky-400"
+                : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+            }`}
+          >
+            {Icon && <Icon size={13} />}
+            <span>{tab.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
 );

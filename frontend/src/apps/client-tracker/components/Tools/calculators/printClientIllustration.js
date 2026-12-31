@@ -6,12 +6,12 @@ function buildPrintSvgChart(chartConfig) {
   }
 
   const { data, mode = "standard", showFd = false, crossoverYear = null, labels = {} } = chartConfig;
-  const W = 440;
-  const H = 205;
-  const padL = 54;
-  const padR = 14;
-  const padT = 22;
-  const padB = 22;
+  const W = 400;
+  const H = 152;
+  const padL = 46;
+  const padR = 10;
+  const padT = 18;
+  const padB = 18;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -48,15 +48,15 @@ function buildPrintSvgChart(chartConfig) {
     const val = maxY * frac;
     const y = yAt(val).toFixed(1);
     return `
-      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="2,2" />
-      <text x="${padL - 6}" y="${Number(y) + 3}" text-anchor="end" font-size="8.5" fill="#64748b" font-weight="600">${formatINRCompact(val)}</text>
+      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e5e7eb" stroke-width="0.7" />
+      <text x="${padL - 6}" y="${Number(y) + 2.5}" text-anchor="end" font-size="7.5" fill="#4b5563" font-weight="500">${formatINRCompact(val)}</text>
     `;
   });
 
   const xIndices = Array.from(new Set([0, Math.floor((n - 1) / 2), n - 1]));
   const xTicks = xIndices.map((idx) => {
     const x = xAt(idx).toFixed(1);
-    return `<text x="${x}" y="${H - 5}" text-anchor="middle" font-size="8.5" fill="#64748b" font-weight="600">Yr ${data[idx].year}</text>`;
+    return `<text x="${x}" y="${H - 4}" text-anchor="middle" font-size="7.5" fill="#4b5563" font-weight="500">Yr ${data[idx].year}</text>`;
   });
 
   let crossoverSvg = "";
@@ -65,8 +65,8 @@ function buildPrintSvgChart(chartConfig) {
     if (cIdx >= 0) {
       const cx = xAt(cIdx).toFixed(1);
       crossoverSvg = `
-        <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="3,2" />
-        <text x="${cx}" y="${padT - 6}" text-anchor="middle" font-size="8" fill="#0284c7" font-weight="700">Yr ${crossoverYear}: Turning Point</text>
+        <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="#1e3a5f" stroke-width="0.9" stroke-dasharray="2.5,2" />
+        <text x="${cx}" y="${padT - 5}" text-anchor="middle" font-size="7.2" fill="#1e3a5f" font-weight="700">Inflection: Yr ${crossoverYear}</text>
       `;
     }
   }
@@ -76,54 +76,51 @@ function buildPrintSvgChart(chartConfig) {
 
   if (mode === "compare") {
     seriesSvg = `
-      <path d="${toAreaPath((d) => d.plan2Corpus)}" fill="#0284c7" fill-opacity="0.14" />
-      <polyline fill="none" stroke="#0284c7" stroke-width="2.3" points="${toPoints((d) => d.plan2Corpus)}" />
-      <path d="${toAreaPath((d) => d.plan1Corpus)}" fill="#4f46e5" fill-opacity="0.1" />
-      <polyline fill="none" stroke="#4f46e5" stroke-width="2" points="${toPoints((d) => d.plan1Corpus)}" />
+      <path d="${toAreaPath((d) => d.plan2Corpus)}" fill="#1e3a5f" fill-opacity="0.08" />
+      <polyline fill="none" stroke="#1e3a5f" stroke-width="1.9" points="${toPoints((d) => d.plan2Corpus)}" />
+      <polyline fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2" points="${toPoints((d) => d.plan1Corpus)}" />
     `;
     legendHtml = `
-      <span><i style="background:#4f46e5"></i>${labels.plan1 || "Plan 1"}</span>
-      <span><i style="background:#0284c7"></i>${labels.plan2 || "Plan 2"}</span>
+      <span><i style="background:#64748b"></i>${labels.plan1 || "Plan A"}</span>
+      <span><i style="background:#1e3a5f"></i>${labels.plan2 || "Plan B"}</span>
     `;
   } else if (mode === "montecarlo") {
     seriesSvg = `
-      <path d="${toAreaPath((d) => d.optimistic)}" fill="#10b981" fill-opacity="0.12" />
-      <polyline fill="none" stroke="#10b981" stroke-width="1.9" points="${toPoints((d) => d.optimistic)}" />
-      <path d="${toAreaPath((d) => d.expected)}" fill="#4f46e5" fill-opacity="0.16" />
-      <polyline fill="none" stroke="#4f46e5" stroke-width="2.3" points="${toPoints((d) => d.expected)}" />
-      <polyline fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3,2" points="${toPoints((d) => d.pessimistic)}" />
+      <path d="${toAreaPath((d) => d.optimistic)}" fill="#15803d" fill-opacity="0.07" />
+      <polyline fill="none" stroke="#15803d" stroke-width="1.5" points="${toPoints((d) => d.optimistic)}" />
+      <polyline fill="none" stroke="#1e3a5f" stroke-width="1.9" points="${toPoints((d) => d.expected)}" />
+      <polyline fill="none" stroke="#b45309" stroke-width="1.3" stroke-dasharray="3,2" points="${toPoints((d) => d.pessimistic)}" />
     `;
     legendHtml = `
-      <span><i style="background:#10b981"></i>${labels.optimistic || "Good Market (P75)"}</span>
-      <span><i style="background:#4f46e5"></i>${labels.expected || "Expected (P50)"}</span>
-      <span><i style="background:#d97706"></i>${labels.pessimistic || "Weak Market (P25)"}</span>
+      <span><i style="background:#15803d"></i>${labels.optimistic || "Strong (P75)"}</span>
+      <span><i style="background:#1e3a5f"></i>${labels.expected || "Expected (P50)"}</span>
+      <span><i style="background:#b45309"></i>${labels.pessimistic || "Weak (P25)"}</span>
     `;
   } else {
     seriesSvg = `
-      <path d="${toAreaPath((d) => d.endBalance)}" fill="#059669" fill-opacity="0.16" />
-      <polyline fill="none" stroke="#059669" stroke-width="2.4" points="${toPoints((d) => d.endBalance)}" />
-      <path d="${toAreaPath((d) => d.totalInvested)}" fill="#0284c7" fill-opacity="0.12" />
-      <polyline fill="none" stroke="#0284c7" stroke-width="1.9" points="${toPoints((d) => d.totalInvested)}" />
+      <path d="${toAreaPath((d) => d.endBalance)}" fill="#1e3a5f" fill-opacity="0.07" />
+      <polyline fill="none" stroke="#1e3a5f" stroke-width="1.9" points="${toPoints((d) => d.endBalance)}" />
+      <polyline fill="none" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="3,2" points="${toPoints((d) => d.totalInvested)}" />
     `;
     legendHtml = `
-      <span><i style="background:#059669"></i>${labels.total || "Total Wealth"}</span>
-      <span><i style="background:#0284c7"></i>${labels.invested || "Capital Invested"}</span>
+      <span><i style="background:#1e3a5f"></i>${labels.total || "Projected Corpus"}</span>
+      <span><i style="background:#6b7280"></i>${labels.invested || "Capital Contributed"}</span>
     `;
   }
 
   if (showFd && mode !== "compare") {
-    seriesSvg += `<polyline fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4,2" points="${toPoints((d) => d.fdPostTax)}" />`;
-    legendHtml += `<span><i style="background:#d97706"></i>${labels.fd || "Bank FD (Post-Tax)"}</span>`;
+    seriesSvg += `<polyline fill="none" stroke="#b45309" stroke-width="1.4" stroke-dasharray="2,2" points="${toPoints((d) => d.fdPostTax)}" />`;
+    legendHtml += `<span><i style="background:#b45309"></i>${labels.fd || "Bank FD"}</span>`;
   }
 
   return `
-    <div class="chart-panel">
-      <div class="chart-top">
-        <span class="chart-heading">${labels.chartTitle || "Wealth Growth Journey"}</span>
-        <div class="chart-legends">${legendHtml}</div>
+    <div class="fig-box">
+      <div class="fig-head">
+        <span class="fig-title">${labels.chartTitle || "Cumulative Wealth Trajectory"}</span>
+        <div class="fig-legend">${legendHtml}</div>
       </div>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%; height:196px; display:block;">
-        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1" />
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%; height:152px; display:block;">
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#9ca3af" stroke-width="0.9" />
         ${yTicks.join("")}
         ${xTicks.join("")}
         ${crossoverSvg}
@@ -133,10 +130,92 @@ function buildPrintSvgChart(chartConfig) {
   `;
 }
 
+function buildAnnualBarSvgChart(barConfig) {
+  if (!barConfig || !Array.isArray(barConfig.data) || barConfig.data.length < 2) {
+    return "";
+  }
+
+  const { data, title = "Annual Outlay vs. Earnings", turningPointYear = null } = barConfig;
+  const W = 400;
+  const H = 152;
+  const padL = 46;
+  const padR = 10;
+  const padT = 18;
+  const padB = 18;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const maxY = Math.max(
+    ...data.map((d) => Math.max(d.yearInvested || 0, d.annualGainPositive || 0)),
+    1
+  );
+  const n = data.length;
+  const slotW = plotW / n;
+  const pairGap = Math.max(1.2, slotW * 0.08);
+  const barW = Math.min(10, Math.max(2.5, (slotW * 0.72 - pairGap) / 2));
+
+  const yTicks = [0, 0.5, 1].map((frac) => {
+    const val = maxY * frac;
+    const y = (padT + plotH - frac * plotH).toFixed(1);
+    return `
+      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e5e7eb" stroke-width="0.7" />
+      <text x="${padL - 6}" y="${Number(y) + 2.5}" text-anchor="end" font-size="7.5" fill="#4b5563" font-weight="500">${formatINRCompact(val)}</text>
+    `;
+  });
+
+  const labelStep = n > 20 ? 4 : n > 12 ? 3 : 2;
+  const barsSvg = data
+    .map((d, i) => {
+      const inv = Math.max(0, d.yearInvested || 0);
+      const prof = Math.max(0, d.annualGainPositive || 0);
+      const invH = (inv / maxY) * plotH;
+      const profH = (prof / maxY) * plotH;
+      const groupW = barW * 2 + pairGap;
+      const groupX = padL + i * slotW + (slotW - groupW) / 2;
+      const baseY = padT + plotH;
+      const invY = baseY - invH;
+      const profY = baseY - profH;
+      const showLabel = i === 0 || i === n - 1 || (i + 1) % labelStep === 0;
+
+      return `
+        <rect x="${groupX.toFixed(1)}" y="${invY.toFixed(1)}" width="${barW.toFixed(1)}" height="${invH.toFixed(1)}" fill="#94a3b8" />
+        <rect x="${(groupX + barW + pairGap).toFixed(1)}" y="${profY.toFixed(1)}" width="${barW.toFixed(1)}" height="${profH.toFixed(1)}" fill="#1e3a5f" />
+        ${
+          showLabel
+            ? `<text x="${(groupX + groupW / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="7.5" fill="#4b5563" font-weight="500">Y${d.year}</text>`
+            : ""
+        }
+      `;
+    })
+    .join("");
+
+  return `
+    <div class="fig-box">
+      <div class="fig-head">
+        <span class="fig-title">${title}</span>
+        <div class="fig-legend">
+          <span><i style="background:#94a3b8"></i>Outlay</span>
+          <span><i style="background:#1e3a5f"></i>Gain</span>
+        </div>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%; height:152px; display:block;">
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#9ca3af" stroke-width="0.9" />
+        ${
+          turningPointYear
+            ? `<text x="${W - padR}" y="${padT - 5}" text-anchor="end" font-size="7.2" fill="#1e3a5f" font-weight="700">Inflection: Yr ${turningPointYear}</text>`
+            : ""
+        }
+        ${yTicks.join("")}
+        ${barsSvg}
+      </svg>
+    </div>
+  `;
+}
+
 /**
- * Full-Page Balanced 1-Page A4 Client Illustration Sheet
- * - Uses full A4 height with generous spacing and bottom-pinned disclaimer
- * - High-contrast display figures for Expected Return, Profit Earned & Final Corpus
+ * Print-Native Institutional Investment Quotation (1-Page A4)
+ * - Classic editorial typography (Serif titles + tabular sans figures)
+ * - Accounting statement valuation table (no web cards, no dark fintech blocks)
  */
 export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
   const printWindow = window.open("", "_blank", "width=960,height=980");
@@ -150,81 +229,203 @@ export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
     year: "numeric",
   });
 
-  const cleanDisclaimer = (sharePayload.disclaimer || "Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Figures above are purely hypothetical arithmetic illustrations based on assumed parameters and do not guarantee future performance. Dalal Investments (ARN-6217) is an AMFI-Registered Mutual Fund Distributor.").replace(/^(Statutory )?Disclaimer:\s*/i, "");
+  const refCode = `DI-${new Date().getFullYear().toString().slice(-2)}${String(
+    new Date().getMonth() + 1
+  ).padStart(2, "0")}-${String(new Date().getDate()).padStart(2, "0")}`;
 
-  const preparedForHtml = clientName?.trim()
-    ? `<div class="client-tag">Prepared for <strong>${clientName.trim()}</strong></div>`
-    : "";
+  const cleanDisclaimer = (
+    sharePayload.disclaimer ||
+    "Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Figures above are purely hypothetical arithmetic illustrations based on assumed parameters and do not guarantee future performance. Dalal Investments (ARN-6217) is an AMFI-Registered Mutual Fund Distributor."
+  ).replace(/^(Statutory )?Disclaimer:\s*/i, "");
 
-  const assumptionsHtml = (sharePayload.assumptions || [])
+  // Section I-A: Proposed Mandate & Assumptions (Formal Ledger)
+  const assumptionsRowsHtml = (sharePayload.assumptions || [])
     .map(
-      (item, idx) => `
-      <div class="param-cell ${idx === 2 ? "param-accent" : ""}">
-        <span class="param-k">${item.label}</span>
-        <span class="param-v">${item.value}</span>
-      </div>`
+      (item) => `
+      <tr>
+        <td class="kv-k">${item.label}</td>
+        <td class="kv-v">${item.value}</td>
+      </tr>`
     )
     .join("");
 
+  // Section I-B: Projected Valuation Statement (Accounting Format)
+  const mw = sharePayload.mathWaterfall;
+  let valuationHtml = "";
+  if (mw) {
+    valuationHtml = `
+      <table class="acct-table">
+        <tbody>
+          <tr>
+            <td>
+              <div class="acct-k">${mw.invested.label}</div>
+              <div class="acct-sub">${mw.invested.sub}</div>
+            </td>
+            <td class="acct-v">${mw.invested.value}</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="acct-k">${mw.profit.label}</div>
+              <div class="acct-sub">${mw.profit.sub}</div>
+            </td>
+            <td class="acct-v acct-pos">${mw.profit.value}</td>
+          </tr>
+          <tr class="acct-subtotal">
+            <td>
+              <div class="acct-k">${mw.preTaxHero.label}${mw.preTaxHero.multiplier ? ` <span class="acct-mult">(${mw.preTaxHero.multiplier})</span>` : ""}</div>
+            </td>
+            <td class="acct-v">${mw.preTaxHero.value}</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="acct-k">Less: ${mw.tax.label}</div>
+              <div class="acct-sub">${mw.tax.sub}</div>
+            </td>
+            <td class="acct-v acct-neg">(${mw.tax.value.replace(/^-/, "")})</td>
+          </tr>
+          <tr class="acct-total">
+            <td>
+              <div class="acct-k">${mw.postTax.label}</div>
+              ${mw.postTax.purchasingPower ? `<div class="acct-pp">${mw.postTax.purchasingPower}</div>` : ""}
+            </td>
+            <td class="acct-v">${mw.postTax.value}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+  } else {
+    const hl = sharePayload.highlights || [];
+    valuationHtml = `
+      <table class="acct-table">
+        <tbody>
+          ${hl
+            .map(
+              (h, idx) => `
+            <tr class="${h.isHero || idx === hl.length - 1 ? "acct-total" : ""}">
+              <td>
+                <div class="acct-k">${h.label}</div>
+                ${h.sub ? `<div class="acct-sub">${h.sub}</div>` : ""}
+              </td>
+              <td class="acct-v">${h.value}</td>
+            </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
   const chartSvgHtml = buildPrintSvgChart(sharePayload.printChart);
+  const annualBarSvgHtml = buildAnnualBarSvgChart(sharePayload.annualBarChart);
 
-  const storyChapters = Array.isArray(sharePayload.storyChapters) ? sharePayload.storyChapters.slice(0, 3) : [];
-  const fallbackHighlights = (sharePayload.highlights || []).map((h, i) => ({
-    tag: `Step ${i + 1}`,
-    title: h.label,
-    amount: h.value,
-    body: h.sub || "",
-  }));
-  const narrativeSteps = storyChapters.length > 0 ? storyChapters : fallbackHighlights;
-
-  const storySpineHtml = narrativeSteps
-    .map((ch, idx) => {
-      // Support both explicit `amount` field and legacy `Title: Amount` format
-      let heading = ch.title || "";
-      let amount = ch.amount || "";
-      if (!amount && heading.includes(":")) {
-        const parts = heading.split(":");
-        heading = parts[0].trim();
-        amount = parts.slice(1).join(":").trim();
-      }
-      return `
-      <div class="spine-step spine-step-${idx + 1}">
-        <div class="spine-top">
-          <div>
-            <span class="spine-tag">${ch.tag}</span>
-            <div class="spine-title">${heading}</div>
-          </div>
-          ${amount ? `<div class="spine-amount">${amount}</div>` : ""}
-        </div>
-        <div class="spine-body">${ch.body}</div>
-      </div>`;
-    })
-    .join("");
-
-  const taxBridgeHtml = sharePayload.taxBridgeSummary
-    ? `<div class="tax-bridge">${sharePayload.taxBridgeSummary}</div>`
-    : "";
+  const activeScenarios = Array.isArray(sharePayload.activeScenarios)
+    ? sharePayload.activeScenarios
+    : [];
+  const activeScenariosHtml =
+    activeScenarios.length > 0
+      ? `<div class="section-block">
+          <div class="sec-heading">III. Scenario & Comparative Analysis</div>
+          ${activeScenarios
+            .map((sc) => {
+              if (sc.type === "compare") {
+                return `
+                  <table class="formal-table" style="margin-bottom:6px;">
+                    <thead>
+                      <tr>
+                        <th>Scenario</th>
+                        <th>Parameters</th>
+                        <th class="num">Capital Outlay</th>
+                        <th class="num">Pre-Tax Corpus</th>
+                        <th class="num">Post-Tax Net</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td style="font-weight:700;">${sc.planA.label}</td>
+                        <td>${sc.planA.summary}</td>
+                        <td class="num">${sc.planA.invested}</td>
+                        <td class="num">${sc.planA.preTax}</td>
+                        <td class="num" style="font-weight:700;">${sc.planA.postTax}</td>
+                      </tr>
+                      <tr>
+                        <td style="font-weight:700; color:#1e3a5f;">${sc.planB.label}</td>
+                        <td>${sc.planB.summary}</td>
+                        <td class="num">${sc.planB.invested}</td>
+                        <td class="num">${sc.planB.preTax}</td>
+                        <td class="num" style="font-weight:700; color:#1e3a5f;">${sc.planB.postTax}</td>
+                      </tr>
+                      <tr class="acct-subtotal">
+                        <td colspan="4" style="font-weight:700;">Net Post-Tax Advantage (${sc.winner})</td>
+                        <td class="num acct-pos" style="font-weight:800;">+${sc.diff}</td>
+                      </tr>
+                    </tbody>
+                  </table>`;
+              }
+              if (sc.type === "fd") {
+                return `
+                  <table class="formal-table" style="margin-bottom:6px;">
+                    <thead>
+                      <tr>
+                        <th>Benchmark Comparison</th>
+                        <th class="num">Bank FD (Post-Tax)</th>
+                        <th class="num">Mutual Fund SIP (Post-Tax)</th>
+                        <th class="num">Net SIP Advantage</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>${sc.title}</td>
+                        <td class="num">${sc.fdPostTax}</td>
+                        <td class="num" style="font-weight:700;">${sc.mfPostTax}</td>
+                        <td class="num acct-pos" style="font-weight:800;">${sc.advantage}</td>
+                      </tr>
+                    </tbody>
+                  </table>`;
+              }
+              if (sc.type === "cycles") {
+                return `
+                  <table class="formal-table" style="margin-bottom:6px;">
+                    <thead>
+                      <tr>
+                        <th>${sc.title}</th>
+                        <th class="num">${sc.optimistic.label}</th>
+                        <th class="num">${sc.expected.label}</th>
+                        <th class="num">${sc.pessimistic.label}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Projected Corpus & Implied CAGR</td>
+                        <td class="num"><strong>${sc.optimistic.val}</strong> <span class="muted">(${sc.optimistic.cagr})</span></td>
+                        <td class="num"><strong>${sc.expected.val}</strong> <span class="muted">(${sc.expected.cagr})</span></td>
+                        <td class="num"><strong>${sc.pessimistic.val}</strong> <span class="muted">(${sc.pessimistic.cagr})</span></td>
+                      </tr>
+                    </tbody>
+                  </table>`;
+              }
+              return "";
+            })
+            .join("")}
+        </div>`
+      : "";
 
   const extraNoteHtml = sharePayload.printExtraNote
-    ? `<div class="proof-banner">${sharePayload.printExtraNote}</div>`
+    ? `<div class="memo-note">${sharePayload.printExtraNote}</div>`
     : "";
 
   const insightsHtml =
     Array.isArray(sharePayload.insights) && sharePayload.insights.length > 0
       ? `
       <div class="section-block">
-        <div class="section-label">Key Takeaways & Planning Insights</div>
-        <div class="insights-strip">
+        <div class="sec-heading">Key Illustrative Observations</div>
+        <ol class="advisory-list">
           ${sharePayload.insights
             .map(
-              (ins) => `
-            <div class="insight-col">
-              <div class="insight-h">${ins.title}</div>
-              <div class="insight-p">${ins.body}</div>
-            </div>`
+              (ins) =>
+                `<li><strong>${ins.title}:</strong> ${ins.body}</li>`
             )
             .join("")}
-        </div>
+        </ol>
       </div>`
       : "";
 
@@ -232,22 +433,30 @@ export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
   let tableHtml = "";
   if (fullTable && Array.isArray(fullTable.headers) && Array.isArray(fullTable.rows)) {
     const rawRows = fullTable.rows;
-    const isCondensed = rawRows.length > 9;
-    const step = rawRows.length > 24 ? 5 : rawRows.length > 15 ? 3 : rawRows.length > 9 ? 2 : 1;
+    const isCondensed = rawRows.length > 10;
+    const step = rawRows.length > 24 ? 4 : rawRows.length > 14 ? 2 : 1;
     const displayRows = isCondensed
-      ? rawRows.filter((r, idx) => idx === 0 || idx === rawRows.length - 1 || r.highlight || (idx + 1) % step === 0)
+      ? rawRows.filter(
+          (r, idx) =>
+            idx === 0 ||
+            idx === rawRows.length - 1 ||
+            r.highlight ||
+            (idx + 1) % step === 0
+        )
       : rawRows;
 
     tableHtml = `
       <div class="section-block">
-        <div class="section-label">${fullTable.title || "Wealth Schedule"}${isCondensed ? " (Key Milestones)" : ""}</div>
-        <table class="ledger-table">
+        <div class="sec-heading">${fullTable.title || "Projected Milestone Schedule"}${
+      isCondensed ? " (Selected Milestones)" : ""
+    }</div>
+        <table class="formal-table">
           <thead>
             <tr>
               ${fullTable.headers
                 .map(
                   (h, idx) =>
-                    `<th style="${idx === fullTable.headers.length - 1 ? "text-align:right;" : ""}">${h}</th>`
+                    `<th class="${idx >= 2 ? "num" : ""}">${h}</th>`
                 )
                 .join("")}
             </tr>
@@ -260,9 +469,9 @@ export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
                 ${r.cells
                   .map(
                     (cell, idx) =>
-                      `<td style="${
-                        idx === r.cells.length - 1 ? "text-align:right; font-weight:800; color:#0f172a;" : ""
-                      }">${cell}</td>`
+                      `<td class="${idx >= 2 ? "num" : ""}" style="${
+                        idx === r.cells.length - 1 ? "font-weight:700; color:#111827;" : ""
+                      }">${cell}${r.highlight && idx === 0 ? " *" : ""}</td>`
                   )
                   .join("")}
               </tr>`
@@ -281,10 +490,10 @@ export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
         <meta charset="utf-8" />
         <title>${sharePayload.title} — Dalal Investments</title>
         <style>
-          @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
           @page {
             size: A4 portrait;
-            margin: 10mm 12mm;
+            margin: 12mm 14mm;
           }
           * {
             box-sizing: border-box;
@@ -294,17 +503,16 @@ export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
           html, body {
             margin: 0;
             padding: 0;
-            font-family: 'Sora', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: #0f172a;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #111827;
             background: #ffffff;
-            line-height: 1.4;
+            line-height: 1.38;
           }
 
-          /* Full-height A4 sheet container so disclaimer sits cleanly at the very bottom */
           .sheet {
             width: 100%;
-            max-width: 780px;
-            min-height: 274mm;
+            max-width: 760px;
+            min-height: 270mm;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
@@ -313,269 +521,319 @@ export function printClientIllustration({ logoUrl, clientName, sharePayload }) {
           .sheet-main {
             display: flex;
             flex-direction: column;
-            gap: 13px;
+            gap: 15px;
           }
 
-          /* 1. Masthead */
-          .masthead {
+          /* 1. Formal Letterhead & Quotation Meta */
+          .brand-topbar {
+            height: 3px;
+            background: linear-gradient(90deg, #1e3a5f 0%, #1e3a5f 72%, #b45309 72%, #b45309 100%);
+            margin-bottom: 10px;
+          }
+          .letterhead {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding-bottom: 10px;
-            border-bottom: 2px solid #0f172a;
+            border-bottom: 1.5px solid #111827;
           }
-          .brand { display: flex; align-items: center; gap: 11px; }
-          .brand img { height: 34px; width: auto; object-fit: contain; }
-          .brand-title { font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 700; color: #0f172a; }
-          .brand-tag { font-size: 8px; font-weight: 700; letter-spacing: 0.16em; color: #0284c7; text-transform: uppercase; margin-top: 2px; }
-          .date-block { text-align: right; font-size: 9px; color: #64748b; }
-          .date-block strong { display: block; font-size: 10.5px; color: #0f172a; font-weight: 700; margin-top: 1px; }
-
-          /* 2. Title & Story Headline */
-          .report-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 12px;
-            margin-bottom: 7px;
-          }
-          .report-title { font-size: 16px; font-weight: 800; color: #0f172a; letter-spacing: -0.015em; }
-          .report-sub { font-size: 9.5px; font-weight: 600; color: #0284c7; margin-top: 2px; }
-          .client-tag { font-size: 10px; color: #334155; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; white-space: nowrap; }
-
-          .exec-lead {
-            font-size: 11.5px;
+          .brand { display: flex; align-items: center; gap: 12px; }
+          .brand img { height: 40px; width: auto; object-fit: contain; }
+          .brand-name {
+            font-family: 'Playfair Display', Georgia, "Times New Roman", serif;
+            font-size: 21px;
             font-weight: 700;
-            color: #0f172a;
-            background: #f0f9ff;
-            padding: 9px 13px;
-            border-left: 4px solid #0284c7;
-            border-radius: 0 5px 5px 0;
-          }
-
-          /* 3. Plan Inputs Strip (Highlights Expected Return clearly) */
-          .params-bar {
-            display: flex;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            background: #f8fafc;
-            overflow: hidden;
-          }
-          .param-cell {
-            flex: 1;
-            padding: 7px 11px;
-            border-right: 1px solid #e2e8f0;
-          }
-          .param-cell:last-child { border-right: none; }
-          .param-accent { background: #eff6ff; }
-          .param-k { display: block; font-size: 7.8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
-          .param-accent .param-k { color: #0369a1; }
-          .param-v { display: block; font-size: 12px; font-weight: 800; color: #0f172a; margin-top: 2px; }
-          .param-accent .param-v { color: #0369a1; }
-
-          /* 4. Two-Column Story Spine (Left) + Visual Trajectory Chart (Right) */
-          .story-stage {
-            display: grid;
-            grid-template-columns: ${chartSvgHtml ? "1.08fr 1.12fr" : "1fr"};
-            gap: 16px;
-            align-items: stretch;
-          }
-          .spine-list {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 9px;
-          }
-          .spine-step {
-            padding: 8px 11px;
-            border-radius: 6px;
-            border: 1px solid #e2e8f0;
-            border-left: 4px solid #64748b;
-            background: #f8fafc;
-          }
-          .spine-step-2 { border-left-color: #059669; background: #ecfdf5; border-color: #a7f3d0; }
-          .spine-step-3 { border-left-color: #0284c7; background: #f0f9ff; border-color: #bae6fd; }
-          .spine-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 8px;
-          }
-          .spine-tag { display: block; font-size: 7.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
-          .spine-step-2 .spine-tag { color: #047857; }
-          .spine-step-3 .spine-tag { color: #0369a1; }
-          .spine-title { font-size: 9.5px; font-weight: 700; color: #1e293b; margin-top: 1px; }
-          .spine-amount {
-            font-size: 13.5px;
-            font-weight: 800;
-            color: #0f172a;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
+            color: #111827;
+            letter-spacing: -0.01em;
             line-height: 1.1;
           }
-          .spine-step-2 .spine-amount { color: #047857; }
-          .spine-step-3 .spine-amount { color: #0369a1; font-size: 15px; }
-          .spine-body { font-size: 8px; color: #334155; line-height: 1.35; margin-top: 4px; }
-
-          .chart-panel {
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 9px 10px 6px 10px;
-            background: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+          .brand-sub {
+            font-size: 7.5px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #92400e;
+            margin-top: 2px;
           }
-          .chart-top {
+          .brand-reg {
+            font-size: 7.2px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #4b5563;
+            margin-top: 1px;
+          }
+          .meta-table {
+            border-collapse: collapse;
+            font-size: 8.2px;
+          }
+          .meta-table td { padding: 2px 0 2px 14px; }
+          .meta-k { color: #6b7280; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; text-align: right; }
+          .meta-v { color: #111827; font-weight: 700; text-align: right; }
+
+          /* 2. Document Title & Lead */
+          .doc-title-block {
+            padding-bottom: 8px;
+            border-bottom: 0.75px solid #d1d5db;
+          }
+          .doc-kicker {
+            font-size: 7.8px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #1e3a5f;
+          }
+          .doc-title {
+            font-family: 'Playfair Display', Georgia, "Times New Roman", serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+            margin-top: 2px;
+          }
+          .doc-lead {
+            font-size: 9.5px;
+            color: #374151;
+            margin-top: 4px;
+          }
+
+          /* 3. Section Headings */
+          .sec-heading {
+            font-size: 8.2px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #1e3a5f;
+            border-bottom: 1px solid #1e3a5f;
+            padding-bottom: 3px;
+            margin-bottom: 7px;
+          }
+          .section-block { break-inside: avoid; }
+
+          /* 4. Executive Two-Column Statement (Mandate vs Valuation) */
+          .exec-grid {
+            display: grid;
+            grid-template-columns: 0.92fr 1.12fr;
+            gap: 22px;
+            align-items: start;
+          }
+          .kv-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
+          }
+          .kv-table td {
+            padding: 5.5px 0;
+            border-bottom: 0.5px solid #e5e7eb;
+            font-size: 8.8px;
+          }
+          .kv-k { color: #4b5563; font-weight: 500; }
+          .kv-v { color: #111827; font-weight: 700; text-align: right; }
+
+          .acct-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
+          }
+          .acct-table td {
+            padding: 4.5px 0;
+            vertical-align: top;
+            border-bottom: 0.5px solid #e5e7eb;
+          }
+          .acct-k { font-size: 8.8px; font-weight: 600; color: #1f2937; }
+          .acct-sub { font-size: 7.5px; color: #6b7280; margin-top: 1px; }
+          .acct-pp { font-size: 7.5px; color: #1e3a5f; font-weight: 600; margin-top: 1.5px; }
+          .acct-v { font-size: 10px; font-weight: 700; color: #111827; text-align: right; white-space: nowrap; padding-left: 10px; }
+          .acct-pos { color: #15803d; }
+          .acct-neg { color: #991b1b; }
+          .acct-mult { font-size: 7.8px; font-weight: 700; color: #1e3a5f; }
+          .acct-subtotal td {
+            border-top: 1px solid #111827;
+            border-bottom: 1px solid #111827;
+            background: #f9fafb;
+            padding: 5.5px 4px;
+          }
+          .acct-subtotal .acct-k { font-weight: 700; color: #111827; }
+          .acct-subtotal .acct-v { font-size: 11.5px; font-weight: 700; }
+          .acct-total td {
+            border-top: 1px solid #111827;
+            border-bottom: 2.5px double #111827;
+            background: #f8fafc;
+            padding: 6px 4px;
+          }
+          .acct-total .acct-k { font-size: 9.2px; font-weight: 700; color: #111827; text-transform: uppercase; letter-spacing: 0.04em; }
+          .acct-total .acct-v { font-size: 13px; font-weight: 700; color: #1e3a5f; }
+
+          /* 5. Visual Charts Grid */
+          .charts-grid {
+            display: grid;
+            grid-template-columns: ${chartSvgHtml && annualBarSvgHtml ? "1fr 1fr" : "1fr"};
+            gap: 14px;
+            break-inside: avoid;
+          }
+          .fig-box {
+            border: 0.75px solid #d1d5db;
+            padding: 8px 10px 5px 10px;
+            background: #ffffff;
+          }
+          .fig-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 6px;
             margin-bottom: 4px;
+            padding-bottom: 4px;
+            border-bottom: 0.5px solid #e5e7eb;
           }
-          .chart-heading { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #334155; }
-          .chart-legends { display: flex; flex-wrap: wrap; gap: 8px; font-size: 8px; font-weight: 600; color: #475569; }
-          .chart-legends span { display: inline-flex; align-items: center; gap: 3px; }
-          .chart-legends i { display: inline-block; width: 7px; height: 2.5px; }
+          .fig-title { font-size: 7.6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #111827; white-space: nowrap; }
+          .fig-legend { display: flex; flex-wrap: nowrap; gap: 7px; font-size: 7px; color: #4b5563; font-weight: 500; white-space: nowrap; }
+          .fig-legend span { display: inline-flex; align-items: center; gap: 3px; }
+          .fig-legend i { display: inline-block; width: 7px; height: 2px; }
 
-          /* 5. Tax & Purchasing Power Bridge Strip */
-          .tax-bridge {
-            font-size: 8.8px;
-            font-weight: 700;
-            color: #0f172a;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            padding: 7px 12px;
-            text-align: center;
-            font-variant-numeric: tabular-nums;
-          }
-
-          .proof-banner {
-            font-size: 8.2px;
-            font-weight: 600;
-            color: #1e293b;
-            background: #fefce8;
-            border-left: 3px solid #d97706;
-            padding: 6px 10px;
-          }
-
-          /* 6. Insights Strip */
-          .section-label {
-            font-size: 8.5px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #475569;
-            margin-bottom: 6px;
-          }
-          .insights-strip {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            overflow: hidden;
-          }
-          .insight-col {
-            padding: 8px 10px;
-            border-right: 1px solid #e2e8f0;
-            background: #ffffff;
-          }
-          .insight-col:last-child { border-right: none; }
-          .insight-h { font-size: 8.8px; font-weight: 800; color: #0284c7; margin-bottom: 3px; }
-          .insight-p { font-size: 8.2px; color: #334155; line-height: 1.38; }
-
-          /* 7. Addition Ledger Table */
-          .ledger-table {
+          /* 6. Formal Ledger Tables */
+          .formal-table {
             width: 100%;
             border-collapse: collapse;
             font-variant-numeric: tabular-nums;
-            border: 1px solid #cbd5e1;
           }
-          .ledger-table th {
-            background: #f1f5f9;
-            padding: 6px 8px;
-            font-size: 8px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            text-align: left;
-            color: #334155;
-            border-bottom: 1.5px solid #94a3b8;
-          }
-          .ledger-table td {
-            padding: 5.5px 8px;
-            font-size: 8.6px;
-            border-bottom: 1px solid #e2e8f0;
-            color: #334155;
-          }
-          .inflection-row {
-            background: #f0f9ff;
+          .formal-table th {
+            padding: 5.5px 7px;
+            font-size: 7.5px;
             font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-align: left;
+            color: #374151;
+            border-top: 1.2px solid #111827;
+            border-bottom: 1px solid #111827;
+            background: #f9fafb;
+          }
+          .formal-table td {
+            padding: 5px 7px;
+            font-size: 8.4px;
+            color: #374151;
+            border-bottom: 0.5px solid #e5e7eb;
+          }
+          .formal-table tbody tr:last-child td { border-bottom: 1.2px solid #111827; }
+          .formal-table .num { text-align: right; }
+          .inflection-row td { background: #f8fafc; font-weight: 600; color: #1e3a5f; }
+          .muted { color: #6b7280; font-size: 7.4px; }
+
+          /* 7. Advisory Notes */
+          .advisory-list {
+            margin: 0;
+            padding-left: 16px;
+            font-size: 8.4px;
+            color: #374151;
+            line-height: 1.48;
+          }
+          .advisory-list li { margin-bottom: 4px; }
+          .advisory-list strong { color: #111827; }
+
+          .memo-note {
+            font-size: 7.8px;
+            color: #374151;
+            border-left: 2px solid #1e3a5f;
+            padding-left: 8px;
+            font-style: italic;
           }
 
-          /* 8. Bottom-Pinned Footer */
-          .footer {
+          /* 8. Sign-Off & Statutory Footer */
+          .doc-footer {
             margin-top: auto;
             padding-top: 8px;
-            border-top: 1px solid #cbd5e1;
-            font-size: 7.5px;
-            color: #64748b;
-            line-height: 1.38;
           }
-
-          @media print {
-            .sheet {
-              max-width: 100%;
-              min-height: 274mm;
-            }
+          .signoff-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #111827;
+            font-size: 7.8px;
+            color: #374151;
+          }
+          .signoff-firm strong { display: block; color: #111827; font-size: 8.5px; }
+          .disclaimer {
+            padding-top: 5px;
+            font-size: 6.8px;
+            color: #6b7280;
+            line-height: 1.32;
+            text-align: justify;
           }
         </style>
       </head>
       <body>
         <div class="sheet">
           <div class="sheet-main">
-            <div class="masthead">
+            <div class="brand-topbar"></div>
+            <header class="letterhead">
               <div class="brand">
                 <img src="${logoUrl}" alt="Dalal Investments" />
                 <div>
-                  <div class="brand-title">Dalal Investments</div>
-                  <div class="brand-tag">AMFI-Registered Mutual Fund Distributor (ARN-6217) • Illustrative Sheet</div>
+                  <div class="brand-name">Dalal Investments</div>
+                  <div class="brand-sub">Mutual Fund Distribution</div>
+                  <div class="brand-reg">AMFI-Registered Mutual Fund Distributor · ARN-6217</div>
                 </div>
               </div>
-              <div class="date-block">
-                <span>Illustration Date</span>
-                <strong>${todayStr}</strong>
-              </div>
-            </div>
+              <table class="meta-table">
+                <tr><td class="meta-k">Document</td><td class="meta-v">Investment Quotation</td></tr>
+                <tr><td class="meta-k">Reference</td><td class="meta-v">${refCode}</td></tr>
+                <tr><td class="meta-k">Date</td><td class="meta-v">${todayStr}</td></tr>
+                ${
+                  clientName?.trim()
+                    ? `<tr><td class="meta-k">Prepared For</td><td class="meta-v">${clientName.trim()}</td></tr>`
+                    : ""
+                }
+              </table>
+            </header>
 
-            <div>
-              <div class="report-head">
+            <section class="doc-title-block">
+              <div class="doc-kicker">${sharePayload.subtitle || "Mutual Fund Illustration"}</div>
+              <div class="doc-title">${sharePayload.title}</div>
+              ${sharePayload.takeaway ? `<div class="doc-lead">${sharePayload.takeaway}</div>` : ""}
+            </section>
+
+            <section class="section-block">
+              <div class="exec-grid">
                 <div>
-                  <div class="report-title">${sharePayload.title}</div>
-                  ${sharePayload.subtitle ? `<div class="report-sub">${sharePayload.subtitle}</div>` : ""}
+                  <div class="sec-heading">I. Proposed Mandate</div>
+                  <table class="kv-table">
+                    <tbody>${assumptionsRowsHtml}</tbody>
+                  </table>
                 </div>
-                ${preparedForHtml}
+                <div>
+                  <div class="sec-heading">II. Projected Valuation Statement</div>
+                  ${valuationHtml}
+                </div>
               </div>
-              ${sharePayload.takeaway ? `<div class="exec-lead">${sharePayload.takeaway}</div>` : ""}
-            </div>
+            </section>
 
-            ${assumptionsHtml ? `<div class="params-bar">${assumptionsHtml}</div>` : ""}
+            ${
+              chartSvgHtml || annualBarSvgHtml
+                ? `<section class="charts-grid">
+                    ${chartSvgHtml}
+                    ${annualBarSvgHtml}
+                  </section>`
+                : ""
+            }
 
-            <div class="story-stage">
-              <div class="spine-list">${storySpineHtml}</div>
-              ${chartSvgHtml}
-            </div>
-
-            ${taxBridgeHtml}
+            ${activeScenariosHtml}
             ${extraNoteHtml}
-            ${insightsHtml}
             ${tableHtml}
+            ${insightsHtml}
           </div>
 
-          <div class="footer">
-            <strong>Statutory Disclaimer:</strong> ${cleanDisclaimer}
-          </div>
+          <footer class="doc-footer">
+            <div class="signoff-row">
+              <div class="signoff-firm">
+                <strong>Dalal Investments</strong>
+                <span>AMFI-Registered Mutual Fund Distributor (ARN-6217)</span>
+              </div>
+              <div>* Indicates compounding inflection year (annual gain exceeds annual outlay)</div>
+            </div>
+            <div class="disclaimer">
+              <strong>Statutory Disclosure:</strong> ${cleanDisclaimer}
+            </div>
+          </footer>
         </div>
         <script>
           window.onload = function() {
