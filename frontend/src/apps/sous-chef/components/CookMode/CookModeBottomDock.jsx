@@ -1,4 +1,3 @@
-// src/apps/recipes/components/CookMode/CookModeBottomDock.jsx
 import React from "react";
 import {
   Scale,
@@ -6,6 +5,9 @@ import {
   ChevronRight,
   CheckCircle2,
 } from "lucide-react";
+
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-[var(--chef-ink)] focus-visible:outline-offset-2";
 
 const CookModeBottomDock = ({
   currentStepIndex,
@@ -19,16 +21,24 @@ const CookModeBottomDock = ({
   onFinishDish,
 }) => {
   return (
-    <footer className="px-3.5 sm:px-8 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-stone-200 dark:border-stone-800 bg-white/95 dark:bg-[#14110E]/95 backdrop-blur-md shrink-0 z-30">
+    <footer className="px-3.5 sm:px-8 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[var(--chef-border-subtle)] bg-[var(--chef-surface)]/95 backdrop-blur-md shrink-0 z-30">
       <div className="max-w-3xl mx-auto flex items-center gap-2">
         <button
           type="button"
           onClick={onOpenIngredients}
-          className="lg:hidden h-13 px-3 rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-900 dark:text-amber-300 font-mono font-extrabold text-xs flex flex-col items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-transform"
+          aria-label={`Open ingredients checklist (${checkedIngredientsCount} of ${totalIngredientsCount} prepped)`}
           title="Open Ingredients Checklist"
+          className={`lg:hidden h-13 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface-warm)] hover:bg-[var(--chef-surface-warm-hover)] text-[var(--chef-ink)] font-semibold text-xs flex flex-col items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-transform ${FOCUS_RING}`}
         >
-          <Scale size={14} />
-          <span className="text-[10px] tabular-nums mt-0.5">
+          <div className="flex items-center gap-1">
+            <Scale
+              size={13}
+              aria-hidden="true"
+              className="text-[var(--chef-accent-text)]"
+            />
+            <span>Prep</span>
+          </div>
+          <span className="text-[11px] tabular-nums mt-0.5">
             {checkedIngredientsCount}/{totalIngredientsCount}
           </span>
         </button>
@@ -37,9 +47,10 @@ const CookModeBottomDock = ({
           type="button"
           disabled={currentStepIndex === 0}
           onClick={onPrevStep}
-          className="h-13 px-3.5 sm:px-5 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#1C1814] text-stone-800 dark:text-stone-200 font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-30 cursor-pointer active:scale-95 transition-transform shrink-0"
+          aria-label="Previous step"
+          className={`h-13 px-3.5 sm:px-5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] font-semibold text-[13px] flex items-center justify-center gap-1.5 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition-transform shrink-0 ${FOCUS_RING}`}
         >
-          <ChevronLeft size={18} strokeWidth={2.5} />
+          <ChevronLeft size={18} strokeWidth={2.3} aria-hidden="true" />
           <span className="hidden sm:inline">Previous</span>
         </button>
 
@@ -47,25 +58,30 @@ const CookModeBottomDock = ({
           <button
             type="button"
             onClick={onNextStep}
-            className="flex-1 h-13 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-mono font-extrabold text-xs uppercase tracking-wider flex items-center justify-between gap-3 shadow-md shadow-amber-500/20 cursor-pointer active:scale-98 transition-transform min-w-0"
+            className={`flex-1 h-13 px-4 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-transform min-w-0 ${FOCUS_RING}`}
           >
             <div className="text-left min-w-0">
-              <span className="block text-[9px] uppercase tracking-widest opacity-75">
-                Next • Step {currentStepIndex + 2}
+              <span className="block text-[11px] font-medium text-amber-300">
+                Next · Step {currentStepIndex + 2}
               </span>
-              <span className="block font-sans font-[1000] text-sm truncate">
+              <span className="block font-semibold text-sm truncate">
                 {nextStepTitle || "Continue Cooking"}
               </span>
             </div>
-            <ChevronRight size={20} strokeWidth={2.8} className="shrink-0" />
+            <ChevronRight
+              size={20}
+              strokeWidth={2.4}
+              aria-hidden="true"
+              className="shrink-0"
+            />
           </button>
         ) : (
           <button
             type="button"
             onClick={onFinishDish}
-            className="flex-1 h-13 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-mono font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 cursor-pointer active:scale-98 transition-transform"
+            className={`flex-1 h-13 px-5 rounded-[0.48em] bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] transition-transform ${FOCUS_RING}`}
           >
-            <CheckCircle2 size={18} strokeWidth={2.8} />
+            <CheckCircle2 size={18} strokeWidth={2.4} aria-hidden="true" />
             <span>Finish Dish</span>
           </button>
         )}

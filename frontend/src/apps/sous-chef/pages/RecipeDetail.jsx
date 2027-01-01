@@ -1,5 +1,4 @@
-// src/apps/recipes/pages/RecipeDetail.jsx
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useId, useCallback, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   ChefHat,
@@ -20,82 +19,99 @@ import {
   Milk,
   Pencil,
   Video,
+  AlertCircle,
+  RotateCcw,
 } from "lucide-react";
 import RecipeCommandBar from "../components/RecipeDetails/RecipeCommandBar";
 import RecipeTitleHero from "../components/RecipeDetails/RecipeTitleHero";
 import RecipeEditDrawer from "../components/RecipeDetails/RecipeEditDrawer";
 import { useApi } from "../../../shared/hooks/useApi";
 import { toast } from "sonner";
+import "../styles/theme.css";
+import "../styles/font.css";
 
-// -------------------------------------------------------------
-// SMART INGREDIENT CATEGORIZATION & SORTING ENGINE
-// -------------------------------------------------------------
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-[var(--chef-ink)] focus-visible:outline-offset-2";
+
+const GENERIC_INGREDIENT_WORDS = new Set([
+  "fresh",
+  "green",
+  "whole",
+  "ground",
+  "dried",
+  "chopped",
+  "sliced",
+  "finely",
+  "large",
+  "small",
+  "medium",
+  "powder",
+  "paste",
+  "leaves",
+  "seeds",
+  "water",
+]);
+
+const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const INGREDIENT_CATEGORIES = [
   {
     id: "VEGGIES_HERBS",
     title: "Veggies, Herbs & Aromatics",
-    subtitle: "Chop, slice & prep",
     Icon: Leaf,
-    iconColor: "text-emerald-600 dark:text-emerald-400",
-    headerBg:
-      "bg-emerald-500/10 dark:bg-emerald-500/15 border-emerald-500/25 dark:border-emerald-400/30 text-emerald-900 dark:text-emerald-200",
-    qtyBadge:
-      "bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 dark:border-emerald-400/40",
+    iconColor: "text-emerald-700",
+    dotColor: "bg-emerald-700",
+    headerBg: "bg-emerald-500/10 border-emerald-700/20 text-emerald-900",
+    qtyBadge: "bg-emerald-500/12 text-emerald-900 border-emerald-700/25",
   },
   {
     id: "MAIN_BASE",
     title: "Grains, Pulses, Paneer & Base",
-    subtitle: "Core components",
     Icon: Wheat,
-    iconColor: "text-amber-600 dark:text-amber-400",
+    iconColor: "text-[var(--chef-accent-text)]",
+    dotColor: "bg-[var(--chef-accent-text)]",
     headerBg:
-      "bg-amber-500/10 dark:bg-amber-500/15 border-amber-500/25 dark:border-amber-400/30 text-amber-900 dark:text-amber-200",
+      "bg-[var(--chef-accent-glow)] border-[var(--chef-border-subtle)] text-[var(--chef-ink)]",
     qtyBadge:
-      "bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30 dark:border-amber-400/40",
+      "bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border-[var(--chef-border-subtle)]",
   },
   {
     id: "FATS_DAIRY",
     title: "Oils, Ghee, Butter & Dairy",
-    subtitle: "Cooking fats & richness",
     Icon: Milk,
-    iconColor: "text-sky-600 dark:text-sky-400",
-    headerBg:
-      "bg-sky-500/10 dark:bg-sky-500/15 border-sky-500/25 dark:border-sky-400/30 text-sky-900 dark:text-sky-200",
-    qtyBadge:
-      "bg-sky-500/15 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-500/30 dark:border-sky-400/40",
+    iconColor: "text-sky-800",
+    dotColor: "bg-sky-700",
+    headerBg: "bg-sky-500/10 border-sky-700/20 text-sky-900",
+    qtyBadge: "bg-sky-500/12 text-sky-900 border-sky-700/25",
   },
   {
     id: "SPICES_MASALAS",
     title: "Spices, Masalas & Tempering",
-    subtitle: "Whole & powdered spices",
     Icon: Flame,
-    iconColor: "text-orange-600 dark:text-orange-400",
-    headerBg:
-      "bg-orange-500/10 dark:bg-orange-500/15 border-orange-500/25 dark:border-orange-400/30 text-orange-900 dark:text-orange-200",
-    qtyBadge:
-      "bg-orange-500/15 dark:bg-orange-500/20 text-orange-800 dark:text-orange-300 border-orange-500/30 dark:border-orange-400/40",
+    iconColor: "text-[#9A3412]",
+    dotColor: "bg-[#9A3412]",
+    headerBg: "bg-[#FDF2EC] border-[#9A3412]/20 text-[#7C2D12]",
+    qtyBadge: "bg-[#FDF2EC] text-[#9A3412] border-[#9A3412]/25",
   },
   {
     id: "SAUCES_LIQUIDS",
     title: "Sauces, Pastes & Liquids",
-    subtitle: "Condiments, stock & water",
     Icon: Droplets,
-    iconColor: "text-rose-600 dark:text-rose-400",
-    headerBg:
-      "bg-rose-500/10 dark:bg-rose-500/15 border-rose-500/25 dark:border-rose-400/30 text-rose-900 dark:text-rose-200",
-    qtyBadge:
-      "bg-rose-500/15 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border-rose-500/30 dark:border-rose-400/40",
+    iconColor: "text-rose-800",
+    dotColor: "bg-rose-700",
+    headerBg: "bg-rose-500/10 border-rose-700/20 text-rose-900",
+    qtyBadge: "bg-rose-500/12 text-rose-900 border-rose-700/25",
   },
   {
     id: "PANTRY_STAPLES",
     title: "Seasoning & Pantry Essentials",
-    subtitle: "Salt, sweeteners & staples",
     Icon: Package,
     iconColor: "text-[var(--chef-ink-muted)]",
+    dotColor: "bg-[var(--chef-ink-muted)]",
     headerBg:
-      "bg-[var(--chef-surface-alt)] border-[var(--chef-border)] text-[var(--chef-ink)]",
+      "bg-[var(--chef-surface-warm)] border-[var(--chef-border-subtle)] text-[var(--chef-ink)]",
     qtyBadge:
-      "bg-[var(--chef-surface-alt)] text-[var(--chef-ink)] border-[var(--chef-border)]",
+      "bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] border-[var(--chef-border-subtle)]",
   },
 ];
 
@@ -177,8 +193,7 @@ const getStepClassification = (text = "") => {
     return {
       Icon: Flame,
       label: "Heat & Sear",
-      badgeClass:
-        "bg-orange-500/15 dark:bg-orange-500/20 text-orange-800 dark:text-orange-300 border-orange-500/30 dark:border-orange-400/40",
+      badgeClass: "bg-[#FDF2EC] text-[#9A3412] border-[#9A3412]/25",
     };
   }
   if (
@@ -194,7 +209,7 @@ const getStepClassification = (text = "") => {
       Icon: Clock,
       label: "Simmer & Rest",
       badgeClass:
-        "bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30 dark:border-amber-400/40",
+        "bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border-[var(--chef-border-subtle)]",
     };
   }
   if (
@@ -207,15 +222,13 @@ const getStepClassification = (text = "") => {
     return {
       Icon: Sparkles,
       label: "Finish & Plate",
-      badgeClass:
-        "bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 dark:border-emerald-400/40",
+      badgeClass: "bg-emerald-500/12 text-emerald-900 border-emerald-700/25",
     };
   }
   return {
     Icon: Utensils,
     label: "Prep & Combine",
-    badgeClass:
-      "bg-sky-500/15 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-500/30 dark:border-sky-400/40",
+    badgeClass: "bg-sky-500/12 text-sky-900 border-sky-700/25",
   };
 };
 
@@ -235,16 +248,30 @@ const RecipeDetail = () => {
 
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  // Smooth Drawer State
+  const [fetchError, setFetchError] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [activeEditSection, setActiveEditSection] = useState(null);
-
-  // Portion Scaling
   const [servings, setServings] = useState(4);
-
-  // Mobile Tab State ('ingredients' | 'steps')
   const [mobileSection, setMobileSection] = useState("ingredients");
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+  );
+
+  const ingTabId = useId();
+  const stepsTabId = useId();
+  const ingPanelId = useId();
+  const stepsPanelId = useId();
+  const ingTabRef = useRef(null);
+  const stepsTabRef = useRef(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const openEditDrawer = (section) => {
     setActiveEditSection(section);
@@ -255,44 +282,69 @@ const RecipeDetail = () => {
     setIsDrawerOpen(false);
   };
 
-  useEffect(() => {
-    const fetchRecipe = async () => {
-      setLoading(true);
-      try {
-        const response = await request(`/recipes/${id}`, "GET");
-        if (response && (response.success || response.data)) {
-          const data = response.data || response;
-          setRecipe(data);
-          setServings(data.baseServings || 4);
-        } else {
-          toast.error("Recipe not found in collection");
-        }
-      } catch (err) {
-        toast.error(err?.message || "Failed to load recipe details");
-      } finally {
-        setLoading(false);
+  const fetchRecipe = useCallback(async () => {
+    if (!id) return;
+    setLoading(true);
+    setFetchError(null);
+    try {
+      const response = await request(`/recipes/${id}`, "GET");
+      if (response && (response.success || response.data)) {
+        const data = response.data || response;
+        setRecipe(data);
+        setServings(data.baseServings > 0 ? data.baseServings : 4);
+      } else {
+        setRecipe(null);
       }
-    };
-
-    if (id) fetchRecipe();
+    } catch (err) {
+      const message = err?.message || "Failed to load recipe details";
+      setFetchError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
   }, [id, request]);
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    toast.success("Link copied to clipboard!");
+  useEffect(() => {
+    fetchRecipe();
+  }, [fetchRecipe]);
+
+  const handleCopyLink = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = url;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "absolute";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      setCopiedLink(true);
+      toast.success("Link copied to clipboard!");
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      toast.error("Could not copy link");
+    }
   };
 
   const handleRecipeUpdated = (updatedRecipe) => {
     setRecipe(updatedRecipe);
-    if (updatedRecipe.baseServings) {
+    if (updatedRecipe.baseServings > 0) {
       setServings(updatedRecipe.baseServings);
     }
   };
 
+  const effectiveBaseServings =
+    recipe?.baseServings > 0 ? recipe.baseServings : 4;
+
   const scaleRatio = useMemo(() => {
-    if (!recipe?.baseServings || recipe.baseServings === 0) return 1;
-    return servings / recipe.baseServings;
-  }, [servings, recipe?.baseServings]);
+    return servings / effectiveBaseServings;
+  }, [servings, effectiveBaseServings]);
 
   const groupedIngredients = useMemo(() => {
     const rawList = recipe?.ingredients || [];
@@ -315,25 +367,105 @@ const RecipeDetail = () => {
 
   const getStepIngredients = (instructionText = "") => {
     if (!recipe?.ingredients || !instructionText) return [];
-    const lower = instructionText.toLowerCase();
 
     return recipe.ingredients.filter((ing) => {
       if (!ing.name) return false;
-      const nameLower = ing.name.toLowerCase().trim();
-      if (lower.includes(nameLower)) return true;
-      const words = nameLower.split(/\s+/).filter((w) => w.length > 3);
-      return words.some((w) => lower.includes(w));
+      const nameClean = ing.name.trim();
+      if (!nameClean) return false;
+
+      const fullPattern = new RegExp(`\\b${escapeRegExp(nameClean)}\\b`, "i");
+      if (fullPattern.test(instructionText)) return true;
+
+      const specificWords = nameClean
+        .split(/\s+/)
+        .filter(
+          (w) => w.length > 3 && !GENERIC_INGREDIENT_WORDS.has(w.toLowerCase())
+        );
+      return specificWords.some((w) =>
+        new RegExp(`\\b${escapeRegExp(w)}\\b`, "i").test(instructionText)
+      );
     });
+  };
+
+  const handleMobileTabKeyDown = (e) => {
+    if (
+      e.key === "ArrowLeft" ||
+      e.key === "ArrowRight" ||
+      e.key === "Home" ||
+      e.key === "End"
+    ) {
+      e.preventDefault();
+      let next = mobileSection;
+      if (e.key === "Home") next = "ingredients";
+      else if (e.key === "End") next = "steps";
+      else next = mobileSection === "ingredients" ? "steps" : "ingredients";
+      setMobileSection(next);
+      requestAnimationFrame(() => {
+        (next === "ingredients"
+          ? ingTabRef.current
+          : stepsTabRef.current
+        )?.focus();
+      });
+    }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] font-mono flex flex-col">
+      <div
+        style={{ fontFamily: '"Familjen Grotesk", system-ui, sans-serif' }}
+        className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] flex flex-col"
+      >
         <div className="flex-1 flex flex-col items-center justify-center gap-3">
-          <Loader2 size={30} className="animate-spin text-[var(--chef-accent-text)]" />
-          <p className="text-xs uppercase tracking-widest text-[var(--chef-ink-muted)]">
-            Loading Recipe...
+          <Loader2
+            size={30}
+            aria-hidden="true"
+            className="animate-spin text-[var(--chef-accent-text)]"
+          />
+          <p className="text-sm font-semibold text-[var(--chef-accent-text)]">
+            Loading recipe…
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (fetchError) {
+    return (
+      <div
+        style={{ fontFamily: '"Familjen Grotesk", system-ui, sans-serif' }}
+        className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] flex flex-col"
+      >
+        <div className="max-w-md mx-auto px-4 py-28 text-center space-y-4">
+          <div className="w-12 h-12 rounded-[0.48em] bg-[#FDF2EC] text-[#9A3412] flex items-center justify-center mx-auto">
+            <AlertCircle size={24} aria-hidden="true" />
+          </div>
+          <h2
+            style={{
+              fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
+              fontWeight: 575,
+            }}
+            className="text-2xl text-[var(--chef-ink)]"
+          >
+            Could Not Load Recipe
+          </h2>
+          <p className="text-sm text-[var(--chef-ink-muted)]">{fetchError}</p>
+          <div className="flex items-center justify-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={fetchRecipe}
+              className={`h-10 px-4 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] font-semibold text-sm inline-flex items-center gap-2 cursor-pointer ${FOCUS_RING}`}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Retry</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/sous-chef/recipes")}
+              className={`h-10 px-4 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] font-semibold text-sm cursor-pointer ${FOCUS_RING}`}
+            >
+              All Recipes
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -341,15 +473,29 @@ const RecipeDetail = () => {
 
   if (!recipe) {
     return (
-      <div className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] font-mono flex flex-col">
+      <div
+        style={{ fontFamily: '"Familjen Grotesk", system-ui, sans-serif' }}
+        className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] flex flex-col"
+      >
         <div className="max-w-md mx-auto px-4 py-28 text-center space-y-4">
-          <ChefHat size={40} className="mx-auto text-[var(--chef-ink-muted)]" />
-          <h2 className="text-lg font-sans font-[1000] uppercase tracking-tighter">
+          <ChefHat
+            size={40}
+            aria-hidden="true"
+            className="mx-auto text-[var(--chef-ink-muted)]"
+          />
+          <h2
+            style={{
+              fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
+              fontWeight: 575,
+            }}
+            className="text-2xl text-[var(--chef-ink)]"
+          >
             Recipe Not Found
           </h2>
           <button
+            type="button"
             onClick={() => navigate("/sous-chef/recipes")}
-            className="px-4 py-2 rounded-lg bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
+            className={`h-10 px-4 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] font-semibold text-sm cursor-pointer ${FOCUS_RING}`}
           >
             Back to All Recipes
           </button>
@@ -365,14 +511,13 @@ const RecipeDetail = () => {
 
   const allIngredients = recipe.ingredients || [];
   const totalSteps = recipe.instructions?.length || 0;
-  const cookModeUrl = `/sous-chef/recipes/cook-mode?recipeId=${recipe._id}`;
+  const cookModeUrl = `/sous-chef/recipes/cook-mode?recipeId=${recipe._id}&servings=${servings}`;
 
-  // Reusable Video Block (Rendered above mobile tabs on mobile, pinned top of left rail on desktop)
   const renderVideoBlock = () => {
     if (recipe.video?.embedUrl) {
       return (
-        <div className="p-1.5 rounded-xl border border-[var(--chef-border)] bg-[var(--chef-surface)] shadow-sm space-y-1.5 shrink-0">
-          <div className="w-full aspect-video rounded-lg overflow-hidden bg-black border border-[var(--chef-border)]">
+        <div className="p-2 rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] shadow-[0_8px_24px_rgba(18,14,12,0.04)] space-y-2 shrink-0">
+          <div className="w-full aspect-video rounded-[0.48em] overflow-hidden bg-black border border-[var(--chef-border-subtle)]">
             <iframe
               src={recipe.video.embedUrl}
               title={recipe.title}
@@ -385,9 +530,9 @@ const RecipeDetail = () => {
             <button
               type="button"
               onClick={() => openEditDrawer("video")}
-              className="inline-flex items-center gap-1 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] hover:text-[var(--chef-accent-text)] cursor-pointer"
+              className={`inline-flex items-center gap-1.5 min-h-11 sm:min-h-8 px-2.5 rounded-[0.38em] text-xs font-semibold text-[var(--chef-ink-muted)] hover:text-[var(--chef-accent-text)] hover:bg-[var(--chef-surface-warm)] transition-colors cursor-pointer ${FOCUS_RING}`}
             >
-              <Pencil size={10} />
+              <Pencil size={11} aria-hidden="true" />
               <span>Change Video Link</span>
             </button>
           </div>
@@ -399,55 +544,62 @@ const RecipeDetail = () => {
       <button
         type="button"
         onClick={() => openEditDrawer("video")}
-        className="w-full py-2.5 px-3 rounded-lg border border-dashed border-[var(--chef-border)] text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] hover:border-[var(--chef-accent)] hover:text-[var(--chef-accent-text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+        className={`w-full h-11 sm:h-10 px-3 rounded-[0.48em] border border-dashed border-[var(--chef-border)] bg-[var(--chef-surface)]/70 hover:bg-[var(--chef-surface-warm)] text-xs font-semibold text-[var(--chef-ink-muted)] hover:text-[var(--chef-accent-text)] flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 ${FOCUS_RING}`}
       >
-        <Video size={13} />
+        <Video size={14} aria-hidden="true" />
         <span>Add Video Link</span>
       </button>
     );
   };
 
   return (
-    <div className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] transition-colors duration-200 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-24 relative font-mono overflow-x-hidden">
-      {/* SUBTLE WARM AMBIENT ATMOSPHERE */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-36 left-1/3 w-[550px] h-[350px] bg-amber-500/[0.05] dark:bg-amber-500/[0.06] blur-[130px] rounded-full" />
-        <div className="absolute top-1/2 -right-36 w-[450px] h-[450px] bg-emerald-500/[0.03] dark:bg-emerald-500/[0.04] blur-[140px] rounded-full" />
-      </div>
-
-      <main className="relative z-10 w-full px-3.5 sm:px-8 xl:px-12 py-3 sm:py-5 space-y-4 sm:space-y-6">
-        {/* 1. COMPACT SINGLE-ROW TOP COMMAND BAR */}
+    <div
+      style={{ fontFamily: '"Familjen Grotesk", system-ui, sans-serif' }}
+      className="min-h-screen w-full bg-[var(--chef-bg)] text-[var(--chef-ink)] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-24 overflow-x-hidden"
+    >
+      <main className="w-full max-w-[120rem] mx-auto px-3.5 sm:px-8 lg:px-12 2xl:px-16 py-4 sm:py-6 space-y-5 sm:space-y-6">
+        {/* 1. Top Command Bar */}
         <RecipeCommandBar
           onBack={() => navigate("/sous-chef/recipes")}
           onShare={handleCopyLink}
+          copied={copiedLink}
           onOpenImport={() => openEditDrawer("import")}
           cookModeUrl={cookModeUrl}
         />
 
-        {/* 2. TITLE HERO SECTION */}
+        {/* 2. Title Hero */}
         <RecipeTitleHero
           recipe={recipe}
           onEditSection={(sec) => openEditDrawer(sec)}
         />
 
-        {/* 3. MOBILE PERSISTENT VIDEO PLAYER (Stays visible when switching tabs) */}
+        {/* 3. Mobile Persistent Video Player */}
         <div className="lg:hidden">{renderVideoBlock()}</div>
 
-        {/* ========================================================================= */}
-        {/* 4. EDITORIAL PUBLICATION LAYOUT                                           */}
-        {/* ========================================================================= */}
+        {/* 4. Editorial Recipe Body */}
         <section>
-          {/* CLEAN ARCHITECTURAL UNDERLINE TABS (Mobile Only) */}
-          <div className="sticky top-0 z-30 lg:hidden bg-[var(--chef-bg)]/95 backdrop-blur-md border-b border-[var(--chef-border)] mb-4 -mx-3.5 px-3.5">
-            <div className="grid grid-cols-2">
+          {/* Mobile Section Tabs */}
+          <div className="sticky top-[60px] z-30 lg:hidden bg-[var(--chef-bg)]/95 backdrop-blur-md border-b border-[var(--chef-border-subtle)] mb-4 -mx-3.5 px-3.5">
+            <div
+              role="tablist"
+              aria-label="Recipe sections"
+              onKeyDown={handleMobileTabKeyDown}
+              className="grid grid-cols-2"
+            >
               {[
                 {
                   id: "ingredients",
+                  ref: ingTabRef,
+                  tabId: ingTabId,
+                  panelId: ingPanelId,
                   label: "Ingredients",
                   count: allIngredients.length,
                 },
                 {
                   id: "steps",
+                  ref: stepsTabRef,
+                  tabId: stepsTabId,
+                  panelId: stepsPanelId,
                   label: "Method",
                   count: totalSteps,
                 },
@@ -456,9 +608,15 @@ const RecipeDetail = () => {
                 return (
                   <button
                     key={tab.id}
+                    ref={tab.ref}
+                    id={tab.tabId}
                     type="button"
+                    role="tab"
+                    tabIndex={isActive ? 0 : -1}
+                    aria-selected={isActive}
+                    aria-controls={tab.panelId}
                     onClick={() => setMobileSection(tab.id)}
-                    className={`relative py-3 flex items-center justify-center gap-1.5 text-xs font-sans font-[1000] uppercase tracking-wider transition-colors cursor-pointer ${
+                    className={`relative min-h-11 py-3 flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${FOCUS_RING} ${
                       isActive
                         ? "text-[var(--chef-ink)]"
                         : "text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)]"
@@ -466,7 +624,7 @@ const RecipeDetail = () => {
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`font-mono text-[11px] font-extrabold tabular-nums ${
+                      className={`text-xs font-semibold tabular-nums ${
                         isActive
                           ? "text-[var(--chef-accent-text)]"
                           : "text-[var(--chef-ink-muted)]"
@@ -475,11 +633,11 @@ const RecipeDetail = () => {
                       ({tab.count})
                     </span>
 
-                    {/* Crisp Bottom Active Indicator */}
                     <span
+                      aria-hidden="true"
                       className={`absolute inset-x-4 bottom-0 h-[2.5px] rounded-t-full transition-all duration-200 ${
                         isActive
-                          ? "bg-[var(--chef-accent)] opacity-100 scale-x-100"
+                          ? "bg-[var(--chef-ink)] opacity-100 scale-x-100"
                           : "bg-transparent opacity-0 scale-x-50"
                       }`}
                     />
@@ -490,70 +648,78 @@ const RecipeDetail = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* ================================================================= */}
-            {/* LEFT RAIL: PINNED VIDEO + INDEPENDENTLY SCROLLABLE INGREDIENTS    */}
-            {/* ================================================================= */}
+            {/* LEFT RAIL: Video + Scaled Ingredients */}
             <aside
-              className={`lg:col-span-4 space-y-5 lg:pr-8 lg:border-r border-[var(--chef-border)] lg:sticky lg:top-4 ${
+              id={!isDesktop ? ingPanelId : undefined}
+              role={!isDesktop ? "tabpanel" : undefined}
+              aria-labelledby={!isDesktop ? ingTabId : undefined}
+              className={`lg:col-span-4 space-y-5 lg:pr-8 lg:border-r border-[var(--chef-border-subtle)] lg:sticky lg:top-20 ${
                 mobileSection === "steps" ? "hidden lg:block" : "block"
               }`}
             >
-              {/* Desktop Video Block (Fixed in view; never scrolls away) */}
               <div className="hidden lg:block">{renderVideoBlock()}</div>
 
-              {/* INGREDIENTS EDITORIAL LEDGER */}
-              <div className="space-y-3.5">
+              <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-4 shadow-[0_8px_24px_rgba(18,14,12,0.04)]">
                 {/* Header Row */}
-                <div className="pb-2.5 border-b border-[var(--chef-border)] lg:border-b-2 lg:border-[var(--chef-border-strong)] flex items-center justify-between gap-2">
-                  {/* Desktop Title */}
+                <div className="pb-3 border-b border-[var(--chef-border-subtle)] flex items-center justify-between gap-2">
                   <div className="hidden lg:flex items-center gap-2">
                     <Scale
                       size={16}
+                      aria-hidden="true"
                       className="text-[var(--chef-accent-text)] shrink-0"
                     />
-                    <h2 className="text-lg font-sans font-[1000] uppercase tracking-tighter text-[var(--chef-ink)] leading-none">
+                    <h2
+                      style={{
+                        fontFamily:
+                          '"Bricolage Grotesque", system-ui, sans-serif',
+                        fontWeight: 575,
+                        letterSpacing: "-0.02em",
+                      }}
+                      className="text-xl text-[var(--chef-ink)] leading-none"
+                    >
                       Ingredients
                     </h2>
-                    <span className="text-xs font-mono font-bold text-[var(--chef-ink-muted)]">
+                    <span className="text-xs font-semibold text-[var(--chef-ink-muted)] tabular-nums">
                       ({allIngredients.length})
                     </span>
                   </div>
 
-                  {/* Mobile Yield Label */}
-                  <span className="lg:hidden text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)]">
+                  <span className="lg:hidden text-xs font-semibold text-[var(--chef-ink-muted)]">
                     Portion Yield
                   </span>
 
-                  {/* Thumb-Friendly Scaler & Edit Controls */}
+                  {/* Scaler & Edit Controls */}
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex items-center rounded-lg border border-[var(--chef-border)] bg-[var(--chef-surface)] shadow-2xs text-xs">
+                    <div className="inline-flex items-center rounded-[0.48em] overflow-hidden border border-[var(--chef-border)] bg-[var(--chef-bg)] text-xs">
                       <button
                         type="button"
                         onClick={() => setServings((s) => Math.max(1, s - 1))}
-                        className="h-8 w-8 lg:h-7 lg:w-6 flex items-center justify-center text-[var(--chef-ink)] hover:bg-[var(--chef-accent)] hover:text-[var(--chef-ink-inverse)] rounded-l-lg transition-colors cursor-pointer"
+                        aria-label="Decrease servings"
                         title="Decrease Servings"
+                        className={`h-11 w-11 lg:h-8 lg:w-7 flex items-center justify-center text-[var(--chef-ink)] hover:bg-[var(--chef-ink)] hover:text-[var(--chef-bg)] transition-colors cursor-pointer ${FOCUS_RING}`}
                       >
-                        <Minus size={11} strokeWidth={3} />
+                        <Minus size={12} strokeWidth={2.5} aria-hidden="true" />
                       </button>
-                      <span className="px-2.5 lg:px-2 font-mono font-extrabold text-[var(--chef-accent-text)] tabular-nums border-x border-[var(--chef-border)]">
+                      <span className="px-2.5 lg:px-2 font-semibold text-[var(--chef-accent-text)] tabular-nums border-x border-[var(--chef-border-subtle)]">
                         {servings}p
                       </span>
                       <button
                         type="button"
                         onClick={() => setServings((s) => s + 1)}
-                        className="h-8 w-8 lg:h-7 lg:w-6 flex items-center justify-center text-[var(--chef-ink)] hover:bg-[var(--chef-accent)] hover:text-[var(--chef-ink-inverse)] rounded-r-lg transition-colors cursor-pointer"
+                        aria-label="Increase servings"
                         title="Increase Servings"
+                        className={`h-11 w-11 lg:h-8 lg:w-7 flex items-center justify-center text-[var(--chef-ink)] hover:bg-[var(--chef-ink)] hover:text-[var(--chef-bg)] transition-colors cursor-pointer ${FOCUS_RING}`}
                       >
-                        <Plus size={11} strokeWidth={3} />
+                        <Plus size={12} strokeWidth={2.5} aria-hidden="true" />
                       </button>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => openEditDrawer("ingredients")}
-                      className="inline-flex items-center gap-1.5 h-8 lg:h-7 px-3 lg:px-2.5 rounded-lg border border-[var(--chef-border)] bg-[var(--chef-surface)] text-[11px] lg:text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink)] hover:border-[var(--chef-accent)] hover:text-[var(--chef-accent-text)] transition-colors cursor-pointer"
+                      className={`inline-flex items-center gap-1.5 h-11 lg:h-8 px-3 lg:px-2.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface-warm)] hover:bg-[var(--chef-surface-warm-hover)] text-xs font-semibold text-[var(--chef-ink)] transition-colors cursor-pointer ${FOCUS_RING}`}
                     >
-                      <Pencil size={11} />
+                      <Pencil size={11} aria-hidden="true" />
                       <span>Edit</span>
                     </button>
                   </div>
@@ -561,253 +727,307 @@ const RecipeDetail = () => {
 
                 {/* Scale Indicator */}
                 {scaleRatio !== 1 && (
-                  <div className="flex items-center justify-between text-[11px] font-mono py-0.5">
-                    <span className="px-2 py-0.5 rounded bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border border-[var(--chef-border)] font-bold text-[10px] uppercase tracking-wider">
-                      Scaled {scaleRatio.toFixed(1)}x
+                  <div className="flex items-center justify-between text-xs py-0.5">
+                    <span className="px-2 py-0.5 rounded-[0.42em] bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border border-[var(--chef-border-subtle)] font-semibold text-[11px]">
+                      Scaled {scaleRatio.toFixed(1)}×
                     </span>
                     <button
                       type="button"
-                      onClick={() => setServings(recipe.baseServings || 4)}
-                      className="text-[10px] font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] underline cursor-pointer"
+                      onClick={() => setServings(effectiveBaseServings)}
+                      className={`text-xs font-semibold text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] underline cursor-pointer rounded-[0.3em] px-1 ${FOCUS_RING}`}
                     >
-                      Reset ({recipe.baseServings}p)
+                      Reset ({effectiveBaseServings}p)
                     </button>
                   </div>
                 )}
 
-                {/* Scrollable Ingredient List Container (Only the list scrolls on desktop) */}
-                <div
-                  className={`space-y-4 lg:overflow-y-auto lg:pr-1.5 ${
-                    recipe.video?.embedUrl
-                      ? "lg:max-h-[calc(100vh-22rem)]"
-                      : "lg:max-h-[calc(100vh-10rem)]"
-                  }`}
-                >
-                  {groupedIngredients.map((group) => {
-                    const GroupIcon = group.Icon;
+                {/* Categorized Ingredient List or Empty State */}
+                {allIngredients.length === 0 ? (
+                  <div className="py-6 text-center space-y-2.5">
+                    <p className="text-xs text-[var(--chef-ink-muted)]">
+                      No ingredients added yet.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => openEditDrawer("ingredients")}
+                      className={`h-9 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface-warm)] hover:bg-[var(--chef-surface-warm-hover)] text-xs font-semibold text-[var(--chef-ink)] inline-flex items-center gap-1.5 cursor-pointer ${FOCUS_RING}`}
+                    >
+                      <Plus size={13} aria-hidden="true" />
+                      <span>Add Ingredients</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className={`space-y-4 lg:overflow-y-auto lg:pr-1 ${
+                      recipe.video?.embedUrl
+                        ? "lg:max-h-[calc(100vh-24rem)]"
+                        : "lg:max-h-[calc(100vh-14rem)]"
+                    }`}
+                  >
+                    {groupedIngredients.map((group) => {
+                      const GroupIcon = group.Icon;
 
-                    return (
-                      <div key={group.id} className="space-y-1.5">
-                        <div
-                          className={`flex items-center justify-between px-2.5 py-1.5 rounded-md border ${group.headerBg}`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <GroupIcon
-                              size={13}
-                              className={`shrink-0 ${group.iconColor}`}
-                            />
-                            <span className="text-[11px] font-sans font-[1000] uppercase tracking-tight truncate">
-                              {group.title}
+                      return (
+                        <div key={group.id} className="space-y-1.5">
+                          <div
+                            className={`flex items-center justify-between px-2.5 py-1.5 rounded-[0.42em] border ${group.headerBg}`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <GroupIcon
+                                size={13}
+                                aria-hidden="true"
+                                className={`shrink-0 ${group.iconColor}`}
+                              />
+                              <span className="text-xs font-semibold truncate">
+                                {group.title}
+                              </span>
+                            </div>
+                            <span className="text-[11px] font-semibold opacity-85 shrink-0 ml-2 tabular-nums">
+                              {group.items.length}
                             </span>
                           </div>
-                          <span className="text-[10px] font-mono font-bold opacity-80 shrink-0 ml-2">
-                            {group.items.length}
-                          </span>
-                        </div>
 
-                        <div className="divide-y divide-[var(--chef-border)] border-b border-[var(--chef-border)]">
-                          {group.items.map((ing) => {
-                            const qty = formatScaledQty(ing.quantity);
+                          <div className="divide-y divide-[var(--chef-border-subtle)]">
+                            {group.items.map((ing) => {
+                              const qty = formatScaledQty(ing.quantity);
 
-                            return (
-                              <div
-                                key={ing.originalIdx}
-                                className="flex items-center justify-between gap-3 py-2 px-2 rounded-md text-xs font-mono even:bg-[var(--chef-surface-alt)]/50"
-                              >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span
-                                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${group.iconColor.replace(
-                                      "text-",
-                                      "bg-"
-                                    )}`}
-                                  />
-                                  <div className="truncate">
-                                    <span className="font-bold text-[var(--chef-ink)]">
-                                      {ing.name}
-                                    </span>
-                                    {ing.notes && (
-                                      <span className="text-[11px] text-[var(--chef-ink-muted)] ml-1.5">
-                                        ({ing.notes})
+                              return (
+                                <div
+                                  key={ing.originalIdx}
+                                  className="flex items-center justify-between gap-3 py-2 px-1.5 text-[13px]"
+                                >
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span
+                                      aria-hidden="true"
+                                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${group.dotColor}`}
+                                    />
+                                    <div className="truncate">
+                                      <span className="font-semibold text-[var(--chef-ink)]">
+                                        {ing.name}
                                       </span>
-                                    )}
+                                      {ing.notes && (
+                                        <span className="text-xs text-[var(--chef-ink-muted)] ml-1.5">
+                                          ({ing.notes})
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
-                                </div>
 
-                                {(qty !== "" || ing.unit) && (
-                                  <span
-                                    className={`px-2 py-0.5 rounded text-[11px] font-mono font-extrabold shrink-0 tabular-nums border ${group.qtyBadge}`}
-                                  >
-                                    {qty} {ing.unit}
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
+                                  {(qty !== "" || ing.unit) && (
+                                    <span
+                                      className={`px-2 py-0.5 rounded-[0.42em] text-[11px] font-semibold shrink-0 tabular-nums border ${group.qtyBadge}`}
+                                    >
+                                      {qty} {ing.unit}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </aside>
 
-            {/* ================================================================= */}
-            {/* RIGHT COLUMN: EDITORIAL PREPARATION STEPS (8 Cols)                */}
-            {/* ================================================================= */}
+            {/* RIGHT COLUMN: Preparation Narrative */}
             <div
+              id={!isDesktop ? stepsPanelId : undefined}
+              role={!isDesktop ? "tabpanel" : undefined}
+              aria-labelledby={!isDesktop ? stepsTabId : undefined}
               className={`lg:col-span-8 space-y-4 ${
                 mobileSection === "ingredients" ? "hidden lg:block" : "block"
               }`}
             >
-              {/* Preparation Section Header (Compact on mobile, full title on desktop) */}
-              <div className="pb-2.5 border-b border-[var(--chef-border)] lg:border-b-2 lg:border-[var(--chef-border-strong)] flex items-center justify-between gap-4">
+              {/* Preparation Section Header */}
+              <div className="pb-3 border-b border-[var(--chef-border-subtle)] flex items-center justify-between gap-4">
                 <div className="hidden lg:flex items-center gap-2">
                   <ListOrdered
                     size={17}
+                    aria-hidden="true"
                     className="text-[var(--chef-accent-text)] shrink-0"
                   />
-                  <h2 className="text-lg font-sans font-[1000] uppercase tracking-tighter text-[var(--chef-ink)] leading-none">
+                  <h2
+                    style={{
+                      fontFamily:
+                        '"Bricolage Grotesque", system-ui, sans-serif',
+                      fontWeight: 575,
+                      letterSpacing: "-0.02em",
+                    }}
+                    className="text-xl text-[var(--chef-ink)] leading-none"
+                  >
                     Preparation
                   </h2>
                 </div>
 
-                {/* Mobile Step Count Label */}
-                <span className="lg:hidden text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)]">
+                <span className="lg:hidden text-xs font-semibold text-[var(--chef-ink-muted)]">
                   {totalSteps} {totalSteps === 1 ? "Step" : "Steps"} Total
                 </span>
 
                 <div className="flex items-center gap-2">
-                  <span className="hidden lg:inline-block px-2.5 py-0.5 rounded bg-[var(--chef-surface-alt)] text-[var(--chef-ink)] border border-[var(--chef-border)] text-[10px] font-mono font-bold uppercase tracking-wider">
+                  <span className="hidden lg:inline-block px-2.5 py-0.5 rounded-[0.42em] bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] border border-[var(--chef-border-subtle)] text-xs font-semibold tabular-nums">
                     {totalSteps} {totalSteps === 1 ? "Step" : "Steps"}
                   </span>
 
                   <button
                     type="button"
                     onClick={() => openEditDrawer("steps")}
-                    className="inline-flex items-center gap-1.5 h-8 lg:h-7 px-3 lg:px-2.5 rounded-lg border border-[var(--chef-border)] bg-[var(--chef-surface)] text-[11px] lg:text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink)] hover:border-[var(--chef-accent)] hover:text-[var(--chef-accent-text)] transition-colors cursor-pointer"
+                    className={`inline-flex items-center gap-1.5 h-11 lg:h-8 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-xs font-semibold text-[var(--chef-ink)] transition-colors cursor-pointer ${FOCUS_RING}`}
                   >
-                    <Pencil size={11} />
+                    <Pencil size={11} aria-hidden="true" />
                     <span>Edit Steps</span>
                   </button>
                 </div>
               </div>
 
-              {/* Read-Only Editorial Steps Stream */}
-              <div className="divide-y divide-[var(--chef-border)]">
-                {recipe.instructions?.map((step, idx) => {
-                  const {
-                    Icon: StepIcon,
-                    label,
-                    badgeClass,
-                  } = getStepClassification(
-                    `${step.title || ""} ${step.instruction || ""}`
-                  );
-                  const stepIngredients = getStepIngredients(step.instruction);
-                  const durationLabel = formatStaticDuration(
-                    step.timerDurationSeconds
-                  );
+              {/* Editorial Steps Stream or Empty State */}
+              {totalSteps === 0 ? (
+                <div className="py-10 rounded-[0.75em] border border-dashed border-[var(--chef-border)] bg-[var(--chef-surface)]/60 text-center space-y-2.5">
+                  <p className="text-sm text-[var(--chef-ink-muted)]">
+                    No preparation steps added yet.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openEditDrawer("steps")}
+                    className={`h-10 px-4 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${FOCUS_RING}`}
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                    <span>Add Steps</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="divide-y divide-[var(--chef-border-subtle)]">
+                  {recipe.instructions?.map((step, idx) => {
+                    const {
+                      Icon: StepIcon,
+                      label,
+                      badgeClass,
+                    } = getStepClassification(
+                      `${step.title || ""} ${step.instruction || ""}`
+                    );
+                    const stepIngredients = getStepIngredients(step.instruction);
+                    const durationLabel = formatStaticDuration(
+                      step.timerDurationSeconds
+                    );
 
-                  return (
-                    <article
-                      key={idx}
-                      className="py-5 first:pt-2 flex flex-col sm:flex-row gap-3 sm:gap-7"
-                    >
-                      {/* Left Step Meta Column */}
-                      <div className="sm:w-36 shrink-0 flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 rounded flex items-center justify-center text-[11px] font-mono font-extrabold bg-[var(--chef-accent)] text-[var(--chef-ink-inverse)] shadow-2xs">
-                            {String(step.stepNumber || idx + 1).padStart(2, "0")}
-                          </span>
+                    return (
+                      <article
+                        key={step._id || step.stepNumber || idx}
+                        className="py-5 first:pt-2 flex flex-col sm:flex-row gap-3 sm:gap-7"
+                      >
+                        {/* Step Meta Column */}
+                        <div className="sm:w-36 shrink-0 flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="w-7 h-7 rounded-[0.42em] flex items-center justify-center text-xs font-semibold bg-[var(--chef-ink)] text-[var(--chef-bg)] tabular-nums">
+                              {String(step.stepNumber || idx + 1).padStart(2, "0")}
+                            </span>
 
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border ${badgeClass}`}
-                          >
-                            <StepIcon size={10} />
-                            <span>{label}</span>
-                          </span>
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[0.42em] text-[11px] font-semibold border ${badgeClass}`}
+                            >
+                              <StepIcon size={11} aria-hidden="true" />
+                              <span>{label}</span>
+                            </span>
+                          </div>
+
+                          {durationLabel && (
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[0.42em] bg-[var(--chef-surface-warm)] border border-[var(--chef-border-subtle)] text-xs font-semibold text-[var(--chef-ink)]">
+                              <Clock
+                                size={11}
+                                aria-hidden="true"
+                                className="text-[var(--chef-accent-text)]"
+                              />
+                              <span className="tabular-nums">{durationLabel}</span>
+                            </div>
+                          )}
                         </div>
 
-                        {durationLabel && (
-                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[var(--chef-surface-alt)] border border-[var(--chef-border)] text-[11px] font-mono font-bold text-[var(--chef-ink)]">
-                            <Clock
-                              size={11}
-                              className="text-[var(--chef-accent-text)]"
-                            />
-                            <span className="tabular-nums">{durationLabel}</span>
-                          </div>
-                        )}
-                      </div>
+                        {/* Step Narrative Column */}
+                        <div className="flex-1 space-y-2.5 min-w-0">
+                          {step.title && (
+                            <h3
+                              style={{
+                                fontFamily:
+                                  '"Bricolage Grotesque", system-ui, sans-serif',
+                                fontWeight: 575,
+                                letterSpacing: "-0.02em",
+                              }}
+                              className="text-lg text-[var(--chef-ink)] leading-snug"
+                            >
+                              {step.title}
+                            </h3>
+                          )}
 
-                      {/* Right Step Narrative Column */}
-                      <div className="flex-1 space-y-2.5 min-w-0">
-                        {step.title && (
-                          <h3 className="text-base sm:text-lg font-sans font-[1000] uppercase tracking-tighter text-[var(--chef-ink)] leading-tight">
-                            {step.title}
-                          </h3>
-                        )}
+                          <p className="text-[14.5px] text-[var(--chef-ink)] leading-relaxed">
+                            {step.instruction}
+                          </p>
 
-                        <p className="text-xs sm:text-sm font-mono text-[var(--chef-ink)] leading-relaxed">
-                          {step.instruction}
-                        </p>
+                          {stepIngredients.length > 0 && (
+                            <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                              <span className="text-xs font-semibold text-[var(--chef-ink-muted)] mr-0.5">
+                                Uses:
+                              </span>
+                              {stepIngredients.map((item, i) => {
+                                const qty = formatScaledQty(item.quantity);
+                                const { Icon: ItemIcon, iconColor } =
+                                  getIngredientMeta(item);
 
-                        {stepIngredients.length > 0 && (
-                          <div className="pt-1 flex flex-wrap items-center gap-1.5">
-                            <span className="text-[10px] font-mono uppercase font-bold text-[var(--chef-ink-muted)] mr-0.5">
-                              Uses:
-                            </span>
-                            {stepIngredients.map((item, i) => {
-                              const qty = formatScaledQty(item.quantity);
-                              const { Icon: ItemIcon, iconColor } =
-                                getIngredientMeta(item);
-
-                              return (
-                                <span
-                                  key={i}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-mono font-bold bg-[var(--chef-surface)] border border-[var(--chef-border)] text-[var(--chef-ink)] shadow-2xs"
-                                >
-                                  <ItemIcon size={10} className={iconColor} />
-                                  <span>{item.name}</span>
-                                  {qty !== "" && (
-                                    <span className="text-[var(--chef-accent-text)] font-extrabold tabular-nums">
-                                      ({qty} {item.unit})
-                                    </span>
-                                  )}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        {step.chefTip && (
-                          <div className="mt-2.5 p-3 rounded-lg bg-[var(--chef-accent-glow)] border border-[var(--chef-border)] border-l-4 border-l-[var(--chef-accent)] flex items-start gap-2.5 text-xs font-mono text-[var(--chef-ink)]">
-                            <Lightbulb
-                              size={14}
-                              className="text-[var(--chef-accent-text)] shrink-0 mt-0.5"
-                            />
-                            <div className="leading-relaxed">
-                              <strong className="font-mono font-extrabold uppercase text-[10px] tracking-wider text-[var(--chef-accent-text)] mr-1.5">
-                                Chef's Note:
-                              </strong>
-                              <span>{step.chefTip}</span>
+                                return (
+                                  <span
+                                    key={i}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[0.42em] text-xs font-medium bg-[var(--chef-surface)] border border-[var(--chef-border-subtle)] text-[var(--chef-ink)]"
+                                  >
+                                    <ItemIcon
+                                      size={11}
+                                      aria-hidden="true"
+                                      className={iconColor}
+                                    />
+                                    <span>{item.name}</span>
+                                    {(qty !== "" || item.unit) && (
+                                      <span className="text-[var(--chef-accent-text)] font-semibold tabular-nums">
+                                        ({`${qty} ${item.unit || ""}`.trim()})
+                                      </span>
+                                    )}
+                                  </span>
+                                );
+                              })}
                             </div>
-                          </div>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                          )}
+
+                          {step.chefTip && (
+                            <div className="mt-2.5 p-3.5 rounded-[0.65em] bg-[var(--chef-accent-glow)] border border-[var(--chef-border-subtle)] flex items-start gap-2.5 text-[13px] text-[var(--chef-ink)]">
+                              <Lightbulb
+                                size={15}
+                                aria-hidden="true"
+                                className="text-[var(--chef-accent-text)] shrink-0 mt-0.5"
+                              />
+                              <div className="leading-relaxed">
+                                <strong className="font-semibold text-[var(--chef-accent-text)] mr-1.5">
+                                  Chef&apos;s Note:
+                                </strong>
+                                <span>{step.chefTip}</span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Tags Strip */}
               {recipe.tags && recipe.tags.length > 0 && (
-                <div className="pt-4 border-t border-[var(--chef-border)] flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--chef-ink-muted)] mr-1">
+                <div className="pt-4 border-t border-[var(--chef-border-subtle)] flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-semibold text-[var(--chef-ink-muted)] mr-1">
                     Tags:
                   </span>
                   {recipe.tags.map((tag, i) => (
                     <span
                       key={i}
-                      className="px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--chef-surface-alt)] text-[var(--chef-ink-muted)] border border-[var(--chef-border)]"
+                      className="px-2.5 py-0.5 rounded-[0.42em] text-xs font-medium bg-[var(--chef-surface-warm)] text-[var(--chef-ink-muted)] border border-[var(--chef-border-subtle)]"
                     >
                       #{tag}
                     </span>
@@ -819,18 +1039,18 @@ const RecipeDetail = () => {
         </section>
       </main>
 
-      {/* FLOATING THUMB-ZONE COOK MODE CTA (Mobile Only) */}
-      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-30 lg:hidden">
+      {/* Mobile Floating Cook Mode CTA */}
+      <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 z-30 lg:hidden">
         <Link
           to={cookModeUrl}
-          className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-mono font-extrabold text-xs uppercase tracking-wider shadow-xl shadow-stone-950/25 border border-[var(--chef-accent)] active:scale-95 transition-transform"
+          className={`inline-flex items-center gap-2 h-12 px-4.5 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] font-semibold text-sm shadow-[0_10px_28px_rgba(18,14,12,0.28)] border-2 border-[var(--chef-bg)] active:scale-[0.97] transition-all ${FOCUS_RING}`}
         >
-          <Flame size={15} fill="currentColor" />
+          <Flame size={15} aria-hidden="true" className="text-amber-300" />
           <span>Cook Mode</span>
         </Link>
       </div>
 
-      {/* SMOOTH SLIDE-OVER / BOTTOM-SHEET DRAWER */}
+      {/* Edit Drawer */}
       <RecipeEditDrawer
         isOpen={isDrawerOpen}
         section={activeEditSection}

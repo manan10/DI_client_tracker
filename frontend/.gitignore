@@ -32,3 +32,26 @@ dist-ssr
 
 # Firebase cache
 ./shared/firebase/
+
+# Agentic & skills directories
+.adal/
+.agents/
+.aider-desk/
+.bob/
+.claude/
+.codeartsdoer/
+.codebuddy/
+.codemaker/
+.continue/
+.forge/
+.inferencesh/
+.jazz/
+.kode/
+.lingma/
+.moxby/
+.neovate/
+.terramind/
+.tinycloud/
+.trae/
+data/
+skills-lock.json

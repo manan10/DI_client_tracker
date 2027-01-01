@@ -1,4 +1,3 @@
-// src/apps/recipes/components/Recipies/BookMenuView.jsx
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   ChevronLeft,
@@ -7,10 +6,10 @@ import {
   Play,
   BookOpen,
   List,
-  MoveHorizontal,
   Copy,
   Check,
   Printer,
+  Clock,
 } from "lucide-react";
 import {
   formatDurationCompact,
@@ -23,6 +22,9 @@ import { toast } from "sonner";
 const SINGLE_FLIP_MS = 320;
 const MULTI_FLIP_STEP_MS = 150;
 
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-[var(--chef-ink)] focus-visible:outline-offset-2";
+
 const BookMenuView = ({
   groupedSections,
   onOpenDetails,
@@ -30,15 +32,24 @@ const BookMenuView = ({
   groupBy,
 }) => {
   const [activeTabIdx, setActiveTabIdx] = useState(0);
-  // Mobile-only state: toggle between the Chapter Directory Cover ("INDEX") and the Open Page ("PAGE")
   const [mobileScreen, setMobileScreen] = useState("PAGE");
   const [copiedChapter, setCopiedChapter] = useState(false);
 
   // 3D Page-Flick Animation State
   const [flipState, setFlipState] = useState(null);
+  const [prevGroupKey, setPrevGroupKey] = useState(
+    `${groupedSections.length}:${groupBy}`
+  );
   const isAnimatingRef = useRef(false);
   const flipTimersRef = useRef([]);
   const lastWheelTurnRef = useRef(0);
+
+  const currentGroupKey = `${groupedSections.length}:${groupBy}`;
+  if (currentGroupKey !== prevGroupKey) {
+    setPrevGroupKey(currentGroupKey);
+    setActiveTabIdx(0);
+    setFlipState(null);
+  }
 
   // Mobile Horizontal Touch Swipe Tracking Refs
   const touchStartXRef = useRef(null);
@@ -52,8 +63,6 @@ const BookMenuView = ({
 
   useEffect(() => {
     clearAllFlipTimers();
-    setActiveTabIdx(0);
-    setFlipState(null);
     isAnimatingRef.current = false;
   }, [groupedSections.length, groupBy, clearAllFlipTimers]);
 
@@ -67,7 +76,6 @@ const BookMenuView = ({
   const progressPercent =
     totalTabs > 0 ? Math.round(((safeIdx + 1) / totalTabs) * 100) : 100;
 
-  // Sequential Multi-Page Flick Trigger (e.g., Ch 1 -> Ch 4 flicks 3 pages: 1->2->3->4)
   const triggerPageTurn = useCallback(
     (targetIdx, explicitDirection = null) => {
       if (totalTabs <= 1 || isAnimatingRef.current) return;
@@ -151,10 +159,12 @@ const BookMenuView = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [safeIdx, triggerPageTurn]);
 
-  // Desktop Trackpad Horizontal Swipe Support
   const handleDesktopWheel = (e) => {
     if (totalTabs <= 1) return;
-    if (Math.abs(e.deltaX) > 36 && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.4) {
+    if (
+      Math.abs(e.deltaX) > 36 &&
+      Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.4
+    ) {
       const now = Date.now();
       if (now - lastWheelTurnRef.current < 420) return;
       lastWheelTurnRef.current = now;
@@ -175,7 +185,6 @@ const BookMenuView = ({
     triggerPageTurn(idx, null);
   };
 
-  // Copy & Print Active Chapter
   const handleCopyChapter = async () => {
     if (!activeSection) return;
     const subGroups = buildSubGroups(
@@ -198,7 +207,9 @@ const BookMenuView = ({
     }
 
     try {
-      await navigator.clipboard.writeText(`${activeSection.groupName}\n${bodyText}`);
+      await navigator.clipboard.writeText(
+        `${activeSection.groupName}\n${bodyText}`
+      );
       setCopiedChapter(true);
       toast.success(`Copied "${activeSection.groupName}" to clipboard`);
       setTimeout(() => setCopiedChapter(false), 2000);
@@ -220,7 +231,6 @@ const BookMenuView = ({
     }
   };
 
-  // Mobile Horizontal Swipe Handlers (Swipe Left -> Next Page, Swipe Right -> Prev Page)
   const handleMobileTouchStart = (e) => {
     if (mobileScreen !== "PAGE" || totalTabs <= 1) return;
     const touch = e.touches[0];
@@ -239,13 +249,12 @@ const BookMenuView = ({
     }
 
     const touch = e.changedTouches[0];
-    const deltaX = touchStartXRef.current - touch.clientX; // positive = swiped LEFT (next page)
+    const deltaX = touchStartXRef.current - touch.clientX;
     const deltaY = Math.abs(touchStartYRef.current - touch.clientY);
 
     touchStartXRef.current = null;
     touchStartYRef.current = null;
 
-    // Require clear horizontal intent so normal vertical list scrolling never triggers a page turn
     if (Math.abs(deltaX) < 48 || deltaY > Math.abs(deltaX) * 0.75) return;
 
     if (deltaX > 0) {
@@ -255,7 +264,6 @@ const BookMenuView = ({
     }
   };
 
-  // Compute Left-Hinged 3D CSS transform for both Mobile & Desktop
   const getHorizontalFlipStyle = (perspectivePx = 1800) => {
     if (!flipState) {
       return {
@@ -283,52 +291,61 @@ const BookMenuView = ({
   };
 
   const renderDishRow = (item) => (
-    <div
+    <article
       key={item._id}
-      onClick={() => onOpenDetails(item._id)}
-      className="group flex items-start sm:items-baseline justify-between gap-2.5 py-2.5 border-b border-stone-200/85 dark:border-stone-800/80 last:border-b-0 hover:bg-amber-500/[0.06] px-1.5 -mx-1.5 transition-colors cursor-pointer"
+      className="group flex items-start sm:items-center justify-between gap-2.5 py-2.5 px-2 -mx-2 rounded-[0.48em] border-b border-[var(--chef-border-subtle)] last:border-b-0 hover:bg-[var(--chef-surface-warm)]/70 transition-colors"
     >
       <div className="min-w-0 flex-1">
-        <span className="font-sans font-semibold sm:font-medium uppercase tracking-[0.04em] sm:tracking-[0.06em] text-[13px] text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors leading-snug">
-          {item.title}
-        </span>
-        <span className="shrink-0">{renderDietaryCodes(item)}</span>
-        {item.video?.embedUrl && (
-          <Play
-            size={8}
-            fill="currentColor"
-            className="inline text-rose-500 ml-1.5 align-middle"
-          />
-        )}
+        <button
+          type="button"
+          onClick={() => onOpenDetails(item._id)}
+          className={`text-left font-semibold text-[14px] text-[var(--chef-ink)] hover:text-[var(--chef-accent-text)] transition-colors leading-snug cursor-pointer rounded-[0.3em] ${FOCUS_RING}`}
+        >
+          <span>{item.title}</span>
+          {renderDietaryCodes(item)}
+          {item.video?.embedUrl && (
+            <Play
+              size={10}
+              fill="currentColor"
+              aria-label="Includes video"
+              className="inline text-[var(--chef-accent-text)] ml-1.5 align-middle"
+            />
+          )}
+        </button>
 
-        {/* Mobile-only subtle course/cuisine line */}
-        <div className="sm:hidden mt-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">
+        <div className="sm:hidden mt-0.5 text-[11px] font-medium text-[var(--chef-ink-muted)]">
           {groupBy !== "CUISINE" && item.cuisine ? `${item.cuisine} · ` : ""}
           {item.courseType || "Main"}
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 font-mono text-[10px] pt-0.5 sm:pt-0">
-        <span className="hidden sm:inline text-[9px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">
+      <div className="flex items-center gap-2 shrink-0 pt-0.5 sm:pt-0">
+        <span className="hidden sm:inline text-[11px] font-medium text-[var(--chef-ink-muted)]">
           {groupBy !== "CUISINE" && item.cuisine ? `${item.cuisine} · ` : ""}
           {item.courseType || "Main"}
         </span>
 
-        <span className="font-semibold text-stone-600 dark:text-stone-400 tabular-nums">
-          {formatDurationCompact(item)}
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--chef-ink-muted)] tabular-nums">
+          <Clock
+            size={11}
+            aria-hidden="true"
+            className="text-[var(--chef-accent-text)]"
+          />
+          <span>{formatDurationCompact(item)}</span>
         </span>
 
         <button
           type="button"
           onClick={(e) => onOpenCookMode(e, item._id)}
-          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 border border-amber-600/40 dark:border-amber-400/40 bg-amber-500/10 text-[9px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-amber-500 hover:text-stone-950 cursor-pointer"
-          title="Launch Cook Mode"
+          className={`inline-flex items-center gap-1 min-h-7 px-2.5 rounded-[0.42em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-ink)] hover:text-[var(--chef-bg)] hover:border-[var(--chef-ink)] text-[11px] font-semibold text-[var(--chef-ink)] transition-colors cursor-pointer ${FOCUS_RING}`}
+          title={`Launch Cook Mode for ${item.title}`}
+          aria-label={`Cook ${item.title}`}
         >
-          <Flame size={8} />
+          <Flame size={11} aria-hidden="true" />
           <span>Cook</span>
         </button>
       </div>
-    </div>
+    </article>
   );
 
   const renderChapterDishes = (section, isCompactShortChapter = false) => {
@@ -340,11 +357,11 @@ const BookMenuView = ({
         {subGroups.map(({ subGroupName, items: subItems }, idx) => (
           <div key={subGroupName || idx}>
             {subGroupName && (
-              <div className="flex items-center justify-between gap-2 pb-1 mb-1.5 border-b border-dashed border-amber-700/45 dark:border-amber-400/35 font-mono">
-                <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-400">
+              <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-dashed border-[var(--chef-border)]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--chef-accent-text)]">
                   {subGroupName}
                 </span>
-                <span className="text-[9px] font-bold text-stone-400 dark:text-stone-500 tabular-nums">
+                <span className="text-[11px] font-semibold text-[var(--chef-ink-muted)] tabular-nums">
                   {String(subItems.length).padStart(2, "0")}
                 </span>
               </div>
@@ -353,7 +370,7 @@ const BookMenuView = ({
             <div
               className={
                 isCompactShortChapter
-                  ? "max-w-2xl divide-y divide-stone-200/80 dark:divide-stone-800/80"
+                  ? "max-w-2xl"
                   : "grid grid-cols-1 md:grid-cols-2 gap-x-8 xl:gap-x-12"
               }
             >
@@ -362,12 +379,11 @@ const BookMenuView = ({
           </div>
         ))}
 
-        {/* Editorial End-of-Chapter Colophon for short chapters */}
         {isCompactShortChapter && section.items.length > 0 && (
-          <div className="max-w-2xl pt-6 flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.25em] text-stone-400 dark:text-stone-600">
-            <span className="h-px flex-1 bg-stone-300/70 dark:bg-stone-800" />
-            <span>おまかせ • Finis</span>
-            <span className="h-px flex-1 bg-stone-300/70 dark:bg-stone-800" />
+          <div className="max-w-2xl pt-6 flex items-center gap-3 text-[11px] font-semibold tracking-wider text-[var(--chef-ink-muted)]">
+            <span className="h-px flex-1 bg-[var(--chef-border-subtle)]" />
+            <span>शाही रसोई · Finis</span>
+            <span className="h-px flex-1 bg-[var(--chef-border-subtle)]" />
           </div>
         )}
       </div>
@@ -392,34 +408,34 @@ const BookMenuView = ({
       />
 
       <div className="w-full">
-        {/* ===================================================================== */}
-        {/* MOBILE LEFT-BOUND POCKET BOOK (< md) — HORIZONTAL SWIPE PAGE TURN     */}
-        {/* ===================================================================== */}
+        {/* ================================================================= */}
+        {/* MOBILE BOUND FOLIO BOOK (< md)                                    */}
+        {/* ================================================================= */}
         <div className="md:hidden">
           <div
             onTouchStart={handleMobileTouchStart}
             onTouchEnd={handleMobileTouchEnd}
-            className="border-2 border-stone-900 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#120F0C] select-none relative touch-pan-y"
+            className="rounded-[0.75em] overflow-hidden border border-[var(--chef-border)] bg-[var(--chef-surface)] shadow-[0_14px_34px_rgba(18,14,12,0.08)] relative touch-pan-y"
           >
             {/* Top-Edge Chapter Progress Hairline */}
-            <div className="h-[2px] w-full bg-stone-200 dark:bg-stone-800">
+            <div className="h-[2.5px] w-full bg-[var(--chef-surface-warm)]">
               <div
-                className="h-full bg-amber-600 dark:bg-amber-400 transition-all duration-300"
+                className="h-full bg-[var(--chef-accent-text)] transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
 
             <div className="flex overflow-hidden">
-              {/* Left 4-Hole Silk Stab-Binding Spine (Hinge for Horizontal Page Flip) */}
-              <div className="w-6 shrink-0 bg-[#F2EFE7] dark:bg-[#17130F] border-r border-stone-900/25 dark:border-stone-800 flex flex-col justify-between py-9 items-center relative">
+              {/* Left 4-Hole Silk Stab-Binding Spine */}
+              <div className="w-5 shrink-0 bg-[var(--chef-surface-warm)] border-r border-[var(--chef-border-subtle)] flex flex-col justify-between py-9 items-center relative">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-y-7 left-1/2 -translate-x-1/2 w-[1.5px] bg-amber-700/75 dark:bg-amber-400/75"
+                  className="absolute inset-y-7 left-1/2 -translate-x-1/2 w-[1.5px] bg-[var(--chef-accent-text)]/70"
                 />
                 {[0, 1, 2, 3].map((hole) => (
                   <span
                     key={hole}
-                    className="relative z-10 w-3.5 h-[2.5px] bg-amber-700 dark:bg-amber-400"
+                    className="relative z-10 w-3 h-[2.5px] bg-[var(--chef-accent-text)]"
                   />
                 ))}
               </div>
@@ -427,23 +443,29 @@ const BookMenuView = ({
               {/* Mobile Page Body */}
               <div className="flex-1 min-w-0 overflow-hidden">
                 {mobileScreen === "INDEX" ? (
-                  /* MOBILE SCREEN A: CHAPTER TABLE OF CONTENTS */
-                  <div className="p-3.5 space-y-3 h-[540px] flex flex-col">
-                    <div className="flex items-center justify-between pb-2.5 border-b-2 border-stone-900 dark:border-stone-200 shrink-0">
+                  <div className="p-4 space-y-3 h-[540px] flex flex-col">
+                    <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--chef-ink)] shrink-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-amber-700 dark:text-amber-400">
-                          おまかせ
+                        <span className="text-xs font-semibold text-[var(--chef-accent-text)]">
+                          शाही रसोई
                         </span>
-                        <h2 className="font-sans font-bold uppercase tracking-[0.14em] text-sm text-stone-900 dark:text-white">
-                          Book Chapters
+                        <h2
+                          style={{
+                            fontFamily:
+                              '"Bricolage Grotesque", system-ui, sans-serif',
+                            fontWeight: 575,
+                          }}
+                          className="text-base text-[var(--chef-ink)]"
+                        >
+                          Chapters
                         </h2>
                       </div>
-                      <span className="font-mono text-[10px] font-bold text-stone-500">
-                        {totalTabs} CHAPTERS
+                      <span className="text-xs font-semibold text-[var(--chef-ink-muted)] tabular-nums">
+                        {totalTabs} {totalTabs === 1 ? "Chapter" : "Chapters"}
                       </span>
                     </div>
 
-                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar divide-y divide-stone-200/80 dark:divide-stone-800/80">
+                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar divide-y divide-[var(--chef-border-subtle)]">
                       {groupedSections.map((sec, idx) => {
                         const isCurrent = idx === safeIdx;
                         return (
@@ -451,27 +473,28 @@ const BookMenuView = ({
                             key={sec.groupName}
                             type="button"
                             onClick={() => handleSelectChapter(idx)}
-                            className={`w-full py-3 px-2 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                            className={`w-full py-3 px-2.5 rounded-[0.42em] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${FOCUS_RING} ${
                               isCurrent
-                                ? "bg-amber-500/15 text-amber-900 dark:text-amber-300"
-                                : "hover:bg-stone-200/50 dark:hover:bg-white/5 text-stone-800 dark:text-stone-200"
+                                ? "bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] font-semibold"
+                                : "hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)]"
                             }`}
                           >
                             <div className="flex items-baseline gap-2.5 min-w-0">
-                              <span className="font-mono text-[11px] font-extrabold text-amber-700 dark:text-amber-400 shrink-0">
+                              <span className="text-xs font-semibold text-[var(--chef-accent-text)] shrink-0 tabular-nums">
                                 {String(idx + 1).padStart(2, "0")}.
                               </span>
-                              <span className="font-sans font-bold uppercase tracking-wide text-xs truncate">
+                              <span className="text-[13.5px] font-semibold truncate">
                                 {sec.groupName}
                               </span>
                             </div>
-                            <div className="flex items-center gap-2 shrink-0 font-mono text-[10px] text-stone-500">
+                            <div className="flex items-center gap-1.5 shrink-0 text-xs text-[var(--chef-ink-muted)]">
                               <span className="tabular-nums">
-                                {sec.items.length} dishes
+                                {sec.items.length}
                               </span>
                               <ChevronRight
-                                size={13}
-                                className="text-amber-600"
+                                size={14}
+                                aria-hidden="true"
+                                className="text-[var(--chef-accent-text)]"
                               />
                             </div>
                           </button>
@@ -480,44 +503,37 @@ const BookMenuView = ({
                     </div>
                   </div>
                 ) : (
-                  /* MOBILE SCREEN B: FIXED-HEIGHT HORIZONTALLY FLICKABLE PAGE */
                   <div
                     style={{
                       ...getHorizontalFlipStyle(1400),
                       transformOrigin: "left center",
                     }}
-                    className="p-3.5 h-[540px] flex flex-col justify-between bg-gradient-to-r from-stone-900/[0.04] via-transparent to-stone-900/[0.02] dark:from-black/35"
+                    className="p-4 h-[540px] flex flex-col justify-between bg-[var(--chef-surface)]"
                   >
-                    {/* Chapter Header with One-Tap "Chapters" TOC Toggle */}
-                    <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-stone-900 dark:border-stone-200 shrink-0">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
-                          <span>おまかせ</span>
-                          <span>•</span>
-                          <span>
-                            PAGE {String(safeIdx + 1).padStart(2, "0")} OF{" "}
-                            {String(totalTabs).padStart(2, "0")}
-                          </span>
-                        </div>
-                        <h2 className="font-sans font-bold uppercase tracking-[0.06em] text-[15px] text-stone-900 dark:text-white truncate mt-0.5">
-                          {activeSection?.groupName}
-                        </h2>
+                    {/* Chapter Header */}
+                    <div className="pb-3 mb-2 border-b-2 border-[var(--chef-ink)] shrink-0">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--chef-accent-text)]">
+                        <span>शाही रसोई</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">
+                          Page {String(safeIdx + 1).padStart(2, "0")} of{" "}
+                          {String(totalTabs).padStart(2, "0")}
+                        </span>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setMobileScreen("INDEX")}
-                        className="h-8 px-2.5 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#1A1612] text-stone-800 dark:text-stone-200 text-[10px] font-mono font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-transform"
+                      <h2
+                        style={{
+                          fontFamily:
+                            '"Bricolage Grotesque", system-ui, sans-serif',
+                          fontWeight: 575,
+                          letterSpacing: "-0.02em",
+                        }}
+                        className="text-lg text-[var(--chef-ink)] truncate mt-0.5"
                       >
-                        <List
-                          size={12}
-                          className="text-amber-700 dark:text-amber-400"
-                        />
-                        <span>Chapters</span>
-                      </button>
+                        {activeSection?.groupName}
+                      </h2>
                     </div>
 
-                    {/* Vertically Scrollable Dish List (Scrollbar Invisible) */}
+                    {/* Scrollable Dish List */}
                     <div
                       ref={mobileScrollRef}
                       className="flex-1 min-h-0 overflow-y-auto no-scrollbar pr-0.5"
@@ -525,46 +541,66 @@ const BookMenuView = ({
                       {renderChapterDishes(activeSection, false)}
                     </div>
 
-                    {/* Minimalist Horizontal Swipe Cue Strip */}
-                    {totalTabs > 1 && (
-                      <div className="pt-2.5 mt-2 border-t border-stone-300/75 dark:border-stone-800 flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-wider text-stone-400 dark:text-stone-500 shrink-0">
-                        <span className="truncate max-w-[36%]">
-                          ← {prevChapterName}
-                        </span>
+                    {/* Bottom Thumb-Zone Controls: Prev / Chapters / Next */}
+                    <div className="pt-2.5 mt-2 border-t border-[var(--chef-border-subtle)] flex items-center justify-between gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => triggerPageTurn(safeIdx - 1, "prev")}
+                        disabled={totalTabs <= 1}
+                        aria-label="Previous chapter"
+                        className={`h-10 px-2.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] disabled:opacity-40 text-xs font-semibold text-[var(--chef-ink)] inline-flex items-center gap-1 cursor-pointer ${FOCUS_RING}`}
+                      >
+                        <ChevronLeft size={14} aria-hidden="true" />
+                        <span>Prev</span>
+                      </button>
 
-                        <span className="inline-flex items-center gap-1 font-bold text-amber-800/80 dark:text-amber-400/80 shrink-0">
-                          <MoveHorizontal size={11} />
-                          <span>Swipe</span>
-                        </span>
+                      <button
+                        type="button"
+                        onClick={() => setMobileScreen("INDEX")}
+                        className={`h-10 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface-warm)] hover:bg-[var(--chef-surface-warm-hover)] text-xs font-semibold text-[var(--chef-ink)] inline-flex items-center gap-1.5 cursor-pointer ${FOCUS_RING}`}
+                      >
+                        <List
+                          size={13}
+                          aria-hidden="true"
+                          className="text-[var(--chef-accent-text)]"
+                        />
+                        <span>Chapters</span>
+                      </button>
 
-                        <span className="truncate max-w-[36%] text-right">
-                          {nextChapterName} →
-                        </span>
-                      </div>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => triggerPageTurn(safeIdx + 1, "next")}
+                        disabled={totalTabs <= 1}
+                        aria-label="Next chapter"
+                        className={`h-10 px-2.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] disabled:opacity-40 text-xs font-semibold text-[var(--chef-ink)] inline-flex items-center gap-1 cursor-pointer ${FOCUS_RING}`}
+                      >
+                        <span>Next</span>
+                        <ChevronRight size={14} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
 
-              {/* Layered Right Outer Paper Edges on Mobile */}
+              {/* Layered Right Paper Edges */}
               <div
                 aria-hidden="true"
-                className="flex shrink-0 border-l border-stone-900/20 dark:border-stone-800"
+                className="flex shrink-0 border-l border-[var(--chef-border-subtle)]"
               >
-                <div className="w-[2.5px] h-full bg-[#F5F2EA] dark:bg-[#1A1612] border-r border-stone-300/90 dark:border-stone-800" />
-                <div className="w-[2.5px] h-full bg-[#E8E4D9] dark:bg-[#110E0B]" />
+                <div className="w-[2.5px] h-full bg-[var(--chef-surface-warm)] border-r border-[var(--chef-border-subtle)]" />
+                <div className="w-[2.5px] h-full bg-[var(--chef-surface-warm-hover)]" />
               </div>
             </div>
           </div>
         </div>
 
-        {/* ===================================================================== */}
-        {/* DESKTOP & TABLET: INTEGRATED ARCHITECTURAL STAB-BOUND BOOK (md+)      */}
-        {/* ===================================================================== */}
+        {/* ================================================================= */}
+        {/* DESKTOP & TABLET: INTEGRATED FOLIO BOOK (md+)                     */}
+        {/* ================================================================= */}
         <div className="hidden md:block">
           <div
             onWheel={handleDesktopWheel}
-            className="relative h-[660px] border-2 border-stone-900 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#120F0C] flex overflow-hidden"
+            className="relative h-[660px] rounded-[0.75em] border border-[var(--chef-border)] bg-[var(--chef-surface)] shadow-[0_18px_48px_rgba(18,14,12,0.08)] flex overflow-hidden"
           >
             {/* Clickable Left 4-Hole Silk Stab-Binding Spine -> Previous Page */}
             <button
@@ -573,28 +609,30 @@ const BookMenuView = ({
               disabled={totalTabs <= 1}
               title={`Previous Chapter: ${prevChapterName || ""}`}
               aria-label="Previous Chapter"
-              className="w-10 shrink-0 bg-[#F2EFE7] dark:bg-[#16130F] hover:bg-amber-500/15 dark:hover:bg-amber-500/10 border-r border-stone-900/30 dark:border-stone-800 flex flex-col justify-between py-11 items-center relative transition-colors cursor-pointer disabled:cursor-default group"
+              className={`w-10 shrink-0 bg-[var(--chef-surface-warm)] hover:bg-[var(--chef-accent-glow)] border-r border-[var(--chef-border-subtle)] flex flex-col justify-between py-11 items-center relative transition-colors cursor-pointer disabled:cursor-default group ${FOCUS_RING}`}
             >
               <div
                 aria-hidden="true"
-                className="absolute inset-y-9 left-1/2 -translate-x-1/2 w-[2px] bg-amber-700/80 dark:bg-amber-400/80 group-hover:bg-amber-600 dark:group-hover:bg-amber-300 transition-colors"
+                className="absolute inset-y-9 left-1/2 -translate-x-1/2 w-[2px] bg-[var(--chef-accent-text)]/75"
               />
               {[0, 1, 2, 3].map((hole) => (
                 <div
                   key={hole}
-                  className="relative z-10 w-6 h-[3px] bg-amber-700 dark:bg-amber-400 group-hover:scale-x-110 transition-transform"
+                  className="relative z-10 w-6 h-[3px] bg-[var(--chef-accent-text)] group-hover:scale-x-110 transition-transform"
                 />
               ))}
             </button>
 
-            {/* Left Chapter Index Rail (Scrollbar Invisible) */}
-            <aside className="flex flex-col overflow-y-auto no-scrollbar w-64 shrink-0 bg-gradient-to-r from-[#F5F2EA] via-[#F2EFE7] to-[#EAE5D9] dark:from-[#15120E] dark:via-[#120F0C] dark:to-[#0C0A08] p-2.5 gap-1">
-              <div className="flex items-center justify-between px-2.5 py-2 mb-1 border-b border-stone-900/20 dark:border-stone-800 font-mono text-[10px] font-bold uppercase tracking-widest text-amber-800 dark:text-amber-400 shrink-0">
+            {/* Left Chapter Index Rail */}
+            <aside className="flex flex-col overflow-y-auto no-scrollbar w-64 shrink-0 bg-[var(--chef-surface-warm)] p-3 gap-1">
+              <div className="flex items-center justify-between px-2.5 py-2 mb-1 border-b border-[var(--chef-border-subtle)] text-xs font-semibold text-[var(--chef-accent-text)] shrink-0">
                 <span className="flex items-center gap-1.5">
-                  <BookOpen size={11} />
-                  <span>おまかせ • Chapters</span>
+                  <BookOpen size={13} aria-hidden="true" />
+                  <span>शाही रसोई · Chapters</span>
                 </span>
-                <span>{String(totalTabs).padStart(2, "0")}</span>
+                <span className="tabular-nums">
+                  {String(totalTabs).padStart(2, "0")}
+                </span>
               </div>
 
               {groupedSections.map((sec, idx) => {
@@ -604,14 +642,14 @@ const BookMenuView = ({
                     key={sec.groupName}
                     type="button"
                     onClick={() => handleSelectChapter(idx)}
-                    className={`px-3 py-2 text-left font-mono text-[10px] uppercase tracking-wider transition-all cursor-pointer shrink-0 flex items-center justify-between gap-2 ${
+                    className={`px-3 py-2 rounded-[0.48em] text-left text-[13px] transition-colors cursor-pointer shrink-0 flex items-center justify-between gap-2 ${FOCUS_RING} ${
                       active
-                        ? "bg-white dark:bg-[#1D1814] border-l-3 border-amber-600 dark:border-amber-400 text-stone-950 dark:text-white font-extrabold shadow-2xs"
-                        : "text-stone-600 dark:text-stone-400 hover:text-stone-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/5 font-semibold"
+                        ? "bg-[var(--chef-surface)] border border-[var(--chef-border-subtle)] text-[var(--chef-ink)] font-semibold shadow-2xs"
+                        : "text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] hover:bg-[var(--chef-surface)]/60 font-medium"
                     }`}
                   >
                     <span className="truncate">{sec.groupName}</span>
-                    <span className="tabular-nums text-[9px] opacity-75 shrink-0">
+                    <span className="tabular-nums text-[11px] opacity-80 shrink-0">
                       {String(sec.items.length).padStart(2, "0")}
                     </span>
                   </button>
@@ -619,18 +657,17 @@ const BookMenuView = ({
               })}
             </aside>
 
-            {/* Center Book Binding Gutter Shadow */}
+            {/* Center Binding Gutter */}
             <div
               aria-hidden="true"
-              className="w-7 shrink-0 bg-gradient-to-r from-stone-900/[0.12] via-stone-900/[0.03] to-transparent dark:from-black/75 dark:via-black/25 dark:to-transparent border-l border-stone-900/25 dark:border-stone-800"
+              className="w-6 shrink-0 bg-gradient-to-r from-stone-900/[0.08] via-stone-900/[0.02] to-transparent border-l border-[var(--chef-border-subtle)]"
             />
 
-            {/* Right Curved Paper Leaf with Left-Hinged Sequential 3D Page Turn */}
-            <div className="flex-1 min-w-0 flex flex-col relative">
-              {/* Top-Edge Chapter Progress Hairline */}
-              <div className="h-[2px] w-full bg-stone-200/80 dark:bg-stone-800/80 shrink-0">
+            {/* Right Folio Leaf */}
+            <div className="flex-1 min-w-0 flex flex-col relative bg-[var(--chef-surface)]">
+              <div className="h-[2.5px] w-full bg-[var(--chef-surface-warm)] shrink-0">
                 <div
-                  className="h-full bg-amber-600 dark:bg-amber-400 transition-all duration-300"
+                  className="h-full bg-[var(--chef-accent-text)] transition-all duration-300"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -640,40 +677,50 @@ const BookMenuView = ({
                   ...getHorizontalFlipStyle(1800),
                   transformOrigin: "left center",
                 }}
-                className="flex-1 min-h-0 p-7 pl-3 flex flex-col bg-gradient-to-r from-stone-900/[0.015] via-transparent to-stone-900/[0.025] dark:from-black/20 dark:via-transparent dark:to-black/30"
+                className="flex-1 min-h-0 p-7 pl-4 flex flex-col"
               >
-                {/* Chapter Header with Copy, Print, and Prev / Next Steppers */}
-                <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-stone-900 dark:border-stone-200 shrink-0">
+                {/* Chapter Header */}
+                <div className="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b-2 border-[var(--chef-ink)] shrink-0">
                   <div className="flex items-baseline gap-3 min-w-0">
-                    <h2 className="font-sans font-light uppercase tracking-[0.22em] text-xl text-stone-900 dark:text-white truncate">
+                    <h2
+                      style={{
+                        fontFamily:
+                          '"Bricolage Grotesque", system-ui, sans-serif',
+                        fontWeight: 575,
+                        letterSpacing: "-0.025em",
+                      }}
+                      className="text-2xl text-[var(--chef-ink)] truncate"
+                    >
                       {activeSection?.groupName}
                     </h2>
-                    <span className="font-mono text-[10px] text-amber-700 dark:text-amber-400 font-bold shrink-0">
+                    <span className="text-xs font-semibold text-[var(--chef-accent-text)] shrink-0 tabular-nums">
                       {String(activeSection?.items.length || 0).padStart(2, "0")}{" "}
-                      SELECTIONS
+                      Selections
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 font-mono shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={handleCopyChapter}
-                      className="h-7 px-2 border border-stone-900/35 dark:border-stone-700 bg-white dark:bg-[#1A1612] hover:border-amber-600 dark:hover:border-amber-400 text-stone-800 dark:text-stone-200 text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      className={`h-8 px-2.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${FOCUS_RING}`}
                       title="Copy Chapter Dishes"
                     >
                       {copiedChapter ? (
                         <>
                           <Check
-                            size={11}
-                            className="text-emerald-600 dark:text-emerald-400"
+                            size={12}
+                            aria-hidden="true"
+                            className="text-emerald-700"
                           />
                           <span>Copied</span>
                         </>
                       ) : (
                         <>
                           <Copy
-                            size={11}
-                            className="text-amber-700 dark:text-amber-400"
+                            size={12}
+                            aria-hidden="true"
+                            className="text-[var(--chef-accent-text)]"
                           />
                           <span>Copy</span>
                         </>
@@ -683,73 +730,72 @@ const BookMenuView = ({
                     <button
                       type="button"
                       onClick={handlePrintChapter}
-                      className="h-7 px-2 border border-stone-900/35 dark:border-stone-700 bg-white dark:bg-[#1A1612] hover:border-amber-600 dark:hover:border-amber-400 text-stone-800 dark:text-stone-200 text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      className={`h-8 px-2.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${FOCUS_RING}`}
                       title="Print Chapter Sheet"
                     >
                       <Printer
-                        size={11}
-                        className="text-amber-700 dark:text-amber-400"
+                        size={12}
+                        aria-hidden="true"
+                        className="text-[var(--chef-accent-text)]"
                       />
                       <span>Print</span>
                     </button>
 
                     {totalTabs > 1 && (
                       <>
-                        <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400 tabular-nums mx-1.5">
-                          PAGE {String(safeIdx + 1).padStart(2, "0")} /{" "}
+                        <span className="text-xs font-semibold text-[var(--chef-ink-muted)] tabular-nums mx-1">
+                          {String(safeIdx + 1).padStart(2, "0")} /{" "}
                           {String(totalTabs).padStart(2, "0")}
                         </span>
                         <button
                           type="button"
                           onClick={() => triggerPageTurn(safeIdx - 1, "prev")}
-                          className="h-7 px-2.5 border border-stone-900/35 dark:border-stone-700 bg-white dark:bg-[#1A1612] hover:border-amber-600 dark:hover:border-amber-400 text-stone-800 dark:text-stone-200 text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className={`h-8 px-2.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${FOCUS_RING}`}
                           title="Previous Chapter (Left Arrow)"
                         >
-                          <ChevronLeft size={12} />
+                          <ChevronLeft size={13} aria-hidden="true" />
                           <span>Prev</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => triggerPageTurn(safeIdx + 1, "next")}
-                          className="h-7 px-2.5 border border-stone-900/35 dark:border-stone-700 bg-white dark:bg-[#1A1612] hover:border-amber-600 dark:hover:border-amber-400 text-stone-800 dark:text-stone-200 text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className={`h-8 px-2.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${FOCUS_RING}`}
                           title="Next Chapter (Right Arrow)"
                         >
                           <span>Next</span>
-                          <ChevronRight size={12} />
+                          <ChevronRight size={13} aria-hidden="true" />
                         </button>
                       </>
                     )}
                   </div>
                 </div>
 
-                {/* Scrollable Dish List (Scrollbar Invisible) */}
+                {/* Scrollable Dish List */}
                 <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pr-1">
                   {renderChapterDishes(activeSection, isShortChapter)}
                 </div>
 
-                {/* Clean Minimalist Bottom Folio Stamp */}
-                <div className="pt-3 mt-3 border-t border-stone-300/80 dark:border-stone-800 flex items-center justify-between gap-2 font-mono shrink-0 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
-                  <span>おまかせ • Yamato-Toji Tasting Volume</span>
-                  <span>
-                    Click Page Edges • Trackpad Swipe • ← / → Keys
-                  </span>
+                {/* Bottom Folio Stamp */}
+                <div className="pt-3 mt-3 border-t border-[var(--chef-border-subtle)] flex items-center justify-between gap-2 shrink-0 text-[11px] font-medium text-[var(--chef-ink-muted)]">
+                  <span>Shahi Rasoi · Kitchen Folio</span>
+                  <span>Click page edges · Swipe · ← / → keys</span>
                 </div>
               </div>
             </div>
 
-            {/* Clickable Layered Right Outer Paper Edges -> Next Page */}
+            {/* Layered Right Outer Paper Edges -> Next Page */}
             <button
               type="button"
               onClick={() => triggerPageTurn(safeIdx + 1, "next")}
               disabled={totalTabs <= 1}
               title={`Next Chapter: ${nextChapterName || ""}`}
               aria-label="Next Chapter"
-              className="flex shrink-0 border-l border-stone-900/25 dark:border-stone-800 hover:brightness-95 dark:hover:brightness-125 transition-all cursor-pointer disabled:cursor-default group"
+              className={`flex shrink-0 border-l border-[var(--chef-border-subtle)] hover:brightness-95 transition-all cursor-pointer disabled:cursor-default group ${FOCUS_RING}`}
             >
-              <div className="w-[3.5px] h-full bg-[#F5F2EA] dark:bg-[#1A1612] border-r border-stone-300/90 dark:border-stone-800 group-hover:bg-amber-100/80 dark:group-hover:bg-amber-900/30 transition-colors" />
-              <div className="w-[3.5px] h-full bg-[#EFECE3] dark:bg-[#16120F] border-r border-stone-300/90 dark:border-stone-800 group-hover:bg-amber-100/60 dark:group-hover:bg-amber-900/20 transition-colors" />
-              <div className="w-[3.5px] h-full bg-[#E8E4D9] dark:bg-[#120F0C] border-r border-stone-300/90 dark:border-stone-800" />
-              <div className="w-[3.5px] h-full bg-[#E0DBD0] dark:bg-[#0E0B09]" />
+              <div className="w-[3.5px] h-full bg-[var(--chef-surface-warm)] border-r border-[var(--chef-border-subtle)] group-hover:bg-[var(--chef-accent-glow)] transition-colors" />
+              <div className="w-[3.5px] h-full bg-[var(--chef-surface-warm-hover)] border-r border-[var(--chef-border-subtle)]" />
+              <div className="w-[3.5px] h-full bg-[var(--chef-bg)] border-r border-[var(--chef-border-subtle)]" />
+              <div className="w-[3.5px] h-full bg-[var(--chef-surface-warm-hover)]" />
             </button>
           </div>
         </div>

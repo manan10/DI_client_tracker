@@ -9,6 +9,8 @@
   --chef-bg: #FAF9F6;
   --chef-surface: #FFFFFF;
   --chef-surface-alt: #F5F5F4;
+  --chef-surface-warm: #F5F2EB;
+  --chef-surface-warm-hover: #ECE7DC;
 
   --chef-ink: #1C1917;
   --chef-ink-muted: #57534E;
@@ -16,9 +18,17 @@
 
   --chef-accent: #1C1917;
   --chef-accent-hover: #292524;
-  --chef-accent-text: #B45309;
+  --chef-accent-text: #9A4307;
   --chef-accent-glow: rgba(245, 158, 11, 0.15);
 
   --chef-border: rgba(28, 25, 23, 0.25);
+  --chef-border-subtle: rgba(28, 25, 23, 0.12);
   --chef-border-strong: #1C1917;
+
+  --chef-success: #15803D;
+  --chef-success-soft: rgba(16, 185, 129, 0.12);
+  --chef-danger: #9A3412;
+  --chef-danger-hover: #7C2D12;
+  --chef-danger-soft: #FDF2EC;
+  --chef-highlight: #FCD34D;
 }

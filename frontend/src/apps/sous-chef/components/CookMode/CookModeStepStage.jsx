@@ -1,4 +1,3 @@
-// src/apps/recipes/components/CookMode/CookModeStepStage.jsx
 import React from "react";
 import {
   CheckCircle2,
@@ -9,6 +8,9 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { getStepPhase, getIngredientMeta, formatTimer } from "./cookModeUtils";
+
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-[var(--chef-ink)] focus-visible:outline-offset-2";
 
 const CookModeStepStage = ({
   currentStep,
@@ -25,23 +27,26 @@ const CookModeStepStage = ({
   onResetTimerById,
   onTouchStart,
   onTouchEnd,
+  onTouchCancel,
 }) => {
   const stepPhase = getStepPhase(
     `${currentStep.title || ""} ${currentStep.instruction || ""}`
   );
   const PhaseIcon = stepPhase.Icon;
+  const servingsLabel = `${servings} ${servings === 1 ? "serving" : "servings"}`;
 
   return (
     <main
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchCancel}
       className="flex-1 overflow-y-auto px-3.5 sm:px-8 py-4 sm:py-6 flex flex-col justify-between max-w-3xl mx-auto w-full no-scrollbar"
     >
       <div className="space-y-4">
         {/* Step Badge + Explicit "Mark Done" Toggle */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 font-mono font-extrabold text-sm flex items-center justify-center shadow-xs">
+            <span className="w-8 h-8 rounded-[0.42em] bg-[var(--chef-ink)] text-[var(--chef-bg)] font-semibold text-sm flex items-center justify-center tabular-nums">
               {String(currentStep.stepNumber || currentStepIndex + 1).padStart(
                 2,
                 "0"
@@ -49,23 +54,24 @@ const CookModeStepStage = ({
             </span>
 
             <span
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border ${stepPhase.badgeClass}`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[0.42em] text-xs font-semibold border ${stepPhase.badgeClass}`}
             >
-              <PhaseIcon size={11} />
+              <PhaseIcon size={12} aria-hidden="true" />
               <span>{stepPhase.label}</span>
             </span>
           </div>
 
           <button
             type="button"
+            aria-pressed={isStepCompleted}
             onClick={() => onToggleStepDone(currentStepIndex)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-mono font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+            className={`hidden lg:inline-flex items-center gap-1.5 h-11 px-3.5 rounded-[0.48em] border text-xs font-semibold transition-all cursor-pointer ${FOCUS_RING} ${
               isStepCompleted
-                ? "bg-emerald-600 text-white border-emerald-500 shadow-xs"
-                : "bg-white dark:bg-[#1B1714] border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-emerald-500"
+                ? "bg-[var(--chef-success)] text-white border-[var(--chef-success)]"
+                : "bg-[var(--chef-surface)] border-[var(--chef-border)] text-[var(--chef-ink)] hover:bg-[var(--chef-surface-warm)]"
             }`}
           >
-            <CheckCircle2 size={14} />
+            <CheckCircle2 size={15} aria-hidden="true" />
             <span>{isStepCompleted ? "Completed" : "Mark Done"}</span>
           </button>
         </div>
@@ -73,7 +79,12 @@ const CookModeStepStage = ({
         {/* Step Heading */}
         {currentStep.title && (
           <h2
-            className={`font-sans font-[1000] uppercase tracking-tighter text-stone-900 dark:text-white leading-tight ${
+            style={{
+              fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
+              fontWeight: 575,
+              letterSpacing: "-0.025em",
+            }}
+            className={`text-[var(--chef-ink)] leading-tight ${
               largeText ? "text-2xl sm:text-4xl" : "text-xl sm:text-3xl"
             }`}
           >
@@ -82,12 +93,12 @@ const CookModeStepStage = ({
         )}
 
         {/* Instruction Card */}
-        <div className="p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#161310] border-2 border-stone-200 dark:border-stone-800 shadow-sm space-y-4">
+        <div className="p-4 sm:p-6 rounded-[0.75em] bg-[var(--chef-surface)] border border-[var(--chef-border-subtle)] shadow-[0_10px_28px_rgba(18,14,12,0.05)] space-y-4">
           <p
-            className={`font-mono text-stone-800 dark:text-stone-100 leading-relaxed ${
+            className={`text-[var(--chef-ink)] leading-relaxed ${
               largeText
                 ? "text-lg sm:text-2xl leading-relaxed"
-                : "text-sm sm:text-lg"
+                : "text-[15px] sm:text-lg"
             }`}
           >
             {currentStep.instruction}
@@ -95,9 +106,13 @@ const CookModeStepStage = ({
 
           {/* Contextual "For This Step" Scaled Ingredients */}
           {stepIngredients.length > 0 && (
-            <div className="pt-3 border-t border-stone-200 dark:border-stone-800 space-y-2">
-              <span className="block text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                For This Step ({servings}p):
+            <div className="pt-3.5 border-t border-[var(--chef-border-subtle)] space-y-2">
+              <span
+                className={`block font-semibold text-[var(--chef-ink-muted)] ${
+                  largeText ? "text-sm" : "text-xs"
+                }`}
+              >
+                For This Step ({servingsLabel}):
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {stepIngredients.map((item, i) => {
@@ -108,13 +123,19 @@ const CookModeStepStage = ({
                   return (
                     <span
                       key={i}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#FAF9F6] dark:bg-[#211C18] border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100"
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[0.42em] font-medium bg-[var(--chef-surface-warm)] border border-[var(--chef-border-subtle)] text-[var(--chef-ink)] ${
+                        largeText ? "text-sm" : "text-xs"
+                      }`}
                     >
-                      <ItemIcon size={12} className={meta.iconColor} />
+                      <ItemIcon
+                        size={largeText ? 14 : 12}
+                        aria-hidden="true"
+                        className={meta.iconColor}
+                      />
                       <span>{item.name}</span>
                       {(qty !== "" || item.unit) && (
-                        <span className="text-amber-700 dark:text-amber-300 font-extrabold tabular-nums">
-                          {qty} {item.unit}
+                        <span className="text-[var(--chef-accent-text)] font-semibold tabular-nums">
+                          {`${qty} ${item.unit || ""}`.trim()}
                         </span>
                       )}
                     </span>
@@ -126,40 +147,71 @@ const CookModeStepStage = ({
 
           {/* Chef's Note Callout */}
           {currentStep.chefTip && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 border-l-4 border-l-amber-500 flex items-start gap-2.5 text-xs sm:text-sm font-mono text-stone-800 dark:text-amber-100">
+            <div
+              className={`p-3.5 rounded-[0.65em] bg-[var(--chef-accent-glow)] border border-[var(--chef-border-subtle)] flex items-start gap-2.5 text-[var(--chef-ink)] ${
+                largeText ? "text-[15px] sm:text-base" : "text-xs sm:text-[13.5px]"
+              }`}
+            >
               <Lightbulb
                 size={15}
-                className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+                className="text-[var(--chef-accent-text)] shrink-0 mt-0.5"
               />
               <div className="leading-relaxed">
-                <strong className="uppercase text-[10px] tracking-wider text-amber-800 dark:text-amber-300 mr-1.5">
-                  Chef's Note:
+                <strong className="font-semibold text-[var(--chef-accent-text)] mr-1.5">
+                  Chef&apos;s Note:
                 </strong>
                 <span>{currentStep.chefTip}</span>
               </div>
             </div>
           )}
+
+          {/* Mobile Thumb-Friendly Mark Done */}
+          <div className="lg:hidden pt-1">
+            <button
+              type="button"
+              aria-pressed={isStepCompleted}
+              onClick={() => onToggleStepDone(currentStepIndex)}
+              className={`w-full min-h-11 px-4 rounded-[0.48em] border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${FOCUS_RING} ${
+                isStepCompleted
+                  ? "bg-[var(--chef-success)] text-white border-[var(--chef-success)]"
+                  : "bg-[var(--chef-surface-warm)] border-[var(--chef-border)] text-[var(--chef-ink)] hover:bg-[var(--chef-surface-warm-hover)]"
+              }`}
+            >
+              <CheckCircle2 size={15} aria-hidden="true" />
+              <span>
+                {isStepCompleted ? "Step Completed" : "Mark Step Done"}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Step-Specific Countdown Timer Card */}
       {currentStep.timerDurationSeconds > 0 && (
-        <div className="mt-4 p-4 rounded-2xl bg-white dark:bg-[#181410] border-2 border-amber-500/40 shadow-md flex items-center justify-between gap-3">
+        <div className="mt-4 p-4 rounded-[0.75em] bg-[var(--chef-surface)] border border-[var(--chef-border)] shadow-[0_10px_28px_rgba(18,14,12,0.06)] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
-              className={`w-11 h-11 rounded-xl flex items-center justify-center ${
+              aria-hidden="true"
+              className={`w-11 h-11 rounded-[0.48em] flex items-center justify-center ${
                 currentStepTimerObj?.isRunning
-                  ? "bg-amber-500 text-stone-950 animate-pulse"
-                  : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                  ? "bg-[var(--chef-ink)] text-amber-300 animate-pulse"
+                  : "bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)]"
               }`}
             >
-              <Clock size={22} />
+              <Clock size={21} />
             </div>
             <div>
-              <span className="block text-[10px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              <span className="block text-[11px] font-semibold text-[var(--chef-accent-text)]">
                 Step Timer
               </span>
-              <span className="text-2xl sm:text-3xl font-mono font-black tabular-nums text-stone-900 dark:text-white">
+              <span
+                style={{
+                  fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
+                  fontWeight: 600,
+                }}
+                className="text-2xl sm:text-3xl tabular-nums text-[var(--chef-ink)]"
+              >
                 {formatTimer(
                   currentStepTimerObj
                     ? currentStepTimerObj.remainingSeconds
@@ -173,25 +225,27 @@ const CookModeStepStage = ({
             <button
               type="button"
               onClick={onStartOrToggleStepTimer}
-              className={`h-11 px-4 rounded-xl font-mono font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95 ${
+              className={`h-11 px-4 rounded-[0.48em] font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95 ${FOCUS_RING} ${
                 currentStepTimerObj?.isRunning
-                  ? "bg-rose-600 text-white"
-                  : "bg-amber-500 text-stone-950"
+                  ? "bg-[var(--chef-danger)] hover:bg-[var(--chef-danger-hover)] text-[var(--chef-bg)]"
+                  : "bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)]"
               }`}
             >
               {currentStepTimerObj?.isRunning ? (
                 <>
-                  <Pause size={15} />
+                  <Pause size={15} aria-hidden="true" />
                   <span>Pause</span>
                 </>
               ) : (
                 <>
-                  <Play size={15} fill="currentColor" />
+                  <Play size={15} fill="currentColor" aria-hidden="true" />
                   <span>
                     {!currentStepTimerObj ||
                     currentStepTimerObj.remainingSeconds ===
                       currentStepTimerObj.totalSeconds
                       ? "Start"
+                      : currentStepTimerObj.remainingSeconds === 0
+                      ? "Restart"
                       : "Resume"}
                   </span>
                 </>
@@ -203,22 +257,34 @@ const CookModeStepStage = ({
                 <button
                   type="button"
                   onClick={() => onAddMinuteToTimer(currentStepTimerObj.id)}
-                  className="h-11 px-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#221D18] text-xs font-mono font-bold cursor-pointer"
+                  className={`h-11 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface-warm)] hover:bg-[var(--chef-surface-warm-hover)] text-xs font-semibold text-[var(--chef-ink)] cursor-pointer ${FOCUS_RING}`}
                 >
                   +1m
                 </button>
                 <button
                   type="button"
                   onClick={() => onResetTimerById(currentStepTimerObj.id)}
-                  className="h-11 w-10 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#221D18] flex items-center justify-center text-stone-500 cursor-pointer"
+                  aria-label="Reset step timer"
                   title="Reset"
+                  className={`h-11 w-11 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface-warm)] hover:bg-[var(--chef-surface-warm-hover)] flex items-center justify-center text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] cursor-pointer ${FOCUS_RING}`}
                 >
-                  <RotateCcw size={15} />
+                  <RotateCcw size={15} aria-hidden="true" />
                 </button>
               </>
             )}
           </div>
         </div>
+      )}
+
+      {currentStepIndex === 0 && (
+        <>
+          <p className="lg:hidden mt-3 text-center text-[11px] font-medium text-[var(--chef-ink-muted)]">
+            Swipe left or right to step
+          </p>
+          <p className="hidden lg:block mt-3 text-center text-[11px] font-medium text-[var(--chef-ink-muted)]">
+            Use ← → keys to step
+          </p>
+        </>
       )}
     </main>
   );

@@ -1,7 +1,5 @@
-// src/apps/recipes/components/Recipies/BistroMenuView.jsx
 import React, { useState, useEffect, useMemo } from "react";
 import {
-  Clock,
   Flame,
   Play,
   ChevronDown,
@@ -17,6 +15,9 @@ import {
 } from "./recipeMenuUtils";
 import { printRecipeMenu } from "./printMenuUtils";
 import { toast } from "sonner";
+
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-[var(--chef-ink)] focus-visible:outline-offset-2";
 
 const getColumnCount = (width) => {
   if (width >= 1536) return 4; // 2xl
@@ -91,54 +92,55 @@ const BistroMenuView = ({
   const renderDishCard = (item, isSingleSection) => (
     <article
       key={item._id}
-      onClick={() => onOpenDetails(item._id)}
-      className={`group cursor-pointer ${
+      className={`group transition-colors hover:bg-[var(--chef-surface-warm)]/60 ${
         isSingleSection
-          ? "pb-2.5 border-b border-[var(--chef-border)]"
-          : "py-2 sm:py-2.5 first:pt-0 last:pb-0"
+          ? "py-2.5 px-3 border-b border-[var(--chef-border-subtle)]"
+          : "py-2.5 px-1.5 -mx-1.5"
       }`}
     >
-      {/* Line 1: Full Wrapping Title + Dietary + Video | Time + Cook */}
-      <div className="flex items-start justify-between gap-2 sm:gap-2.5">
+      {/* Line 1: Dish Title + Dietary + Video | Editorial Time + Quiet Cook Trigger */}
+      <div className="flex items-baseline justify-between gap-2.5">
         <div className="min-w-0 flex-1">
-          <h3 className="font-sans font-[1000] uppercase tracking-tighter text-[13px] sm:text-sm text-[var(--chef-ink)] group-hover:text-[var(--chef-accent-text)] transition-colors leading-snug inline">
-            {item.title}
-          </h3>
-          {renderDietaryCodes(item)}
-          {item.video?.embedUrl && (
-            <Play
-              size={9}
-              fill="currentColor"
-              className="inline text-rose-500 ml-1 align-middle"
-            />
-          )}
+          <button
+            type="button"
+            onClick={() => onOpenDetails(item._id)}
+            className={`text-left font-semibold text-[14px] text-[var(--chef-ink)] hover:text-[var(--chef-accent-text)] transition-colors leading-snug cursor-pointer ${FOCUS_RING}`}
+          >
+            <span>{item.title}</span>
+            {renderDietaryCodes(item)}
+            {item.video?.embedUrl && (
+              <Play
+                size={9}
+                fill="currentColor"
+                aria-label="Includes video"
+                className="inline text-[var(--chef-accent-text)] ml-1.5 align-middle"
+              />
+            )}
+          </button>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0 font-mono pt-0.5">
-          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 sm:py-0.2 bg-[var(--chef-accent-glow)] border border-[var(--chef-border)] text-[var(--chef-accent-text)] font-extrabold text-[10px] tabular-nums">
-            <Clock
-              size={9}
-              className="text-[var(--chef-accent-text)] shrink-0"
-            />
-            <span>{formatDurationCompact(item)}</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs font-semibold text-[var(--chef-ink-muted)] tabular-nums">
+            {formatDurationCompact(item)}
           </span>
 
           <button
             type="button"
             onClick={(e) => onOpenCookMode(e, item._id)}
-            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 sm:py-0.2 border border-[var(--chef-border)] hover:border-[var(--chef-accent)] text-[9px] font-extrabold uppercase tracking-wider text-[var(--chef-accent-text)] hover:bg-[var(--chef-accent-glow)] transition-colors cursor-pointer"
-            title="Launch Cook Mode"
+            className={`inline-flex items-center gap-1 min-h-7 px-2 rounded-[0.35em] text-[11px] font-semibold text-[var(--chef-accent-text)] hover:bg-[var(--chef-accent-glow)] transition-colors cursor-pointer ${FOCUS_RING}`}
+            title={`Launch Cook Mode for ${item.title}`}
+            aria-label={`Cook ${item.title}`}
           >
-            <Flame size={9} />
+            <Flame size={11} aria-hidden="true" />
             <span>Cook</span>
           </button>
         </div>
       </div>
 
-      {/* Line 2: Single-Line Description + Course/Cuisine Tag */}
-      <div className="flex items-center justify-between gap-2 mt-1 font-mono text-[10px] sm:text-[11px] text-[var(--chef-ink-muted)]">
-        <p className="truncate leading-snug">{getDishSubtext(item)}</p>
-        <span className="text-[9px] uppercase tracking-wider text-[var(--chef-ink-muted)] shrink-0">
+      {/* Line 2: Menu Description + Course/Cuisine Tag */}
+      <div className="flex items-baseline justify-between gap-2 mt-0.5 text-xs text-[var(--chef-ink-muted)]">
+        <p className="truncate leading-snug italic">{getDishSubtext(item)}</p>
+        <span className="text-[11px] text-[var(--chef-ink-muted)] shrink-0">
           {groupBy !== "CUISINE" && item.cuisine ? `${item.cuisine} · ` : ""}
           {item.courseType || "Main"}
         </span>
@@ -151,52 +153,64 @@ const BistroMenuView = ({
     const subGroups = buildSubGroups(items, groupBy, groupName);
     const hasMultipleSubGroups = subGroups.some((sg) => sg.subGroupName);
     const isSingleSection = groupedSections.length === 1;
+    const sectionSlug = slugifySection(groupName);
+    const bodyId = `${sectionSlug}-body`;
 
     return (
       <section
-        id={slugifySection(groupName)}
+        id={sectionSlug}
         key={groupName}
-        className="scroll-mt-14 border-2 border-[var(--chef-border-strong)] bg-[var(--chef-bg)] p-3 sm:p-4 shadow-xs"
+        className="scroll-mt-20 border border-[var(--chef-ink)]/75 bg-[var(--chef-surface)] p-4 sm:p-5"
       >
-        {/* Compact Boxed Bistro Course Header */}
+        {/* Crisp Printed Bistro Course Header */}
         <button
           type="button"
           onClick={() => onToggleSection(groupName)}
-          className={`w-full text-left flex items-center justify-between gap-2 cursor-pointer group ${
+          aria-expanded={!isCollapsed}
+          aria-controls={bodyId}
+          className={`w-full text-left flex items-center justify-between gap-2.5 cursor-pointer group ${FOCUS_RING} ${
             isCollapsed
               ? ""
-              : "border-b-2 border-[var(--chef-border-strong)] pb-2 mb-2.5 sm:mb-3"
+              : "border-b-2 border-[var(--chef-ink)] pb-2.5 mb-3"
           }`}
         >
-          <h2 className="font-sans font-[1000] uppercase tracking-tighter text-base sm:text-xl text-[var(--chef-ink)] group-hover:text-[var(--chef-accent-text)] transition-colors leading-tight">
+          <h2
+            style={{
+              fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
+              fontWeight: 575,
+              letterSpacing: "-0.02em",
+            }}
+            className="text-lg sm:text-xl text-[var(--chef-ink)] group-hover:text-[var(--chef-accent-text)] transition-colors leading-tight"
+          >
             {groupName}
           </h2>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="font-mono font-bold text-[10px] text-[var(--chef-ink-muted)] uppercase tracking-wider tabular-nums">
-              {items.length}
+          <div className="flex items-center gap-2 shrink-0 text-[var(--chef-ink-muted)]">
+            <span className="text-xs font-semibold tabular-nums">
+              {String(items.length).padStart(2, "0")}
             </span>
-            <span className="w-5 h-5 border border-[var(--chef-border)] flex items-center justify-center text-[var(--chef-ink)] group-hover:border-[var(--chef-accent)]">
-              {isCollapsed ? (
-                <ChevronDown size={11} />
-              ) : (
-                <ChevronUp size={11} />
-              )}
-            </span>
+            {isCollapsed ? (
+              <ChevronDown size={14} aria-hidden="true" />
+            ) : (
+              <ChevronUp size={14} aria-hidden="true" />
+            )}
           </div>
         </button>
 
-        {/* Dense Dish List (with Automatic Sub-Groups) */}
+        {/* Dish List */}
         {!isCollapsed && (
-          <div className={hasMultipleSubGroups ? "space-y-3.5 sm:space-y-4" : ""}>
+          <div
+            id={bodyId}
+            className={hasMultipleSubGroups ? "space-y-4" : ""}
+          >
             {subGroups.map(({ subGroupName, items: subItems }, idx) => (
               <div key={subGroupName || idx}>
                 {subGroupName && (
-                  <div className="flex items-center justify-between gap-2 pb-1 mb-1.5 sm:mb-2 border-b border-dashed border-[var(--chef-border)] font-mono">
-                    <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-[var(--chef-accent-text)]">
+                  <div className="flex items-center justify-between gap-2 pb-1 mb-1.5 border-b border-dashed border-[var(--chef-border)]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--chef-accent-text)]">
                       {subGroupName}
                     </span>
-                    <span className="text-[9px] font-bold text-[var(--chef-ink-muted)] tabular-nums">
-                      {subItems.length}
+                    <span className="text-[11px] font-semibold text-[var(--chef-ink-muted)] tabular-nums">
+                      {String(subItems.length).padStart(2, "0")}
                     </span>
                   </div>
                 )}
@@ -204,8 +218,8 @@ const BistroMenuView = ({
                 <div
                   className={
                     isSingleSection
-                      ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-6 gap-y-2.5"
-                      : "divide-y divide-[var(--chef-border)]"
+                      ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-6 gap-y-1"
+                      : "divide-y divide-[var(--chef-border-subtle)]"
                   }
                 >
                   {subItems.map((item) =>
@@ -221,22 +235,23 @@ const BistroMenuView = ({
   };
 
   return (
-    <div className="space-y-3">
-      {/* Compact Single-Line Edition Action Strip */}
-      <div className="flex items-center justify-between gap-2 font-mono">
-        <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest text-[var(--chef-ink-muted)] truncate">
-          Bistro Edition • {groupedSections.length}{" "}
+    <div className="space-y-4">
+      {/* Edition Action Strip */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-[var(--chef-ink-muted)] truncate">
+          Bistro Edition · {groupedSections.length}{" "}
           {groupedSections.length === 1 ? "Course Box" : "Course Boxes"}
         </span>
 
         <button
           type="button"
           onClick={handlePrintBistro}
-          className="h-7 px-2 sm:px-2.5 border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:border-[var(--chef-accent)] text-[var(--chef-ink)] hover:text-[var(--chef-accent-text)] text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+          className={`h-9 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${FOCUS_RING}`}
           title="Print Bistro Menu Sheet"
         >
           <Printer
-            size={10}
+            size={13}
+            aria-hidden="true"
             className="text-[var(--chef-accent-text)] shrink-0"
           />
           <span>Print Menu</span>
@@ -247,11 +262,11 @@ const BistroMenuView = ({
       {groupedSections.length === 1 ? (
         <div className="w-full">{renderSectionCard(groupedSections[0])}</div>
       ) : (
-        <div className="flex items-start gap-3.5 sm:gap-5">
+        <div className="flex items-start gap-4 sm:gap-5">
           {masonryColumns.map((colSections, colIdx) => (
             <div
               key={colIdx}
-              className="flex-1 min-w-0 flex flex-col gap-3.5 sm:gap-5"
+              className="flex-1 min-w-0 flex flex-col gap-4 sm:gap-5"
             >
               {colSections.map((sec) => renderSectionCard(sec))}
             </div>

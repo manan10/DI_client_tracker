@@ -1,5 +1,4 @@
-// src/apps/recipes/components/AddRecipeModal.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useId, useRef } from "react";
 import {
   X,
   ArrowRight,
@@ -16,6 +15,14 @@ import WizardProgressBar from "./wizard/WizardProgressBar";
 import SmartPasteStep from "./wizard/SmartPasteStep";
 import GeneralInfoStep from "./wizard/GeneralInfoStep";
 import ReviewStep from "./wizard/ReviewStep";
+import "../styles/theme.css";
+import "../styles/font.css";
+
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-[var(--chef-ink)] focus-visible:outline-offset-2";
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const CUISINES = [
   "North Indian",
@@ -45,10 +52,21 @@ const DIFFICULTIES = [
   { label: "Expert", desc: "More prep and steps" },
 ];
 
-// 2-step primary flow: Details first, Review second
 const WIZARD_STEPS = [
-  { id: 1, key: "details", title: "Details", subtitle: "Name, cuisine & time", icon: FileText },
-  { id: 2, key: "review", title: "Review", subtitle: "Confirm & publish", icon: CheckCircle2 },
+  {
+    id: 1,
+    key: "details",
+    title: "Details",
+    subtitle: "Name, cuisine & time",
+    icon: FileText,
+  },
+  {
+    id: 2,
+    key: "review",
+    title: "Review",
+    subtitle: "Confirm & publish",
+    icon: CheckCircle2,
+  },
 ];
 
 const INITIAL_FORM = {
@@ -74,38 +92,153 @@ const INITIAL_FORM = {
     { name: "", quantity: 1, unit: "cup", isPantryStaple: false, notes: "" },
   ],
   instructions: [
-    { stepNumber: 1, title: "", instruction: "", timerDurationSeconds: 0, chefTip: "" },
+    {
+      stepNumber: 1,
+      title: "",
+      instruction: "",
+      timerDurationSeconds: 0,
+      chefTip: "",
+    },
   ],
+};
+
+const isFormDirty = (form, rawText, importVideoUrl) => {
+  if (rawText.trim() || importVideoUrl.trim()) return true;
+  if (
+    form.title.trim() ||
+    form.description.trim() ||
+    form.videoUrl.trim() ||
+    form.coverImage.trim() ||
+    form.tags.trim()
+  ) {
+    return true;
+  }
+  if (
+    form.cuisine !== INITIAL_FORM.cuisine ||
+    form.courseType !== INITIAL_FORM.courseType ||
+    form.difficulty !== INITIAL_FORM.difficulty ||
+    form.baseServings !== INITIAL_FORM.baseServings ||
+    form.prepTimeMinutes !== INITIAL_FORM.prepTimeMinutes ||
+    form.cookTimeMinutes !== INITIAL_FORM.cookTimeMinutes
+  ) {
+    return true;
+  }
+  if (
+    Object.keys(INITIAL_FORM.dietaryFlags).some(
+      (k) => form.dietaryFlags[k] !== INITIAL_FORM.dietaryFlags[k]
+    )
+  ) {
+    return true;
+  }
+  if (form.ingredients.some((i) => i.name?.trim())) return true;
+  if (form.instructions.some((s) => s.instruction?.trim())) return true;
+  return false;
 };
 
 const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
   const { request } = useApi();
-  const [currentStep, setCurrentStep] = useState(1); // 1 = Details, 2 = Review
+  const [currentStep, setCurrentStep] = useState(1);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [importMode, setImportMode] = useState("url");
+  const [importVideoUrl, setImportVideoUrl] = useState("");
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
   const [isAiParsing, setIsAiParsing] = useState(false);
   const [rawText, setRawText] = useState("");
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [titleError, setTitleError] = useState("");
 
+  const headingId = useId();
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const titleInputRef = useRef(null);
+  const keepEditingRef = useRef(null);
+
+  const resetDraft = useCallback(() => {
+    setFormData(INITIAL_FORM);
+    setRawText("");
+    setImportVideoUrl("");
+    setImportMode("url");
+    setConfirmDiscard(false);
+    setTitleError("");
+    setCurrentStep(1);
+    setIsImportOpen(false);
+  }, []);
+
+  // Lock body scroll, capture opener focus, move focus into dialog, and restore on close
   useEffect(() => {
     if (isOpen) {
+      previousFocusRef.current = document.activeElement;
       document.body.style.overflow = "hidden";
-      setCurrentStep(1);
-      setIsImportOpen(false);
+      const frame = requestAnimationFrame(() => {
+        (titleInputRef.current || dialogRef.current)?.focus();
+      });
+      return () => {
+        cancelAnimationFrame(frame);
+        document.body.style.overflow = "unset";
+      };
     } else {
       document.body.style.overflow = "unset";
+      if (previousFocusRef.current instanceof HTMLElement) {
+        previousFocusRef.current.focus();
+        previousFocusRef.current = null;
+      }
     }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
   }, [isOpen]);
+
+  const hasUnsavedDraft = isFormDirty(formData, rawText, importVideoUrl);
+
+  const handleRequestClose = useCallback(() => {
+    if (loading || isAiParsing) return;
+    if (hasUnsavedDraft && !confirmDiscard) {
+      setConfirmDiscard(true);
+      requestAnimationFrame(() => keepEditingRef.current?.focus());
+      return;
+    }
+    resetDraft();
+    onClose();
+  }, [loading, isAiParsing, hasUnsavedDraft, confirmDiscard, resetDraft, onClose]);
+
+  const handleDiscardConfirm = () => {
+    resetDraft();
+    onClose();
+  };
+
+  // Escape key & Tab focus trap inside dialog
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleRequestClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, handleRequestClose]);
 
   if (!isOpen) return null;
 
   const isDetailsValid = Boolean(formData.title.trim());
 
-  // Shared state population helper
   const applyExtractedRecipe = (parsed, overrideVideoUrl = null) => {
+    setTitleError("");
     setFormData((prev) => ({
       ...prev,
       title: parsed.title || prev.title,
@@ -113,11 +246,14 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
       cuisine: parsed.cuisine || prev.cuisine,
       courseType: parsed.courseType || prev.courseType,
       difficulty: parsed.difficulty || prev.difficulty,
-      baseServings: parsed.baseServings || prev.baseServings,
-      prepTimeMinutes: parsed.prepTimeMinutes || prev.prepTimeMinutes,
-      cookTimeMinutes: parsed.cookTimeMinutes || prev.cookTimeMinutes,
+      baseServings: parsed.baseServings ?? prev.baseServings,
+      prepTimeMinutes: parsed.prepTimeMinutes ?? prev.prepTimeMinutes,
+      cookTimeMinutes: parsed.cookTimeMinutes ?? prev.cookTimeMinutes,
       tags: Array.isArray(parsed.tags) ? parsed.tags.join(", ") : prev.tags,
-      dietaryFlags: parsed.dietaryFlags || prev.dietaryFlags,
+      dietaryFlags: {
+        ...prev.dietaryFlags,
+        ...(parsed.dietaryFlags || {}),
+      },
       videoUrl: overrideVideoUrl || prev.videoUrl,
       ingredients:
         Array.isArray(parsed.ingredients) && parsed.ingredients.length > 0
@@ -130,18 +266,15 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
     }));
   };
 
-  // AI Parse Handler (Raw Text) -> Returns to Details step
   const handleAiParse = async () => {
     if (!rawText.trim()) {
       toast.error("Please paste recipe text first");
       return;
     }
 
-    console.log("[AI-PARSE] Starting raw text parse. Character count:", rawText.trim().length);
     setIsAiParsing(true);
     try {
       const response = await request("/recipes/parse", "POST", { rawText });
-      console.log("[AI-PARSE] Raw response received:", response);
 
       if (response && (response.success || response.data)) {
         const parsed = response.data || response;
@@ -153,14 +286,12 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
         toast.error(response?.message || "Could not read recipe text");
       }
     } catch (err) {
-      console.error("[AI-PARSE] Request failed:", err);
       toast.error(err?.message || "Failed to reach recipe service");
     } finally {
       setIsAiParsing(false);
     }
   };
 
-  // Direct URL Parse Handler (YouTube / Instagram) -> Returns to Details step
   const handleUrlParse = async (targetUrl) => {
     if (!targetUrl || !targetUrl.trim()) {
       toast.error("Please provide a valid YouTube or Instagram link");
@@ -168,11 +299,11 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
     }
 
     const cleanUrl = targetUrl.trim();
-    console.log("[URL-PARSE] Starting URL parse for:", cleanUrl);
     setIsAiParsing(true);
     try {
-      const response = await request("/recipes/parse-url", "POST", { url: cleanUrl });
-      console.log("[URL-PARSE] Raw response received:", response);
+      const response = await request("/recipes/parse-url", "POST", {
+        url: cleanUrl,
+      });
 
       if (response && (response.success || response.data)) {
         const parsed = response.data || response;
@@ -184,19 +315,25 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
         toast.error(response?.message || "Could not extract details from link");
       }
     } catch (err) {
-      console.error("[URL-PARSE] Request failed:", err);
       toast.error(
-        err?.message || "Could not read video link. You can paste the description manually."
+        err?.message ||
+          "Could not read video link. You can paste the description manually."
       );
     } finally {
       setIsAiParsing(false);
     }
   };
 
-  // Step Navigation
+  const focusTitleWithError = () => {
+    setTitleError("Please enter a recipe title.");
+    setIsImportOpen(false);
+    setCurrentStep(1);
+    requestAnimationFrame(() => titleInputRef.current?.focus());
+  };
+
   const handleNextStep = () => {
     if (!isDetailsValid) {
-      toast.error("Please add a title for the recipe");
+      focusTitleWithError();
       return;
     }
     setCurrentStep(2);
@@ -216,7 +353,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
     setIsImportOpen(false);
     if (stepNumber === currentStep) return;
     if (stepNumber === 2 && !isDetailsValid) {
-      toast.error("Please add a title first");
+      focusTitleWithError();
       return;
     }
     setCurrentStep(stepNumber);
@@ -232,14 +369,11 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
     }));
   };
 
-  // Final Submit Handler
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
 
     if (!isDetailsValid) {
-      toast.error("Please add a recipe title");
-      setIsImportOpen(false);
-      setCurrentStep(1);
+      focusTitleWithError();
       return;
     }
 
@@ -278,7 +412,10 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
       videoUrl: formData.videoUrl.trim(),
       coverImage: formData.coverImage.trim(),
       tags: formData.tags
-        ? formData.tags.split(",").map((t) => t.trim()).filter(Boolean)
+        ? formData.tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean)
         : [],
     };
 
@@ -288,9 +425,7 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
 
       if (response && (response.success || response.data)) {
         toast.success("Recipe published successfully!");
-        setFormData(INITIAL_FORM);
-        setRawText("");
-        setIsImportOpen(false);
+        resetDraft();
         if (onRecipeCreated) {
           onRecipeCreated(response.data || response);
         }
@@ -306,33 +441,54 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-stone-950/70 dark:bg-black/80 backdrop-blur-xs transition-opacity duration-300 font-sans">
+    <div
+      style={{ fontFamily: '"Familjen Grotesk", system-ui, sans-serif' }}
+      className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-stone-950/60 backdrop-blur-xs transition-opacity duration-300"
+    >
       {/* Backdrop */}
-      <div className="absolute inset-0" onClick={onClose} />
-
-      {/* Main Container: Mobile Bottom-Drawer / Desktop Slide-Drawer */}
       <div
-        className="relative z-10 w-full sm:w-[580px] max-h-[92vh] sm:max-h-full h-[90vh] sm:h-full flex flex-col bg-[var(--chef-bg)] border-t-4 border-t-[var(--chef-accent)] sm:border-l-2 sm:border-l-[var(--chef-border-strong)] text-[var(--chef-ink)] shadow-2xl overflow-hidden"
+        aria-hidden="true"
+        className="absolute inset-0"
+        onClick={handleRequestClose}
+      />
+
+      {/* Drawer */}
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={headingId}
+        className="relative z-10 w-full sm:w-[580px] max-h-[92vh] sm:max-h-full h-[90vh] sm:h-full flex flex-col bg-[var(--chef-bg)] rounded-t-[1em] sm:rounded-tr-none sm:rounded-l-[0.75em] border-t sm:border-t-0 sm:border-l border-[var(--chef-border)] text-[var(--chef-ink)] shadow-[0_24px_64px_rgba(18,14,12,0.32)] overflow-hidden outline-none"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Editorial Masthead Header (Mirrors Recipies.jsx) */}
-        <header className="px-5 sm:px-6 pt-4 pb-3.5 border-b-2 border-[var(--chef-border-strong)] bg-[var(--chef-surface)] flex items-start justify-between gap-4 shrink-0">
+        {/* Editorial Masthead Header */}
+        <header className="px-5 sm:px-6 pt-4 pb-3.5 border-b border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-extrabold uppercase tracking-wider bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border border-[var(--chef-border)]">
-                शाही रसोई • Kitchen Entry
+              <span className="px-2 py-0.5 rounded-[0.42em] text-[11px] font-semibold bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border border-[var(--chef-border-subtle)]">
+                शाही रसोई · Kitchen Entry
               </span>
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-[var(--chef-surface-alt)] text-[var(--chef-ink-muted)] border border-[var(--chef-border)]">
-                {isImportOpen ? "AI Importer" : `Step 0${currentStep} / 02`}
+              <span className="px-2 py-0.5 rounded-[0.42em] text-[11px] font-semibold bg-[var(--chef-surface-warm)] text-[var(--chef-ink-muted)] border border-[var(--chef-border-subtle)]">
+                {isImportOpen ? "AI Importer" : `Step ${currentStep} of 2`}
               </span>
             </div>
 
-            <h2 className="font-sans font-[1000] uppercase tracking-tighter text-2xl sm:text-3xl text-[var(--chef-ink)] leading-none truncate pt-0.5">
+            <h2
+              id={headingId}
+              style={{
+                fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
+                fontWeight: 575,
+                letterSpacing: "-0.025em",
+              }}
+              className="text-2xl sm:text-[28px] text-[var(--chef-ink)] leading-tight truncate pt-0.5"
+            >
               {formData.title.trim() ? (
                 formData.title
               ) : (
                 <>
-                  Add <span className="text-[var(--chef-accent-text)]">Recipe</span>
+                  Add{" "}
+                  <span className="text-[var(--chef-accent-text)]">Recipe</span>
                 </>
               )}
             </h2>
@@ -340,16 +496,16 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
 
           <button
             type="button"
-            onClick={onClose}
-            className="h-8 px-2.5 border border-[var(--chef-border)] bg-[var(--chef-bg)] hover:border-[var(--chef-accent)] text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] flex items-center gap-1 text-[10px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
-            aria-label="Close"
+            onClick={handleRequestClose}
+            className={`h-11 sm:h-9 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] flex items-center gap-1 text-xs font-semibold transition-colors cursor-pointer shrink-0 ${FOCUS_RING}`}
+            aria-label="Close modal"
           >
             <span>Esc</span>
-            <X size={13} strokeWidth={2.5} />
+            <X size={14} strokeWidth={2.3} aria-hidden="true" />
           </button>
         </header>
 
-        {/* 2-Step Progress Rail (or Import Return Bar) */}
+        {/* 2-Step Progress Rail */}
         <WizardProgressBar
           steps={WIZARD_STEPS}
           currentStep={currentStep}
@@ -359,9 +515,13 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
         />
 
         {/* Scrollable Viewport */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs no-scrollbar bg-[var(--chef-bg)]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 no-scrollbar bg-[var(--chef-bg)]">
           {isImportOpen ? (
             <SmartPasteStep
+              importMode={importMode}
+              setImportMode={setImportMode}
+              videoUrl={importVideoUrl}
+              setVideoUrl={setImportVideoUrl}
               rawText={rawText}
               setRawText={setRawText}
               isAiParsing={isAiParsing}
@@ -376,101 +536,145 @@ const AddRecipeModal = ({ isOpen, onClose, onRecipeCreated }) => {
               courses={COURSES}
               difficulties={DIFFICULTIES}
               isValid={isDetailsValid}
+              titleError={titleError}
+              titleInputRef={titleInputRef}
+              onClearTitleError={() => setTitleError("")}
               onToggleDietary={handleToggleDietary}
               onOpenImport={() => setIsImportOpen(true)}
+              onAdvance={handleNextStep}
             />
           ) : (
             <ReviewStep formData={formData} />
           )}
         </div>
 
-        {/* Structured Command Bar Footer */}
-        <footer className="px-5 sm:px-6 py-3.5 border-t-2 border-[var(--chef-border-strong)] bg-[var(--chef-surface)] flex items-center justify-between gap-3 shrink-0 font-mono">
-          {/* Left Side: Back or Bordered Cancel */}
-          <div className="flex items-center gap-2.5">
-            {isImportOpen || currentStep > 1 ? (
-              <button
-                type="button"
-                onClick={handlePrevStep}
-                disabled={isAiParsing || loading}
-                className="h-9 px-3.5 border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[var(--chef-ink)] hover:border-[var(--chef-border-strong)] text-[11px] font-mono font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40"
-              >
-                <ArrowLeft size={13} strokeWidth={2.4} />
-                <span>{isImportOpen ? "Back to Details" : "Back"}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={loading || isAiParsing}
-                onClick={onClose}
-                className="h-9 px-3.5 border border-[var(--chef-border)] bg-[var(--chef-bg)] hover:border-[var(--chef-border-strong)] text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] text-[11px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40"
-              >
-                Cancel
-              </button>
-            )}
-
-            {/* Subtle Status Readout on Desktop */}
-            {!isImportOpen && (
-              <span className="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-[var(--chef-ink-muted)]">
-                {isDetailsValid ? "• Ready" : "• Title required"}
-              </span>
-            )}
-          </div>
-
-          {/* Right Side: Primary Actions */}
-          {!isImportOpen && (
+        {/* Footer Command Bar (or Thumb-Zone Discard Confirmation) */}
+        {confirmDiscard ? (
+          <footer
+            role="alert"
+            className="px-5 sm:px-6 py-3.5 border-t border-[#9A3412]/25 bg-[#FDF2EC] flex flex-wrap items-center justify-between gap-3 shrink-0"
+          >
+            <p className="text-[13px] font-semibold text-[#7C2D12]">
+              Discard unsaved recipe draft?
+            </p>
             <div className="flex items-center gap-2">
-              {currentStep === 1 ? (
-                <>
-                  {/* Direct Quick-Save Button on Step 1 */}
+              <button
+                type="button"
+                onClick={handleDiscardConfirm}
+                className={`h-11 sm:h-9 px-3.5 rounded-[0.48em] bg-[#9A3412] hover:bg-[#7C2D12] text-[var(--chef-bg)] text-xs font-semibold transition-colors cursor-pointer ${FOCUS_RING}`}
+              >
+                Discard
+              </button>
+              <button
+                ref={keepEditingRef}
+                type="button"
+                onClick={() => setConfirmDiscard(false)}
+                className={`h-11 sm:h-9 px-3.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] text-xs font-semibold transition-colors cursor-pointer ${FOCUS_RING}`}
+              >
+                Keep Editing
+              </button>
+            </div>
+          </footer>
+        ) : (
+          <footer className="px-5 sm:px-6 py-3.5 border-t border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5">
+              {isImportOpen || currentStep > 1 ? (
+                <button
+                  type="button"
+                  onClick={handlePrevStep}
+                  disabled={isAiParsing || loading}
+                  className={`h-11 sm:h-10 px-3.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 ${FOCUS_RING}`}
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  <span>{isImportOpen ? "Back to Details" : "Back"}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={loading || isAiParsing}
+                  onClick={handleRequestClose}
+                  className={`h-11 sm:h-10 px-3.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-40 ${FOCUS_RING}`}
+                >
+                  Cancel
+                </button>
+              )}
+
+              {!isImportOpen && (
+                <span className="hidden sm:inline-block text-xs font-medium text-[var(--chef-ink-muted)]">
+                  {isDetailsValid ? "Ready to save" : "Title required"}
+                </span>
+              )}
+            </div>
+
+            {!isImportOpen && (
+              <div className="flex items-center gap-2">
+                {currentStep === 1 ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleSubmit}
+                      disabled={loading || isAiParsing || !isDetailsValid}
+                      className={`h-11 sm:h-10 px-3.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] font-semibold text-[13px] flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 ${FOCUS_RING}`}
+                      title="Save directly without reviewing"
+                    >
+                      {loading ? (
+                        <Loader2
+                          size={14}
+                          className="animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Check
+                          size={14}
+                          strokeWidth={2.5}
+                          aria-hidden="true"
+                          className="text-[var(--chef-accent-text)]"
+                        />
+                      )}
+                      <span>Quick Save</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleNextStep}
+                      className={`h-11 sm:h-10 px-4 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] font-semibold text-[13px] flex items-center gap-1.5 transition-colors cursor-pointer ${FOCUS_RING}`}
+                    >
+                      <span>Review</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </button>
+                  </>
+                ) : (
                   <button
                     type="button"
                     onClick={handleSubmit}
                     disabled={loading || isAiParsing || !isDetailsValid}
-                    className="h-9 px-3.5 border border-[var(--chef-border)] bg-[var(--chef-bg)] hover:border-[var(--chef-accent)] text-[var(--chef-ink)] font-mono font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-35"
-                    title="Save directly without reviewing"
+                    className={`h-11 sm:h-10 px-5 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] font-semibold text-[13px] transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1.5 ${FOCUS_RING}`}
                   >
                     {loading ? (
-                      <Loader2 size={12} className="animate-spin" />
+                      <>
+                        <Loader2
+                          size={14}
+                          className="animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>Saving…</span>
+                      </>
                     ) : (
-                      <Check size={13} strokeWidth={2.5} className="text-[var(--chef-accent-text)]" />
+                      <>
+                        <Check
+                          size={14}
+                          strokeWidth={2.5}
+                          aria-hidden="true"
+                        />
+                        <span>Save Recipe</span>
+                      </>
                     )}
-                    <span>Quick Save</span>
                   </button>
-
-                  {/* Primary Review Step CTA */}
-                  <button
-                    type="button"
-                    onClick={handleNextStep}
-                    className="h-9 px-4 border border-[var(--chef-accent)] bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-mono font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <span>Review</span>
-                    <ArrowRight size={13} strokeWidth={2.5} />
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  disabled={loading || isAiParsing || !isDetailsValid}
-                  className="h-9 px-5 border border-[var(--chef-accent)] bg-[var(--chef-accent)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-ink-inverse)] font-mono font-extrabold text-[11px] uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1.5"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 size={13} className="animate-spin" />
-                      <span>Saving...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Check size={14} strokeWidth={2.8} />
-                      <span>Save Recipe</span>
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-          )}
-        </footer>
+                )}
+              </div>
+            )}
+          </footer>
+        )}
       </div>
     </div>
   );

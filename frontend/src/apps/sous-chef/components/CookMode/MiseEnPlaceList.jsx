@@ -1,12 +1,15 @@
-// src/apps/recipes/components/CookMode/MiseEnPlaceList.jsx
 import React from "react";
 import { Check } from "lucide-react";
+
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-[var(--chef-ink)] focus-visible:outline-offset-2";
 
 const MiseEnPlaceList = ({
   groupedIngredients,
   checkedIngredients,
   onToggleIngredient,
   formatScaledQty,
+  largeText = false,
 }) => {
   return (
     <div className="space-y-4">
@@ -14,12 +17,16 @@ const MiseEnPlaceList = ({
         const GroupIcon = group.Icon;
         return (
           <div key={group.id} className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] font-sans font-[1000] uppercase tracking-tight text-stone-600 dark:text-stone-300 px-0.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--chef-ink-muted)] px-0.5">
               <div className="flex items-center gap-1.5">
-                <GroupIcon size={13} className={group.iconColor} />
+                <GroupIcon
+                  size={13}
+                  aria-hidden="true"
+                  className={group.iconColor}
+                />
                 <span>{group.title}</span>
               </div>
-              <span className="font-mono text-[10px] opacity-70">
+              <span className="text-[11px] tabular-nums">
                 {group.items.length}
               </span>
             </div>
@@ -33,29 +40,43 @@ const MiseEnPlaceList = ({
                   <button
                     key={ing.originalIdx}
                     type="button"
+                    aria-pressed={isChecked}
                     onClick={() => onToggleIngredient(ing.originalIdx)}
-                    className={`w-full p-2.5 rounded-xl border flex items-center justify-between gap-3 text-left text-xs font-mono transition-all cursor-pointer ${
+                    className={`w-full min-h-11 p-2.5 rounded-[0.48em] border flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${FOCUS_RING} ${
+                      largeText ? "text-[15px]" : "text-[13px]"
+                    } ${
                       isChecked
-                        ? "bg-emerald-500/10 border-emerald-500/30 opacity-50 line-through"
-                        : "bg-white dark:bg-[#1B1714] border-stone-200 dark:border-stone-800 hover:border-amber-500/50"
+                        ? "bg-[var(--chef-success-soft)] border-[var(--chef-success)]/30 text-[var(--chef-ink-muted)] line-through"
+                        : "bg-[var(--chef-surface)] border-[var(--chef-border-subtle)] hover:bg-[var(--chef-surface-warm)]"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
+                        aria-hidden="true"
+                        className={`w-4 h-4 rounded-[0.28em] flex items-center justify-center border shrink-0 transition-colors ${
                           isChecked
-                            ? "bg-emerald-600 border-emerald-600 text-white"
-                            : "border-stone-400 dark:border-stone-600"
+                            ? "bg-[var(--chef-success)] border-[var(--chef-success)] text-white"
+                            : "border-[var(--chef-border)]"
                         }`}
                       >
                         {isChecked && <Check size={10} strokeWidth={3} />}
                       </span>
-                      <div className="truncate">
-                        <span className="font-bold text-stone-900 dark:text-stone-100">
+                      <div className="min-w-0 line-clamp-2 break-words">
+                        <span
+                          className={`font-semibold ${
+                            isChecked
+                              ? "text-[var(--chef-ink-muted)]"
+                              : "text-[var(--chef-ink)]"
+                          }`}
+                        >
                           {ing.name}
                         </span>
                         {ing.notes && (
-                          <span className="text-[11px] text-stone-500 dark:text-stone-400 ml-1">
+                          <span
+                            className={`text-[var(--chef-ink-muted)] ml-1.5 ${
+                              largeText ? "text-sm" : "text-xs"
+                            }`}
+                          >
                             ({ing.notes})
                           </span>
                         )}
@@ -64,9 +85,11 @@ const MiseEnPlaceList = ({
 
                     {(qty !== "" || ing.unit) && (
                       <span
-                        className={`px-2 py-0.5 rounded text-[11px] font-extrabold shrink-0 tabular-nums border ${group.badgeClass}`}
+                        className={`px-2 py-0.5 rounded-[0.42em] font-semibold shrink-0 tabular-nums border ${group.badgeClass} ${
+                          largeText ? "text-xs" : "text-[11px]"
+                        }`}
                       >
-                        {qty} {ing.unit}
+                        {`${qty} ${ing.unit || ""}`.trim()}
                       </span>
                     )}
                   </button>

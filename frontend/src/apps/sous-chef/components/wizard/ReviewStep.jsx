@@ -1,4 +1,3 @@
-// src/apps/recipes/components/wizard/ReviewStep.jsx
 import React from "react";
 import {
   Clock,
@@ -10,19 +9,19 @@ import {
   Layers,
 } from "lucide-react";
 
+const DIETARY_PILLS = {
+  isVegetarian: { code: "VEG", label: "Vegetarian" },
+  isJain: { code: "J", label: "Jain" },
+  isSwaminarayan: { code: "SW", label: "Swaminarayan" },
+  isVegan: { code: "VG", label: "Vegan" },
+  isGlutenFree: { code: "GF", label: "Gluten-Free" },
+};
+
 const ReviewStep = ({ formData }) => {
   const activeDietary = Object.entries(formData.dietaryFlags || {})
-    .filter(([_, val]) => Boolean(val))
-    .map(([key]) => {
-      const labels = {
-        isVegetarian: "[VEG] Vegetarian",
-        isJain: "[J] Jain",
-        isSwaminarayan: "[SW] Swaminarayan",
-        isVegan: "[VG] Vegan",
-        isGlutenFree: "[GF] Gluten-Free",
-      };
-      return labels[key] || key;
-    });
+    .filter(([, val]) => Boolean(val))
+    .map(([key]) => DIETARY_PILLS[key])
+    .filter(Boolean);
 
   const validIngredients = (formData.ingredients || []).filter(
     (item) => item.name && item.name.trim().length > 0
@@ -32,84 +31,113 @@ const ReviewStep = ({ formData }) => {
   );
 
   return (
-    <div className="space-y-4 font-mono">
+    <div className="space-y-4">
       {/* Dish Summary Card */}
-      <div className="border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#14110E] p-4 space-y-3">
-        <div className="flex items-start justify-between gap-3 border-b border-stone-200 dark:border-stone-800 pb-3">
+      <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--chef-border-subtle)] pb-3">
           <div className="min-w-0">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block mb-0.5">
-              {formData.cuisine} • {formData.courseType} • {formData.difficulty}
+            <span className="text-xs font-semibold text-[var(--chef-accent-text)] block mb-0.5">
+              {formData.cuisine} · {formData.courseType} · {formData.difficulty}
             </span>
-            <h4 className="font-sans font-[1000] uppercase tracking-tighter text-lg sm:text-xl text-stone-900 dark:text-white leading-tight truncate">
+            <h4
+              style={{
+                fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
+                fontWeight: 575,
+                letterSpacing: "-0.02em",
+              }}
+              className="text-xl text-[var(--chef-ink)] leading-tight truncate"
+            >
               {formData.title || "Untitled Recipe"}
             </h4>
           </div>
 
-          <span className="shrink-0 px-2 py-0.5 text-[10px] font-mono font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-            <Check size={11} strokeWidth={2.5} />
+          <span className="shrink-0 px-2.5 py-0.5 rounded-[0.42em] text-[11px] font-semibold bg-emerald-500/15 text-emerald-800 border border-emerald-700/25 inline-flex items-center gap-1">
+            <Check size={12} strokeWidth={2.5} aria-hidden="true" />
             Ready
           </span>
         </div>
 
         {formData.description && (
-          <p className="text-xs font-mono text-stone-600 dark:text-stone-300 leading-relaxed">
+          <p className="text-[13px] text-[var(--chef-ink-muted)] leading-relaxed">
             {formData.description}
           </p>
         )}
 
         {/* Metrics Strip */}
-        <div className="grid grid-cols-3 border border-stone-200 dark:border-stone-800 bg-[#FAF9F6] dark:bg-[#0E0C0A] divide-x divide-stone-200 dark:divide-stone-800">
-          <div className="p-2 text-center">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-400 flex items-center justify-center gap-1">
-              <Users size={11} className="text-amber-700 dark:text-amber-400" /> Servings
+        <div className="grid grid-cols-3 rounded-[0.48em] overflow-hidden border border-[var(--chef-border-subtle)] bg-[var(--chef-surface-warm)]/60 divide-x divide-[var(--chef-border-subtle)]">
+          <div className="p-2.5 text-center">
+            <span className="text-[11px] font-semibold text-[var(--chef-ink-muted)] flex items-center justify-center gap-1">
+              <Users
+                size={12}
+                aria-hidden="true"
+                className="text-[var(--chef-accent-text)]"
+              />
+              Servings
             </span>
-            <p className="text-xs font-mono font-extrabold text-stone-900 dark:text-white tabular-nums mt-0.5">
+            <p className="text-sm font-bold text-[var(--chef-ink)] tabular-nums mt-0.5">
               {formData.baseServings}
             </p>
           </div>
 
-          <div className="p-2 text-center">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-400 flex items-center justify-center gap-1">
-              <Clock size={11} className="text-amber-700 dark:text-amber-400" /> Prep
+          <div className="p-2.5 text-center">
+            <span className="text-[11px] font-semibold text-[var(--chef-ink-muted)] flex items-center justify-center gap-1">
+              <Clock
+                size={12}
+                aria-hidden="true"
+                className="text-[var(--chef-accent-text)]"
+              />
+              Prep
             </span>
-            <p className="text-xs font-mono font-extrabold text-stone-900 dark:text-white tabular-nums mt-0.5">
+            <p className="text-sm font-bold text-[var(--chef-ink)] tabular-nums mt-0.5">
               {formData.prepTimeMinutes}m
             </p>
           </div>
 
-          <div className="p-2 text-center">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-400 flex items-center justify-center gap-1">
-              <Timer size={11} className="text-amber-700 dark:text-amber-400" /> Cook
+          <div className="p-2.5 text-center">
+            <span className="text-[11px] font-semibold text-[var(--chef-ink-muted)] flex items-center justify-center gap-1">
+              <Timer
+                size={12}
+                aria-hidden="true"
+                className="text-[var(--chef-accent-text)]"
+              />
+              Cook
             </span>
-            <p className="text-xs font-mono font-extrabold text-stone-900 dark:text-white tabular-nums mt-0.5">
+            <p className="text-sm font-bold text-[var(--chef-ink)] tabular-nums mt-0.5">
               {formData.cookTimeMinutes}m
             </p>
           </div>
         </div>
 
-        {/* Dietary Codes */}
+        {/* Dietary Pills */}
         {activeDietary.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            {activeDietary.map((tag) => (
+            {activeDietary.map((diet) => (
               <span
-                key={tag}
-                className="px-2 py-0.5 text-[10px] font-mono font-extrabold uppercase bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30"
+                key={diet.code}
+                className="px-2 py-0.5 rounded-[0.42em] text-[11px] font-semibold bg-[var(--chef-accent-glow)] text-[var(--chef-ink)] border border-[var(--chef-border-subtle)] inline-flex items-center gap-1.5"
               >
-                {tag}
+                <span className="text-[var(--chef-accent-text)]">
+                  {diet.code}
+                </span>
+                <span>{diet.label}</span>
               </span>
             ))}
           </div>
         )}
       </div>
 
-      {/* Parsed Ingredients Snapshot */}
-      <div className="border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#14110E] p-4 space-y-2.5">
-        <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
-          <span className="text-[11px] font-mono font-extrabold uppercase tracking-wider text-stone-800 dark:text-stone-200 flex items-center gap-1.5">
-            <Leaf size={12} className="text-emerald-600 dark:text-emerald-400" />
+      {/* Ingredients Snapshot */}
+      <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-2.5">
+        <div className="flex items-center justify-between border-b border-[var(--chef-border-subtle)] pb-2">
+          <span className="text-xs font-semibold text-[var(--chef-ink)] flex items-center gap-1.5">
+            <Leaf
+              size={13}
+              aria-hidden="true"
+              className="text-emerald-700"
+            />
             <span>Ingredients ({validIngredients.length})</span>
           </span>
-          <span className="text-[10px] font-mono text-stone-400">
+          <span className="text-[11px] font-medium text-[var(--chef-ink-muted)]">
             {validIngredients.filter((i) => i.isPantryStaple).length} staples
           </span>
         </div>
@@ -119,64 +147,70 @@ const ReviewStep = ({ formData }) => {
             validIngredients.map((item, idx) => (
               <span
                 key={idx}
-                className="px-2 py-1 text-[11px] font-mono bg-[#FAF9F6] dark:bg-[#0E0C0A] text-stone-800 dark:text-stone-200 border border-stone-200 dark:border-stone-800 flex items-center gap-1.5"
+                className="px-2.5 py-1 rounded-[0.42em] text-xs bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] border border-[var(--chef-border-subtle)] flex items-center gap-1.5"
               >
-                <span>{item.name}</span>
+                <span className="font-medium">{item.name}</span>
                 {item.quantity ? (
-                  <span className="text-[10px] font-extrabold text-amber-700 dark:text-amber-400 tabular-nums">
+                  <span className="text-[11px] font-semibold text-[var(--chef-accent-text)] tabular-nums">
                     {`${item.quantity} ${item.unit || ""}`.trim()}
                   </span>
                 ) : null}
               </span>
             ))
           ) : (
-            <span className="text-[11px] font-mono text-stone-400 italic">
-              No ingredients imported (manual entry)
+            <span className="text-xs text-[var(--chef-ink-muted)] italic">
+              No ingredients added yet
             </span>
           )}
         </div>
       </div>
 
-      {/* Parsed Steps Snapshot */}
-      <div className="border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#14110E] p-4 space-y-2.5">
-        <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2">
-          <span className="text-[11px] font-mono font-extrabold uppercase tracking-wider text-stone-800 dark:text-stone-200 flex items-center gap-1.5">
-            <Layers size={12} className="text-amber-700 dark:text-amber-400" />
+      {/* Steps Snapshot */}
+      <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-2.5">
+        <div className="flex items-center justify-between border-b border-[var(--chef-border-subtle)] pb-2">
+          <span className="text-xs font-semibold text-[var(--chef-ink)] flex items-center gap-1.5">
+            <Layers
+              size={13}
+              aria-hidden="true"
+              className="text-[var(--chef-accent-text)]"
+            />
             <span>Cooking Steps ({validInstructions.length})</span>
           </span>
-          <span className="text-[10px] font-mono text-stone-400">Auto-Indexed</span>
+          <span className="text-[11px] font-medium text-[var(--chef-ink-muted)]">
+            Numbered in order
+          </span>
         </div>
 
-        <div className="divide-y divide-stone-200 dark:divide-stone-800 max-h-44 overflow-y-auto no-scrollbar">
+        <div className="divide-y divide-[var(--chef-border-subtle)] max-h-44 overflow-y-auto no-scrollbar">
           {validInstructions.length > 0 ? (
             validInstructions.map((step, idx) => (
               <div
                 key={idx}
-                className="py-2 first:pt-0 last:pb-0 flex items-start gap-2.5 text-xs"
+                className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-2.5 text-xs"
               >
-                <span className="px-1.5 py-0.5 bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-mono font-extrabold text-[10px] shrink-0">
+                <span className="px-1.5 py-0.5 rounded-[0.35em] bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border border-[var(--chef-border-subtle)] font-semibold text-[11px] shrink-0 tabular-nums">
                   {idx + 1}
                 </span>
                 <div className="flex-1 min-w-0">
                   {step.title && (
-                    <span className="font-bold text-stone-900 dark:text-stone-100 block truncate">
+                    <span className="font-semibold text-[var(--chef-ink)] block truncate">
                       {step.title}
                     </span>
                   )}
-                  <p className="text-[11px] text-stone-600 dark:text-stone-300 line-clamp-2">
+                  <p className="text-xs text-[var(--chef-ink-muted)] line-clamp-2 leading-relaxed">
                     {step.instruction}
                   </p>
                 </div>
                 {step.timerDurationSeconds > 0 && (
-                  <span className="text-[10px] font-mono text-stone-400 shrink-0">
+                  <span className="text-[11px] font-medium text-[var(--chef-ink-muted)] shrink-0 tabular-nums">
                     {Math.round(step.timerDurationSeconds / 60)}m
                   </span>
                 )}
               </div>
             ))
           ) : (
-            <span className="text-[11px] font-mono text-stone-400 italic">
-              No steps imported (manual entry)
+            <span className="text-xs text-[var(--chef-ink-muted)] italic">
+              No steps added yet
             </span>
           )}
         </div>
@@ -184,12 +218,16 @@ const ReviewStep = ({ formData }) => {
 
       {/* Video Attached Badge */}
       {formData.videoUrl && (
-        <div className="border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#14110E] p-2.5 flex items-center justify-between text-xs font-mono">
-          <span className="text-stone-600 dark:text-stone-400 flex items-center gap-1.5 truncate">
-            <Video size={13} className="text-rose-500 shrink-0" />
-            <span className="text-[11px] truncate">{formData.videoUrl}</span>
+        <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-3 flex items-center justify-between text-xs">
+          <span className="text-[var(--chef-ink-muted)] flex items-center gap-1.5 truncate">
+            <Video
+              size={13}
+              aria-hidden="true"
+              className="text-[var(--chef-accent-text)] shrink-0"
+            />
+            <span className="truncate">{formData.videoUrl}</span>
           </span>
-          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-extrabold uppercase shrink-0 ml-2">
+          <span className="text-[11px] text-emerald-700 font-semibold shrink-0 ml-2">
             Linked
           </span>
         </div>

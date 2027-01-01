@@ -1,4 +1,3 @@
-// src/apps/recipes/components/CookMode/cookModeUtils.js
 import {
   Leaf,
   Wheat,
@@ -16,49 +15,45 @@ export const INGREDIENT_CATEGORIES = [
     id: "VEGGIES_HERBS",
     title: "Veggies, Herbs & Aromatics",
     Icon: Leaf,
-    iconColor: "text-emerald-600 dark:text-emerald-400",
-    badgeClass:
-      "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30",
+    iconColor: "text-emerald-700",
+    badgeClass: "bg-emerald-500/12 text-emerald-900 border-emerald-700/25",
   },
   {
     id: "MAIN_BASE",
     title: "Grains, Pulses, Paneer & Base",
     Icon: Wheat,
-    iconColor: "text-amber-600 dark:text-amber-400",
+    iconColor: "text-[var(--chef-accent-text)]",
     badgeClass:
-      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30",
+      "bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border-[var(--chef-border-subtle)]",
   },
   {
     id: "FATS_DAIRY",
     title: "Oils, Ghee, Butter & Dairy",
     Icon: Milk,
-    iconColor: "text-sky-600 dark:text-sky-400",
-    badgeClass:
-      "bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/30",
+    iconColor: "text-sky-800",
+    badgeClass: "bg-sky-500/12 text-sky-900 border-sky-700/25",
   },
   {
     id: "SPICES_MASALAS",
     title: "Spices, Masalas & Tempering",
     Icon: Flame,
-    iconColor: "text-orange-600 dark:text-orange-400",
-    badgeClass:
-      "bg-orange-500/15 text-orange-800 dark:text-orange-300 border-orange-500/30",
+    iconColor: "text-[#9A3412]",
+    badgeClass: "bg-[#FDF2EC] text-[#9A3412] border-[#9A3412]/25",
   },
   {
     id: "SAUCES_LIQUIDS",
     title: "Sauces, Pastes & Liquids",
     Icon: Droplets,
-    iconColor: "text-rose-600 dark:text-rose-400",
-    badgeClass:
-      "bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30",
+    iconColor: "text-rose-800",
+    badgeClass: "bg-rose-500/12 text-rose-900 border-rose-700/25",
   },
   {
     id: "PANTRY_STAPLES",
     title: "Seasoning & Pantry Essentials",
     Icon: Package,
-    iconColor: "text-stone-600 dark:text-stone-300",
+    iconColor: "text-[var(--chef-ink-muted)]",
     badgeClass:
-      "bg-stone-200 dark:bg-[#2A2520] text-stone-800 dark:text-stone-200 border-stone-300 dark:border-stone-600",
+      "bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] border-[var(--chef-border-subtle)]",
   },
 ];
 
@@ -130,8 +125,7 @@ export const getStepPhase = (text = "") => {
     return {
       Icon: Flame,
       label: "Heat & Sear",
-      badgeClass:
-        "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30",
+      badgeClass: "bg-[#FDF2EC] text-[#9A3412] border-[#9A3412]/25",
     };
   }
   if (
@@ -147,7 +141,7 @@ export const getStepPhase = (text = "") => {
       Icon: Clock,
       label: "Simmer & Rest",
       badgeClass:
-        "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30",
+        "bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border-[var(--chef-border-subtle)]",
     };
   }
   if (
@@ -160,15 +154,13 @@ export const getStepPhase = (text = "") => {
     return {
       Icon: Sparkles,
       label: "Finish & Plate",
-      badgeClass:
-        "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+      badgeClass: "bg-emerald-500/12 text-emerald-900 border-emerald-700/25",
     };
   }
   return {
     Icon: Utensils,
     label: "Prep & Combine",
-    badgeClass:
-      "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",
+    badgeClass: "bg-sky-500/12 text-sky-900 border-sky-700/25",
   };
 };
 

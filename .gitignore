@@ -1,0 +1,4 @@
+# Agentic & Codex skills / local configuration
+.agents/
+.codex/
+.impeccable/config.local.json

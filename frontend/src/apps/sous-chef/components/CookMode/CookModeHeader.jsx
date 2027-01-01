@@ -1,4 +1,3 @@
-// src/apps/recipes/components/CookMode/CookModeHeader.jsx
 import React from "react";
 import {
   X,
@@ -9,9 +8,13 @@ import {
   Timer,
 } from "lucide-react";
 
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-[var(--chef-ink)] focus-visible:outline-offset-2";
+
 const CookModeHeader = ({
   recipeTitle,
   wakeLockActive,
+  onRetryWakeLock,
   hasVideo,
   showMobileVideo,
   onToggleMobileVideo,
@@ -19,125 +22,200 @@ const CookModeHeader = ({
   onToggleSpeak,
   largeText,
   onToggleLargeText,
-  timersCount,
+  runningTimersCount,
   onOpenSheet,
   onExit,
 }) => {
   return (
-    <header className="px-3 sm:px-6 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 border-b border-stone-200 dark:border-stone-800 bg-white/95 dark:bg-[#14110E]/95 backdrop-blur-md flex items-center justify-between gap-2 shrink-0 z-30">
-      {/* Left: Exit + Dish Switcher */}
-      <div className="flex items-center gap-2 min-w-0">
-        <button
-          type="button"
-          onClick={onExit}
-          className="w-9 h-9 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#1B1714] flex items-center justify-center text-stone-700 dark:text-stone-300 hover:border-amber-500 cursor-pointer shrink-0"
-          title="Exit Cook Mode"
-        >
-          <X size={17} strokeWidth={2.5} />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onOpenSheet("recipes")}
-          className="min-w-0 text-left flex items-center gap-1.5 cursor-pointer group"
-        >
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[9px] font-mono font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                Cook Mode
-              </span>
-              {wakeLockActive && (
-                <span className="inline-flex items-center gap-1 text-[9px] font-mono text-emerald-700 dark:text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="hidden sm:inline">Screen Awake</span>
-                </span>
-              )}
-            </div>
-            <h1 className="text-xs sm:text-sm font-sans font-[1000] uppercase tracking-tight text-stone-900 dark:text-white truncate leading-tight group-hover:text-amber-500">
-              {recipeTitle}
-            </h1>
-          </div>
-          <ChevronDown
-            size={14}
-            className="text-stone-400 shrink-0 group-hover:text-amber-500"
-          />
-        </button>
-      </div>
-
-      {/* Right: Kitchen Utility Controls */}
-      <div className="flex items-center gap-1.5 shrink-0">
-        {/* Mobile Collapsible Video Toggle */}
-        {hasVideo && (
+    <header className="border-b border-[var(--chef-border-subtle)] bg-[var(--chef-surface)]/95 backdrop-blur-md shrink-0 z-30 pt-[env(safe-area-inset-top)]">
+      <div className="px-3.5 sm:px-6 py-1.5 flex items-center justify-between gap-2">
+        {/* Left: Exit + Dish Switcher */}
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
-            onClick={onToggleMobileVideo}
-            className={`lg:hidden h-9 px-2.5 rounded-xl border text-[11px] font-mono font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer ${
-              showMobileVideo
-                ? "bg-rose-600 text-white border-rose-500"
-                : "bg-[#FAF9F6] dark:bg-[#1B1714] border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200"
-            }`}
-            title="Toggle Recipe Video"
+            onClick={onExit}
+            aria-label="Exit Cook Mode"
+            title="Exit Cook Mode"
+            className={`w-11 h-11 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] hover:bg-[var(--chef-surface-warm)] flex items-center justify-center text-[var(--chef-ink)] transition-colors cursor-pointer shrink-0 ${FOCUS_RING}`}
           >
-            <Video size={14} />
-            <span className="hidden xs:inline">
-              {showMobileVideo ? "Hide" : "Video"}
-            </span>
+            <X size={18} strokeWidth={2.3} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenSheet("recipes")}
+            aria-label={`Switch dish: ${recipeTitle}`}
+            aria-haspopup="dialog"
+            className={`min-w-0 text-left flex items-center gap-1.5 cursor-pointer group rounded-[0.42em] px-1.5 py-1 min-h-11 hover:bg-[var(--chef-surface-warm)]/60 transition-colors ${FOCUS_RING}`}
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold text-[var(--chef-accent-text)] truncate">
+                  Shahi Rasoi · शाही रसोई
+                </span>
+                {wakeLockActive ? (
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-[var(--chef-success)] shrink-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-1.5 h-1.5 rounded-full bg-[var(--chef-success)] animate-pulse"
+                    />
+                    <span>Screen Awake</span>
+                  </span>
+                ) : (
+                  <span className="hidden sm:inline-flex items-center text-[11px] font-medium text-[var(--chef-ink-muted)] shrink-0">
+                    Screen may sleep
+                  </span>
+                )}
+              </div>
+              <h1
+                style={{
+                  fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
+                  fontWeight: 575,
+                  letterSpacing: "-0.02em",
+                }}
+                className="text-sm sm:text-base text-[var(--chef-ink)] truncate leading-tight group-hover:text-[var(--chef-accent-text)] transition-colors"
+              >
+                {recipeTitle}
+              </h1>
+            </div>
+            <ChevronDown
+              size={14}
+              aria-hidden="true"
+              className="text-[var(--chef-ink-muted)] shrink-0 group-hover:text-[var(--chef-accent-text)]"
+            />
+          </button>
+        </div>
+
+        {/* Right: Kitchen Utility Controls */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {hasVideo && (
+            <button
+              type="button"
+              onClick={onToggleMobileVideo}
+              className={`hidden sm:flex lg:hidden h-11 px-2.5 rounded-[0.48em] border text-xs font-semibold items-center gap-1.5 transition-colors cursor-pointer ${FOCUS_RING} ${
+                showMobileVideo
+                  ? "bg-[var(--chef-ink)] text-[var(--chef-bg)] border-[var(--chef-ink)]"
+                  : "bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] border-[var(--chef-border)] text-[var(--chef-ink)]"
+              }`}
+              title="Toggle Recipe Video"
+              aria-pressed={showMobileVideo}
+            >
+              <Video size={15} aria-hidden="true" />
+              <span>{showMobileVideo ? "Hide" : "Video"}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onToggleSpeak}
+            aria-pressed={isSpeaking}
+            aria-label={isSpeaking ? "Stop Reading" : "Read Step Aloud"}
+            title={isSpeaking ? "Stop Reading" : "Read Step Aloud"}
+            className={`h-11 px-2.5 rounded-[0.48em] border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${FOCUS_RING} ${
+              isSpeaking
+                ? "bg-[var(--chef-accent-text)] text-[var(--chef-bg)] border-[var(--chef-accent-text)] animate-pulse"
+                : "bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] border-[var(--chef-border)] text-[var(--chef-ink)]"
+            }`}
+          >
+            {isSpeaking ? (
+              <>
+                <Square size={12} fill="currentColor" aria-hidden="true" />
+                <span>Stop</span>
+              </>
+            ) : (
+              <>
+                <Speech size={15} aria-hidden="true" />
+                <span>Listen</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleLargeText}
+            aria-pressed={largeText}
+            aria-label="Toggle Large Counter Text"
+            title="Toggle Large Counter Text"
+            className={`hidden sm:flex h-11 w-11 rounded-[0.48em] border text-xs font-bold items-center justify-center transition-colors cursor-pointer ${FOCUS_RING} ${
+              largeText
+                ? "bg-[var(--chef-ink)] text-[var(--chef-bg)] border-[var(--chef-ink)]"
+                : "bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] border-[var(--chef-border)] text-[var(--chef-ink)]"
+            }`}
+          >
+            {largeText ? "A+" : "A"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenSheet("timer")}
+            aria-label={`Kitchen Timers and Alerts (${runningTimersCount} running)`}
+            title="Kitchen Timers & Phone Alerts"
+            className={`h-11 px-2.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${FOCUS_RING}`}
+          >
+            <Timer
+              size={15}
+              aria-hidden="true"
+              className="text-[var(--chef-accent-text)]"
+            />
+            <span>Timers</span>
+            {runningTimersCount > 0 && (
+              <span className="min-w-4.5 h-4.5 px-1 rounded-full bg-[var(--chef-ink)] text-[var(--chef-bg)] text-[10px] font-bold flex items-center justify-center tabular-nums">
+                {runningTimersCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Narrow Mobile (<sm) Secondary Strip */}
+      <div className="sm:hidden px-3.5 py-1 border-t border-[var(--chef-border-subtle)] bg-[var(--chef-bg)] flex items-center justify-between gap-2">
+        {wakeLockActive ? (
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--chef-success)]">
+            <span
+              aria-hidden="true"
+              className="w-1.5 h-1.5 rounded-full bg-[var(--chef-success)] animate-pulse"
+            />
+            <span>Screen Awake</span>
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={onRetryWakeLock}
+            className={`min-h-11 px-1 text-[11px] font-medium text-[var(--chef-ink-muted)] underline underline-offset-2 cursor-pointer ${FOCUS_RING}`}
+          >
+            Screen may sleep
           </button>
         )}
 
-        {/* Voice Read Aloud */}
-        <button
-          type="button"
-          onClick={onToggleSpeak}
-          className={`h-9 px-2.5 rounded-xl border text-[11px] font-mono font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer ${
-            isSpeaking
-              ? "bg-amber-500 text-stone-950 border-amber-400 animate-pulse"
-              : "bg-[#FAF9F6] dark:bg-[#1B1714] border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200"
-          }`}
-          title={isSpeaking ? "Stop Reading" : "Read Step Aloud"}
-        >
-          {isSpeaking ? (
-            <>
-              <Square size={12} fill="currentColor" />
-              <span className="hidden sm:inline">Stop</span>
-            </>
-          ) : (
-            <>
-              <Speech size={15} />
-              <span className="hidden sm:inline">Listen</span>
-            </>
+        <div className="flex items-center gap-1.5">
+          {hasVideo && (
+            <button
+              type="button"
+              onClick={onToggleMobileVideo}
+              aria-pressed={showMobileVideo}
+              className={`min-h-11 px-3 rounded-[0.48em] border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${FOCUS_RING} ${
+                showMobileVideo
+                  ? "bg-[var(--chef-ink)] text-[var(--chef-bg)] border-[var(--chef-ink)]"
+                  : "bg-[var(--chef-surface)] border-[var(--chef-border)] text-[var(--chef-ink)]"
+              }`}
+            >
+              <Video size={14} aria-hidden="true" />
+              <span>{showMobileVideo ? "Hide Video" : "Video"}</span>
+            </button>
           )}
-        </button>
-
-        {/* Counter Distance Text Scale Toggle */}
-        <button
-          type="button"
-          onClick={onToggleLargeText}
-          className={`h-9 w-9 rounded-xl border text-xs font-sans font-[1000] transition-colors cursor-pointer ${
-            largeText
-              ? "bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 border-stone-900 dark:border-amber-500"
-              : "bg-[#FAF9F6] dark:bg-[#1B1714] border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200"
-          }`}
-          title="Toggle Large Counter Text"
-        >
-          {largeText ? "A+" : "A"}
-        </button>
-
-        {/* Quick Timer & Alerts Launcher */}
-        <button
-          type="button"
-          onClick={() => onOpenSheet("timer")}
-          className="h-9 px-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#1B1714] text-stone-700 dark:text-stone-200 hover:border-amber-500 flex items-center gap-1 text-xs font-mono font-bold cursor-pointer relative"
-          title="Kitchen Timers & Phone Alerts"
-        >
-          <Timer size={15} />
-          <span className="hidden md:inline">Timers</span>
-          {timersCount > 0 && (
-            <span className="w-4 h-4 rounded-full bg-amber-500 text-stone-950 text-[9px] font-extrabold flex items-center justify-center">
-              {timersCount}
-            </span>
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={onToggleLargeText}
+            aria-pressed={largeText}
+            className={`min-h-11 px-3 rounded-[0.48em] border text-xs font-semibold cursor-pointer ${FOCUS_RING} ${
+              largeText
+                ? "bg-[var(--chef-ink)] text-[var(--chef-bg)] border-[var(--chef-ink)]"
+                : "bg-[var(--chef-surface)] border-[var(--chef-border)] text-[var(--chef-ink)]"
+            }`}
+          >
+            {largeText ? "Text A+" : "Text A"}
+          </button>
+        </div>
       </div>
     </header>
   );

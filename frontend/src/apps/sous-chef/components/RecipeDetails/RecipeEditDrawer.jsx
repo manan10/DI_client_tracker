@@ -1,5 +1,4 @@
-// src/apps/recipes/components/RecipeDetails/RecipeEditDrawer.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useId, useCallback } from "react";
 import {
   X,
   Check,
@@ -23,6 +22,18 @@ import {
 } from "lucide-react";
 import { useApi } from "../../../../shared/hooks/useApi";
 import { toast } from "sonner";
+import CustomDropdown from "../wizard/CustomDropdown";
+import "../../styles/theme.css";
+import "../../styles/font.css";
+
+const FOCUS_RING =
+  "focus-visible:outline-2 focus-visible:outline-[var(--chef-ink)] focus-visible:outline-offset-2";
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+let uidCounter = 0;
+const nextUid = () => `uid-${++uidCounter}`;
 
 const CUISINES = [
   "North Indian",
@@ -53,11 +64,11 @@ const DIFFICULTIES = [
 ];
 
 const DIETARY_OPTIONS = [
-  { key: "isVegetarian", label: "Vegetarian" },
-  { key: "isJain", label: "Jain Friendly" },
-  { key: "isSwaminarayan", label: "Swaminarayan" },
-  { key: "isVegan", label: "Vegan" },
-  { key: "isGlutenFree", label: "Gluten-Free" },
+  { key: "isVegetarian", code: "VEG", label: "Vegetarian" },
+  { key: "isJain", code: "J", label: "Jain Friendly" },
+  { key: "isSwaminarayan", code: "SW", label: "Swaminarayan" },
+  { key: "isVegan", code: "VG", label: "Vegan" },
+  { key: "isGlutenFree", code: "GF", label: "Gluten-Free" },
 ];
 
 const SECTION_META = {
@@ -102,12 +113,12 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
   const { request } = useApi();
   const [saving, setSaving] = useState(false);
 
-  // Two-stage visibility state so open & close CSS transitions play smoothly
   const [shouldRender, setShouldRender] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
   // Section form states
   const [coverImage, setCoverImage] = useState("");
+  const [failedPreviewSrc, setFailedPreviewSrc] = useState(null);
   const [videoUrl, setVideoUrl] = useState("");
   const [details, setDetails] = useState({
     title: "",
@@ -127,7 +138,7 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
   const [instructions, setInstructions] = useState([]);
 
   // AI Import states
-  const [importMode, setImportMode] = useState("url"); // "url" | "text"
+  const [importMode, setImportMode] = useState("url");
   const [linkInput, setLinkInput] = useState("");
   const [rawText, setRawText] = useState("");
   const [isAiParsing, setIsAiParsing] = useState(false);
@@ -138,44 +149,99 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
     overwriteSteps: true,
   });
 
-  // Handle smooth mount -> animate-in and animate-out -> unmount lifecycle
+  const headingId = useId();
+  const photoInputId = useId();
+  const videoInputId = useId();
+  const titleInputId = useId();
+  const descInputId = useId();
+  const tagsInputId = useId();
+  const prepInputId = useId();
+  const cookInputId = useId();
+  const servingsInputId = useId();
+  const importUrlInputId = useId();
+  const importTextInputId = useId();
+  const urlTabId = useId();
+  const textTabId = useId();
+  const urlPanelId = useId();
+  const textPanelId = useId();
+
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const urlTabRef = useRef(null);
+  const textTabRef = useRef(null);
+
+  // Smooth open/close lifecycle + scroll lock restoration + focus management
   useEffect(() => {
     let rafId;
     let closeTimer;
 
     if (isOpen && section && recipe) {
-      setShouldRender(true);
+      previousFocusRef.current = document.activeElement;
+      const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
+      setShouldRender(true);
+
       rafId = requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setIsVisible(true);
+          dialogRef.current?.focus();
         });
       });
-    } else {
-      setIsVisible(false);
-      document.body.style.overflow = "unset";
-      closeTimer = setTimeout(() => {
-        setShouldRender(false);
-      }, 300);
+
+      return () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        document.body.style.overflow = prevOverflow;
+      };
     }
 
+    setIsVisible(false);
+    closeTimer = setTimeout(() => {
+      setShouldRender(false);
+      if (previousFocusRef.current instanceof HTMLElement) {
+        previousFocusRef.current.focus();
+        previousFocusRef.current = null;
+      }
+    }, 300);
+
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
       if (closeTimer) clearTimeout(closeTimer);
     };
   }, [isOpen, section, recipe]);
 
-  // Escape key to close smoothly
+  const handleClose = useCallback(() => {
+    if (!saving && !isAiParsing) {
+      onClose();
+    }
+  }, [saving, isAiParsing, onClose]);
+
+  // Escape & Tab focus trap inside dialog
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
-      if (e.key === "Escape" && !saving && !isAiParsing) {
-        onClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, saving, isAiParsing, onClose]);
+  }, [isOpen, handleClose]);
 
   // Hydrate form state when opened
   useEffect(() => {
@@ -183,6 +249,7 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
 
     if (section === "photo") {
       setCoverImage(recipe.coverImage || "");
+      setFailedPreviewSrc(null);
     } else if (section === "video") {
       setVideoUrl(recipe.video?.rawUrl || recipe.video?.embedUrl || "");
     } else if (section === "details") {
@@ -211,6 +278,7 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
       setIngredients(
         recipe.ingredients && recipe.ingredients.length > 0
           ? recipe.ingredients.map((ing) => ({
+              _uid: nextUid(),
               name: ing.name || "",
               quantity: ing.quantity ?? 1,
               unit: ing.unit || "",
@@ -219,6 +287,7 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
             }))
           : [
               {
+                _uid: nextUid(),
                 name: "",
                 quantity: 1,
                 unit: "cup",
@@ -231,6 +300,7 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
       setInstructions(
         recipe.instructions && recipe.instructions.length > 0
           ? recipe.instructions.map((s, i) => ({
+              _uid: nextUid(),
               stepNumber: s.stepNumber || i + 1,
               title: s.title || "",
               instruction: s.instruction || "",
@@ -239,6 +309,7 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
             }))
           : [
               {
+                _uid: nextUid(),
                 stepNumber: 1,
                 title: "",
                 instruction: "",
@@ -258,7 +329,6 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
 
   const meta = SECTION_META[section] || SECTION_META.details;
 
-  // --- Save Handler ---
   const handleSave = async (e) => {
     if (e) e.preventDefault();
     let payload = {};
@@ -297,7 +367,7 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
         .filter((ing) => ing.name && ing.name.trim() !== "")
         .map((ing) => ({
           name: ing.name.trim(),
-          quantity: Number(ing.quantity) || 0,
+          quantity: Math.max(0, Number(ing.quantity) || 0),
           unit: ing.unit ? ing.unit.trim() : "",
           isPantryStaple: Boolean(ing.isPantryStaple),
           notes: ing.notes ? ing.notes.trim() : "",
@@ -385,7 +455,6 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
     }
   };
 
-  // --- AI Extract Handlers (URL & Text) ---
   const handleExtractUrl = async (e) => {
     e.preventDefault();
     if (!linkInput.trim()) {
@@ -438,11 +507,17 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
     }
   };
 
-  // --- Ingredient Helpers ---
   const addIngredient = () =>
     setIngredients((prev) => [
       ...prev,
-      { name: "", quantity: 1, unit: "", isPantryStaple: false, notes: "" },
+      {
+        _uid: nextUid(),
+        name: "",
+        quantity: 1,
+        unit: "",
+        isPantryStaple: false,
+        notes: "",
+      },
     ]);
 
   const removeIngredient = (idx) => {
@@ -461,11 +536,11 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
     });
   };
 
-  // --- Step Helpers ---
   const addStep = () =>
     setInstructions((prev) => [
       ...prev,
       {
+        _uid: nextUid(),
         stepNumber: prev.length + 1,
         title: "",
         instruction: "",
@@ -506,24 +581,47 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
     });
   };
 
+  const handleImportTabKeyDown = (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = importMode === "url" ? "text" : "url";
+      setImportMode(next);
+      requestAnimationFrame(() => {
+        (next === "url" ? urlTabRef.current : textTabRef.current)?.focus();
+      });
+    }
+  };
+
+  const showCoverPreview =
+    Boolean(coverImage.trim()) && failedPreviewSrc !== coverImage.trim();
+
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end font-sans transition-opacity duration-300 ease-out ${
-        isVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+      style={{ fontFamily: '"Familjen Grotesk", system-ui, sans-serif' }}
+      className={`fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end transition-opacity duration-300 ease-out ${
+        isVisible
+          ? "opacity-100 pointer-events-auto"
+          : "opacity-0 pointer-events-none"
       }`}
     >
-      {/* Smooth Fading Backdrop */}
+      {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-stone-950/75 dark:bg-black/80 backdrop-blur-xs transition-opacity duration-300"
-        onClick={() => !saving && !isAiParsing && onClose()}
+        aria-hidden="true"
+        className="absolute inset-0 bg-stone-950/60 backdrop-blur-xs transition-opacity duration-300"
+        onClick={handleClose}
       />
 
-      {/* Smooth Bottom-Sheet (Mobile) / Slide-Over Drawer (Desktop) */}
+      {/* Drawer */}
       <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={headingId}
         style={{
           transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
         }}
-        className={`relative z-10 w-full sm:w-[580px] max-h-[92vh] sm:max-h-full h-[88vh] sm:h-full flex flex-col rounded-t-2xl sm:rounded-none bg-[#FAF9F6] dark:bg-[#0E0C0A] border-t-4 border-t-stone-900 dark:border-t-amber-500 sm:border-l-2 sm:border-l-stone-900 dark:sm:border-l-stone-700 text-stone-900 dark:text-stone-100 shadow-2xl overflow-hidden transform transition-transform duration-300 will-change-transform ${
+        className={`relative z-10 w-full sm:w-[580px] max-h-[92vh] sm:max-h-full h-[88vh] sm:h-full flex flex-col rounded-t-[1em] sm:rounded-tr-none sm:rounded-l-[0.75em] bg-[var(--chef-bg)] border-t sm:border-t-0 sm:border-l border-[var(--chef-border)] text-[var(--chef-ink)] shadow-[0_24px_64px_rgba(18,14,12,0.32)] overflow-hidden outline-none transform transition-transform duration-300 will-change-transform ${
           isVisible
             ? "translate-y-0 sm:translate-x-0"
             : "translate-y-full sm:translate-y-0 sm:translate-x-full"
@@ -531,26 +629,37 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Sheet Grab Indicator */}
-        <div className="sm:hidden flex justify-center pt-2 pb-1 bg-white dark:bg-[#14110E] shrink-0">
-          <span className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700" />
+        <div
+          aria-hidden="true"
+          className="sm:hidden flex justify-center pt-2 pb-1 bg-[var(--chef-surface)] shrink-0"
+        >
+          <span className="w-10 h-1 rounded-full bg-[var(--chef-border)]" />
         </div>
 
         {/* Drawer Header */}
-        <header className="px-5 sm:px-6 pt-2 sm:pt-4 pb-3.5 border-b-2 border-stone-900 dark:border-stone-800 bg-white dark:bg-[#14110E] flex items-start justify-between gap-4 shrink-0">
+        <header className="px-5 sm:px-6 pt-2 sm:pt-4 pb-3.5 border-b border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-1.5">
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-extrabold uppercase tracking-wider bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="px-2 py-0.5 rounded-[0.42em] text-[11px] font-semibold bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] border border-[var(--chef-border-subtle)]">
                 {meta.badge}
               </span>
-              <span className="text-[10px] font-mono text-stone-500 dark:text-stone-400 truncate">
-                - {recipe.title}
+              <span className="text-xs font-medium text-[var(--chef-ink-muted)] truncate">
+                · {recipe.title}
               </span>
             </div>
 
-            <h2 className="font-sans font-[1000] uppercase tracking-tighter text-2xl sm:text-3xl text-stone-900 dark:text-white leading-none">
+            <h2
+              id={headingId}
+              style={{
+                fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
+                fontWeight: 575,
+                letterSpacing: "-0.025em",
+              }}
+              className="text-2xl sm:text-[28px] text-[var(--chef-ink)] leading-tight"
+            >
               {meta.title}
             </h2>
-            <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400">
+            <p className="text-xs text-[var(--chef-ink-muted)]">
               {meta.subtitle}
             </p>
           </div>
@@ -558,52 +667,66 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
           <button
             type="button"
             disabled={saving || isAiParsing}
-            onClick={onClose}
-            className="h-8 px-2.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] hover:border-stone-900 dark:hover:border-amber-400 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white flex items-center gap-1 text-[10px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+            onClick={handleClose}
+            aria-label="Close drawer"
+            className={`h-11 sm:h-9 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] flex items-center gap-1 text-xs font-semibold transition-colors cursor-pointer shrink-0 ${FOCUS_RING}`}
           >
             <span className="hidden sm:inline">Esc</span>
-            <X size={13} strokeWidth={2.5} />
+            <X size={14} strokeWidth={2.3} aria-hidden="true" />
           </button>
         </header>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 text-xs no-scrollbar">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 no-scrollbar bg-[var(--chef-bg)]">
           {/* 1. COVER PHOTO EDITOR */}
           {section === "photo" && (
             <div className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
-                  <ImageIcon
-                    size={12}
-                    className="text-amber-600 dark:text-amber-400"
-                  />
-                  <span>Cover Image URL</span>
-                </label>
-                <input
-                  type="url"
-                  value={coverImage}
-                  onChange={(e) => setCoverImage(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-xs font-mono text-stone-900 dark:text-white focus:outline-none focus:border-stone-900 dark:focus:border-amber-400"
-                />
-              </div>
-
-              <div className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-[#14110E] p-3 space-y-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 block">
-                  Live Preview
-                </span>
-                <div className="w-full aspect-video bg-stone-950 overflow-hidden border border-stone-300 dark:border-stone-700 flex items-center justify-center">
-                  {coverImage.trim() ? (
-                    <img
-                      src={coverImage}
-                      alt="Cover preview"
-                      className="w-full h-full object-cover"
+              <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor={photoInputId}
+                    className="text-xs font-semibold text-[var(--chef-ink)] flex items-center gap-1.5"
+                  >
+                    <ImageIcon
+                      size={13}
+                      aria-hidden="true"
+                      className="text-[var(--chef-accent-text)]"
                     />
-                  ) : (
-                    <span className="text-xs font-mono text-stone-500">
-                      No image URL entered
-                    </span>
-                  )}
+                    <span>Cover Image URL</span>
+                  </label>
+                  <input
+                    id={photoInputId}
+                    type="url"
+                    value={coverImage}
+                    onChange={(e) => {
+                      setCoverImage(e.target.value);
+                      setFailedPreviewSrc(null);
+                    }}
+                    placeholder="https://images.unsplash.com/..."
+                    className={`w-full h-11 sm:h-10 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[13px] text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-xs font-semibold text-[var(--chef-ink-muted)] block">
+                    Live Preview
+                  </span>
+                  <div className="w-full aspect-video rounded-[0.48em] bg-[var(--chef-ink)] overflow-hidden border border-[var(--chef-border-subtle)] flex items-center justify-center">
+                    {showCoverPreview ? (
+                      <img
+                        src={coverImage.trim()}
+                        alt="Cover preview"
+                        className="w-full h-full object-cover"
+                        onError={() => setFailedPreviewSrc(coverImage.trim())}
+                      />
+                    ) : (
+                      <span className="text-xs text-[var(--chef-bg)]/80">
+                        {coverImage.trim()
+                          ? "Could not load image preview"
+                          : "No image URL entered"}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -611,108 +734,121 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
 
           {/* 2. VIDEO URL EDITOR */}
           {section === "video" && (
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
-                  <Video size={12} className="text-rose-500" />
-                  <span>YouTube or Instagram Reel URL</span>
-                </label>
-                <input
-                  type="url"
-                  value={videoUrl}
-                  onChange={(e) => setVideoUrl(e.target.value)}
-                  placeholder="https://www.youtube.com/watch?v=... or https://www.instagram.com/reel/..."
-                  className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-xs font-mono text-stone-900 dark:text-white focus:outline-none focus:border-stone-900 dark:focus:border-amber-400"
+            <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-2">
+              <label
+                htmlFor={videoInputId}
+                className="text-xs font-semibold text-[var(--chef-ink)] flex items-center gap-1.5"
+              >
+                <Video
+                  size={13}
+                  aria-hidden="true"
+                  className="text-[var(--chef-accent-text)]"
                 />
-                <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400">
-                  Leave blank and save if you want to remove the embedded video.
-                </p>
-              </div>
+                <span>YouTube or Instagram Reel URL</span>
+              </label>
+              <input
+                id={videoInputId}
+                type="url"
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+                placeholder="https://www.youtube.com/watch?v=... or https://www.instagram.com/reel/..."
+                className={`w-full h-11 sm:h-10 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[13px] text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
+              />
+              <p className="text-xs text-[var(--chef-ink-muted)]">
+                Leave blank and save if you want to remove the embedded video.
+              </p>
             </div>
           )}
 
           {/* 3. CORE DETAILS EDITOR */}
           {section === "details" && (
             <div className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
-                  Recipe Title *
-                </label>
-                <input
-                  type="text"
-                  value={details.title}
-                  onChange={(e) =>
-                    setDetails({ ...details, title: e.target.value })
-                  }
-                  className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-sm font-sans font-bold text-stone-900 dark:text-white focus:outline-none focus:border-stone-900 dark:focus:border-amber-400"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
-                    Cuisine
+                  <label
+                    htmlFor={titleInputId}
+                    className="block text-xs font-semibold text-[var(--chef-ink)]"
+                  >
+                    Recipe Title *
                   </label>
-                  <select
+                  <input
+                    id={titleInputId}
+                    type="text"
+                    value={details.title}
+                    onChange={(e) =>
+                      setDetails({ ...details, title: e.target.value })
+                    }
+                    className={`w-full h-11 sm:h-10 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[14px] font-semibold text-[var(--chef-ink)] focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <CustomDropdown
+                    label="Cuisine"
                     value={details.cuisine}
-                    onChange={(e) =>
-                      setDetails({ ...details, cuisine: e.target.value })
+                    options={CUISINES}
+                    onChange={(val) => setDetails({ ...details, cuisine: val })}
+                  />
+                  <CustomDropdown
+                    label="Course Type"
+                    value={details.courseType}
+                    options={COURSES}
+                    onChange={(val) =>
+                      setDetails({ ...details, courseType: val })
                     }
-                    className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-xs font-mono font-bold text-stone-900 dark:text-white focus:outline-none focus:border-stone-900 dark:focus:border-amber-400"
-                  >
-                    {CUISINES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
-                    Course Type
-                  </label>
-                  <select
-                    value={details.courseType}
-                    onChange={(e) =>
-                      setDetails({ ...details, courseType: e.target.value })
-                    }
-                    className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-xs font-mono font-bold text-stone-900 dark:text-white focus:outline-none focus:border-stone-900 dark:focus:border-amber-400"
+                  <label
+                    htmlFor={descInputId}
+                    className="block text-xs font-semibold text-[var(--chef-ink)]"
                   >
-                    {COURSES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                    Description
+                  </label>
+                  <textarea
+                    id={descInputId}
+                    rows={3}
+                    value={details.description}
+                    onChange={(e) =>
+                      setDetails({ ...details, description: e.target.value })
+                    }
+                    className={`w-full p-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[13.5px] text-[var(--chef-ink)] focus:border-[var(--chef-ink)] leading-relaxed resize-none ${FOCUS_RING}`}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor={tagsInputId}
+                    className="block text-xs font-semibold text-[var(--chef-ink)]"
+                  >
+                    Tags (Comma Separated)
+                  </label>
+                  <input
+                    id={tagsInputId}
+                    type="text"
+                    value={details.tags}
+                    onChange={(e) =>
+                      setDetails({ ...details, tags: e.target.value })
+                    }
+                    placeholder="Comfort Food, Kathiyawadi, Quick Dinner"
+                    className={`w-full h-11 sm:h-10 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[13px] text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
+                  />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={details.description}
-                  onChange={(e) =>
-                    setDetails({ ...details, description: e.target.value })
-                  }
-                  className="w-full p-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-xs font-mono text-stone-900 dark:text-white focus:outline-none focus:border-stone-900 dark:focus:border-amber-400 leading-relaxed resize-none"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300 block">
+              <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-2.5">
+                <span className="text-xs font-semibold text-[var(--chef-ink)] block">
                   Dietary Compatibility
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {DIETARY_OPTIONS.map(({ key, label }) => {
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {DIETARY_OPTIONS.map(({ key, code, label }) => {
                     const active = Boolean(details.dietaryFlags?.[key]);
                     return (
                       <button
                         key={key}
                         type="button"
+                        aria-pressed={active}
                         onClick={() =>
                           setDetails({
                             ...details,
@@ -722,18 +858,24 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
                             },
                           })
                         }
-                        className={`flex items-center justify-between p-2.5 border text-left transition-colors cursor-pointer ${
+                        className={`flex items-center justify-between min-h-11 sm:min-h-10 px-3 py-2 rounded-[0.48em] border text-left transition-colors cursor-pointer ${FOCUS_RING} ${
                           active
-                            ? "bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-300 font-bold"
-                            : "bg-white dark:bg-[#14110E] border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-400"
+                            ? "bg-[var(--chef-accent-glow)] border-[var(--chef-accent-text)]/50 text-[var(--chef-ink)] font-semibold"
+                            : "bg-[var(--chef-bg)] border-[var(--chef-border-subtle)] text-[var(--chef-ink-muted)] hover:bg-[var(--chef-surface-warm)] hover:text-[var(--chef-ink)] font-medium"
                         }`}
                       >
-                        <span className="text-xs font-mono">{label}</span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="px-1.5 py-0.5 rounded-[0.3em] text-[10px] font-semibold border border-current text-[var(--chef-accent-text)] shrink-0">
+                            {code}
+                          </span>
+                          <span className="text-[13px] truncate">{label}</span>
+                        </div>
                         <div
-                          className={`w-4 h-4 flex items-center justify-center border ${
+                          aria-hidden="true"
+                          className={`w-4 h-4 rounded-[0.28em] flex items-center justify-center border shrink-0 ${
                             active
-                              ? "bg-amber-500 border-amber-500 text-stone-950"
-                              : "border-stone-400 dark:border-stone-600"
+                              ? "bg-[var(--chef-ink)] border-[var(--chef-ink)] text-[var(--chef-bg)]"
+                              : "border-[var(--chef-border)]"
                           }`}
                         >
                           {active && <Check size={11} strokeWidth={3} />}
@@ -743,78 +885,75 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
                   })}
                 </div>
               </div>
-
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
-                  Tags (Comma Separated)
-                </label>
-                <input
-                  type="text"
-                  value={details.tags}
-                  onChange={(e) =>
-                    setDetails({ ...details, tags: e.target.value })
-                  }
-                  placeholder="Comfort Food, Kathiyawadi, Quick Dinner"
-                  className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-xs font-mono text-stone-900 dark:text-white focus:outline-none focus:border-stone-900 dark:focus:border-amber-400"
-                />
-              </div>
             </div>
           )}
 
           {/* 4. TELEMETRY / TIMINGS EDITOR */}
           {section === "stats" && (
-            <div className="space-y-4">
+            <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-5">
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                  <label
+                    htmlFor={prepInputId}
+                    className="text-xs font-semibold text-[var(--chef-ink)] block"
+                  >
                     Prep (mins)
                   </label>
                   <input
+                    id={prepInputId}
                     type="number"
                     min="0"
                     value={stats.prepTimeMinutes}
                     onChange={(e) =>
                       setStats({ ...stats, prepTimeMinutes: e.target.value })
                     }
-                    className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-sm font-mono font-bold text-center text-stone-900 dark:text-white focus:outline-none focus:border-amber-500"
+                    className={`w-full h-11 sm:h-10 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-sm font-semibold text-center text-[var(--chef-ink)] tabular-nums focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                  <label
+                    htmlFor={cookInputId}
+                    className="text-xs font-semibold text-[var(--chef-ink)] block"
+                  >
                     Cook (mins)
                   </label>
                   <input
+                    id={cookInputId}
                     type="number"
                     min="0"
                     value={stats.cookTimeMinutes}
                     onChange={(e) =>
                       setStats({ ...stats, cookTimeMinutes: e.target.value })
                     }
-                    className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-sm font-mono font-bold text-center text-stone-900 dark:text-white focus:outline-none focus:border-amber-500"
+                    className={`w-full h-11 sm:h-10 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-sm font-semibold text-center text-[var(--chef-ink)] tabular-nums focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                  <label
+                    htmlFor={servingsInputId}
+                    className="text-xs font-semibold text-[var(--chef-ink)] block"
+                  >
                     Servings
                   </label>
                   <input
+                    id={servingsInputId}
                     type="number"
                     min="1"
                     value={stats.baseServings}
                     onChange={(e) =>
                       setStats({ ...stats, baseServings: e.target.value })
                     }
-                    className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] text-sm font-mono font-bold text-center text-amber-700 dark:text-amber-300 focus:outline-none focus:border-amber-500"
+                    className={`w-full h-11 sm:h-10 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-sm font-semibold text-center text-[var(--chef-accent-text)] tabular-nums focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300 block">
+                <span className="text-xs font-semibold text-[var(--chef-ink)] block">
                   Difficulty Level
-                </label>
+                </span>
                 <div className="grid grid-cols-3 gap-2.5">
                   {DIFFICULTIES.map((d) => {
                     const active = stats.difficulty === d.label;
@@ -822,23 +961,24 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
                       <button
                         key={d.label}
                         type="button"
+                        aria-pressed={active}
                         onClick={() =>
                           setStats({ ...stats, difficulty: d.label })
                         }
-                        className={`p-3 border text-left transition-colors cursor-pointer ${
+                        className={`p-3 rounded-[0.48em] border text-left transition-colors cursor-pointer ${FOCUS_RING} ${
                           active
-                            ? "bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 border-stone-900 dark:border-amber-500"
-                            : "bg-white dark:bg-[#14110E] border-stone-300 dark:border-stone-700 text-stone-800 dark:text-stone-200"
+                            ? "bg-[var(--chef-ink)] text-[var(--chef-bg)] border-[var(--chef-ink)]"
+                            : "bg-[var(--chef-bg)] border-[var(--chef-border-subtle)] text-[var(--chef-ink)] hover:bg-[var(--chef-surface-warm)]"
                         }`}
                       >
-                        <div className="font-sans font-bold text-xs uppercase">
+                        <div className="font-semibold text-[13px]">
                           {d.label}
                         </div>
                         <div
-                          className={`text-[10px] font-mono mt-0.5 ${
+                          className={`text-[11px] mt-0.5 ${
                             active
-                              ? "text-stone-300 dark:text-stone-900"
-                              : "text-stone-500"
+                              ? "text-[var(--chef-bg)]/80"
+                              : "text-[var(--chef-ink-muted)]"
                           }`}
                         >
                           {d.desc}
@@ -855,15 +995,15 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
           {section === "ingredients" && (
             <div className="space-y-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                <span className="text-xs font-semibold text-[var(--chef-ink-muted)]">
                   Total Items: {ingredients.length}
                 </span>
                 <button
                   type="button"
                   onClick={addIngredient}
-                  className="h-8 px-3 border border-stone-900 dark:border-amber-500 bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 font-mono font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                  className={`h-11 sm:h-9 px-3 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] font-semibold text-xs flex items-center gap-1.5 cursor-pointer ${FOCUS_RING}`}
                 >
-                  <Plus size={13} strokeWidth={2.5} />
+                  <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
                   <span>Add Item</span>
                 </button>
               </div>
@@ -871,62 +1011,95 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
               <div className="space-y-2.5">
                 {ingredients.map((ing, idx) => (
                   <div
-                    key={idx}
-                    className="p-3 border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#14110E] space-y-2"
+                    key={ing._uid || idx}
+                    className="p-3.5 rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] space-y-2.5"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-[0.42em] bg-[var(--chef-surface-warm)] text-[var(--chef-ink)] font-semibold text-xs flex items-center justify-center shrink-0 tabular-nums">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                       <input
                         type="text"
+                        aria-label={`Ingredient ${idx + 1} name`}
                         placeholder="Ingredient name (e.g. Paneer)"
                         value={ing.name}
                         onChange={(e) =>
                           updateIngredient(idx, "name", e.target.value)
                         }
-                        className="flex-1 h-8 px-2.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] text-xs font-mono font-bold text-stone-900 dark:text-white focus:outline-none focus:border-amber-500"
+                        className={`flex-1 h-11 sm:h-9 px-2.5 rounded-[0.42em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[13px] font-semibold text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
                       />
                       <button
                         type="button"
                         onClick={() => removeIngredient(idx)}
-                        className="p-1.5 text-stone-400 hover:text-rose-500 transition-colors cursor-pointer"
+                        aria-label={`Remove ingredient ${idx + 1}`}
                         title="Remove item"
+                        className={`w-11 h-11 sm:w-9 sm:h-9 rounded-[0.42em] flex items-center justify-center text-[var(--chef-ink-muted)] hover:text-[#9A3412] hover:bg-[#FDF2EC] transition-colors cursor-pointer shrink-0 ${FOCUS_RING}`}
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={15} aria-hidden="true" />
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-12 gap-2 pl-8">
+                    <div className="grid grid-cols-12 gap-2 pl-9">
                       <input
                         type="number"
                         step="0.05"
                         min="0"
+                        aria-label={`Ingredient ${idx + 1} quantity`}
                         placeholder="Qty"
                         value={ing.quantity}
                         onChange={(e) =>
                           updateIngredient(idx, "quantity", e.target.value)
                         }
-                        className="col-span-3 h-8 px-2 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] text-xs font-mono font-bold text-center text-amber-700 dark:text-amber-300 focus:outline-none focus:border-amber-500"
+                        className={`col-span-3 h-11 sm:h-9 px-2 rounded-[0.42em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-xs font-semibold text-center text-[var(--chef-accent-text)] tabular-nums focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
                       />
                       <input
                         type="text"
+                        aria-label={`Ingredient ${idx + 1} unit`}
                         placeholder="Unit (cup, g)"
                         value={ing.unit}
                         onChange={(e) =>
                           updateIngredient(idx, "unit", e.target.value)
                         }
-                        className="col-span-4 h-8 px-2.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] text-xs font-mono text-stone-800 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                        className={`col-span-4 h-11 sm:h-9 px-2.5 rounded-[0.42em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-xs text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
                       />
                       <input
                         type="text"
-                        placeholder="Prep note (chopped)"
+                        aria-label={`Ingredient ${idx + 1} prep note`}
+                        placeholder="Prep note"
                         value={ing.notes || ""}
                         onChange={(e) =>
                           updateIngredient(idx, "notes", e.target.value)
                         }
-                        className="col-span-5 h-8 px-2.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] text-xs font-mono text-stone-600 dark:text-stone-300 focus:outline-none focus:border-amber-500"
+                        className={`col-span-5 h-11 sm:h-9 px-2.5 rounded-[0.42em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-xs text-[var(--chef-ink-muted)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
                       />
+                    </div>
+
+                    <div className="pl-9 pt-0.5">
+                      <button
+                        type="button"
+                        aria-pressed={Boolean(ing.isPantryStaple)}
+                        onClick={() =>
+                          updateIngredient(
+                            idx,
+                            "isPantryStaple",
+                            !ing.isPantryStaple
+                          )
+                        }
+                        className={`inline-flex items-center gap-1.5 min-h-8 px-2.5 rounded-[0.38em] border text-[11px] font-semibold transition-colors cursor-pointer ${FOCUS_RING} ${
+                          ing.isPantryStaple
+                            ? "bg-[var(--chef-accent-glow)] border-[var(--chef-accent-text)]/40 text-[var(--chef-accent-text)]"
+                            : "bg-[var(--chef-surface-warm)]/60 border-[var(--chef-border-subtle)] text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)]"
+                        }`}
+                      >
+                        <Check
+                          size={11}
+                          aria-hidden="true"
+                          className={
+                            ing.isPantryStaple ? "opacity-100" : "opacity-30"
+                          }
+                        />
+                        <span>Pantry staple</span>
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -938,15 +1111,15 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
           {section === "steps" && (
             <div className="space-y-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                <span className="text-xs font-semibold text-[var(--chef-ink-muted)]">
                   Total Steps: {instructions.length}
                 </span>
                 <button
                   type="button"
                   onClick={addStep}
-                  className="h-8 px-3 border border-stone-900 dark:border-amber-500 bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 font-mono font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                  className={`h-11 sm:h-9 px-3 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] font-semibold text-xs flex items-center gap-1.5 cursor-pointer ${FOCUS_RING}`}
                 >
-                  <Plus size={13} strokeWidth={2.5} />
+                  <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
                   <span>Add Step</span>
                 </button>
               </div>
@@ -954,46 +1127,52 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
               <div className="space-y-3">
                 {instructions.map((step, idx) => (
                   <div
-                    key={idx}
-                    className="p-3.5 border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#14110E] space-y-2.5"
+                    key={step._uid || idx}
+                    className="p-4 rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-1 min-w-[180px]">
-                        <span className="w-6 h-6 bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 font-mono font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-[0.42em] bg-[var(--chef-ink)] text-[var(--chef-bg)] font-semibold text-xs flex items-center justify-center shrink-0 tabular-nums">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                         <input
                           type="text"
+                          aria-label={`Step ${idx + 1} heading`}
                           placeholder="Step heading (e.g. Tempering Spices)"
                           value={step.title}
                           onChange={(e) =>
                             updateStep(idx, "title", e.target.value)
                           }
-                          className="flex-1 h-8 px-2.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] text-xs font-sans font-bold text-stone-900 dark:text-white focus:outline-none focus:border-amber-500"
+                          className={`flex-1 h-11 sm:h-9 px-2.5 rounded-[0.42em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[13px] font-semibold text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
                         />
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
                         <div
-                          className="h-8 px-2 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] flex items-center gap-1"
+                          className="h-11 sm:h-9 px-2 rounded-[0.42em] border border-[var(--chef-border)] bg-[var(--chef-bg)] flex items-center gap-1"
                           title="Timer in seconds"
                         >
-                          <Timer size={12} className="text-amber-500" />
+                          <Timer
+                            size={13}
+                            aria-hidden="true"
+                            className="text-[var(--chef-accent-text)]"
+                          />
                           <input
                             type="number"
                             min="0"
+                            aria-label={`Step ${idx + 1} timer seconds`}
                             placeholder="0"
                             value={step.timerDurationSeconds || ""}
                             onChange={(e) =>
                               updateStep(
                                 idx,
                                 "timerDurationSeconds",
-                                parseInt(e.target.value) || 0
+                                Math.max(0, parseInt(e.target.value, 10) || 0)
                               )
                             }
-                            className="w-11 bg-transparent text-xs font-mono font-bold text-center text-amber-700 dark:text-amber-300 focus:outline-none"
+                            className="w-11 bg-transparent text-xs font-semibold text-center text-[var(--chef-accent-text)] tabular-nums focus:outline-none"
                           />
-                          <span className="text-[10px] font-mono text-stone-500">
+                          <span className="text-[11px] text-[var(--chef-ink-muted)]">
                             s
                           </span>
                         </div>
@@ -1002,56 +1181,62 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
                           type="button"
                           disabled={idx === 0}
                           onClick={() => moveStep(idx, -1)}
-                          className="h-8 w-7 border border-stone-300 dark:border-stone-700 flex items-center justify-center text-stone-600 dark:text-stone-300 hover:border-amber-500 disabled:opacity-30 cursor-pointer"
+                          aria-label={`Move step ${idx + 1} up`}
                           title="Move Up"
+                          className={`h-11 w-10 sm:h-9 sm:w-8 rounded-[0.42em] border border-[var(--chef-border)] flex items-center justify-center text-[var(--chef-ink)] hover:bg-[var(--chef-surface-warm)] disabled:opacity-30 cursor-pointer ${FOCUS_RING}`}
                         >
-                          <ArrowUp size={13} />
+                          <ArrowUp size={13} aria-hidden="true" />
                         </button>
 
                         <button
                           type="button"
                           disabled={idx === instructions.length - 1}
                           onClick={() => moveStep(idx, 1)}
-                          className="h-8 w-7 border border-stone-300 dark:border-stone-700 flex items-center justify-center text-stone-600 dark:text-stone-300 hover:border-amber-500 disabled:opacity-30 cursor-pointer"
+                          aria-label={`Move step ${idx + 1} down`}
                           title="Move Down"
+                          className={`h-11 w-10 sm:h-9 sm:w-8 rounded-[0.42em] border border-[var(--chef-border)] flex items-center justify-center text-[var(--chef-ink)] hover:bg-[var(--chef-surface-warm)] disabled:opacity-30 cursor-pointer ${FOCUS_RING}`}
                         >
-                          <ArrowDown size={13} />
+                          <ArrowDown size={13} aria-hidden="true" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => removeStep(idx)}
-                          className="h-8 w-7 flex items-center justify-center text-stone-400 hover:text-rose-500 cursor-pointer"
+                          aria-label={`Delete step ${idx + 1}`}
                           title="Delete Step"
+                          className={`h-11 w-10 sm:h-9 sm:w-8 rounded-[0.42em] flex items-center justify-center text-[var(--chef-ink-muted)] hover:text-[#9A3412] hover:bg-[#FDF2EC] cursor-pointer ${FOCUS_RING}`}
                         >
-                          <Trash2 size={14} />
+                          <Trash2 size={14} aria-hidden="true" />
                         </button>
                       </div>
                     </div>
 
                     <textarea
                       rows={3}
+                      aria-label={`Step ${idx + 1} instruction`}
                       placeholder="Write detailed instructions..."
                       value={step.instruction}
                       onChange={(e) =>
                         updateStep(idx, "instruction", e.target.value)
                       }
-                      className="w-full p-2.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] text-xs font-mono text-stone-800 dark:text-stone-100 focus:outline-none focus:border-amber-500 resize-y leading-relaxed"
+                      className={`w-full p-2.5 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[13px] text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] resize-y leading-relaxed ${FOCUS_RING}`}
                     />
 
-                    <div className="flex items-center gap-2 px-2.5 py-1.5 bg-amber-500/10 border border-amber-500/25">
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-[0.48em] bg-[var(--chef-accent-glow)] border border-[var(--chef-border-subtle)]">
                       <Lightbulb
-                        size={13}
-                        className="text-amber-600 dark:text-amber-400 shrink-0"
+                        size={14}
+                        aria-hidden="true"
+                        className="text-[var(--chef-accent-text)] shrink-0"
                       />
                       <input
                         type="text"
+                        aria-label={`Step ${idx + 1} chef's note`}
                         placeholder="Chef's Note / Pro Tip (optional)"
                         value={step.chefTip || ""}
                         onChange={(e) =>
                           updateStep(idx, "chefTip", e.target.value)
                         }
-                        className="w-full bg-transparent text-xs font-mono text-stone-800 dark:text-stone-100 placeholder:text-stone-500 focus:outline-none"
+                        className="w-full bg-transparent text-xs text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1062,16 +1247,19 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
 
           {/* 7. AI EXTRACT FROM LINK OR TEXT */}
           {section === "import" && (
-            <div className="space-y-5 font-mono">
-              <div className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-[#14110E] p-4 flex items-start gap-3">
-                <div className="w-8 h-8 border border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0">
+            <div className="space-y-4">
+              <div className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 flex items-start gap-3">
+                <div
+                  aria-hidden="true"
+                  className="w-8 h-8 rounded-[0.48em] border border-[var(--chef-border-subtle)] bg-[var(--chef-accent-glow)] text-[var(--chef-accent-text)] flex items-center justify-center shrink-0"
+                >
                   <Sparkles size={15} />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-sans font-[1000] uppercase tracking-tighter text-sm text-stone-900 dark:text-white leading-none">
+                  <h3 className="text-[13.5px] font-semibold text-[var(--chef-ink)]">
                     Smart Recipe Extractor
                   </h3>
-                  <p className="text-[11px] text-stone-600 dark:text-stone-300 leading-relaxed">
+                  <p className="text-xs text-[var(--chef-ink-muted)] leading-relaxed">
                     Extract ingredients, steps, timings, and metadata from a
                     YouTube/Instagram link or pasted recipe text and apply them
                     to this dish.
@@ -1079,78 +1267,108 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 border border-stone-900/40 dark:border-stone-700 bg-white dark:bg-[#14110E] divide-x divide-stone-900/30 dark:divide-stone-700">
+              <div
+                role="tablist"
+                aria-label="Import source"
+                onKeyDown={handleImportTabKeyDown}
+                className="grid grid-cols-2 rounded-[0.48em] overflow-hidden border border-[var(--chef-border)] bg-[var(--chef-surface)] divide-x divide-[var(--chef-border-subtle)]"
+              >
                 <button
+                  ref={urlTabRef}
+                  id={urlTabId}
                   type="button"
+                  role="tab"
+                  aria-selected={importMode === "url"}
+                  aria-controls={urlPanelId}
                   onClick={() => setImportMode("url")}
-                  className={`h-10 px-3 text-[11px] font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  className={`h-11 sm:h-10 px-3 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${FOCUS_RING} ${
                     importMode === "url"
-                      ? "bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 font-extrabold"
-                      : "text-stone-600 dark:text-stone-400 font-bold hover:text-stone-900 dark:hover:text-white"
+                      ? "bg-[var(--chef-ink)] text-[var(--chef-bg)]"
+                      : "text-[var(--chef-ink-muted)] hover:bg-[var(--chef-surface-warm)] hover:text-[var(--chef-ink)]"
                   }`}
                 >
-                  <Link2 size={13} />
+                  <Link2 size={14} aria-hidden="true" />
                   <span>YouTube / Reel Link</span>
                 </button>
 
                 <button
+                  ref={textTabRef}
+                  id={textTabId}
                   type="button"
+                  role="tab"
+                  aria-selected={importMode === "text"}
+                  aria-controls={textPanelId}
                   onClick={() => setImportMode("text")}
-                  className={`h-10 px-3 text-[11px] font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  className={`h-11 sm:h-10 px-3 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${FOCUS_RING} ${
                     importMode === "text"
-                      ? "bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 font-extrabold"
-                      : "text-stone-600 dark:text-stone-400 font-bold hover:text-stone-900 dark:hover:text-white"
+                      ? "bg-[var(--chef-ink)] text-[var(--chef-bg)]"
+                      : "text-[var(--chef-ink-muted)] hover:bg-[var(--chef-surface-warm)] hover:text-[var(--chef-ink)]"
                   }`}
                 >
-                  <ClipboardPaste size={13} />
+                  <ClipboardPaste size={14} aria-hidden="true" />
                   <span>Paste Recipe Text</span>
                 </button>
               </div>
 
               {importMode === "url" && (
                 <form
+                  id={urlPanelId}
+                  role="tabpanel"
+                  aria-labelledby={urlTabId}
                   onSubmit={handleExtractUrl}
-                  className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-[#14110E] p-4 space-y-3.5"
+                  className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-4"
                 >
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center justify-between">
-                      <span className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor={importUrlInputId}
+                        className="text-xs font-semibold text-[var(--chef-ink)] flex items-center gap-1.5"
+                      >
                         <Link2
-                          size={12}
-                          className="text-amber-600 dark:text-amber-400"
+                          size={13}
+                          aria-hidden="true"
+                          className="text-[var(--chef-accent-text)]"
                         />
                         <span>Video / Reel URL</span>
-                      </span>
-                      <span className="flex items-center gap-2 text-stone-400">
+                      </label>
+                      <span
+                        aria-hidden="true"
+                        className="flex items-center gap-2 text-[var(--chef-ink-muted)]"
+                      >
                         <Youtube size={14} />
                         <Instagram size={13} />
                       </span>
-                    </label>
+                    </div>
                     <input
+                      id={importUrlInputId}
                       type="url"
                       disabled={isAiParsing}
                       value={linkInput}
                       onChange={(e) => setLinkInput(e.target.value)}
                       placeholder="https://www.youtube.com/watch?v=... or https://instagram.com/reel/..."
-                      className="w-full h-10 px-3 border border-stone-900/40 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] text-xs font-mono text-stone-900 dark:text-white focus:outline-none focus:border-amber-500"
+                      className={`w-full h-11 sm:h-10 px-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[13px] text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] ${FOCUS_RING}`}
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isAiParsing || !linkInput.trim()}
-                    className="w-full h-10 px-4 border border-stone-900 dark:border-amber-500 bg-stone-900 hover:bg-stone-800 dark:bg-amber-500 dark:hover:bg-amber-400 disabled:opacity-40 text-white dark:text-stone-950 font-mono font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className={`w-full h-11 sm:h-10 px-4 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] disabled:opacity-45 text-[var(--chef-bg)] font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer ${FOCUS_RING}`}
                   >
                     {isAiParsing ? (
                       <>
-                        <Loader2 size={14} className="animate-spin" />
-                        <span>Extracting Video Transcript...</span>
+                        <Loader2
+                          size={14}
+                          className="animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>Extracting Video Transcript…</span>
                       </>
                     ) : (
                       <>
-                        <Wand2 size={14} />
+                        <Wand2 size={14} aria-hidden="true" />
                         <span>Extract from Link</span>
-                        <ArrowRight size={13} />
+                        <ArrowRight size={13} aria-hidden="true" />
                       </>
                     )}
                   </button>
@@ -1158,13 +1376,22 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
               )}
 
               {importMode === "text" && (
-                <div className="border-2 border-stone-900 dark:border-stone-700 bg-white dark:bg-[#14110E] p-4 space-y-3.5">
+                <div
+                  id={textPanelId}
+                  role="tabpanel"
+                  aria-labelledby={textTabId}
+                  className="rounded-[0.75em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] p-4 sm:p-5 space-y-4"
+                >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
+                      <label
+                        htmlFor={importTextInputId}
+                        className="text-xs font-semibold text-[var(--chef-ink)] flex items-center gap-1.5"
+                      >
                         <ClipboardPaste
-                          size={12}
-                          className="text-amber-600 dark:text-amber-400"
+                          size={13}
+                          aria-hidden="true"
+                          className="text-[var(--chef-accent-text)]"
                         />
                         <span>Raw Recipe Text / Notes</span>
                       </label>
@@ -1172,19 +1399,20 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
                         <button
                           type="button"
                           onClick={() => setRawText("")}
-                          className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+                          className={`min-h-8 px-2 text-xs font-semibold text-[var(--chef-accent-text)] hover:underline cursor-pointer rounded-[0.35em] ${FOCUS_RING}`}
                         >
                           Clear
                         </button>
                       )}
                     </div>
                     <textarea
+                      id={importTextInputId}
                       rows={6}
                       disabled={isAiParsing}
                       value={rawText}
                       onChange={(e) => setRawText(e.target.value)}
                       placeholder="Paste recipe notes, ingredients, and instructions here..."
-                      className="w-full p-3 border border-stone-900/40 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] text-xs font-mono text-stone-900 dark:text-white focus:outline-none focus:border-amber-500 resize-none leading-relaxed"
+                      className={`w-full p-3 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-bg)] text-[13px] text-[var(--chef-ink)] placeholder:text-[var(--chef-ink-muted)] focus:border-[var(--chef-ink)] resize-none leading-relaxed ${FOCUS_RING}`}
                     />
                   </div>
 
@@ -1192,18 +1420,22 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
                     type="button"
                     disabled={isAiParsing || !rawText.trim()}
                     onClick={handleExtractText}
-                    className="w-full h-10 px-4 border border-stone-900 dark:border-amber-500 bg-stone-900 hover:bg-stone-800 dark:bg-amber-500 dark:hover:bg-amber-400 disabled:opacity-40 text-white dark:text-stone-950 font-mono font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className={`w-full h-11 sm:h-10 px-4 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] disabled:opacity-45 text-[var(--chef-bg)] font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer ${FOCUS_RING}`}
                   >
                     {isAiParsing ? (
                       <>
-                        <Loader2 size={14} className="animate-spin" />
-                        <span>Parsing with Gemini...</span>
+                        <Loader2
+                          size={14}
+                          className="animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>Reading recipe &amp; extracting steps…</span>
                       </>
                     ) : (
                       <>
-                        <Wand2 size={14} />
+                        <Wand2 size={14} aria-hidden="true" />
                         <span>Extract from Text</span>
-                        <ArrowRight size={13} />
+                        <ArrowRight size={13} aria-hidden="true" />
                       </>
                     )}
                   </button>
@@ -1211,20 +1443,20 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
               )}
 
               {extractedPreview && (
-                <div className="border-2 border-emerald-600/60 bg-emerald-500/5 p-4 space-y-3">
+                <div className="rounded-[0.75em] border border-emerald-700/30 bg-emerald-500/8 p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                      <RefreshCw size={12} />
+                    <span className="text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
+                      <RefreshCw size={13} aria-hidden="true" />
                       <span>Ready to Apply Extracted Data</span>
                     </span>
-                    <span className="text-[10px] text-stone-500">
-                      {extractedPreview.ingredients?.length || 0} items •{" "}
+                    <span className="text-[11px] font-medium text-[var(--chef-ink-muted)] tabular-nums">
+                      {extractedPreview.ingredients?.length || 0} items ·{" "}
                       {extractedPreview.instructions?.length || 0} steps
                     </span>
                   </div>
 
                   {extractedPreview.title && (
-                    <div className="text-xs font-bold text-stone-900 dark:text-white">
+                    <div className="text-[13px] font-semibold text-[var(--chef-ink)]">
                       Detected Title: {extractedPreview.title}
                     </div>
                   )}
@@ -1253,20 +1485,22 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
                         <button
                           key={key}
                           type="button"
+                          aria-pressed={checked}
                           onClick={() =>
                             setExtractApplyOptions((prev) => ({
                               ...prev,
                               [key]: !prev[key],
                             }))
                           }
-                          className="w-full flex items-center justify-between p-2 border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#14110E] text-left text-[11px] cursor-pointer"
+                          className={`w-full flex items-center justify-between min-h-11 sm:min-h-9 px-3 py-2 rounded-[0.48em] border border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-left text-xs font-medium text-[var(--chef-ink)] cursor-pointer ${FOCUS_RING}`}
                         >
                           <span>{label}</span>
                           <div
-                            className={`w-4 h-4 flex items-center justify-center border ${
+                            aria-hidden="true"
+                            className={`w-4 h-4 rounded-[0.28em] flex items-center justify-center border shrink-0 ${
                               checked
-                                ? "bg-emerald-600 border-emerald-600 text-white"
-                                : "border-stone-400"
+                                ? "bg-emerald-700 border-emerald-700 text-white"
+                                : "border-[var(--chef-border)]"
                             }`}
                           >
                             {checked && <Check size={11} strokeWidth={3} />}
@@ -1282,12 +1516,12 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
         </div>
 
         {/* Drawer Footer */}
-        <footer className="px-5 sm:px-6 py-3.5 border-t-2 border-stone-900 dark:border-stone-800 bg-white dark:bg-[#14110E] flex items-center justify-between gap-3 shrink-0 font-mono">
+        <footer className="px-5 sm:px-6 py-3.5 border-t border-[var(--chef-border-subtle)] bg-[var(--chef-surface)] flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             disabled={saving || isAiParsing}
-            onClick={onClose}
-            className="h-9 px-3.5 border border-stone-300 dark:border-stone-700 bg-[#FAF9F6] dark:bg-[#0E0C0A] hover:border-stone-900 dark:hover:border-stone-500 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white text-[11px] font-mono font-extrabold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40"
+            onClick={handleClose}
+            className={`h-11 sm:h-10 px-4 rounded-[0.48em] border border-[var(--chef-border)] bg-[var(--chef-surface)] hover:bg-[var(--chef-surface-warm)] text-[var(--chef-ink-muted)] hover:text-[var(--chef-ink)] text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-40 ${FOCUS_RING}`}
           >
             Cancel
           </button>
@@ -1300,18 +1534,24 @@ const RecipeEditDrawer = ({ isOpen, section, recipe, onClose, onSaved }) => {
               (section === "import" && !extractedPreview)
             }
             onClick={handleSave}
-            className="h-9 px-5 border border-stone-900 dark:border-amber-500 bg-stone-900 hover:bg-stone-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-stone-950 font-mono font-extrabold text-[11px] uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1.5"
+            className={`h-11 sm:h-10 px-5 rounded-[0.48em] bg-[var(--chef-ink)] hover:bg-[var(--chef-accent-hover)] text-[var(--chef-bg)] font-semibold text-[13px] transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1.5 ${FOCUS_RING}`}
           >
             {saving ? (
               <>
-                <Loader2 size={13} className="animate-spin" />
-                <span>Saving...</span>
+                <Loader2
+                  size={14}
+                  className="animate-spin"
+                  aria-hidden="true"
+                />
+                <span>Saving…</span>
               </>
             ) : (
               <>
-                <Check size={14} strokeWidth={2.8} />
+                <Check size={14} strokeWidth={2.5} aria-hidden="true" />
                 <span>
-                  {section === "import" ? "Apply Extracted Data" : "Save Changes"}
+                  {section === "import"
+                    ? "Apply Extracted Data"
+                    : "Save Changes"}
                 </span>
               </>
             )}
